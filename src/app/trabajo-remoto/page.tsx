@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { AdLandingView } from "@/components/landing/ad-landing-view";
 import { adCopy } from "@/app/trabajo-remoto/copy";
 import { getLocale } from "@/lib/i18n/server";
-import { absolute, OG_LOCALE, SITE_NAME } from "@/lib/seo";
+import { absolute, OG_LOCALE, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const PATH = "/trabajo-remoto";
 
@@ -26,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // hreflang que formar. Los dos idiomas existen (/trabajo-remoto y /en/trabajo-remoto) y cada
     // anuncio apunta al suyo.
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "website",
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],

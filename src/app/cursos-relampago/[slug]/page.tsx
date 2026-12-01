@@ -17,7 +17,7 @@ import { lessonsOf } from "@/lib/relampago/types";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
 import { getLocale } from "@/lib/i18n/server";
-import { alternates, SITE_URL, SITE_NAME } from "@/lib/seo";
+import { alternates, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { withLocale } from "@/lib/i18n/routing";
 import "@/app/bienvenida/landing.scss";
 import "@/app/cursos-relampago/relampago.scss";
@@ -64,7 +64,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: alternates(locale, `/cursos-relampago/${slug}`),
-    openGraph: { title, description, type: "website" },
+    openGraph: { images: DEFAULT_OG_IMAGE, title, description, type: "website" },
   };
 }
 

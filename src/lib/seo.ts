@@ -14,6 +14,14 @@ export const SITE_URL = `https://${ENTITY.domain}`;
 export const LINK_URL = `https://www.${ENTITY.domain}`;
 export const SITE_NAME = "ActiveXRemote";
 
+/** Imagen de la tarjeta al compartir. Una página que declara su propio
+ *  `openGraph` sustituye el objeto entero del padre, y con él la imagen de
+ *  app/opengraph-image.tsx: sin esto, Slack y WhatsApp enseñan la tarjeta con
+ *  la imagen rota. Las carpetas con su propio opengraph-image.tsx no lo usan. */
+export const DEFAULT_OG_IMAGE = [
+  { url: "/opengraph-image", width: 1200, height: 630, alt: "ActiveXRemote · The Remote Business School" },
+];
+
 /** Código completo por idioma. Google prefiere el par idioma-región cuando el
  *  contenido apunta a un mercado concreto, y aquí lo hace: el programa se
  *  vende en euros y en español a Europa y Latinoamérica. */

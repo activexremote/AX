@@ -4,7 +4,7 @@ import { courseCopy, type CourseSlug } from "@/app/cursos/copy";
 import { landingCopy } from "@/app/bienvenida/copy";
 import { ENTITY } from "@/app/legal/entity";
 import type { Locale } from "@/lib/i18n/config";
-import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 // Las dos páginas de curso comparten forma: mismo esquema de metadatos y el
 // mismo bloque de datos estructurados, cambiando sólo el curso. Se comparte
@@ -23,6 +23,7 @@ export function courseMetadata(locale: Locale, slug: CourseSlug): Metadata {
     description: c.meta.description,
     alternates: alternates(locale, path),
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "website",
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],

@@ -6,7 +6,7 @@ import { LocaleLink } from "@/components/locale-link";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { getLocale } from "@/lib/i18n/server";
-import { absolute, alternates, OG_LOCALE, SITE_NAME } from "@/lib/seo";
+import { absolute, alternates, OG_LOCALE, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { articlesForList, featuredArticle } from "@/app/blog/registry";
 import { CONTENT_MAP } from "@/app/blog/content-map";
 import { blogCopy } from "@/app/blog/copy";
@@ -23,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: c.lead,
     alternates: alternates(locale, "/blog"),
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "website",
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],

@@ -55,16 +55,16 @@ export default async function Image() {
             Trabaja sin fronteras.
           </span>
           <span style={{ fontSize: 30, opacity: 0.78, maxWidth: 900 }}>
-            14 módulos en directo · Remote Professional y Remote Founder
+            Remote Professional (8 semanas) y Remote Founder (13 semanas)
           </span>
         </div>
 
         <div style={{ display: "flex", gap: 28, fontSize: 22, opacity: 0.62 }}>
-          <span>56 h en directo</span>
+          <span>Clase en directo cada semana</span>
           <span>·</span>
-          <span>7 fines de semana</span>
+          <span>Grupos de 25 plazas</span>
           <span>·</span>
-          <span>2 cursos</span>
+          <span>Empieza el 9 de enero de 2027</span>
         </div>
       </div>
     ),
