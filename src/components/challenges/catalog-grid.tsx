@@ -20,6 +20,7 @@ export type GridItem = {
   available: boolean;
   launch?: number;
   owned: boolean;
+  teacher: { name: string; photo: string; focus: string };
 };
 
 export function CatalogGrid({
@@ -30,7 +31,7 @@ export function CatalogGrid({
 }: {
   items: GridItem[];
   categories: { key: string; label: string; color: string }[];
-  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string };
+  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string };
   /** Botón de compra por slug (sólo los disponibles que no son tuyos). */
   buy: Record<string, ReactNode>;
 }) {
@@ -57,36 +58,39 @@ export function CatalogGrid({
         ))}
       </div>
 
-      <ul className="axr-ch-grid">
+      {/* Tarjeta de alto completo con la foto del profe, como un cartel:
+          título arriba, cara en medio, quién lo da y el botón abajo. */}
+      <ul className="axr-ch-pgrid">
         {shown.map((i) => (
-          <li key={i.slug} className={`axr-ch-card${i.available ? " is-live" : ""}`} style={{ ["--c" as string]: i.color }}>
-            <LocaleLink href={`/challenges/${i.slug}`} className="axr-ch-card__link" aria-label={i.title} />
-            <div className="axr-ch-card__top">
-              <span className="axr-ch-card__n">{String(i.n).padStart(2, "0")}</span>
-              <span className="axr-ch-card__cat">{i.categoryLabel}</span>
-              <span className={`axr-ch-card__status${i.available ? " is-live" : ""}`}>
+          <li key={i.slug} className={`axr-ch-pcard${i.available ? " is-live" : ""}`} style={{ ["--c" as string]: i.color }}>
+            <img className="axr-ch-pcard__img" src={i.teacher.photo} alt="" loading="lazy" style={{ objectPosition: i.teacher.focus }} />
+            <LocaleLink href={`/challenges/${i.slug}`} className="axr-ch-pcard__link" aria-label={i.title} />
+            <div className="axr-ch-pcard__top">
+              <span className="axr-ch-pcard__meta">
+                <b>{String(i.n).padStart(2, "0")}</b> {i.categoryLabel}
+              </span>
+              <h3>{i.title}</h3>
+              <p>{i.outcome}</p>
+            </div>
+            <div className="axr-ch-pcard__bottom">
+              <span className={`axr-ch-pcard__status${i.available ? " is-live" : ""}`}>
                 {i.owned ? labels.owned : i.available ? labels.available : i.launch ? `${labels.soon} · ${labels.launch} ${i.launch}` : labels.soon}
               </span>
-            </div>
-            <h3>{i.title}</h3>
-            <p>{i.outcome}</p>
-            <div className="axr-ch-card__tools">
-              {i.tools.map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
-            <div className="axr-ch-card__foot">
-              <span className="axr-ch-card__time">⏱ 45 min</span>
+              <span className="axr-ch-pcard__who">
+                {labels.with} <b>{i.teacher.name}</b> · 45 min
+              </span>
               {i.available ? (
                 i.owned ? (
-                  <LocaleLink href={`/challenges/${i.slug}/ver`} className="axr-ch-card__go">
-                    {labels.enter} →
+                  <LocaleLink href={`/challenges/${i.slug}/ver`} className="axr-ch-pcard__cta">
+                    {labels.enter}
                   </LocaleLink>
                 ) : (
                   buy[i.slug]
                 )
               ) : (
-                <small>{labels.inPass}</small>
+                <LocaleLink href={`/challenges/${i.slug}`} className="axr-ch-pcard__cta is-ghost">
+                  {labels.details}
+                </LocaleLink>
               )}
             </div>
           </li>

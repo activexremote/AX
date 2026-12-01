@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { ChIcon } from "@/components/challenges/icons";
+import { teacherFor } from "@/lib/challenges/teachers";
 import { notFound } from "next/navigation";
 
 import { LandingNav } from "@/components/landing/landing-nav";
@@ -58,6 +60,7 @@ export default async function ChallengePage({ params }: Params) {
   const c = challengesCopy[locale];
   const d = c.detail;
   const cat = CATEGORIES[ch.category];
+  const teacher = teacherFor(ch.category);
   const live = isAvailable(ch);
   const video = videoFor(ch.slug);
   const ready = stripeConfigured();
@@ -89,7 +92,7 @@ export default async function ChallengePage({ params }: Params) {
       )}
       {!mine.pass && (
         <LocaleLink href="/challenges#precio" className="axr-ch-detail__plans">
-          💻 {c.pricing.pass} {pass} · 💻+📱 {c.pricing.plus} {plus} →
+          {c.pricing.pass} {pass} · {c.pricing.plus} {plus}
         </LocaleLink>
       )}
     </div>
@@ -110,6 +113,12 @@ export default async function ChallengePage({ params }: Params) {
                 <i /> {String(ch.n).padStart(2, "0")} · {cat.label}
               </span>
               <h1>{challengeTitle(ch, locale)}</h1>
+              <span className="axr-ch-detail__who">
+                <img src={teacher.photo} alt="" style={{ objectPosition: teacher.focus }} />
+                <span>
+                  {c.cro.cardWith} <b>{teacher.name}</b> · {teacher.area[locale]}
+                </span>
+              </span>
               <p className="axr-ch-detail__outcome">
                 <b>{d.outcome}:</b> {challengeOutcome(ch, locale)}
               </p>
@@ -175,14 +184,14 @@ export default async function ChallengePage({ params }: Params) {
             <ol className="axr-ch-three">
               {(
                 [
-                  ["🚀", d.result, ch.delivers.result],
-                  ["🧩", d.template, ch.delivers.template],
-                  ["✅", d.checklist, ch.delivers.checklist],
+                  ["result", d.result, ch.delivers.result],
+                  ["template", d.template, ch.delivers.template],
+                  ["checklist", d.checklist, ch.delivers.checklist],
                 ] as const
               ).map(([icon, t, b]) => (
                 <li key={t}>
-                  <span className="axr-ch-three__icon" aria-hidden>
-                    {icon}
+                  <span className="axr-ch-ico axr-ch-ico--lg">
+                    <ChIcon name={icon} size={24} />
                   </span>
                   <b>{t}</b>
                   <p>{b}</p>

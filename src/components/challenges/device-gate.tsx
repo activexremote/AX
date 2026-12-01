@@ -1,5 +1,6 @@
 "use client";
 
+import { ChIcon } from "@/components/challenges/icons";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 
 import { checkChallengeDevice, switchToThisDevice, type DeviceGate as Gate } from "@/app/challenges/actions";
@@ -48,7 +49,7 @@ export function DeviceGate({ slug, labels, upgrade, children }: { slug: string; 
   return (
     <div className="axr-ch-gate">
       <span className="axr-ch-gate__icon" aria-hidden>
-        {noMobile ? "📱" : "🔒"}
+        <ChIcon name={noMobile ? "phone" : "lock"} size={28} />
       </span>
       <b>{noMobile ? labels.noMobileTitle : labels.takenTitle}</b>
       <p>{noMobile ? labels.noMobileBody : labels.takenBody}</p>

@@ -372,7 +372,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   className="axr-vid__btn"
                   onClick={() => setTimer(timer === null ? checkpoint.minutes * 60 : null)}
                 >
-                  {timer === null ? `⏱ Cuenta atrás de ${checkpoint.minutes} min` : timer > 0 ? `⏱ ${fmt(timer * 1000)}` : "⏱ ¡Tiempo!"}
+                  {timer === null ? `Cuenta atrás de ${checkpoint.minutes} min` : timer > 0 ? fmt(timer * 1000) : "¡Tiempo!"}
                 </button>
               </div>
               <div className="axr-vid__turn-go">
@@ -476,7 +476,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
               aria-label="Narración por voz"
               title="Narración con la voz del navegador"
             >
-              🔊 Voz
+              Voz
             </button>
             <button type="button" className="axr-vid__icon" onClick={toggleFull} aria-label="Pantalla completa">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
@@ -500,7 +500,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                     {String(f?.from ?? 0).padStart(2, "0")}–{f?.to}
                   </span>
                   <b>{f?.title}</b>
-                  <small>{lockedCh ? "🔒 Con el challenge" : f?.body}</small>
+                  <small>{lockedCh ? "Con el challenge" : f?.body}</small>
                   <em>{fmt(c.start)}</em>
                 </button>
               </li>
