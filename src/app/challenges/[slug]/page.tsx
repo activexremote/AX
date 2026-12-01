@@ -114,10 +114,8 @@ export default async function ChallengePage({ params }: Params) {
               </span>
               <h1>{challengeTitle(ch, locale)}</h1>
               <span className="axr-ch-detail__who">
-                <img src={teacher.photo} alt="" style={{ objectPosition: teacher.focus }} />
-                <span>
-                  {c.cro.cardWith} <b>{teacher.name}</b> · {teacher.area[locale]}
-                </span>
+                {c.cro.createdBy} <b>{teacher.name}</b>
+                <i>{teacher.area[locale]}</i>
               </span>
               <p className="axr-ch-detail__outcome">
                 <b>{d.outcome}:</b> {challengeOutcome(ch, locale)}

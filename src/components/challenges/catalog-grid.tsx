@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 
 import { LocaleLink } from "@/components/locale-link";
+import { ChallengeArt } from "@/components/challenges/illustrations";
 
 // La rejilla del marketplace con su filtro por categoría. Los datos llegan ya
 // preparados del servidor (títulos en el idioma, precio formateado, si es
@@ -20,7 +21,7 @@ export type GridItem = {
   available: boolean;
   launch?: number;
   owned: boolean;
-  teacher: { name: string; photo: string; focus: string };
+  teacher: string;
 };
 
 export function CatalogGrid({
@@ -31,7 +32,7 @@ export function CatalogGrid({
 }: {
   items: GridItem[];
   categories: { key: string; label: string; color: string }[];
-  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string };
+  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; by: string };
   /** Botón de compra por slug (sólo los disponibles que no son tuyos). */
   buy: Record<string, ReactNode>;
 }) {
@@ -58,12 +59,11 @@ export function CatalogGrid({
         ))}
       </div>
 
-      {/* Tarjeta de alto completo con la foto del profe, como un cartel:
-          título arriba, cara en medio, quién lo da y el botón abajo. */}
+      {/* Tarjeta de alto completo, como un cartel: título arriba, la
+          ilustración del tema en medio, quién lo crea y el botón abajo. */}
       <ul className="axr-ch-pgrid">
         {shown.map((i) => (
           <li key={i.slug} className={`axr-ch-pcard${i.available ? " is-live" : ""}`} style={{ ["--c" as string]: i.color }}>
-            <img className="axr-ch-pcard__img" src={i.teacher.photo} alt="" loading="lazy" style={{ objectPosition: i.teacher.focus }} />
             <LocaleLink href={`/challenges/${i.slug}`} className="axr-ch-pcard__link" aria-label={i.title} />
             <div className="axr-ch-pcard__top">
               <span className="axr-ch-pcard__meta">
@@ -72,12 +72,14 @@ export function CatalogGrid({
               <h3>{i.title}</h3>
               <p>{i.outcome}</p>
             </div>
+            <ChallengeArt slug={i.slug} color={i.color} className="axr-ch-pcard__art" />
             <div className="axr-ch-pcard__bottom">
               <span className={`axr-ch-pcard__status${i.available ? " is-live" : ""}`}>
                 {i.owned ? labels.owned : i.available ? labels.available : i.launch ? `${labels.soon} · ${labels.launch} ${i.launch}` : labels.soon}
               </span>
               <span className="axr-ch-pcard__who">
-                {labels.with} <b>{i.teacher.name}</b> · 45 min
+                <small>{labels.by}</small>
+                <b>{i.teacher}</b>
               </span>
               {i.available ? (
                 i.owned ? (

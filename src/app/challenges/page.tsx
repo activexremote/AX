@@ -8,6 +8,7 @@ import { ChallengeBuyButton } from "@/components/challenges/buy-button";
 import { CatalogGrid, type GridItem } from "@/components/challenges/catalog-grid";
 import { UpgradeButton } from "@/components/challenges/upgrade-button";
 import { ChIcon } from "@/components/challenges/icons";
+import { ChallengeArt } from "@/components/challenges/illustrations";
 import { teacherFor, teacherList } from "@/lib/challenges/teachers";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
@@ -78,7 +79,7 @@ export default async function ChallengesPage() {
       available: isAvailable(ch),
       launch: ch.launch,
       owned: isAvailable(ch) && viaFor(mine, ch.slug) !== null,
-      teacher: { name: t.name, photo: t.photo, focus: t.focus },
+      teacher: t.name,
     };
   });
 
@@ -169,9 +170,9 @@ export default async function ChallengesPage() {
           <div className="axr-ch-sec__inner">
             <article className="axr-ch-feat" style={{ ["--c" as string]: CATEGORIES[first.category].color }}>
               <div className="axr-ch-feat__photo">
-                <img src={featuredTeacher.photo} alt={featuredTeacher.name} loading="eager" style={{ objectPosition: featuredTeacher.focus }} />
+                <ChallengeArt slug={first.slug} color={CATEGORIES[first.category].color} className="axr-ch-feat__art" />
                 <span className="axr-ch-feat__who">
-                  {c.cro.featuredWith} <b>{featuredTeacher.name}</b>
+                  {c.cro.createdBy} <b>{featuredTeacher.name}</b>
                 </span>
               </div>
               <div className="axr-ch-feat__body">
@@ -267,7 +268,7 @@ export default async function ChallengesPage() {
               label: CATEGORIES[k].label,
               color: CATEGORIES[k].color,
             }))}
-            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails }}
+            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy }}
             buy={buy}
           />
         </div>
@@ -283,8 +284,7 @@ export default async function ChallengesPage() {
             {teacherList().map((t) => {
               const n = CHALLENGES.filter((ch) => teacherFor(ch.category).id === t.id).length;
               return (
-                <li key={t.id}>
-                  <img src={t.photo} alt={t.name} loading="lazy" style={{ objectPosition: t.focus }} />
+                <li key={t.id} style={{ ["--c" as string]: t.color }}>
                   <div>
                     <b>{t.name}</b>
                     <span>{t.area[locale]}</span>

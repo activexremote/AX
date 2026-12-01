@@ -435,18 +435,23 @@
   &__photo {
     position: relative;
     min-height: 420px;
-    background: #161326;
-    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(14, 11, 28, 0.85)); }
+    display: grid;
+    place-items: center;
+    background: radial-gradient(120% 100% at 50% 30%, #2b2160 0%, #161326 70%);
   }
+  &__art { width: 88%; height: auto; }
   &__who {
     position: absolute;
-    z-index: 1;
-    left: 1.2rem;
-    bottom: 1.1rem;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.9rem;
-    b { display: block; color: #fff; font-size: 1.1rem; }
+    left: 1.3rem;
+    bottom: 1.2rem;
+    display: grid;
+    gap: 0.1rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    b { color: #fff; font-size: 1.15rem; letter-spacing: -0.01em; text-transform: none; }
   }
   &__body { padding: clamp(1.5rem, 4vw, 2.6rem); display: grid; gap: 1rem; align-content: center; }
   &__kicker {
@@ -524,31 +529,6 @@
   color: #fff;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   &:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--c) 70%, #000); }
-  &__img {
-    position: absolute;
-    z-index: -2;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: 30%;
-    width: 100%;
-    height: 70%;
-    object-fit: cover;
-    filter: saturate(0.85);
-    transition: transform 0.5s ease;
-  }
-  &:hover &__img { transform: scale(1.04); }
-  // fundido arriba (para el título) y abajo (para el botón), con un velo del color de la categoría
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background:
-      linear-gradient(180deg, #161326 0%, #161326 24%, rgba(22, 19, 38, 0.55) 42%, rgba(22, 19, 38, 0) 58%, rgba(14, 11, 28, 0.75) 78%, #0e0b1c 100%),
-      linear-gradient(160deg, color-mix(in srgb, var(--c) 35%, transparent), transparent 60%);
-  }
-  &:not(.is-live) &__img { filter: saturate(0.45) brightness(0.8); }
   &__link { position: absolute; inset: 0; z-index: 1; }
   &__top { display: grid; gap: 0.55rem; }
   &__meta {
@@ -609,16 +589,17 @@
   gap: 1.1rem;
   li {
     position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: 26px;
+    padding: 1.6rem 1.5rem 1.4rem;
+    border-radius: 24px;
     overflow: hidden;
     background: #161326;
-    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(14, 11, 28, 0.92)); }
-    div { position: absolute; z-index: 1; left: 1.3rem; right: 1.3rem; bottom: 1.2rem; display: grid; gap: 0.2rem; color: #fff; }
-    b { font-size: 1.3rem; letter-spacing: -0.01em; }
-    span { font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); }
-    small { margin-top: 0.3rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb547; }
+    color: #fff;
+    &::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--c); }
+    &::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent), transparent 70%); }
+    div { position: relative; z-index: 1; display: grid; gap: 0.3rem; }
+    b { font-size: 1.45rem; letter-spacing: -0.02em; }
+    span { font-size: 0.95rem; color: rgba(255, 255, 255, 0.75); }
+    small { margin-top: 0.6rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb547; }
   }
 }
 
@@ -646,11 +627,60 @@
 }
 .axr-ch-detail__who {
   display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 0.2rem 0 0.4rem;
-  font-size: 0.95rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.6rem;
+  margin: 0.3rem 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--lp-body, #514d69);
-  b { color: var(--lp-ink, #161326); }
-  img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--lp-border, #e7e4f5); }
+  b { font-size: 1.1rem; letter-spacing: -0.01em; text-transform: none; color: var(--c, #5b4bf5); }
+  i { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 0.9rem; }
 }
+
+// ── Ilustraciones: lo justo de movimiento ──
+.axr-ch-pcard__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.4rem 0 0.2rem;
+  transition: transform 0.4s ease;
+}
+.axr-ch-pcard:hover .axr-ch-pcard__art { transform: scale(1.04); }
+.axr-ch-pcard:not(.is-live) .axr-ch-pcard__art { opacity: 0.78; }
+.axr-ch-pcard__who {
+  display: grid;
+  gap: 0.05rem;
+  small { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+  b { font-size: 1.05rem; letter-spacing: -0.01em; color: #fff; }
+}
+@keyframes axr-ch-fl { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes axr-ch-pu { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes axr-ch-spin { to { transform: rotate(360deg); } }
+@keyframes axr-ch-sway { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(18deg); } }
+.axr-ch-pcard__art, .axr-ch-feat__art {
+  .fl { animation: axr-ch-fl 4s ease-in-out infinite; }
+  .pu { animation: axr-ch-pu 2.4s ease-in-out infinite; }
+  .spin { animation: axr-ch-spin 8s linear infinite; }
+  .spin-slow { animation: axr-ch-sway 6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .axr-ch-pcard__art, .axr-ch-feat__art { .fl, .pu, .spin, .spin-slow { animation: none; } }
+}
+.axr-ch-pcard {
+  background:
+    radial-gradient(90% 60% at 50% 58%, color-mix(in srgb, var(--c) 26%, transparent), transparent 70%),
+    linear-gradient(180deg, #1b1735, #110e22);
+  &::after { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--c); opacity: 0.9; }
+}
+.axr-ch-pcard__who b {
+  font-weight: 800;
+  font-size: 1.12rem;
+  background: linear-gradient(90deg, #fff 0%, color-mix(in srgb, var(--c) 45%, #fff) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.axr-ch-feat__who b, .axr-ch-detail__who b, .axr-ch-teachers b { font-weight: 800; }
