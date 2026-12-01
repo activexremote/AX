@@ -10,16 +10,15 @@ import type { ChallengeCategory } from "@/lib/challenges/catalog";
 //  ⚠︎ Sólo nombre y área. Nada de cargos ni bios que no nos hayan dado: la
 //  bio de Isaac vive en trabajo-remoto/faculty.ts, contrastada.
 //
-//  Fotos en public/team/challenges: recortadas a 4:5 (720×900) y con el mismo
-//  etalonaje para que tres fotos de origen distinto parezcan una serie.
+//  Sin fotos (decisión de la escuela): cada challenge lleva su ilustración
+//  (components/challenges/illustrations.tsx) y «Creado por» con el nombre.
 // ══════════════════════════════════════════════════════════
 
 export type ChallengeTeacher = {
   id: string;
   name: string;
-  photo: string;
-  /** Dónde cae la cara en la foto (object-position), para recortar bien en tarjetas de otra proporción. */
-  focus: string;
+  /** Color de su categoría principal, para su tarjeta. */
+  color: string;
   area: { es: string; en: string };
 };
 
@@ -27,22 +26,19 @@ export const CHALLENGE_TEACHERS: Record<string, ChallengeTeacher> = {
   "isaac-betanzos": {
     id: "isaac-betanzos",
     name: "Isaac R. Betanzos",
-    photo: "/team/challenges/isaac-betanzos.jpg",
-    focus: "50% 20%",
+    color: "#d97706",
     area: { es: "Remote Business & Global Operations", en: "Remote Business & Global Operations" },
   },
   "oriol-claramunt": {
     id: "oriol-claramunt",
     name: "Oriol Claramunt",
-    photo: "/team/challenges/oriol-claramunt.jpg",
-    focus: "50% 30%",
+    color: "#5b4bf5",
     area: { es: "Negocio, marketing y ventas", en: "Business, marketing & sales" },
   },
   "angel-altisent": {
     id: "angel-altisent",
     name: "Àngel Altisent",
-    photo: "/team/challenges/angel-altisent.jpg",
-    focus: "45% 30%",
+    color: "#0f9d8a",
     area: { es: "IA y automatización", en: "AI & automation" },
   },
 };
