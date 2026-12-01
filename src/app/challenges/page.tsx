@@ -93,6 +93,8 @@ export default async function ChallengesPage() {
           label={`${c.market.buy} · ${single}`}
           sending={c.sending}
           errors={c.errors}
+          pay={c.pay}
+          theme="dark"
           className="axr-ch-pcard__cta"
         />
       ) : (
@@ -193,6 +195,8 @@ export default async function ChallengesPage() {
                       label={`${c.market.buy} · ${single}`}
                       sending={c.sending}
                       errors={c.errors}
+          pay={c.pay}
+          theme="light"
                       className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
                     />
                   ) : null}
@@ -346,6 +350,8 @@ export default async function ChallengesPage() {
                     label={p.cta}
                     sending={c.sending}
                     errors={c.errors}
+          pay={c.pay}
+          theme="dark"
                     className="axr-lp__btn axr-lp__btn--solid"
                   />
                 ) : null}
