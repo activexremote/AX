@@ -78,6 +78,8 @@ export default async function ChallengePage({ params }: Params) {
           label={`${d.buy} · ${single}`}
           sending={c.sending}
           errors={c.errors}
+          pay={c.pay}
+          theme="light"
           className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
         />
       )}
@@ -87,6 +89,8 @@ export default async function ChallengePage({ params }: Params) {
           label={`${live ? d.orPass : c.heroPass} · ${pass}${c.pricing.passUnit}`}
           sending={c.sending}
           errors={c.errors}
+          pay={c.pay}
+          theme="light"
           className="axr-lp__btn axr-lp__btn--invert axr-lp__btn--lg"
         />
       )}

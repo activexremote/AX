@@ -30,7 +30,11 @@ import {
   type DeviceCheck,
 } from "@/lib/challenges/devices";
 
-export type ChallengeCheckoutResult = { url: string } | { error: string };
+export type ChallengeCheckoutResult =
+  | { url: string }
+  /** Pago dentro de la página (Stripe Elements): el formulario de tarjeta va en la misma tarjeta del botón. */
+  | { clientSecret: string; needsEmail: boolean }
+  | { error: string };
 
 // ══════════════════════════════════════════════════════════
 //  Compra de un challenge (o del pase), sin formulario
@@ -44,7 +48,7 @@ export type ChallengeCheckoutResult = { url: string } | { error: string };
 //  resuelve contra el catálogo del servidor.
 // ══════════════════════════════════════════════════════════
 
-export async function startChallengeCheckout(offerKey: string): Promise<ChallengeCheckoutResult> {
+export async function startChallengeCheckout(offerKey: string, embedded = false): Promise<ChallengeCheckoutResult> {
   const locale = await getLocale();
   if (!stripeConfigured()) return { error: "not_configured" };
   if (!isChallengeOffer(offerKey)) return { error: "missing_offer" };
@@ -91,7 +95,22 @@ export async function startChallengeCheckout(offerKey: string): Promise<Challeng
       : "45 MIN CHALLENGES · Pase mensual · PC";
 
   try {
+    const thanks = `${back("/challenges/gracias")}?session_id={CHECKOUT_SESSION_ID}${slug ? `&c=${slug}` : ""}`;
+    // Dos maneras de pagar con la MISMA sesión y el mismo webhook:
+    //  · incrustado (ui_mode "elements"): la tarjeta se rellena en nuestra
+    //    página y Stripe vuelve a `return_url` sólo si el banco pide 3DS;
+    //  · página de Stripe (por defecto), si falta la clave publicable.
+    // El incrustado no pide dirección ni NIF: menos campos, menos abandono.
+    const ui = embedded
+      ? { ui_mode: "elements" as const, return_url: thanks }
+      : {
+          success_url: thanks,
+          cancel_url: `${back(slug ? `/challenges/${slug}` : "/challenges")}?cancelado=1`,
+          billing_address_collection: "required" as const,
+          tax_id_collection: { enabled: true },
+        };
     const session = await stripe().checkout.sessions.create({
+      ...ui,
       mode: offer.mode,
       line_items: [{ price: await verifiedPriceId(offer), quantity: 1 }],
       ...(email ? { customer_email: email } : {}),
@@ -106,15 +125,15 @@ export async function startChallengeCheckout(offerKey: string): Promise<Challeng
             customer_creation: "always" as const,
           }),
       expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
-      success_url: `${back("/challenges/gracias")}?session_id={CHECKOUT_SESSION_ID}${slug ? `&c=${slug}` : ""}`,
-      cancel_url: `${back(slug ? `/challenges/${slug}` : "/challenges")}?cancelado=1`,
-      billing_address_collection: "required",
-      tax_id_collection: { enabled: true },
       allow_promotion_codes: true,
     });
-    if (!session.url) return { error: "stripe" };
     await attachSession(orderId, session.id);
     await logEvent(slug, offer.mode === "subscription" ? "pass_click" : "buy_click");
+    if (embedded) {
+      if (!session.client_secret) return { error: "stripe" };
+      return { clientSecret: session.client_secret, needsEmail: !email };
+    }
+    if (!session.url) return { error: "stripe" };
     return { url: session.url };
   } catch (err) {
     console.error(`[challenges] no se pudo abrir el pago: ${err}`);
