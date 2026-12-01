@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     description: descripcion,
     // Son invitaciones: no tienen que salir en Google.
     robots: { index: false, follow: false },
-    openGraph: { title: titulo, description: descripcion },
+    openGraph: { images: DEFAULT_OG_IMAGE, title: titulo, description: descripcion },
   };
 }
 

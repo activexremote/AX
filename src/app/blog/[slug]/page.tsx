@@ -6,7 +6,7 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { getLocale } from "@/lib/i18n/server";
 import type { Locale } from "@/lib/i18n/config";
 import { withLocale } from "@/lib/i18n/routing";
-import { absolute, alternates, OG_LOCALE, selfCanonical, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { absolute, alternates, OG_LOCALE, selfCanonical, SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { ENTITY } from "@/app/legal/entity";
 import { getTerm, termPath } from "@/app/glosario/terms";
 import { ALL_ARTICLES, getArticle } from "@/app/blog/registry";
@@ -58,6 +58,7 @@ export async function generateMetadata({
         })
       : selfCanonical(a.locale, path),
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "article",
       siteName: SITE_NAME,
       locale: OG_LOCALE[a.locale],

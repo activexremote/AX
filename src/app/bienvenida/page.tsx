@@ -4,7 +4,7 @@ import { LandingView } from "@/components/landing/landing-view";
 import { landingCopy } from "@/app/bienvenida/copy";
 import { ENTITY } from "@/app/legal/entity";
 import { getLocale } from "@/lib/i18n/server";
-import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const PATH = "/bienvenida";
 
@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: c.meta.description,
     alternates: alternates(locale, PATH),
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "website",
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],

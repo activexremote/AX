@@ -14,7 +14,7 @@ import { FLASH_COURSES, featuredFlash, flashStats } from "@/lib/relampago/catalo
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
 import { getLocale } from "@/lib/i18n/server";
-import { alternates, SITE_URL } from "@/lib/seo";
+import { alternates, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { withLocale } from "@/lib/i18n/routing";
 import "@/app/bienvenida/landing.scss";
 import "@/app/cursos-relampago/relampago.scss";
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: c.meta.title,
     description: c.meta.description,
     alternates: alternates(locale, "/cursos-relampago"),
-    openGraph: { title: c.meta.title, description: c.meta.description, type: "website" },
+    openGraph: { images: DEFAULT_OG_IMAGE, title: c.meta.title, description: c.meta.description, type: "website" },
   };
 }
 

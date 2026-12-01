@@ -4,7 +4,7 @@ import { GlossaryWiki } from "@/components/landing/glossary-wiki";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { getLocale } from "@/lib/i18n/server";
-import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { ENTITY } from "@/app/legal/entity";
 import {
   TERMS,
@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: c.hubMeta,
     alternates: alternates(locale, "/glosario"),
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "website",
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],

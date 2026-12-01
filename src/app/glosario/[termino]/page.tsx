@@ -7,7 +7,7 @@ import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { getLocale } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
-import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { absolute, alternates, OG_LOCALE, SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import {
   TERMS,
   TERM_CATEGORY_LABEL,
@@ -59,6 +59,7 @@ export async function generateMetadata({
       en: `/glosario/${term.slugEn ?? term.id}`,
     }),
     openGraph: {
+      images: DEFAULT_OG_IMAGE,
       type: "article",
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],
