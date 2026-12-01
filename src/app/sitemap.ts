@@ -4,6 +4,7 @@ import { TERMS } from "@/app/glosario/terms";
 import { ALL_ARTICLES } from "@/app/blog/registry";
 import { HREFLANG_PAIRS } from "@/app/blog/content-map";
 import { FLASH_COURSES } from "@/lib/relampago/catalog";
+import { CHALLENGES } from "@/lib/challenges/catalog";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { withLocale } from "@/lib/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
@@ -56,6 +57,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: now,
         changeFrequency: "monthly",
         priority: 0.9,
+      }),
+    ),
+    // 45 MIN CHALLENGES: el marketplace y la ficha de cada uno (también los
+    // «próximamente»: tienen su página y se pueden enlazar desde ya).
+    ...bilingual("/challenges", { lastModified: now, changeFrequency: "weekly", priority: 0.9 }),
+    ...CHALLENGES.flatMap((ch) =>
+      bilingual(`/challenges/${ch.slug}`, {
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: ch.status === "disponible" ? 0.9 : 0.6,
       }),
     ),
     ...bilingual("/blog", { lastModified: now, changeFrequency: "weekly", priority: 0.8 }),

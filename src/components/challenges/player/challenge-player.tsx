@@ -1,0 +1,513 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+
+import { trackPreview, trackView } from "@/app/challenges/actions";
+import { H, W } from "@/components/challenges/player/anim";
+import { SCENES } from "@/components/challenges/videos/registry";
+import { FORMAT } from "@/lib/challenges/catalog";
+import { videoFor } from "@/lib/challenges/videos";
+import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
+
+// ══════════════════════════════════════════════════════════
+//  El reproductor de los 45 MIN CHALLENGES
+//
+//  Un «vídeo» que se dibuja en directo: cada fotograma es la escena del
+//  momento pintada con el tiempo actual. Por eso pesa kilobytes y no megas,
+//  se ve nítido a cualquier tamaño y se puede pausar en cualquier punto con
+//  la pantalla de la herramienta exactamente como el alumno la va a ver.
+//
+//  Dos modos:
+//    · preview — el primer capítulo, abierto a todo el mundo. Al terminar,
+//      se para y enseña cómo seguir (comprarlo o el pase).
+//    · full — el vídeo entero, con las pausas de «tu turno» y midiendo el
+//      consumo (lo que se ve, hasta dónde, qué pausas se hacen).
+// ══════════════════════════════════════════════════════════
+
+type Props = {
+  slug: string;
+  mode: "full" | "preview";
+  /** Donde lo dejó la última vez (sólo full). */
+  startAtMs?: number;
+  /** Pausas que ya hizo: no se vuelven a parar ahí. */
+  doneCheckpoints?: string[];
+  /** Lo que se enseña al acabar la vista previa (los botones de compra). */
+  locked?: ReactNode;
+  /** Lo que se enseña al terminar el vídeo completo. */
+  finished?: ReactNode;
+  showChapters?: boolean;
+};
+
+const RATES = [1, 1.25, 1.5, 2];
+const PING_EVERY = 15_000;
+
+function fmt(ms: number) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [], locked, finished, showChapters }: Props) {
+  const script = videoFor(slug);
+  const scenes = SCENES[slug];
+  const tl = useMemo(() => (script ? timeline(script) : []), [script]);
+  const total = script ? durationOf(script) : 0;
+  const chapters = useMemo(() => (script ? chapterStarts(script) : []), [script]);
+  const limit = mode === "preview" ? chapters[0]?.end ?? total : total;
+
+  const [time, setTime] = useState(() => Math.min(startAtMs, limit - 1));
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(startAtMs > 0);
+  const [rate, setRate] = useState(1);
+  const [cc, setCc] = useState(true);
+  const [voice, setVoice] = useState(false);
+  const [checkpoint, setCheckpoint] = useState<Checkpoint | null>(null);
+  const [atLimit, setAtLimit] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [scale, setScale] = useState(0.5);
+  const [hover, setHover] = useState<number | null>(null);
+  const [full, setFull] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [timer, setTimer] = useState<number | null>(null);
+  // El fotograma se pinta sólo en el navegador: las animaciones son decimales
+  // largos y el servidor los redondea distinto, lo que daría avisos de
+  // hidratación en cada carga.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const wrap = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const timeRef = useRef(time);
+  const done = useRef(new Set(doneCheckpoints));
+  const watched = useRef(0);
+  const firstPing = useRef(true);
+  const lastPing = useRef(0);
+  const previewLogged = useRef(false);
+  const lastCaption = useRef("");
+  timeRef.current = time;
+
+  // ── Escala: el escenario mide 1280 × 720 y se ajusta al hueco ──
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      const fs = document.fullscreenElement === el;
+      setFull(fs);
+      setScale(fs ? Math.min(r.width / W, r.height / H) : r.width / W);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // ── Consumo ──
+  const flush = useCallback(
+    (extra?: { checkpoint?: string }) => {
+      if (mode !== "full") return;
+      const delta = watched.current;
+      watched.current = 0;
+      lastPing.current = performance.now();
+      const start = firstPing.current;
+      firstPing.current = false;
+      void trackView({ slug, positionMs: timeRef.current, deltaMs: delta, start, ...extra }).catch(() => {});
+    },
+    [mode, slug],
+  );
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      flush();
+    };
+  }, [flush]);
+
+  // ── El reloj ──
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = (now - last) * rate;
+      last = now;
+      const cur = timeRef.current;
+      let next = cur + dt;
+
+      // ¿Cruza el final de una escena con «tu turno» pendiente?
+      if (mode === "full" && script) {
+        const hit = tl.find((s) => s.checkpoint && !done.current.has(s.checkpoint) && cur < s.end && next >= s.end);
+        if (hit) {
+          next = hit.end - 1;
+          const cp = script.checkpoints.find((c) => c.id === hit.checkpoint) ?? null;
+          watched.current += next - cur;
+          setTime(next);
+          setPlaying(false);
+          setCheckpoint(cp);
+          setTimer(null);
+          flush();
+          return;
+        }
+      }
+      if (next >= limit) {
+        watched.current += limit - cur;
+        setTime(mode === "preview" ? limit - 1 : limit);
+        setPlaying(false);
+        if (mode === "preview") {
+          setAtLimit(true);
+          if (!previewLogged.current) {
+            previewLogged.current = true;
+            void trackPreview(slug, "preview_end").catch(() => {});
+          }
+        } else {
+          setEnded(true);
+          flush();
+        }
+        return;
+      }
+      watched.current += dt;
+      // El ref se adelanta al render: si React tarda un fotograma en pintar,
+      // el siguiente paso no puede partir del tiempo viejo y perder ese trozo.
+      timeRef.current = next;
+      setTime(next);
+      if (now - lastPing.current > PING_EVERY) flush();
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, rate, limit, mode, tl, script, slug, flush]);
+
+  // ── La escena y el subtítulo de este instante ──
+  const idx = Math.max(0, tl.findIndex((s) => time >= s.start && time < s.end));
+  const sceneIdx = time >= total ? tl.length - 1 : idx;
+  const scene = tl[sceneIdx];
+  const local = scene ? time - scene.start : 0;
+  const Render = scene ? scenes?.[scene.id] : undefined;
+  const caption = scene ? [...scene.captions].reverse().find(([at]) => local >= at)?.[1] ?? "" : "";
+  const chapterIdx = chapters.findIndex((c) => time >= c.start && time < c.end);
+
+  // Voz: lee el subtítulo nuevo con la síntesis del navegador. Es opcional
+  // —las voces cambian mucho de un sistema a otro— y va al ritmo elegido.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (!voice || !playing) {
+      window.speechSynthesis.cancel();
+      lastCaption.current = "";
+      return;
+    }
+    if (caption && caption !== lastCaption.current) {
+      lastCaption.current = caption;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(caption);
+      u.lang = "es-ES";
+      u.rate = Math.min(2, 1.05 * rate);
+      window.speechSynthesis.speak(u);
+    }
+  }, [caption, voice, playing, rate]);
+
+  // Cuenta atrás opcional de «tu turno», en tiempo real.
+  useEffect(() => {
+    if (timer === null || timer <= 0) return;
+    const id = setTimeout(() => setTimer((x) => (x === null ? null : x - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [timer]);
+
+  // ── Acciones ──
+  const play = useCallback(() => {
+    if (checkpoint || atLimit) return;
+    if (ended) {
+      setTime(0);
+      setEnded(false);
+    }
+    if (!started) {
+      setStarted(true);
+      if (mode === "preview" && !previewLogged.current) void trackPreview(slug, "preview_play").catch(() => {});
+    }
+    setPlaying(true);
+  }, [checkpoint, atLimit, ended, started, mode, slug]);
+
+  const pause = useCallback(() => {
+    setPlaying(false);
+    flush();
+  }, [flush]);
+
+  const seek = useCallback(
+    (ms: number) => {
+      const to = Math.max(0, Math.min(ms, mode === "preview" ? limit - 1 : total));
+      setTime(to);
+      setEnded(false);
+      setAtLimit(false);
+      setCheckpoint(null);
+      setStarted(true);
+    },
+    [limit, mode, total],
+  );
+
+  const continueAfter = useCallback(() => {
+    if (!checkpoint) return;
+    done.current.add(checkpoint.id);
+    flush({ checkpoint: checkpoint.id });
+    const s = tl.find((x) => x.checkpoint === checkpoint.id);
+    setCheckpoint(null);
+    setTimer(null);
+    if (s) setTime(s.end);
+    setPlaying(true);
+  }, [checkpoint, flush, tl]);
+
+  const replayStep = useCallback(() => {
+    if (!checkpoint) return;
+    const s = tl.find((x) => x.checkpoint === checkpoint.id);
+    setCheckpoint(null);
+    if (s) setTime(s.start);
+    setPlaying(true);
+  }, [checkpoint, tl]);
+
+  const toggleFull = useCallback(() => {
+    const el = wrap.current;
+    if (!el) return;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void el.requestFullscreen?.();
+  }, []);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const k = e.key.toLowerCase();
+    if (k === " " || k === "k") {
+      e.preventDefault();
+      if (playing) pause();
+      else play();
+    } else if (k === "arrowright" || k === "l") seek(time + (k === "l" ? 10000 : 5000));
+    else if (k === "arrowleft" || k === "j") seek(time - (k === "j" ? 10000 : 5000));
+    else if (k === "f") toggleFull();
+    else if (k === "c") setCc((x) => !x);
+    else if (/^[1-5]$/.test(k) && chapters[Number(k) - 1]) seek(chapters[Number(k) - 1].start);
+  };
+
+  // ── Barra de tiempo ──
+  const fromPointer = (clientX: number) => {
+    const r = bar.current?.getBoundingClientRect();
+    if (!r) return 0;
+    return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * total;
+  };
+  const dragging = useRef(false);
+
+  if (!script || !scenes) {
+    return <div className="axr-vid axr-vid--missing">Vídeo en producción.</div>;
+  }
+
+  const fmtTitle = (key: string) => FORMAT.find((f) => f.key === key);
+  const fade = scene && local < 260 && sceneIdx > 0 ? 1 - local / 260 : 0;
+  const hoverChapter = hover !== null ? chapters.find((c) => hover >= c.start && hover < c.end) : null;
+
+  return (
+    <div className="axr-vid-wrap">
+      <div
+        ref={wrap}
+        className={`axr-vid${playing ? " is-playing" : ""}${full ? " is-full" : ""}`}
+        style={full ? undefined : { height: H * scale }}
+        tabIndex={0}
+        onKeyDown={onKey}
+        role="region"
+        aria-label="Reproductor del challenge"
+      >
+        <div
+          className="axr-vid__stage"
+          style={{
+            width: W,
+            height: H,
+            transform: full
+              ? `translate(-50%, -50%) scale(${scale})`
+              : `scale(${scale})`,
+          }}
+          onClick={() => (playing ? pause() : play())}
+        >
+          {mounted && Render ? <Render t={started ? local : 4200} d={scene.ms} /> : null}
+          {fade > 0 && <div className="axr-vid__fade" style={{ opacity: fade * 0.7 }} />}
+        </div>
+
+        {/* Subtítulos: fuera del escenario escalado, para que se lean igual a cualquier tamaño. */}
+        {cc && started && caption && !checkpoint && !atLimit && (
+          <div className="axr-vid__cc" key={caption}>
+            <span>{caption}</span>
+          </div>
+        )}
+
+        {!started && (
+          <button type="button" className="axr-vid__big-play" onClick={play} aria-label="Reproducir">
+            <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden>
+              <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+            </svg>
+            <span>{mode === "preview" ? `Ver el primer capítulo gratis · ${fmt(limit)}` : "Empezar el challenge"}</span>
+          </button>
+        )}
+
+        {checkpoint && (
+          <div className="axr-vid__over axr-vid__turn">
+            <div className="axr-vid__turn-card">
+              <span className="axr-vid__turn-kicker">
+                Tu turno · {checkpoint.minutes} min
+              </span>
+              <h3>{checkpoint.title}</h3>
+              <ol>
+                {checkpoint.steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+              <div className="axr-vid__turn-actions">
+                {checkpoint.copy && (
+                  <button
+                    type="button"
+                    className="axr-vid__btn"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(checkpoint.copy!.text);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1800);
+                    }}
+                  >
+                    {copied ? "✓ Copiado" : `⧉ ${checkpoint.copy.label}`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="axr-vid__btn"
+                  onClick={() => setTimer(timer === null ? checkpoint.minutes * 60 : null)}
+                >
+                  {timer === null ? `⏱ Cuenta atrás de ${checkpoint.minutes} min` : timer > 0 ? `⏱ ${fmt(timer * 1000)}` : "⏱ ¡Tiempo!"}
+                </button>
+              </div>
+              <div className="axr-vid__turn-go">
+                <button type="button" className="axr-vid__btn is-ghost" onClick={replayStep}>
+                  ↺ Ver otra vez el paso
+                </button>
+                <button type="button" className="axr-vid__btn is-solid" onClick={continueAfter} autoFocus>
+                  Hecho, sigo →
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {atLimit && locked && <div className="axr-vid__over axr-vid__lock">{locked}</div>}
+        {ended && finished && <div className="axr-vid__over axr-vid__end">{finished}</div>}
+
+        {/* ── Controles ── */}
+        <div className="axr-vid__ctrl" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={bar}
+            className="axr-vid__bar"
+            onPointerDown={(e) => {
+              dragging.current = true;
+              (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+              seek(fromPointer(e.clientX));
+            }}
+            onPointerMove={(e) => {
+              setHover(fromPointer(e.clientX));
+              if (dragging.current) seek(fromPointer(e.clientX));
+            }}
+            onPointerUp={() => (dragging.current = false)}
+            onPointerLeave={() => setHover(null)}
+            role="slider"
+            aria-label="Posición"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(total / 1000)}
+            aria-valuenow={Math.round(time / 1000)}
+            aria-valuetext={fmt(time)}
+          >
+            {chapters.map((c) => (
+              <span
+                key={c.key}
+                className="axr-vid__seg"
+                style={{ left: `${(c.start / total) * 100}%`, width: `calc(${((c.end - c.start) / total) * 100}% - 3px)` }}
+              >
+                <i style={{ width: `${Math.max(0, Math.min(1, (time - c.start) / (c.end - c.start))) * 100}%` }} />
+              </span>
+            ))}
+            {mode === "preview" && <span className="axr-vid__locked" style={{ left: `${(limit / total) * 100}%` }} />}
+            {tl
+              .filter((s) => s.checkpoint)
+              .map((s) => (
+                <span
+                  key={s.id}
+                  className={`axr-vid__cp${done.current.has(s.checkpoint!) ? " is-done" : ""}`}
+                  style={{ left: `${(s.end / total) * 100}%` }}
+                  title={`Tu turno: ${script.checkpoints.find((c) => c.id === s.checkpoint)?.title ?? ""}`}
+                />
+              ))}
+            <span className="axr-vid__knob" style={{ left: `${(time / total) * 100}%` }} />
+            {hover !== null && (
+              <span className="axr-vid__tip" style={{ left: `${(hover / total) * 100}%` }}>
+                {hoverChapter ? fmtTitle(hoverChapter.key)?.title : ""} · {fmt(hover)}
+              </span>
+            )}
+          </div>
+          <div className="axr-vid__row">
+            <button type="button" className="axr-vid__icon" onClick={() => (playing ? pause() : play())} aria-label={playing ? "Pausa" : "Reproducir"}>
+              {playing ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                  <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                  <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+                </svg>
+              )}
+            </button>
+            <span className="axr-vid__time">
+              {fmt(time)} / {fmt(total)}
+            </span>
+            <span className="axr-vid__chap">{chapterIdx >= 0 ? `${fmtTitle(chapters[chapterIdx].key)?.title}` : ""}</span>
+            <span className="axr-vid__spacer" />
+            <button
+              type="button"
+              className="axr-vid__icon is-text"
+              onClick={() => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length])}
+              aria-label="Velocidad"
+            >
+              {String(rate).replace(".", ",")}×
+            </button>
+            <button type="button" className={`axr-vid__icon is-text${cc ? " is-on" : ""}`} onClick={() => setCc(!cc)} aria-pressed={cc} aria-label="Subtítulos">
+              CC
+            </button>
+            <button
+              type="button"
+              className={`axr-vid__icon is-text${voice ? " is-on" : ""}`}
+              onClick={() => setVoice(!voice)}
+              aria-pressed={voice}
+              aria-label="Narración por voz"
+              title="Narración con la voz del navegador"
+            >
+              🔊 Voz
+            </button>
+            <button type="button" className="axr-vid__icon" onClick={toggleFull} aria-label="Pantalla completa">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {showChapters && (
+        <ol className="axr-vid-chapters">
+          {chapters.map((c, i) => {
+            const f = fmtTitle(c.key);
+            const lockedCh = mode === "preview" && c.start >= limit;
+            const state = time >= c.end ? "done" : i === chapterIdx ? "now" : "next";
+            return (
+              <li key={c.key} className={`is-${state}${lockedCh ? " is-locked" : ""}`}>
+                <button type="button" onClick={() => !lockedCh && seek(c.start)} disabled={lockedCh}>
+                  <span className="axr-vid-chapters__min">
+                    {String(f?.from ?? 0).padStart(2, "0")}–{f?.to}
+                  </span>
+                  <b>{f?.title}</b>
+                  <small>{lockedCh ? "🔒 Con el challenge" : f?.body}</small>
+                  <em>{fmt(c.start)}</em>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}

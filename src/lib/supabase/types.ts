@@ -10,7 +10,7 @@ export type UserRole = "alumno" | "profesor" | "administrador" | "comercial";
  * enum `course_key` de Supabase. Ojo: el núcleo lo abre SÓLO una matrícula de
  * programa, nunca un relámpago (ver `course_kind` en la migración 0007).
  */
-export type CourseKey = "core" | "remote-professional" | "remote-founder" | "web-abc";
+export type CourseKey = "core" | "remote-professional" | "remote-founder" | "web-abc" | "challenges";
 export type SubmissionStatus = "enviada" | "corregida" | "revision_manual";
 export type OrderStatus =
   | "iniciado"
@@ -19,8 +19,11 @@ export type OrderStatus =
   | "completado"
   | "fallido"
   | "expirado"
-  | "reembolsado";
-export type OrderPlan = "unico" | "plazos" | "anticipada";
+  | "reembolsado"
+  // Pase de 45 MIN CHALLENGES (0045): cuota al corriente / dada de baja.
+  | "suscrito"
+  | "cancelado";
+export type OrderPlan = "unico" | "plazos" | "anticipada" | "mensual";
 export type LessonStatus = "no_iniciada" | "en_curso" | "completada";
 export type AssignmentStatus = "pendiente" | "en_curso" | "completada" | "vencida";
 

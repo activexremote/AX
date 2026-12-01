@@ -1,0 +1,235 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+
+import { LandingNav } from "@/components/landing/landing-nav";
+import { LandingFooter } from "@/components/landing/landing-footer";
+import { LocaleLink } from "@/components/locale-link";
+import { ChallengeBuyButton } from "@/components/challenges/buy-button";
+import { ChallengePlayer } from "@/components/challenges/player/challenge-player";
+import { challengesCopy } from "@/app/challenges/copy";
+import {
+  CATEGORIES,
+  CHALLENGE_PRICE_CENTS,
+  FORMAT,
+  PASS_OFFER,
+  PASS_PLUS_PRICE_CENTS,
+  PASS_PRICE_CENTS,
+  challengeBySlug,
+  challengeOfferKey,
+  challengeOutcome,
+  challengeTitle,
+  isAvailable,
+} from "@/lib/challenges/catalog";
+import { getMyChallenges, viaFor } from "@/lib/challenges/access";
+import { videoFor } from "@/lib/challenges/videos";
+import { formatAmount } from "@/lib/stripe/catalog";
+import { stripeConfigured } from "@/lib/stripe/client";
+import { getLocale } from "@/lib/i18n/server";
+import { alternates } from "@/lib/seo";
+import "@/app/bienvenida/landing.scss";
+import "@/app/challenges/challenges.scss";
+import "@/components/challenges/player/player.scss";
+
+export const viewport: Viewport = { themeColor: "#161326", viewportFit: "cover" };
+
+type Params = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const ch = challengeBySlug(slug);
+  if (!ch) return {};
+  const locale = await getLocale();
+  const title = `${challengeTitle(ch, locale)} · 45 MIN CHALLENGE`;
+  const description = challengeOutcome(ch, locale);
+  return {
+    title,
+    description,
+    alternates: alternates(locale, `/challenges/${slug}`),
+    openGraph: { title, description, type: "website" },
+  };
+}
+
+export default async function ChallengePage({ params }: Params) {
+  const { slug } = await params;
+  const ch = challengeBySlug(slug);
+  if (!ch) notFound();
+
+  const locale = await getLocale();
+  const c = challengesCopy[locale];
+  const d = c.detail;
+  const cat = CATEGORIES[ch.category];
+  const live = isAvailable(ch);
+  const video = videoFor(ch.slug);
+  const ready = stripeConfigured();
+  const mine = await getMyChallenges();
+  const via = live ? viaFor(mine, ch.slug) : null;
+  const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
+  const pass = formatAmount(PASS_PRICE_CENTS, locale);
+  const plus = formatAmount(PASS_PLUS_PRICE_CENTS, locale);
+
+  const buyButtons = (
+    <div className="axr-ch-detail__buy">
+      {ready && live && (
+        <ChallengeBuyButton
+          offerKey={challengeOfferKey(ch.slug)}
+          label={`${d.buy} · ${single}`}
+          sending={c.sending}
+          errors={c.errors}
+          className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
+        />
+      )}
+      {ready && !mine.pass && (
+        <ChallengeBuyButton
+          offerKey={PASS_OFFER}
+          label={`${live ? d.orPass : c.heroPass} · ${pass}${c.pricing.passUnit}`}
+          sending={c.sending}
+          errors={c.errors}
+          className="axr-lp__btn axr-lp__btn--invert axr-lp__btn--lg"
+        />
+      )}
+      {!mine.pass && (
+        <LocaleLink href="/challenges#precio" className="axr-ch-detail__plans">
+          💻 {c.pricing.pass} {pass} · 💻+📱 {c.pricing.plus} {plus} →
+        </LocaleLink>
+      )}
+    </div>
+  );
+
+  return (
+    <main className="axr-lp axr-ch axr-ch-detail" style={{ ["--c" as string]: cat.color }}>
+      <LandingNav base="/bienvenida" ticker={false} />
+
+      <section className="axr-ch-detail__hero">
+        <div className="axr-ch-sec__inner">
+          <LocaleLink href="/challenges" className="axr-ch-detail__back">
+            {d.back}
+          </LocaleLink>
+          <div className="axr-ch-detail__grid">
+            <div>
+              <span className="axr-ch-detail__cat">
+                <i /> {String(ch.n).padStart(2, "0")} · {cat.label}
+              </span>
+              <h1>{challengeTitle(ch, locale)}</h1>
+              <p className="axr-ch-detail__outcome">
+                <b>{d.outcome}:</b> {challengeOutcome(ch, locale)}
+              </p>
+              <div className="axr-ch-detail__tools">
+                <small>{d.tools}</small>
+                {ch.tools.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </div>
+              {via ? (
+                <div className="axr-ch-detail__owned">
+                  <span>✓ {d.owned}</span>
+                  <LocaleLink href={`/challenges/${ch.slug}/ver`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
+                    {d.enter}
+                  </LocaleLink>
+                </div>
+              ) : (
+                <>
+                  {buyButtons}
+                  {live && !mine.signedIn && (
+                    <LocaleLink href={`/login?redirect=/challenges/${ch.slug}/ver`} className="axr-ch-detail__signin">
+                      {d.signIn}
+                    </LocaleLink>
+                  )}
+                </>
+              )}
+              <p className="axr-ch-detail__lang">{d.lang}</p>
+            </div>
+
+            <div className="axr-ch-detail__media">
+              {live && video ? (
+                <>
+                  <span className="axr-ch-kicker">{via ? "" : d.preview}</span>
+                  <ChallengePlayer
+                    slug={ch.slug}
+                    mode="preview"
+                    locked={
+                      <div className="axr-ch-lock">
+                        <b>{d.lockTitle}</b>
+                        <p>{d.lockBody}</p>
+                        {buyButtons}
+                      </div>
+                    }
+                  />
+                  {!via && <small className="axr-ch-detail__note">{d.previewNote}</small>}
+                </>
+              ) : (
+                <div className="axr-ch-soon">
+                  <span>⏳</span>
+                  <b>{d.soonTitle}</b>
+                  <p>{d.soonBody}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {ch.delivers && (
+        <section className="axr-ch-sec">
+          <div className="axr-ch-sec__inner">
+            <h2>{d.delivers}</h2>
+            <ol className="axr-ch-three">
+              {(
+                [
+                  ["🚀", d.result, ch.delivers.result],
+                  ["🧩", d.template, ch.delivers.template],
+                  ["✅", d.checklist, ch.delivers.checklist],
+                ] as const
+              ).map(([icon, t, b]) => (
+                <li key={t}>
+                  <span className="axr-ch-three__icon" aria-hidden>
+                    {icon}
+                  </span>
+                  <b>{t}</b>
+                  <p>{b}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      <section className="axr-ch-sec axr-ch-sec--tint">
+        <div className="axr-ch-sec__inner">
+          <span className="axr-ch-kicker">{c.format.kicker}</span>
+          <h2>{c.format.title}</h2>
+          <ol className="axr-ch-format">
+            {FORMAT.map((f) => (
+              <li key={f.key} style={{ flexGrow: f.to - f.from }}>
+                <span>
+                  {String(f.from).padStart(2, "0")}–{f.to} min
+                </span>
+                <b>{locale === "en" ? f.title_en : f.title}</b>
+                <small>{locale === "en" ? f.body_en : f.body}</small>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {video && (
+        <section className="axr-ch-sec">
+          <div className="axr-ch-sec__inner">
+            <h2>{d.turns}</h2>
+            <p className="axr-ch-sec__lead">{d.turnsLead}</p>
+            <ol className="axr-ch-turns">
+              {video.checkpoints.map((cp, i) => (
+                <li key={cp.id}>
+                  <span>{i + 1}</span>
+                  <b>{cp.title}</b>
+                  <small>{cp.minutes} min</small>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      <LandingFooter base="/bienvenida" />
+    </main>
+  );
+}

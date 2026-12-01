@@ -21,6 +21,9 @@ const PUBLIC_PATHS = [
   "/dry-run",
   // El checkout se hace sin cuenta: la cuenta se crea al confirmarse el pago.
   "/matricula",
+  // 45 MIN CHALLENGES: el marketplace y las fichas son públicos. El vídeo
+  // completo (/challenges/<slug>/ver) comprueba la sesión y el acceso él mismo.
+  "/challenges",
   // Vídeos internos (presentación y clase del temario). La URL lleva un código
   // que solo conoce el equipo; sin él, la página da 404. Ver app/privado.
   "/privado",

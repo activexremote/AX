@@ -5,6 +5,8 @@ import { stripe } from "@/lib/stripe/client";
 import { orderOffer } from "@/lib/stripe/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { registerZohoEnrolment } from "@/lib/zoho/crm";
+import { grantChallenge } from "@/lib/challenges/access";
+import { challengeBySlug, slugFromOffer } from "@/lib/challenges/catalog";
 import {
   ensureUser,
   getOrderBySession,
@@ -14,6 +16,7 @@ import {
   suspendEnrollments,
   updateOrder,
 } from "@/lib/data/orders";
+import type { Order } from "@/lib/supabase/types";
 
 // ══════════════════════════════════════════════════════════
 //  Webhook de Stripe. Es la ÚNICA vía por la que se concede acceso.
@@ -128,7 +131,11 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   const fullName = nombre || email;
 
   const offer = orderOffer(order.offer);
-  const isInstalments = offer?.mode === "subscription";
+  // El pase de challenges también es una suscripción, pero no son plazos: no
+  // tiene último cobro, así que ni se cuenta hacia un final ni se corta.
+  const isPass = offer?.plan === "mensual";
+  const isInstalments = offer?.mode === "subscription" && !isPass;
+  const challenge = slugFromOffer(order.offer);
 
   const user = await ensureUser(email, fullName);
 
@@ -136,19 +143,19 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     // El email se guarda en el pedido: en una compra directa es la única vez
     // que pasa por aquí, y sin esto el histórico quedaría con la columna vacía.
     email,
-    status: isInstalments ? "en_plazos" : "pagado",
+    status: isPass ? "suscrito" : isInstalments ? "en_plazos" : "pagado",
     amount_total: session.amount_total ?? order.amount_total,
     currency: session.currency ?? order.currency,
-    instalments_paid: isInstalments ? 1 : 0,
+    // En el pase cuenta los meses cobrados: es lo que da el ingreso acumulado
+    // de cada suscriptor en el panel.
+    instalments_paid: isInstalments || isPass ? 1 : 0,
     stripe_customer_id: idOf(session.customer),
     stripe_payment_intent_id: idOf(session.payment_intent),
     stripe_subscription_id: idOf(session.subscription),
     user_id: user?.id ?? null,
   });
 
-  if (user) {
-    await grantEnrollments(user.id, order.courses, order.id);
-  }
+  if (user) await abrirAcceso(order, user.id);
 
   // ── Zoho ──
   // Igual que en el formulario: el CRM no puede tumbar esto. El dinero ya
@@ -183,12 +190,20 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   await notifySafely({
     event: "order_paid",
-    title: "Nueva matrícula pagada",
+    title: isPass
+      ? "Nuevo pase · 45 MIN CHALLENGES"
+      : challenge
+        ? "Nueva venta · 45 MIN CHALLENGE"
+        : "Nueva matrícula pagada",
     lines: [
       `*Alumno:* ${fullName} (${email})`,
-      `*Curso(s):* ${order.courses.join(" + ")}`,
+      challenge
+        ? `*Challenge:* ${challengeBySlug(challenge)?.title ?? challenge}`
+        : `*Curso(s):* ${order.courses.join(" + ")}`,
       `*Oferta:* ${order.offer}`,
-      `*Importe:* ${formatCents(session.amount_total, session.currency)}${isInstalments ? " (plazo 1 de 3)" : ""}`,
+      `*Importe:* ${formatCents(session.amount_total, session.currency)}${
+        isPass ? " / mes" : isInstalments ? ` (plazo 1 de ${offer?.charges ?? "?"})` : ""
+      }`,
       user
         ? user.created
           ? user.emailSent
@@ -214,7 +229,7 @@ async function onAsyncPaymentFailed(session: Stripe.Checkout.Session) {
   if (!order) return;
 
   await updateOrder(order.id, { status: "fallido" });
-  if (order.user_id) await suspendEnrollments(order.user_id, order.courses);
+  if (order.user_id) await cortarAcceso(order, order.user_id);
 
   await notifySafely({
     event: "payment_failed",
@@ -233,6 +248,26 @@ async function onSubscriptionEnded(subscription: Stripe.Subscription) {
   if (!order) return;
 
   const offer = orderOffer(order.offer);
+
+  // El pase no tiene final feliz que respetar: si la suscripción se acaba
+  // (la cancela la persona, o Stripe tras agotar los reintentos de cobro), se
+  // cierra el acceso a todos los challenges. Los comprados sueltos siguen.
+  if (offer?.plan === "mensual") {
+    if (order.status === "cancelado") return;
+    await updateOrder(order.id, { status: "cancelado" });
+    if (order.user_id) await cortarAcceso(order, order.user_id);
+    await notifySafely({
+      event: "payment_failed",
+      title: "Pase de challenges cancelado",
+      lines: [
+        `*Alumno:* ${order.email}`,
+        `*Meses pagados:* ${order.instalments_paid}`,
+        "Acceso al pase cerrado. Los challenges comprados sueltos siguen abiertos.",
+      ],
+    });
+    return;
+  }
+
   const total = offer?.charges ?? 3;
 
   // Terminar todos los plazos también cierra la suscripción: eso es el final
@@ -242,7 +277,7 @@ async function onSubscriptionEnded(subscription: Stripe.Subscription) {
   if (order.instalments_paid >= total) return;
 
   await updateOrder(order.id, { status: "fallido" });
-  if (order.user_id) await suspendEnrollments(order.user_id, order.courses);
+  if (order.user_id) await cortarAcceso(order, order.user_id);
 
   await notifySafely({
     event: "payment_failed",
@@ -293,14 +328,29 @@ async function onInvoicePaid(invoice: Stripe.Invoice) {
   const order = await getOrderBySubscription(subscriptionId);
   if (!order) return;
 
-  const paid = order.instalments_paid + 1;
   const offer = orderOffer(order.offer);
+
+  // ── Pase de challenges: una cuota más, y nada que cortar ──
+  if (offer?.plan === "mensual") {
+    // La primera factura ya la contó `checkout.session.completed`. Si llega
+    // después, no se suma otra vez; si llega antes, aún no hay suscripción en
+    // el pedido y se sale arriba sin encontrarlo.
+    const first = invoice.billing_reason === "subscription_create";
+    if (order.user_id && order.status === "fallido") await abrirAcceso(order, order.user_id);
+    await updateOrder(order.id, {
+      instalments_paid: first ? Math.max(order.instalments_paid, 1) : order.instalments_paid + 1,
+      status: "suscrito",
+    });
+    return;
+  }
+
+  const paid = order.instalments_paid + 1;
   const total = offer?.charges ?? 3;
 
   // Un impago anterior pudo suspender el acceso: al ponerse al día se
   // reactiva sin tener que tocar nada a mano.
   if (order.user_id && order.status === "fallido") {
-    await grantEnrollments(order.user_id, order.courses, order.id);
+    await abrirAcceso(order, order.user_id);
   }
 
   if (paid >= total) {
@@ -336,7 +386,20 @@ async function onInvoiceFailed(invoice: Stripe.Invoice) {
   if (!order) return;
 
   await updateOrder(order.id, { status: "fallido" });
-  if (order.user_id) await suspendEnrollments(order.user_id, order.courses);
+  if (order.user_id) await cortarAcceso(order, order.user_id);
+
+  if (orderOffer(order.offer)?.plan === "mensual") {
+    await notifySafely({
+      event: "payment_failed",
+      title: "Cuota del pase rechazada",
+      lines: [
+        `*Alumno:* ${order.email}`,
+        `*Meses pagados:* ${order.instalments_paid}`,
+        "Acceso al pase suspendido. Stripe reintentará el cobro; si entra, se reabre solo.",
+      ],
+    });
+    return;
+  }
 
   await notifySafely({
     event: "payment_failed",
@@ -351,6 +414,34 @@ async function onInvoiceFailed(invoice: Stripe.Invoice) {
 }
 
 // ── Utilidades ───────────────────────────────────────────
+
+/**
+ * Abre lo que se ha comprado.
+ *
+ * Un challenge suelto NO es una matrícula: su pedido lleva `courses =
+ * ['challenges']` (la columna no admite vacío), pero conceder esa matrícula
+ * regalaría el pase entero por el precio de uno. Se reconoce por la oferta.
+ */
+async function abrirAcceso(order: Order, userId: string) {
+  const challenge = slugFromOffer(order.offer);
+  if (challenge) return grantChallenge(userId, challenge, order.id);
+  return grantEnrollments(userId, order.courses, order.id);
+}
+
+/** Lo contrario. Un challenge suelto se retira; una matrícula se suspende. */
+async function cortarAcceso(order: Order, userId: string) {
+  const challenge = slugFromOffer(order.offer);
+  if (challenge) {
+    await createAdminClient()
+      .from("challenge_access")
+      .delete()
+      .eq("user_id", userId)
+      .eq("challenge", challenge)
+      .eq("order_id", order.id);
+    return;
+  }
+  return suspendEnrollments(userId, order.courses);
+}
 
 /** Stripe devuelve o el id o el objeto expandido, según la petición. */
 function idOf(value: string | { id: string } | null | undefined): string | null {

@@ -14,6 +14,7 @@ import {
   type CourseKey,
 } from "@/lib/stripe/catalog";
 import { flashByKey } from "@/lib/relampago/catalog";
+import { isChallengeOffer } from "@/lib/challenges/catalog";
 import { attachSession, createPendingOrder } from "@/lib/data/orders";
 import type { CourseKey as DbCourseKey } from "@/lib/supabase/types";
 
@@ -36,6 +37,11 @@ export async function startCheckout(formData: FormData): Promise<CheckoutResult>
 
   const offerKey = String(formData.get("offer") ?? "");
   if (!isOfferKey(offerKey)) return { error: "missing_offer" };
+  // Los challenges tienen su propia compra (app/challenges/actions.ts). Por
+  // aquí no: este camino lee el curso del formulario cuando la oferta no lo
+  // lleva, y eso permitiría pagar el precio de un challenge y pedir a cambio
+  // la matrícula de un programa.
+  if (isChallengeOffer(offerKey)) return { error: "missing_offer" };
   const offer = ALL_OFFERS[offerKey];
 
   // La caducidad se comprueba aquí, no sólo al pintar: que la matrícula

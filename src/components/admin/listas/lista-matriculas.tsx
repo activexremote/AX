@@ -36,6 +36,10 @@ const GRUPO: Record<OrderStatus, Exclude<FiltroPedido, "todos">> = {
   expirado: "abandonados",
   fallido: "problemas",
   reembolsado: "problemas",
+  // Pase de 45 MIN CHALLENGES: cobrado mientras está vivo; la baja no es un
+  // problema que haya que atender, pero tampoco algo cobrado este mes.
+  suscrito: "cobrados",
+  cancelado: "abandonados",
 };
 
 const TONO: Record<OrderStatus, string> = {
@@ -46,6 +50,8 @@ const TONO: Record<OrderStatus, string> = {
   expirado: "axr-adm-pill--warn",
   fallido: "axr-adm-pill--bad",
   reembolsado: "axr-adm-pill--bad",
+  suscrito: "axr-adm-pill--accent",
+  cancelado: "",
 };
 
 export function ListaMatriculas({

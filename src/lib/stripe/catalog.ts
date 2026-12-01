@@ -1,5 +1,14 @@
 import { COHORT_START } from "@/app/bienvenida/cohort";
 import { FLASH_COURSES } from "@/lib/relampago/catalog";
+import {
+  CHALLENGE_PRICE_CENTS,
+  PASS_OFFER,
+  PASS_PLUS_OFFER,
+  PASS_PLUS_PRICE_CENTS,
+  PASS_PRICE_CENTS,
+  availableChallenges,
+  challengeOfferKey,
+} from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Catálogo comercial. Es la única fuente de verdad de qué se vende y a qué
@@ -39,7 +48,11 @@ export type OfferKey =
   | "founder-unico"
   | "founder-plazos"
   | LegacyOfferKey
-  | `relampago-${string}`;
+  | `relampago-${string}`
+  // 45 MIN CHALLENGES: uno suelto, o el pase mensual que los abre todos.
+  | `challenge-${string}`
+  | "challenges-pass"
+  | "challenges-pass-plus";
 
 type LegacyOfferKey = "curso-unico" | "curso-plazos" | "curso-anticipada" | "pack-dos";
 
@@ -51,7 +64,8 @@ export type Offer = {
   course?: CourseKey;
   /** "payment" cobra una vez; "subscription" son los plazos. */
   mode: "payment" | "subscription";
-  plan: "unico" | "plazos" | "anticipada";
+  /** "mensual" es el pase de challenges: se renueva hasta que se cancela. */
+  plan: "unico" | "plazos" | "anticipada" | "mensual";
   /** Céntimos que se cobran en cada cargo. */
   unitAmount: number;
   /** Cuántos cargos. 1 salvo en los plazos. */
@@ -167,8 +181,61 @@ export function flashOffer(courseKey: string): Offer | undefined {
   return FLASH_OFFERS[`relampago-${courseKey}`];
 }
 
+// ── 45 MIN CHALLENGES ─────────────────────────────────────
+// Igual que los relámpago: salen del registro (lib/challenges/catalog.ts), así
+// que el precio que se cobra y el que enseña el marketplace son el mismo. Sólo
+// entran los «disponibles»: un challenge anunciado como «próximamente» no se
+// puede pagar aunque alguien fabrique la clave a mano.
+
+/** Variable de entorno con el price_… de un challenge suelto. */
+export function challengePriceEnv(slug: string): string {
+  return `STRIPE_PRICE_CHALLENGE_${slug.toUpperCase().replace(/-/g, "_")}`;
+}
+
+export const CHALLENGE_OFFERS: Record<string, Offer> = {
+  ...Object.fromEntries(
+    availableChallenges().map((c) => [
+      challengeOfferKey(c.slug),
+      {
+        key: challengeOfferKey(c.slug) as OfferKey,
+        courses: 1,
+        mode: "payment",
+        plan: "unico",
+        unitAmount: CHALLENGE_PRICE_CENTS,
+        charges: 1,
+        currency: "eur",
+        priceEnv: challengePriceEnv(c.slug),
+      } satisfies Offer,
+    ]),
+  ),
+  // El pase: suscripción mensual SIN último cobro. `charges: 1` es lo que se
+  // cobra al entrar (la primera cuota); el webhook lo distingue de los plazos
+  // por el plan, no por el número de cargos.
+  [PASS_OFFER]: {
+    key: PASS_OFFER,
+    courses: 1,
+    mode: "subscription",
+    plan: "mensual",
+    unitAmount: PASS_PRICE_CENTS,
+    charges: 1,
+    currency: "eur",
+    priceEnv: "STRIPE_PRICE_CHALLENGES_PASS",
+  },
+  // El mismo pase para dos dispositivos: ordenador + móvil.
+  [PASS_PLUS_OFFER]: {
+    key: PASS_PLUS_OFFER,
+    courses: 1,
+    mode: "subscription",
+    plan: "mensual",
+    unitAmount: PASS_PLUS_PRICE_CENTS,
+    charges: 1,
+    currency: "eur",
+    priceEnv: "STRIPE_PRICE_CHALLENGES_PASS_PLUS",
+  },
+};
+
 /** Todas las ofertas que se pueden comprar, del tipo que sean. */
-export const ALL_OFFERS: Record<string, Offer> = { ...OFFERS, ...FLASH_OFFERS };
+export const ALL_OFFERS: Record<string, Offer> = { ...OFFERS, ...FLASH_OFFERS, ...CHALLENGE_OFFERS };
 
 /**
  * La oferta de un pedido ya hecho, también si es de las antiguas. Para el
