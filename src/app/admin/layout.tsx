@@ -73,6 +73,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             label: a.navGroupStudents,
             items: [
               { href: "/admin/matriculas", label: a.navOrdersShort, icon: "tarjeta" },
+              { href: "/admin/challenges", label: "45 MIN Challenges", icon: "reloj" },
               { href: "/admin/usuarios", label: a.navUsers, icon: "usuarios" },
               { href: "/admin/dry-run", label: drCopy[locale].nav, icon: "play" },
             ],

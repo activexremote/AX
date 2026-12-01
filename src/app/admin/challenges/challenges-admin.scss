@@ -1,0 +1,39 @@
+// Panel de 45 MIN CHALLENGES. Reutiliza las piezas del panel (--adm-*) y las
+// gráficas de los KPIs; aquí sólo la rejilla, el embudo y los detalles.
+.axr-chad {
+  &__two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    @media (max-width: 980px) { grid-template-columns: 1fr; }
+    > .axr-admin-card { margin-bottom: 0; }
+    margin-bottom: 1.25rem;
+  }
+  &__foot { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--adm-muted); }
+  &__head { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.35rem 0.6rem; h2 { margin: 0; } }
+  &__more { font-size: 0.8125rem; font-weight: 600; }
+  &__sub { margin: 1.1rem 0 0.6rem !important; font-size: 0.8125rem !important; color: var(--adm-muted); font-weight: 600; }
+  &__intro { margin: 0; padding: 0 1.35rem 0.8rem; font-size: 0.8125rem; color: var(--adm-muted); max-width: 90ch; }
+  &__reset { display: flex; gap: 0.5rem; padding: 0.9rem 1.35rem; border-top: 1px solid var(--adm-line); input { flex: 0 1 280px; padding: 0.45rem 0.7rem; border: 1px solid var(--adm-line); border-radius: 8px; font: inherit; font-size: 0.8125rem; } }
+  &__mail { display: block; color: var(--adm-muted); font-size: 0.72rem; }
+
+  &__funnel {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    li { display: grid; grid-template-columns: 9.5rem 1fr 3rem 3rem; align-items: center; gap: 0.6rem; font-size: 0.8125rem; }
+    b { text-align: right; font-variant-numeric: tabular-nums; }
+    small { color: var(--adm-muted); font-variant-numeric: tabular-nums; }
+  }
+  &__funnel-label { color: var(--adm-ink); }
+  &__funnel-track {
+    height: 10px;
+    border-radius: 0 4px 4px 0;
+    background: #f1f1f4;
+    overflow: hidden;
+    i { display: block; height: 100%; background: #5b4bf5; border-radius: 0 4px 4px 0; }
+  }
+  .axr-admin-table td b { color: var(--adm-accent); margin-right: 0.2rem; }
+}

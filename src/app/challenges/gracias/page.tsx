@@ -1,0 +1,67 @@
+import type { Metadata, Viewport } from "next";
+
+import { LandingNav } from "@/components/landing/landing-nav";
+import { LandingFooter } from "@/components/landing/landing-footer";
+import { LocaleLink } from "@/components/locale-link";
+import { challengesCopy } from "@/app/challenges/copy";
+import { challengeBySlug, isPassOffer } from "@/lib/challenges/catalog";
+import { getOrderBySession } from "@/lib/data/orders";
+import { usuarioActual } from "@/lib/data/usuario";
+import { getLocale } from "@/lib/i18n/server";
+import "@/app/bienvenida/landing.scss";
+import "@/app/challenges/challenges.scss";
+
+export const viewport: Viewport = { themeColor: "#161326", viewportFit: "cover" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: challengesCopy[locale].thanks.title, robots: { index: false, follow: false } };
+}
+
+// Vuelta desde Stripe. Sólo informa: el acceso lo da el webhook (ver
+// api/stripe/webhook), nunca esta URL, que puede abrir cualquiera.
+export default async function ChallengeThanks({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string; c?: string }>;
+}) {
+  const { session_id: sessionId, c: slug } = await searchParams;
+  const locale = await getLocale();
+  const t = challengesCopy[locale].thanks;
+  const order = sessionId ? await getOrderBySession(sessionId) : null;
+  const isPass = isPassOffer(order?.offer);
+  const confirmed = order?.status === "pagado" || order?.status === "suscrito";
+  const user = await usuarioActual();
+  const ch = slug ? challengeBySlug(slug) : undefined;
+  const start = ch ? `/challenges/${ch.slug}/ver` : "/challenges";
+
+  return (
+    <main className="axr-lp axr-ch">
+      <LandingNav base="/bienvenida" ticker={false} />
+      <section className="axr-ch-sec">
+        <div className="axr-ch-sec__inner axr-ch-sec__inner--narrow axr-ch-thanks">
+          <span className="axr-ch-thanks__mark" aria-hidden>
+            {confirmed ? "✓" : "…"}
+          </span>
+          <h1>{confirmed ? (isPass ? t.passTitle : t.title) : t.pendingTitle}</h1>
+          <p>{confirmed ? (isPass ? t.passBody : t.body) : t.pendingBody}</p>
+          <div className="axr-ch-detail__buy">
+            {user ? (
+              <LocaleLink href={start} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
+                {t.start} →
+              </LocaleLink>
+            ) : (
+              <LocaleLink href={`/login?redirect=${encodeURIComponent(start)}`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
+                {t.login} →
+              </LocaleLink>
+            )}
+            <LocaleLink href="/challenges" className="axr-lp__btn axr-lp__btn--ghost">
+              {t.back}
+            </LocaleLink>
+          </div>
+        </div>
+      </section>
+      <LandingFooter base="/bienvenida" />
+    </main>
+  );
+}

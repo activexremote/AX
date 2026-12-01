@@ -13,6 +13,15 @@
 import Stripe from "stripe";
 import { readFileSync } from "node:fs";
 import { FLASH_COURSES } from "@/lib/relampago/catalog.ts";
+import {
+  CHALLENGE_PRICE_CENTS,
+  PASS_OFFER,
+  PASS_PLUS_OFFER,
+  PASS_PLUS_PRICE_CENTS,
+  PASS_PRICE_CENTS,
+  availableChallenges,
+  challengeOfferKey,
+} from "@/lib/challenges/catalog.ts";
 
 const WRITE = process.argv.includes("--write");
 
@@ -98,6 +107,40 @@ for (const c of FLASH_COURSES) {
   });
 }
 
+// ── 45 MIN CHALLENGES, también desde su registro ──
+// Uno por challenge disponible (los «próximamente» no se venden) y el pase,
+// que es una suscripción mensual SIN último cobro.
+for (const c of availableChallenges()) {
+  CATALOG.push({
+    offer: challengeOfferKey(c.slug),
+    env: `STRIPE_PRICE_CHALLENGE_${c.slug.toUpperCase().replace(/-/g, "_")}`,
+    product: `45 MIN CHALLENGE · ${c.title}`,
+    description: `${c.outcome} Vídeo animado de 45 minutos, plantilla y checklist.`,
+    unitAmount: CHALLENGE_PRICE_CENTS,
+    recurring: null,
+  });
+}
+CATALOG.push({
+  offer: PASS_OFFER,
+  env: "STRIPE_PRICE_CHALLENGES_PASS",
+  product: "45 MIN CHALLENGES · Pase mensual · 1 dispositivo (PC)",
+  description: "Todos los 45 MIN CHALLENGES publicados mientras la suscripción esté activa, en un dispositivo: tu ordenador. Se cancela cuando quieras.",
+  unitAmount: PASS_PRICE_CENTS,
+  recurring: { interval: "month" },
+  nickname: "Pase mensual · PC",
+  open: true,
+});
+CATALOG.push({
+  offer: PASS_PLUS_OFFER,
+  env: "STRIPE_PRICE_CHALLENGES_PASS_PLUS",
+  product: "45 MIN CHALLENGES · Pase mensual · 2 dispositivos (PC + móvil)",
+  description: "Todos los 45 MIN CHALLENGES publicados mientras la suscripción esté activa, en dos dispositivos: tu ordenador y tu móvil. Se cancela cuando quieras.",
+  unitAmount: PASS_PLUS_PRICE_CENTS,
+  recurring: { interval: "month" },
+  nickname: "Pase mensual · PC + móvil",
+  open: true,
+});
+
 async function findProduct(name) {
   const found = await stripe.products.search({ query: `name:'${name}'`, limit: 1 });
   return found.data[0] ?? null;
@@ -123,7 +166,7 @@ for (const item of CATALOG) {
   if (!WRITE) {
     console.log(
       `+ ${item.offer.padEnd(18)} se crearía  ${(item.unitAmount / 100).toFixed(2)} €` +
-      (item.recurring ? " / mes ×5" : ""),
+      (item.recurring ? (item.open ? " / mes (sin fin)" : " / mes ×5") : ""),
     );
     lines.push(`${item.env}=price_…`);
     continue;

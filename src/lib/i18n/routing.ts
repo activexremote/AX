@@ -31,6 +31,8 @@ export const LOCALIZED_ROOTS = [
   // desde la web en inglés llevaba a la pantalla de pago en español.
   "matricula",
   "cursos-relampago",
+  // 45 MIN CHALLENGES. El segmento es el mismo en los dos idiomas: es la marca.
+  "challenges",
   // La landing de campaña. Está en noindex, pero necesita idioma en la URL
   // igual que el resto: sin esto, /en/trabajo-remoto daba 404 y la versión
   // española servida a alguien con el navegador en inglés se pintaba según su
