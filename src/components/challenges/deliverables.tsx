@@ -21,7 +21,7 @@ export function TemplateBox({
   return (
     <div className="axr-ch-deliv__box">
       <div className="axr-ch-deliv__head">
-        <b>🧩 {title}</b>
+        <b>{title}</b>
         <span>
           <button
             type="button"
@@ -85,7 +85,7 @@ export function Checklist({
   return (
     <div className="axr-ch-deliv__box">
       <div className="axr-ch-deliv__head">
-        <b>✅ {title}</b>
+        <b>{title}</b>
         <span className="axr-ch-deliv__pct">
           {done.length}/{items.length}
           <i>
