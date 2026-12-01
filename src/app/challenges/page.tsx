@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { HeroBackdrop } from "@/components/landing/hero-backdrop";
+import { ChallengesHero } from "@/components/challenges/hero";
 import { LocaleLink } from "@/components/locale-link";
 import { ChallengeBuyButton } from "@/components/challenges/buy-button";
 import { CatalogGrid, type GridItem } from "@/components/challenges/catalog-grid";
@@ -127,42 +127,17 @@ export default async function ChallengesPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <LandingNav base="/bienvenida" ticker={false} />
 
-      {/* ── Cabecera: qué te llevas, en una frase, y el primer paso gratis ── */}
-      <section className="axr-lp__hero axr-ch-hero">
-        <HeroBackdrop />
-        <div className="axr-ch-hero__inner">
-          <span className="axr-ch-hero__brand">
-            <b>ActiveXRemote</b> <i>|</i> 45 MIN CHALLENGES
-          </span>
-          <h1 className="axr-ch-hero__title">
-            {c.cro.heroTitle.map((w) => (
-              <span key={w}>{w}</span>
-            ))}
-          </h1>
-          <p className="axr-ch-hero__lead">{c.cro.heroLead}</p>
-          <div className="axr-ch-hero__cta">
-            {first && (
-              <LocaleLink href={`/challenges/${first.slug}`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg axr-ch-btn-ico">
-                <ChIcon name="play" size={16} /> {c.cro.heroPrimary}
-              </LocaleLink>
-            )}
-            {/* El pase se elige abajo: hay dos (PC, o PC + móvil) y la
-                diferencia tiene que leerse antes de pagar. */}
-            <a href="#precio" className="axr-lp__btn axr-lp__btn--invert axr-lp__btn--lg">
-              {c.heroPass} · {c.pricing.from} {pass}
-              {c.pricing.passUnit}
-            </a>
-          </div>
-          <ul className="axr-ch-trust">
-            {c.cro.trust.map((t) => (
-              <li key={t}>
-                <ChIcon name="check" size={16} /> {t}
-              </li>
-            ))}
-          </ul>
-          <p className="axr-ch-hero__tag">{c.tagline.join(" ")}</p>
-        </div>
-      </section>
+      {/* ── Cabecera ── */}
+      <ChallengesHero
+        eyebrow={c.cro.eyebrow}
+        title={c.cro.heroTitle as [string, string]}
+        lead={c.cro.heroLead}
+        primary={first ? { href: `/challenges/${first.slug}`, label: c.cro.heroPrimary } : null}
+        secondary={{ href: "#precio", label: c.cro.heroSecondary.replace("{pass}", pass) }}
+        trust={c.cro.trust}
+        card={c.cro.card}
+        ticker={CHALLENGES.map((ch) => challengeTitle(ch, locale))}
+      />
 
       {/* ── El que ya se puede hacer: la compra más corta posible ── */}
       {first && featuredTeacher && (
