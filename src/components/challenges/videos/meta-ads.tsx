@@ -3,59 +3,89 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { Camera, Caret, Cursor, Spot, ease, inn, pop, prog, rise, track, typed, typingDone, window_ } from "@/components/challenges/player/anim";
+import { Caret, Cursor, ease, inn, pop, prog, rise, track, typed, typingDone, window_ } from "@/components/challenges/player/anim";
 import { AppWindow, CodeLines, Keys, Toast, type SceneProps } from "@/components/challenges/videos/kit";
-import { AD_COPY_EXAMPLE, PLAN_EXAMPLE } from "@/lib/challenges/videos/meta-ads";
+import { AD_COPY, KORA as K, NAMES, URL_PARAMS } from "@/lib/challenges/videos/meta-ads";
 
 // ══════════════════════════════════════════════════════════
-//  Challenge 08 · Lanza tu primera campaña de publicidad en Meta Ads
-//  Las 16 escenas. El guion (tiempos y narración) está en
-//  lib/challenges/videos/meta-ads.ts: los instantes de aquí van atados a
-//  esos subtítulos.
+//  Challenge 08 · Meta Ads (versión PRO) · las 21 escenas
+//
+//  El guion (tiempos y narración) está en lib/challenges/videos/meta-ads.ts:
+//  los instantes de aquí van atados a esos subtítulos. Las cifras salen de
+//  la hoja de ejemplo (KORA) para que pantalla, hoja y voz digan lo mismo.
 //
 //  Caso inventado: «Kora», preparación de entrevistas en inglés para
-//  trabajos en remoto. Las cifras de las métricas son las del ejemplo.
+//  trabajos en remoto. Recreaciones con nuestro trazo: ni capturas ni
+//  logotipos reales.
 // ══════════════════════════════════════════════════════════
 
 const FB = "#1877f2";
 const FB_GREEN = "#42b72a";
-const KORA = "#3b1f8f";
+const KORA_C = "#3b1f8f";
 const KORA_ACC = "#ffcf5c";
+const XL = "#107c41";
+const PIXEL_ID = "4410927731180256";
+const LANDING = "kora-ejemplo.netlify.app";
 
-const copyOf = (k: string) =>
-  AD_COPY_EXAMPLE.split("\n")
-    .find((l) => l.startsWith(k))
-    ?.split(": ")
-    .slice(1)
-    .join(": ") ?? "";
-const PRIMARY = copyOf("Texto principal");
-const HEADLINE = copyOf("Titular");
+const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
+const pct = (n: number, d = 2) => `${(n * 100).toFixed(d).replace(".", ",")} %`;
 
 // ── La creatividad de Kora ───────────────────────────────
-function KoraAd({ w, vertical, built = 1, style }: { w: number; vertical?: boolean; built?: number; style?: CSSProperties }) {
-  const h = vertical ? (w * 1920) / 1080 : w;
+type Fmt = "4:5" | "9:16";
+const ANGLES = [
+  { head: "Tu entrevista en inglés,", acc: "sin nervios", tag: "Clase de prueba gratis · 20 min" },
+  { head: "Ensaya tu entrevista", acc: "con una persona", tag: "▶ 0:18 · Simulacro real" },
+  { head: "¿Entrevista", acc: "esta semana?", tag: "20 min gratis para prepararla" },
+] as const;
+
+function KoraAd({ w, fmt = "4:5", built = 1, angle = 0, unsafe, style }: { w: number; fmt?: Fmt; built?: number; angle?: number; unsafe?: boolean; style?: CSSProperties }) {
+  const vh = fmt === "4:5" ? 375 : 533;
+  const h = (w * vh) / 300;
   const s = w / 300;
+  const a = ANGLES[angle] ?? ANGLES[0];
   const step = (i: number) => prog(built, i * 0.22, i * 0.22 + 0.3);
+  const tall = fmt === "9:16";
+  // En 9:16 el texto queda dentro de la zona segura (14 % arriba, 35 % abajo) salvo `unsafe`.
+  const headTop = tall ? (unsafe ? 20 : 90) : 26;
+  const tagBottom = tall ? (unsafe ? 40 : 200) : 22;
+  const illY = tall ? 220 : 150;
   return (
-    <div style={{ position: "relative", width: w, height: h, overflow: "hidden", borderRadius: 4 * s, background: `linear-gradient(160deg, ${KORA}, #5b2fd1)`, color: "#fff", ...style }}>
-      <svg width={w} height={h} viewBox={`0 0 300 ${vertical ? 533 : 300}`} style={{ position: "absolute", inset: 0, opacity: step(0) }} aria-hidden>
-        <circle cx="250" cy={vertical ? 120 : 60} r="80" fill="#fff" opacity=".07" />
-        <g transform={`translate(${vertical ? 70 : 150} ${vertical ? 300 : 150})`} opacity={step(2)}>
+    <div style={{ position: "relative", width: w, height: h, overflow: "hidden", borderRadius: 4 * s, background: `linear-gradient(160deg, ${KORA_C}, #5b2fd1)`, color: "#fff", flex: "none", ...style }}>
+      <svg width={w} height={h} viewBox={`0 0 300 ${vh}`} style={{ position: "absolute", inset: 0, opacity: step(0) }} aria-hidden>
+        <circle cx="250" cy="60" r="80" fill="#fff" opacity=".07" />
+        <g transform={`translate(80 ${illY})`} opacity={step(2)}>
           <rect x="0" y="0" width="140" height="84" rx="8" fill="#fff" opacity=".95" />
           <rect x="-12" y="84" width="164" height="8" rx="4" fill="#ddd6ff" />
           <circle cx="44" cy="40" r="14" fill={KORA_ACC} />
           <path d="M28 70c3-10 9-14 16-14s13 4 16 14" fill={KORA_ACC} />
           <rect x="74" y="28" width="50" height="22" rx="11" fill="#5b2fd1" />
-          <text x="99" y="43" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">Hi!</text>
+          <text x="99" y="43" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">
+            {angle === 2 ? "Lun" : "Hi!"}
+          </text>
+          {angle === 1 && <path d="M60 30l22 12-22 12z" fill="#fff" opacity=".9" />}
         </g>
       </svg>
-      <div style={{ position: "absolute", left: 20 * s, top: (vertical ? 70 : 26) * s, width: (vertical ? 260 : 150) * s, fontSize: (vertical ? 30 : 23) * s, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.02em", opacity: step(1), transform: `translateY(${(1 - step(1)) * 10 * s}px)` }}>
-        Tu entrevista en inglés, <span style={{ color: KORA_ACC }}>sin nervios</span>
+      <div style={{ position: "absolute", left: 20 * s, top: headTop * s, width: (tall ? 260 : 190) * s, fontSize: (tall ? 30 : 25) * s, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.02em", opacity: step(1), transform: `translateY(${(1 - step(1)) * 10 * s}px)` }}>
+        {a.head} <span style={{ color: KORA_ACC }}>{a.acc}</span>
       </div>
-      <div style={{ position: "absolute", left: 20 * s, bottom: (vertical ? 60 : 22) * s, padding: `${6 * s}px ${12 * s}px`, borderRadius: 999, background: KORA_ACC, color: KORA, fontWeight: 800, fontSize: 11 * s, opacity: step(3) }}>
-        Clase de prueba gratis · 20 min
-      </div>
+      <div style={{ position: "absolute", left: 20 * s, bottom: tagBottom * s, padding: `${6 * s}px ${12 * s}px`, borderRadius: 999, background: KORA_ACC, color: KORA_C, fontWeight: 800, fontSize: 11 * s, whiteSpace: "nowrap", opacity: step(3) }}>{a.tag}</div>
       <div style={{ position: "absolute", right: 14 * s, top: 14 * s, fontSize: 10 * s, fontWeight: 800, letterSpacing: ".12em", opacity: step(3) * 0.9 }}>KORA</div>
+    </div>
+  );
+}
+
+/** Zonas seguras de reels: 14 % arriba, 35 % abajo, 6 % a los lados. */
+function SafeZones({ w, o = 1 }: { w: number; o?: number }) {
+  const h = (w * 16) / 9;
+  const stripe = "repeating-linear-gradient(45deg, rgba(228,70,47,.45) 0 6px, rgba(228,70,47,.18) 6px 12px)";
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: w, height: h, opacity: o, pointerEvents: "none" }} aria-hidden>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: h * 0.14, background: stripe }} />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: h * 0.35, background: stripe }} />
+      <div style={{ position: "absolute", left: 0, top: h * 0.14, bottom: h * 0.35, width: w * 0.06, background: stripe }} />
+      <div style={{ position: "absolute", right: 0, top: h * 0.14, bottom: h * 0.35, width: w * 0.06, background: stripe }} />
+      <span style={{ position: "absolute", left: 6, top: 4, fontSize: 10, fontWeight: 800, color: "#fff" }}>14 %</span>
+      <span style={{ position: "absolute", left: 6, bottom: 4, fontSize: 10, fontWeight: 800, color: "#fff" }}>35 % · interfaz de reels</span>
     </div>
   );
 }
@@ -69,28 +99,28 @@ function Phone({ x, y, scale = 1, children, style }: { x: number; y: number; sca
   );
 }
 
-function FeedAd({ t, cta = "Registrarte" }: { t: number; cta?: string }) {
+function FeedAd({ t, cta = AD_COPY.cta }: { t: number; cta?: string }) {
   return (
     <div style={{ fontSize: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 14px 8px", fontWeight: 800 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 14px 6px", fontWeight: 800 }}>
         <span>Inicio</span>
         <span style={{ color: MUTED }}>···</span>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px" }}>
-        <span style={{ width: 28, height: 28, borderRadius: "50%", background: KORA, color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 11 }}>K</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 12px 6px" }}>
+        <span style={{ width: 28, height: 28, borderRadius: "50%", background: KORA_C, color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 11 }}>K</span>
         <span>
-          <b>kora.english</b>
+          <b>kora.ejemplo</b>
           <br />
           <small style={{ color: MUTED }}>Publicidad</small>
         </span>
       </div>
       <KoraAd w={276} />
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: "#f3f2f8" }}>
-        <b>{HEADLINE}</b>
-        <span style={{ padding: "5px 10px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700, boxShadow: t % 3000 < 400 ? "0 0 0 3px rgba(24,119,242,.3)" : undefined }}>{cta}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: "#f3f2f8", gap: 8 }}>
+        <b style={{ fontSize: 11.5 }}>{AD_COPY.headline}</b>
+        <span style={{ padding: "5px 10px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700, whiteSpace: "nowrap", boxShadow: t % 3000 < 400 ? "0 0 0 3px rgba(24,119,242,.3)" : undefined }}>{cta}</span>
       </div>
-      <p style={{ margin: 0, padding: "8px 12px", lineHeight: 1.4 }}>
-        <b>kora.english</b> {PRIMARY}
+      <p style={{ margin: 0, padding: "6px 12px", lineHeight: 1.35, fontSize: 11 }}>
+        <b>kora.ejemplo</b> {AD_COPY.primary.slice(0, 92)}… <span style={{ color: MUTED }}>más</span>
       </p>
     </div>
   );
@@ -103,7 +133,7 @@ function AdsShell({ children, tab = "Campañas", right }: { children: ReactNode;
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "#fff", borderBottom: "1px solid #dadde1" }}>
         <Glyph k="ads" size={24} />
         <b>Administrador de anuncios</b>
-        <span style={{ marginLeft: 16, padding: "4px 10px", borderRadius: 6, background: "#f0f2f5", fontSize: 12 }}>Cuenta: Kora (EUR)</span>
+        <span style={{ marginLeft: 16, padding: "4px 10px", borderRadius: 6, background: "#f0f2f5", fontSize: 12 }}>Kora (ejemplo) · EUR · Europe/Madrid</span>
         <span style={{ marginLeft: "auto" }}>{right}</span>
       </div>
       <div style={{ display: "flex", gap: 2, padding: "10px 16px 0" }}>
@@ -118,22 +148,22 @@ function AdsShell({ children, tab = "Campañas", right }: { children: ReactNode;
   );
 }
 
-function Editor({ t, level, children }: { t: number; level: 0 | 1 | 2; children: ReactNode }) {
-  const tree = ["Campaña · Kora · Leads · Dic", "Conjunto · España 25–45", "Anuncio · Entrevista sin nervios"];
+function Editor({ t, level, children, publish }: { t: number; level: 0 | 1 | 2; children: ReactNode; publish?: boolean }) {
+  const tree = [NAMES.campaign, NAMES.adset, NAMES.ads[0]];
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", background: "#f0f2f5", color: "#1c2b33", fontSize: 13 }}>
-      <aside style={{ width: 250, background: "#fff", borderRight: "1px solid #dadde1", padding: 14 }}>
+      <aside style={{ width: 270, background: "#fff", borderRight: "1px solid #dadde1", padding: 12, flex: "none" }}>
         {tree.map((n, i) => (
-          <div key={n} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 10px", marginLeft: i * 14, borderRadius: 8, background: i === level ? "#e7f0ff" : undefined, fontWeight: i === level ? 700 : 500, opacity: i <= level ? 1 : 0.5 }}>
-            <span style={{ width: 10, height: 10, borderRadius: 3, background: i === level ? FB : "#bcc0c4" }} />
+          <div key={n} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 8px", marginLeft: i * 12, borderRadius: 8, background: i === level ? "#e7f0ff" : undefined, fontWeight: i === level ? 700 : 500, opacity: i <= level ? 1 : 0.5, fontSize: 11.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <span style={{ width: 10, height: 10, borderRadius: 3, background: i === level ? FB : "#bcc0c4", flex: "none" }} />
             {n}
           </div>
         ))}
       </aside>
-      <div style={{ flex: 1, position: "relative", padding: 18, overflow: "hidden" }}>{children}</div>
-      <div style={{ position: "absolute", right: 16, bottom: 14, display: "flex", gap: 8 }}>
+      <div style={{ flex: 1, position: "relative", padding: 16, overflow: "hidden" }}>{children}</div>
+      <div style={{ position: "absolute", right: 16, bottom: 12, display: "flex", gap: 8 }}>
         <span style={{ padding: "8px 14px", borderRadius: 6, background: "#e4e6eb", fontWeight: 700 }}>Cerrar</span>
-        <span style={{ padding: "8px 16px", borderRadius: 6, background: level === 2 ? FB_GREEN : FB, color: "#fff", fontWeight: 700, opacity: 0.6 + inn(t, 0, 400) * 0.4 }}>{level === 2 ? "Publicar" : "Siguiente"}</span>
+        <span style={{ padding: "8px 16px", borderRadius: 6, background: publish ? FB_GREEN : FB, color: "#fff", fontWeight: 700, opacity: 0.6 + inn(t, 0, 400) * 0.4 }}>{publish ? "Publicar" : "Siguiente"}</span>
       </div>
     </div>
   );
@@ -141,19 +171,27 @@ function Editor({ t, level, children }: { t: number; level: 0 | 1 | 2; children:
 
 function Section({ title, children, on, style }: { title: string; children: ReactNode; on?: boolean; style?: CSSProperties }) {
   return (
-    <div style={{ padding: 14, borderRadius: 8, background: "#fff", border: `1px solid ${on ? FB : "#dadde1"}`, boxShadow: on ? "0 0 0 3px rgba(24,119,242,.15)" : undefined, marginBottom: 10, ...style }}>
+    <div style={{ padding: 12, borderRadius: 8, background: "#fff", border: `1px solid ${on ? FB : "#dadde1"}`, boxShadow: on ? "0 0 0 3px rgba(24,119,242,.15)" : undefined, marginBottom: 10, ...style }}>
       <b style={{ fontSize: 14 }}>{title}</b>
-      <div style={{ marginTop: 8 }}>{children}</div>
+      <div style={{ marginTop: 6 }}>{children}</div>
     </div>
   );
 }
 
-function Field({ k, v }: { k: string; v: ReactNode }) {
+function Field({ k, v, w = 190 }: { k: string; v: ReactNode; w?: number }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "170px 1fr", alignItems: "center", gap: 10, marginTop: 6 }}>
+    <div style={{ display: "grid", gridTemplateColumns: `${w}px 1fr`, alignItems: "center", gap: 10, marginTop: 6 }}>
       <span style={{ color: "#606770" }}>{k}</span>
-      <span style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #ccd0d5", minHeight: 30 }}>{v}</span>
+      <span style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #ccd0d5", minHeight: 30, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{v}</span>
     </div>
+  );
+}
+
+function Toggle({ on }: { on: boolean }) {
+  return (
+    <span style={{ position: "relative", display: "inline-block", width: 34, height: 20, borderRadius: 10, background: on ? FB : "#bcc0c4", flex: "none" }}>
+      <i style={{ position: "absolute", top: 2, left: on ? 16 : 2, width: 16, height: 16, borderRadius: "50%", background: "#fff" }} />
+    </span>
   );
 }
 
@@ -171,668 +209,103 @@ function EventsShell({ children, crumb }: { children: ReactNode; crumb: string }
   );
 }
 
-// ── 01 · Intro ────────────────────────────────────────────
-function Intro({ t, d }: SceneProps) {
-  return <TitleIntro t={t} d={d} title="Lanza tu primera campaña en Meta Ads" />;
-}
+// ── Una hoja de cálculo (Excel / Sheets) ─────────────────
+type SheetCell = ReactNode | { v: ReactNode; input?: boolean; calc?: boolean; hl?: boolean; bold?: boolean };
 
-// ── 02 · El resultado ─────────────────────────────────────
-function Resultado({ t }: SceneProps) {
-  const leads = t > 11000 ? count(t, 11000, 14000, 0, 6) : 0;
+function Sheet({
+  file,
+  tabs,
+  active,
+  cols,
+  rows,
+  cellRef,
+  formula,
+  t,
+  at = 0,
+  every = 90,
+  rowH = 30,
+  font = 13,
+}: {
+  file: string;
+  tabs: string[];
+  active: string;
+  cols: { h: string; w: number; align?: "left" | "right" }[];
+  rows: SheetCell[][];
+  cellRef: string;
+  formula: string;
+  t: number;
+  at?: number;
+  every?: number;
+  rowH?: number;
+  font?: number;
+}) {
+  const tpl = `36px ${cols.map((c) => `${c.w}px`).join(" ")}`;
   return (
-    <div className="axr-vs axr-vs--dark">
-      <Phone x={120} y={60} style={rise(inn(t, 0, 700), 50)}>
-        <FeedAd t={t} />
-      </Phone>
-      <div style={{ ...panel, left: 480, top: 120, width: 700, padding: 0, overflow: "hidden", ...rise(inn(t, 5000, 600), 20) }}>
-        <div style={{ padding: "12px 16px", borderBottom: "1px solid #dadde1", display: "flex", gap: 10, alignItems: "center" }}>
-          <Glyph k="ads" size={22} />
-          <b>Campañas</b>
-        </div>
-        <Grid
-          cols={[
-            { h: "Campaña", w: 230 },
-            { h: "Entrega", w: 100 },
-            { h: "Presupuesto", w: 120 },
-            { h: "Finaliza", w: 110 },
-            { h: "Resultados", w: 110, align: "right" },
-          ]}
-          rows={[[<b key="c">Kora · Leads · Dic</b>, <Tag key="a" tone="ok">● Activa</Tag>, "5 € / día", "en 7 días", <b key="r">{leads} leads</b>]]}
-          t={t}
-          at={5400}
-          rowH={46}
-          font={13.5}
-        />
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", background: "#fff", color: INK, fontSize: font }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 14px", background: XL, color: "#fff" }}>
+        <Glyph k="xlsx" size={22} />
+        <b style={{ fontSize: 13 }}>{file}</b>
+        <span style={{ marginLeft: "auto", fontSize: 12, opacity: 0.85 }}>Inicio · Insertar · Fórmulas · Datos</span>
       </div>
-      <div style={{ ...panel, left: 480, top: 280, width: 340, padding: 18, ...rise(inn(t, 9500, 600), 20) }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <Glyph k="events" size={24} />
-          <b>Píxel de Kora</b>
-          <Tag tone="ok" style={{ marginLeft: "auto" }}>Activo</Tag>
-        </div>
-        {[
-          ["PageView", "hace 1 min"],
-          ["Lead", t > 11000 ? "hace unos segundos" : "…"],
-        ].map(([k, v]) => (
-          <div key={k} style={{ display: "flex", justifyContent: "space-between", marginTop: 10, padding: "8px 10px", borderRadius: 8, background: k === "Lead" && t > 11000 ? "#fff4dc" : "#f7f6fb", fontSize: 14 }}>
-            <span>{k}</span>
-            <b style={{ color: "#0b7a6b" }}>{v}</b>
-          </div>
-        ))}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 10px", borderBottom: `1px solid ${LINE}`, fontSize: 12.5 }}>
+        <span style={{ width: 54, padding: "3px 6px", border: `1px solid ${LINE}`, borderRadius: 4, textAlign: "center", fontWeight: 700 }}>{cellRef}</span>
+        <i style={{ fontStyle: "italic", color: MUTED }}>fx</i>
+        <span style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "#1d5c3a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{formula}</span>
       </div>
-      <div style={{ ...panel, left: 850, top: 280, width: 330, padding: 18, ...rise(inn(t, 15000, 600), 20) }}>
-        <small style={{ color: MUTED }}>Coste por cliente potencial · ejemplo</small>
-        <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-0.03em" }}>{(count(t, 15400, 17600, 0, 250) / 100).toFixed(2).replace(".", ",")} €</div>
-        <small style={{ color: MUTED }}>15 € gastados ÷ 6 contactos. Medido, no estimado.</small>
-      </div>
-    </div>
-  );
-}
-
-// ── 03 · Herramientas ─────────────────────────────────────
-function Herramientas({ t }: SceneProps) {
-  return (
-    <ToolsRow
-      t={t}
-      heading={
-        <>
-          Lo que vas a usar · <em>y lo que cuesta</em>
-        </>
-      }
-      tools={[
-        { k: "ads", name: "Ads Manager", role: "La campaña y los anuncios", at: 3800, plan: "Pagas el anuncio", paid: true },
-        { k: "events", name: "Eventos", role: "Medir con el píxel", at: 8600 },
-        { k: "canva", name: "Canva", role: "Las imágenes", at: 11800 },
-      ]}
-    />
-  );
-}
-
-// ── 04 · Cuentas ──────────────────────────────────────────
-function Cuentas({ t }: SceneProps) {
-  return (
-    <AccountsCard
-      t={t}
-      kicker="Preparación · 1 de 2"
-      title="Necesitas esto antes de empezar"
-      items={[
-        { k: "ads", title: "Portfolio comercial de Meta", detail: "business.facebook.com", at: 3000 },
-        { k: "page", title: "Página de Facebook (e Instagram profesional)", detail: "La identidad que firma el anuncio", at: 6500 },
-        { k: "card", title: "Cuenta publicitaria + método de pago", detail: "Moneda y zona horaria: no se cambian después", at: 10000 },
-        { k: "canva", title: "Canva (plan gratuito) y tu landing", detail: "Con formulario: es donde llegan los clics", at: 13000 },
-      ]}
-    />
-  );
-}
-
-// ── 05 · El plan ──────────────────────────────────────────
-function Plan({ t }: SceneProps) {
-  const spent = track(t, [
-    [16000, 0],
-    [20500, 35],
-  ]);
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <NoteCard t={t} title="Mi plan de campaña" sub="5 líneas · 4 minutos" rows={PLAN_EXAMPLE} starts={[9500, 11000, 12300, 13600, 14800]} color={FB} keyWidth={230} style={{ left: 60, top: 100, width: 820 }} />
-      <div style={{ ...panel, left: 920, top: 100, width: 300, padding: 22, ...rise(inn(t, 3500, 600), 20) }}>
-        <small style={{ color: KORA, fontWeight: 800, letterSpacing: ".1em", fontSize: 12 }}>CASO DE EJEMPLO (INVENTADO)</small>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "10px 0 8px" }}>
-          <span style={{ width: 38, height: 38, borderRadius: 10, background: KORA, color: "#fff", display: "grid", placeItems: "center", fontWeight: 800 }}>K</span>
-          <b style={{ fontSize: 22 }}>Kora</b>
-        </div>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: "#3d3950" }}>Preparación de entrevistas en inglés para quien busca trabajo en empresas remotas.</p>
-      </div>
-      <div style={{ ...panel, left: 920, top: 340, width: 300, padding: 20, ...rise(inn(t, 15500, 600), 16) }}>
-        <b style={{ fontSize: 15 }}>Tu tope, a la vista</b>
-        <div style={{ display: "flex", gap: 4, marginTop: 12 }}>
-          {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-            <div key={d} style={{ flex: 1, textAlign: "center" }}>
-              <div style={{ height: 50, borderRadius: 6, background: "#f1f0f6", position: "relative", overflow: "hidden" }}>
-                <i style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.min(1, Math.max(0, spent / 5 - (d - 1))) * 100}%`, background: FB }} />
-              </div>
-              <small style={{ color: MUTED, fontSize: 11 }}>D{d}</small>
-            </div>
+      <div style={{ flex: 1, overflow: "hidden" }}>
+        <div style={{ display: "grid", gridTemplateColumns: tpl, background: "#f3f3f3", color: MUTED, fontSize: 11.5, height: 22 }}>
+          <span />
+          {cols.map((c, i) => (
+            <span key={i} style={{ display: "grid", placeItems: "center", borderLeft: "1px solid #e2e2e2" }}>
+              {String.fromCharCode(65 + i)}
+            </span>
           ))}
         </div>
-        <div style={{ marginTop: 10, display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-          <span>Máximo</span>
-          <b>{Math.round(spent)} € / 35 €</b>
+        <div style={{ display: "grid", gridTemplateColumns: tpl, height: rowH, fontWeight: 700, background: "#2c2370", color: "#fff", fontSize: font - 1 }}>
+          <span style={{ display: "grid", placeItems: "center", background: "#f3f3f3", color: MUTED, fontSize: 11 }}>1</span>
+          {cols.map((c, i) => (
+            <span key={i} style={{ display: "flex", alignItems: "center", justifyContent: c.align === "right" ? "flex-end" : "flex-start", padding: "0 8px", whiteSpace: "nowrap", overflow: "hidden" }}>
+              {c.h}
+            </span>
+          ))}
         </div>
-        <small style={{ display: "block", marginTop: 8, color: MUTED, fontSize: 12.5 }}>Dinero para aprender. Meta no garantiza resultados.</small>
+        {rows.map((r, i) => {
+          const p = inn(t, at + i * every, 260);
+          return (
+            <div key={i} style={{ display: "grid", gridTemplateColumns: tpl, height: rowH, borderBottom: "1px solid #ececec", opacity: 0.25 + p * 0.75 }}>
+              <span style={{ display: "grid", placeItems: "center", background: "#f3f3f3", color: MUTED, fontSize: 11 }}>{i + 2}</span>
+              {r.map((cell, j) => {
+                const c = cell && typeof cell === "object" && "v" in (cell as object) ? (cell as { v: ReactNode; input?: boolean; calc?: boolean; hl?: boolean; bold?: boolean }) : { v: cell as ReactNode };
+                const bg = c.hl ? "#fff4dc" : c.input ? "#fff4c2" : c.calc ? "#eef0ff" : "#fff";
+                return (
+                  <span
+                    key={j}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: cols[j]?.align === "right" ? "flex-end" : "flex-start",
+                      padding: "0 8px",
+                      borderLeft: "1px solid #ececec",
+                      background: bg,
+                      fontWeight: c.bold ? 800 : 500,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      boxShadow: c.hl ? `inset 0 0 0 2px ${XL}` : undefined,
+                    }}
+                  >
+                    {c.v}
+                  </span>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
-      <Turn t={t} at={21500} min={4} />
-    </div>
-  );
-}
-
-// ── 06 · El píxel ─────────────────────────────────────────
-const PIXEL_CODE = [
-  "<!-- Meta Pixel Code -->",
-  "<script>!function(f,b,e,v,n,t,s){…}(window, document,'script',",
-  "'https://connect.facebook.net/en_US/fbevents.js');",
-  "fbq('init', '4410927731180256');",
-  "fbq('track', 'PageView');</script>",
-];
-
-function Pixel({ t }: SceneProps) {
-  const step = t < 4000 ? 0 : t < 9000 ? 1 : t < 13800 ? 2 : 3;
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={1160} h={600} url={step < 3 ? "business.facebook.com/events_manager" : "kora.framer.website · Ajustes · Código personalizado"} dark={step === 3} style={rise(inn(t, 0, 600), 30)}>
-        {step < 3 ? (
-          <EventsShell crumb={step === 0 ? "Orígenes de datos" : "Conectar orígenes de datos"}>
-            {step === 0 && (
-              <div style={{ height: "100%", display: "grid", placeItems: "center", background: "#fff", borderRadius: 8 }}>
-                <div style={{ textAlign: "center" }}>
-                  <b style={{ fontSize: 20 }}>Conecta tu web para medir lo que pasa en ella</b>
-                  <div style={{ marginTop: 14 }}>
-                    <span style={{ padding: "10px 18px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700 }}>＋ Conectar orígenes de datos</span>
-                  </div>
-                </div>
-              </div>
-            )}
-            {step === 1 && (
-              <div style={{ ...panel, position: "relative", margin: "40px auto", width: 520, padding: 24, ...pop(inn(t, 4000, 400)) }}>
-                <b style={{ fontSize: 17 }}>Conectar un nuevo origen de datos</b>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 14 }}>
-                  {["Web", "App", "Sin conexión", "Mensajes"].map((o) => (
-                    <span key={o} style={{ padding: "14px 12px", borderRadius: 8, border: `2px solid ${o === "Web" && t > 5400 ? FB : "#dadde1"}`, fontWeight: 700, background: o === "Web" && t > 5400 ? "#e7f0ff" : "#fff" }}>
-                      {o}
-                    </span>
-                  ))}
-                </div>
-                <div style={{ marginTop: 14 }}>
-                  <small style={{ color: "#606770" }}>Nombre</small>
-                  <div style={{ marginTop: 4, padding: "8px 10px", borderRadius: 6, border: "1px solid #ccd0d5" }}>
-                    {typed("Píxel de Kora", t, 6400, 16)}
-                    <Caret t={t} color={FB} />
-                  </div>
-                </div>
-              </div>
-            )}
-            {step === 2 && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, height: "100%" }}>
-                <div style={{ background: "#fff", borderRadius: 8, padding: 18 }}>
-                  <b>¿Cómo quieres instalarlo?</b>
-                  {["Usar una integración de socio", "Instalar el código manualmente"].map((o, i) => (
-                    <div key={o} style={{ marginTop: 10, padding: 12, borderRadius: 8, border: `2px solid ${i === 1 && t > 10200 ? FB : "#dadde1"}`, background: i === 1 && t > 10200 ? "#e7f0ff" : "#fff", fontWeight: 600 }}>
-                      {o}
-                    </div>
-                  ))}
-                </div>
-                <div style={{ background: "#1c1e21", borderRadius: 8, padding: 14, opacity: inn(t, 10800, 400) }}>
-                  <small style={{ color: "#bcc0c4" }}>Código base</small>
-                  <CodeLines lines={PIXEL_CODE} t={t} at={11000} every={150} />
-                  <span style={{ display: "inline-block", marginTop: 10, padding: "7px 12px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700, fontSize: 12 }}>⧉ Copiar código</span>
-                </div>
-              </div>
-            )}
-          </EventsShell>
-        ) : (
-          <div style={{ position: "absolute", inset: 0, padding: 24, background: "#111", color: "#ddd" }}>
-            <b style={{ color: "#fff" }}>Ajustes del sitio · Código personalizado</b>
-            <small style={{ display: "block", color: "#999", marginTop: 4 }}>Inicio de la etiqueta &lt;head&gt;</small>
-            <div style={{ marginTop: 10, padding: 14, borderRadius: 8, background: "#0b0b0c", border: "1px solid #333", minHeight: 160 }}>
-              <CodeLines lines={PIXEL_CODE} t={t} at={14300} every={90} hl={[3, 4]} />
-            </div>
-            <small style={{ display: "block", color: "#999", marginTop: 16 }}>Al enviar el formulario</small>
-            <div style={{ marginTop: 6, padding: 14, borderRadius: 8, background: "#0b0b0c", border: `1px solid ${t > 19000 ? KORA_ACC : "#333"}` }}>
-              <CodeLines lines={["<!-- Evento de conversión -->", "fbq('track', 'Lead');"]} t={t} at={19300} every={300} hl={[1]} />
-            </div>
-          </div>
-        )}
-      </AppWindow>
-      <Toast t={t} at={12400} until={13800} x={540} y={560}>
-        ✓ Código copiado
-      </Toast>
-      <Keys t={t} at={14000} label="⌘ V" x={900} y={560} />
-      <Toast t={t} at={23000} until={25800} x={430} y={70} tone="ok">
-        ✓ Publicado · el píxel ya está en tu landing
-      </Toast>
-      <Cursor
-        t={t}
-        path={[
-          [600, [800, 500]],
-          [3000, [640, 395]],
-          [4800, [640, 395]],
-          [5300, [500, 250]],
-          [8400, [700, 450]],
-          [9800, [440, 245]],
-          [12000, [760, 430]],
-          [13000, [760, 470]],
-        ]}
-        clicks={[3300, 5400, 10200, 12300]}
-        hidden={t > 13600}
-      />
-    </div>
-  );
-}
-
-// ── 07 · Probar eventos ───────────────────────────────────
-function PixelPrueba({ t }: SceneProps) {
-  const pv = t > 4200;
-  const lead = t > 8400;
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={640} h={600} url="business.facebook.com/events_manager · Probar eventos" style={rise(inn(t, 0, 600), 30)}>
-        <EventsShell crumb="Píxel de Kora › Probar eventos">
-          <div style={{ background: "#fff", borderRadius: 8, padding: 18, height: "100%" }}>
-            <b>Probar eventos del navegador</b>
-            <div style={{ marginTop: 10, display: "flex", gap: 8 }}>
-              <span style={{ flex: 1, padding: "8px 10px", borderRadius: 6, border: "1px solid #ccd0d5" }}>https://kora.framer.website</span>
-              <span style={{ padding: "8px 12px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700 }}>Abrir web</span>
-            </div>
-            <small style={{ display: "block", marginTop: 16, color: "#606770" }}>Eventos recibidos</small>
-            {[
-              { k: "PageView", on: pv, at: 4200 },
-              { k: "Lead", on: lead, at: 8400 },
-            ].map((e) => (
-              <div key={e.k} style={{ marginTop: 8, padding: "12px 14px", borderRadius: 8, border: "1px solid #dadde1", display: "flex", justifyContent: "space-between", background: e.on && t < e.at + 2500 ? "#fff4dc" : "#fff", opacity: e.on ? 1 : 0.4, ...(e.on ? rise(inn(t, e.at, 400), 8) : {}) }}>
-                <b>{e.k}</b>
-                <span style={{ color: e.on ? "#0b7a6b" : "#606770", fontWeight: 700 }}>{e.on ? "Recibido" : "Esperando…"}</span>
-              </div>
-            ))}
-            {t > 11500 && (
-              <div style={{ marginTop: 16, padding: 12, borderRadius: 8, background: "#fdecea", color: "#5a2420", ...rise(inn(t, 11500, 400), 8) }}>
-                <b>¿No llega?</b> Revisa que el código está en el &lt;head&gt;, que has vuelto a publicar y que no hay un bloqueador activo.
-              </div>
-            )}
-          </div>
-        </EventsShell>
-      </AppWindow>
-      <AppWindow x={730} y={60} w={490} h={540} url="kora.framer.website" style={rise(inn(t, 3000, 600), 30)}>
-        <div style={{ position: "absolute", inset: 0, padding: 26, background: "#faf8ff", color: INK }}>
-          <b style={{ fontSize: 13, letterSpacing: ".12em", color: KORA }}>KORA</b>
-          <h3 style={{ margin: "14px 0 8px", fontSize: 28, lineHeight: 1.1, letterSpacing: "-0.02em" }}>Tu entrevista en inglés, sin nervios</h3>
-          <p style={{ margin: 0, color: MUTED, fontSize: 14 }}>Clase de prueba gratis de 20 minutos con una persona.</p>
-          <div style={{ marginTop: 20, display: "grid", gap: 10 }}>
-            <div style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#fff" }}>{typed("Alex", t, 5600, 10) || <span style={{ color: "#aaa" }}>Nombre</span>}</div>
-            <div style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#fff" }}>{typed("alex@correo.test", t, 6300, 20) || <span style={{ color: "#aaa" }}>Email</span>}</div>
-            <span style={{ padding: "12px", borderRadius: 8, background: lead ? OK : KORA, color: "#fff", fontWeight: 800, textAlign: "center" }}>{lead ? "✓ ¡Hecho! Te escribimos hoy" : "Quiero mi clase gratis"}</span>
-          </div>
-        </div>
-      </AppWindow>
-      <Cursor
-        t={t}
-        path={[
-          [1500, [500, 250]],
-          [2800, [612, 168]],
-          [5200, [900, 330]],
-          [6100, [900, 380]],
-          [7800, [975, 432]],
-          [9500, [900, 520]],
-        ]}
-        clicks={[2900, 5300, 6200, 8000]}
-      />
-      <Turn t={t} at={16500} min={7} />
-    </div>
-  );
-}
-
-// ── 08 · Canva ────────────────────────────────────────────
-function CanvaScene({ t }: SceneProps) {
-  const built = prog(t, 3500, 15500);
-  const vertical = t > 16000;
-  const words = ["Tu", "entrevista", "en", "inglés,", "sin", "nervios"];
-  const wc = Math.min(6, Math.floor(prog(t, 6500, 9500) * 6.99));
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={1160} h={600} url={vertical ? "canva.com/design · Historia 1080 × 1920" : "canva.com/design · Publicación 1080 × 1080"} style={rise(inn(t, 0, 600), 30)}>
-        <div style={{ position: "absolute", inset: 0, display: "flex", background: "#ebecf0", color: INK }}>
-          <nav style={{ width: 70, background: "#fff", borderRight: `1px solid ${LINE}`, display: "grid", alignContent: "start", gap: 16, padding: "14px 0", justifyItems: "center", fontSize: 10.5, color: MUTED }}>
-            {["Diseño", "Elementos", "Texto", "Marca", "Subidos"].map((x, i) => (
-              <span key={x} style={{ display: "grid", justifyItems: "center", gap: 4, color: (i === 2 && t > 5500 && t < 10500) || (i === 1 && t > 10500 && t < 15500) ? "#7d2ae8" : MUTED }}>
-                <i style={{ width: 22, height: 22, borderRadius: 6, background: "#f1f0f6" }} />
-                {x}
-              </span>
-            ))}
-          </nav>
-          <aside style={{ width: 250, background: "#fff", borderRight: `1px solid ${LINE}`, padding: 14 }}>
-            <b style={{ fontSize: 13 }}>{t < 10500 ? "Texto" : "Elementos"}</b>
-            <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-              {(t < 10500 ? ["Añadir un título", "Añadir un subtítulo", "Añadir texto"] : ["Ilustraciones", "Formas", "Fotos"]).map((x, i) => (
-                <span key={x} style={{ padding: "10px 12px", borderRadius: 8, background: "#f4f4f7", fontWeight: i === 0 ? 800 : 500, fontSize: i === 0 ? 15 : 13 }}>
-                  {x}
-                </span>
-              ))}
-            </div>
-          </aside>
-          <div style={{ flex: 1, display: "grid", placeItems: "center", position: "relative" }}>
-            {!vertical ? (
-              <div style={{ position: "relative", boxShadow: "0 10px 30px rgba(0,0,0,.15)" }}>
-                <KoraAd w={380} built={built} />
-                {t > 6500 && t < 9800 && (
-                  <div style={{ position: "absolute", left: 22, top: 30, padding: 4, border: "2px solid #7d2ae8", borderRadius: 4, fontSize: 30, fontWeight: 800, color: "transparent", width: 190, height: 120 }}>
-                    <span style={{ position: "absolute", top: -26, left: 0, fontSize: 12, color: "#7d2ae8", fontWeight: 700 }}>{wc} / 6 palabras</span>
-                    {words.slice(0, wc).join(" ")}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div style={{ display: "flex", gap: 30, alignItems: "center" }}>
-                <KoraAd w={180} style={{ boxShadow: "0 10px 30px rgba(0,0,0,.15)", opacity: 0.6 }} />
-                <KoraAd w={250} vertical built={prog(t, 20500, 23500)} style={{ boxShadow: "0 10px 30px rgba(0,0,0,.15)", transform: "scale(.92)" }} />
-              </div>
-            )}
-            <span style={{ position: "absolute", top: 12, right: 14, padding: "7px 14px", borderRadius: 8, background: "#7d2ae8", color: "#fff", fontWeight: 700, fontSize: 12.5 }}>Compartir · Descargar PNG</span>
-          </div>
-        </div>
-      </AppWindow>
-      <Rule t={t} at={6000} until={11000} label="La regla" style={{ left: 60, bottom: 110 }}>
-        Una idea. Seis palabras como mucho.
-      </Rule>
-      <Rule t={t} at={20000} until={23400} label="Plan gratuito" style={{ left: 60, bottom: 110 }}>
-        Diseño nuevo de 1080 × 1920 y copia los elementos.
-      </Rule>
-      <Turn t={t} at={23500} min={8} />
-    </div>
-  );
-}
-
-// ── 09 · La campaña ───────────────────────────────────────
-function Campana({ t }: SceneProps) {
-  const modal = t > 1800 && t < 12000;
-  const objs = ["Reconocimiento", "Tráfico", "Interacción", "Clientes potenciales", "Promoción de la app", "Ventas"];
-  const pick = t > 4200;
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com" style={rise(inn(t, 0, 600), 30)}>
-        {t < 12000 ? (
-          <AdsShell right={<span style={{ padding: "7px 16px", borderRadius: 6, background: FB_GREEN, color: "#fff", fontWeight: 700 }}>＋ Crear</span>}>
-            <div style={{ padding: 30, color: "#606770", textAlign: "center" }}>Todavía no tienes campañas.</div>
-          </AdsShell>
-        ) : (
-          <Editor t={t} level={0}>
-            <Section title="Nombre de la campaña" on={t < 16000}>
-              <Field k="Nombre" v={<b>Kora · Leads · Dic</b>} />
-            </Section>
-            <Section title="Categorías especiales de anuncios" on={t > 16000}>
-              <div style={{ color: "#606770" }}>Declara si tus anuncios tratan de crédito, empleo, vivienda o temas sociales, electorales o políticos.</div>
-              <Field k="Categorías" v={<span style={{ color: "#606770" }}>Ninguna (no aplica a Kora)</span>} />
-            </Section>
-            <Section title="Objetivo">
-              <Field k="Objetivo de la campaña" v={<b>Clientes potenciales</b>} />
-            </Section>
-          </Editor>
-        )}
-        {modal && (
-          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.35)", display: "grid", placeItems: "center" }}>
-            <div style={{ ...panel, position: "relative", width: 640, padding: 24, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, ...pop(inn(t, 1800, 400)) }}>
-              <div>
-                <b style={{ fontSize: 17 }}>Elige un objetivo</b>
-                <div style={{ marginTop: 12, display: "grid", gap: 6 }}>
-                  {objs.map((o) => (
-                    <div key={o} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", borderRadius: 8, background: o === "Clientes potenciales" && pick ? "#e7f0ff" : undefined, fontWeight: o === "Clientes potenciales" && pick ? 700 : 500 }}>
-                      <span style={{ width: 16, height: 16, borderRadius: "50%", border: `2px solid ${o === "Clientes potenciales" && pick ? FB : "#bcc0c4"}`, boxShadow: o === "Clientes potenciales" && pick ? `inset 0 0 0 3px #fff, inset 0 0 0 8px ${FB}` : undefined }} />
-                      {o}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div style={{ padding: 14, borderRadius: 10, background: "#f7f8fa", opacity: pick ? 1 : 0.3 }}>
-                <b>Clientes potenciales</b>
-                <p style={{ fontSize: 13, color: "#606770", lineHeight: 1.45 }}>Consigue contactos para tu negocio: formularios, mensajes, llamadas o registros en tu web.</p>
-                <small style={{ color: "#606770" }}>Encaja con: dejar el email en tu landing.</small>
-              </div>
-              {t > 8000 && (
-                <div style={{ gridColumn: "1 / 3", ...rise(inn(t, 8000, 400), 8) }}>
-                  <small style={{ color: "#606770" }}>Nombre de la campaña</small>
-                  <div style={{ marginTop: 4, padding: "8px 10px", borderRadius: 6, border: `2px solid ${FB}` }}>
-                    {typed("Kora · Leads · Dic", t, 8400, 12)}
-                    <Caret t={t} color={FB} />
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </AppWindow>
-      <Rule t={t} at={9200} until={12400} label="El nombre" style={{ left: 60, bottom: 110 }}>
-        Negocio · objetivo · mes. Lo entenderás dentro de tres meses.
-      </Rule>
-      <Cursor
-        t={t}
-        path={[
-          [500, [700, 500]],
-          [1500, [1150, 75]],
-          [3600, [500, 330]],
-          [4100, [470, 323]],
-          [7600, [600, 420]],
-          [11000, [700, 500]],
-          [16000, [540, 330]],
-        ]}
-        clicks={[1600, 4200, 8200]}
-      />
-    </div>
-  );
-}
-
-// ── 10 · El conjunto de anuncios ──────────────────────────
-function Conjunto({ t }: SceneProps) {
-  const scroll = track(t, [
-    [0, 0],
-    [10500, 0],
-    [11500, 150],
-    [17000, 150],
-    [18000, 330],
-    [22500, 330],
-    [23500, 470],
-  ]);
-  const age = [Math.round(track(t, [[19000, 18], [20500, 25]])), Math.round(track(t, [[19000, 65], [20500, 45]]))];
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com · Editar conjunto de anuncios">
-        <Editor t={t} level={1}>
-          <div style={{ transform: `translateY(${-scroll}px)` }}>
-            <Section title="Conversión" on={t > 5000 && t < 11000}>
-              <Field k="Ubicación de la conversión" v={t > 5800 ? <b>Sitio web</b> : "—"} />
-              <Field k="Objetivo de rendimiento" v="Maximizar el número de conversiones" />
-              <Field k="Píxel" v={t > 7600 ? <b>Píxel de Kora</b> : "—"} />
-              <Field k="Evento de conversión" v={t > 9000 ? <b>Cliente potencial</b> : "—"} />
-            </Section>
-            <Section title="Presupuesto y calendario" on={t > 11000 && t < 17500}>
-              <Field k="Presupuesto" v={<span>Diario · <b>{typed("5,00 €", t, 12000, 8)}</b></span>} />
-              <Field k="Inicio" v="Hoy" />
-              <Field k="Finalización" v={t > 14200 ? <b>Dentro de 7 días</b> : "Sin fecha de finalización"} />
-              <div style={{ marginTop: 8, color: "#0b7a6b", fontWeight: 700, opacity: inn(t, 15000, 400) }}>Gasto máximo: 35 € (5 € × 7 días)</div>
-            </Section>
-            <Section title="Público" on={t > 17500 && t < 23000}>
-              <Field k="Ubicaciones" v={<b>España</b>} />
-              <Field k="Edad" v={<b>{age[0]} – {age[1]}</b>} />
-              <Field k="Idioma" v="Cualquiera" />
-              <div style={{ marginTop: 8, color: "#606770" }}>Si Meta propone ampliar el público, déjalo: con poco presupuesto ayuda a aprender.</div>
-            </Section>
-            <Section title="Ubicaciones" on={t > 23000}>
-              <Field k="Ubicaciones Advantage+" v={<b>Activadas (recomendado)</b>} />
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                {["Feed", "Historias", "Reels", "Explorar"].map((p, i) => (
-                  <Tag key={p} tone="info" style={pop(inn(t, 23600 + i * 300, 300))}>
-                    {p}
-                  </Tag>
-                ))}
-              </div>
-            </Section>
-          </div>
-        </Editor>
-      </AppWindow>
-      <div style={{ ...panel, left: 940, top: 120, width: 250, padding: 16, ...rise(inn(t, 17800, 500), 12) }}>
-        <small style={{ color: "#606770" }}>Tamaño estimado del público</small>
-        <div style={{ height: 10, borderRadius: 5, marginTop: 10, background: "linear-gradient(90deg,#e4462f,#ffb547,#42b72a)", position: "relative" }}>
-          <i style={{ position: "absolute", top: -4, left: `${track(t, [[19000, 30], [20800, 62]])}%`, width: 4, height: 18, background: INK, borderRadius: 2 }} />
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#606770", marginTop: 4 }}>
-          <span>Específico</span>
-          <span>Amplio</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── 11 · El anuncio ───────────────────────────────────────
-function Anuncio({ t }: SceneProps) {
-  const prim = typed(PRIMARY, t, 5600, 26);
-  const head = typed(HEADLINE, t, 12300, 20);
-  const url = typed("https://kora.framer.website", t, 16800, 26);
-  const utm = typed("utm_source=meta&utm_medium=paid&utm_campaign=kora-leads-dic", t, 18200, 34);
-  const chars = PRIMARY.length;
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com · Editar anuncio">
-        <Editor t={t} level={2}>
-          <div style={{ display: "flex", gap: 14 }}>
-            <div style={{ flex: 1 }}>
-              <Section title="Contenido multimedia" on={t < 5000}>
-                <div style={{ display: "flex", gap: 10 }}>
-                  <div style={{ ...pop(inn(t, 1500, 400)) }}>
-                    <KoraAd w={64} />
-                  </div>
-                  <div style={{ ...pop(inn(t, 2600, 400)) }}>
-                    <KoraAd w={40} vertical />
-                  </div>
-                  <small style={{ color: "#606770", alignSelf: "center" }}>1:1 para feed · 9:16 para historias y reels</small>
-                </div>
-              </Section>
-              <Section title="Texto principal" on={t > 5000 && t < 12000}>
-                <div style={{ minHeight: 44, padding: "6px 10px", borderRadius: 6, border: "1px solid #ccd0d5", lineHeight: 1.4 }}>
-                  {prim}
-                  {t > 5600 && t < 11500 && <Caret t={t} color={FB} />}
-                </div>
-                <small style={{ color: prim.length <= 125 ? "#0b7a6b" : BAD }}>{prim.length} / 125 caracteres{prim.length === chars ? " · se lee sin cortar" : ""}</small>
-              </Section>
-              <Section title="Titular y botón" on={t > 12000 && t < 16500}>
-                <Field k="Titular" v={head} />
-                <Field k="Llamada a la acción" v={t > 14200 ? <b>Registrarte</b> : "Más información"} />
-              </Section>
-              <Section title="Destino" on={t > 16500 && t < 21500}>
-                <Field k="URL del sitio web" v={url} />
-                <Field k="Parámetros de URL" v={<span style={{ fontSize: 11.5 }}>{utm}</span>} />
-              </Section>
-            </div>
-            <div style={{ width: 250, flex: "none" }}>
-              <small style={{ color: "#606770" }}>Vista previa · {t > 22500 ? "Historias" : "Feed"}</small>
-              <div style={{ marginTop: 6, borderRadius: 12, overflow: "hidden", background: "#fff", border: "1px solid #dadde1", boxShadow: t > 21500 ? `0 0 0 3px rgba(24,119,242,.25)` : undefined }}>
-                {t > 22500 ? (
-                  <div style={{ display: "grid", placeItems: "center", background: "#111", padding: 8 }}>
-                    <KoraAd w={150} vertical />
-                  </div>
-                ) : (
-                  <div style={{ fontSize: 11 }}>
-                    <div style={{ padding: "8px 10px" }}>
-                      <b>kora.english</b> · <span style={{ color: MUTED }}>Publicidad</span>
-                    </div>
-                    <div style={{ padding: "0 10px 8px", lineHeight: 1.35 }}>{prim || "…"}</div>
-                    <KoraAd w={248} />
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", background: "#f3f2f8" }}>
-                      <b>{head || "Titular"}</b>
-                      <span style={{ padding: "4px 8px", borderRadius: 6, background: "#e4e6eb", fontWeight: 700 }}>{t > 14200 ? "Registrarte" : "Más información"}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </Editor>
-      </AppWindow>
-    </div>
-  );
-}
-
-// ── 12 · Publicar ─────────────────────────────────────────
-function Publicar({ t }: SceneProps) {
-  const status = t < 2500 ? "Borrador" : t < 7500 ? "En revisión" : "Activa";
-  const tone = status === "Activa" ? "ok" : status === "En revisión" ? "warn" : "mute";
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com">
-        <AdsShell>
-          <Grid
-            cols={[
-              { h: "Campaña", w: 260 },
-              { h: "Entrega", w: 150 },
-              { h: "Presupuesto", w: 130 },
-              { h: "Finaliza", w: 140 },
-              { h: "Importe gastado", w: 140, align: "right" },
-              { h: "Resultados", w: 110, align: "right" },
-            ]}
-            rows={[[<b key="c">Kora · Leads · Dic</b>, <Tag key="s" tone={tone}>● {status}</Tag>, "5,00 € diario", "en 7 días", status === "Activa" ? `${track(t, [[8000, 0], [12000, 0.42]]).toFixed(2).replace(".", ",")} €` : "0,00 €", "—"]]}
-            t={t}
-            at={-1000}
-            rowH={50}
-            font={13.5}
-          />
-          {t > 2500 && t < 7500 && (
-            <div style={{ margin: 20, padding: 16, borderRadius: 10, background: "#fff8e6", fontSize: 14, ...rise(inn(t, 2600, 400), 8) }}>
-              <b>Tu anuncio se está revisando.</b> Meta comprueba que cumple sus políticas. Suele tardar unas horas; te avisará cuando termine.
-            </div>
-          )}
-          {t > 11500 && (
-            <div style={{ margin: 20, display: "flex", gap: 14, ...rise(inn(t, 11500, 500), 10) }}>
-              {[
-                ["Presupuesto", "5 € al día"],
-                ["Fecha de fin", "en 7 días"],
-                ["Gasto máximo", "35 €"],
-              ].map(([k, v]) => (
-                <div key={k} style={{ flex: 1, padding: 16, borderRadius: 10, background: "#f1fbf8", border: "1px solid #bfe7dd" }}>
-                  <small style={{ color: "#0b7a6b", fontWeight: 700 }}>{k}</small>
-                  <div style={{ fontSize: 24, fontWeight: 800 }}>{v}</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </AdsShell>
-      </AppWindow>
-      <Toast t={t} at={600} until={2400} x={500} y={560} tone="ok">
-        ✓ Publicado
-      </Toast>
-      <Turn t={t} at={15000} min={10} />
-    </div>
-  );
-}
-
-// ── 13 · Las métricas ─────────────────────────────────────
-function Metricas({ t }: SceneProps) {
-  const cards = [
-    { k: "Impresiones", v: es(count(t, 1000, 3000, 0, 4200)), at: 600, hl: [6000, 12000] },
-    { k: "CTR del enlace", v: `${(count(t, 6200, 8000, 0, 145) / 100).toFixed(2).replace(".", ",")} %`, at: 6000, hl: [6000, 12000] },
-    { k: "Clics en el enlace", v: String(count(t, 12000, 13500, 0, 61)), at: 12000, hl: [12000, 17500] },
-    { k: "Coste por cliente potencial", v: `${(count(t, 17600, 19500, 0, 250) / 100).toFixed(2).replace(".", ",")} €`, at: 17500, hl: [17500, 22500] },
-  ];
-  return (
-    <div className="axr-vs axr-vs--dark">
-      <h2 className="axr-vs__h" style={{ ...rise(inn(t, 0)), top: 50 }}>
-        Día 3 · <em>cuatro números</em>
-      </h2>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 112, textAlign: "center", color: "#d4cffa", fontSize: 15, opacity: inn(t, 800, 500) }}>Números del ejemplo, con 15 € gastados. Los tuyos serán otros.</div>
-      {cards.map((c, i) => {
-        const on = t >= c.hl[0] && t < c.hl[1];
-        return (
-          <div key={c.k} style={{ ...panel, left: 90 + i * 280, top: 170, width: 250, padding: 20, ...pop(inn(t, c.at, 500)), boxShadow: on ? "0 0 0 3px #ffb547, 0 24px 60px rgba(0,0,0,.35)" : panel.boxShadow }}>
-            <small style={{ color: MUTED }}>{c.k}</small>
-            <div style={{ fontSize: 38, fontWeight: 800, letterSpacing: "-0.03em" }}>{c.v}</div>
-          </div>
-        );
-      })}
-      {[
-        { at: 7500, until: 12000, txt: "Casi nadie hace clic → cambia la imagen, no el público." },
-        { at: 12500, until: 17500, txt: "Clics pero ningún contacto → revisa la landing." },
-        { at: 18000, until: 22500, txt: "Compara el coste por contacto con lo que vale para ti un cliente." },
-        { at: 22500, until: 27000, txt: "No edites cada día: los cambios grandes reinician el aprendizaje." },
-      ].map((r) => {
-        const o = window_(t, r.at, r.until);
-        if (o <= 0) return null;
-        return (
-          <div key={r.txt} style={{ position: "absolute", left: 190, right: 190, top: 330, padding: "22px 26px", borderRadius: 18, background: "#ffb547", color: INK, fontSize: 24, fontWeight: 700, textAlign: "center", opacity: o, transform: `translateY(${(1 - o) * 14}px)` }}>
-            {r.txt}
-          </div>
-        );
-      })}
-      <div style={{ position: "absolute", left: 190, right: 190, top: 450, display: "flex", justifyContent: "space-between", opacity: inn(t, 22500, 500) }}>
-        {["D1", "D2", "D3", "D4", "D5", "D6", "D7"].map((d, i) => (
-          <span key={d} style={{ width: 70, padding: "10px 0", textAlign: "center", borderRadius: 10, background: i === 2 || i === 6 ? "#fff" : "rgba(255,255,255,.1)", color: i === 2 || i === 6 ? INK : "#d4cffa", fontWeight: 700 }}>
-            {d}
-            <br />
-            <small style={{ fontSize: 11 }}>{i === 2 ? "mirar" : i === 6 ? "decidir" : "esperar"}</small>
+      <div style={{ display: "flex", gap: 2, padding: "0 8px", background: "#f3f3f3", borderTop: "1px solid #e2e2e2", fontSize: 12 }}>
+        {tabs.map((x) => (
+          <span key={x} style={{ padding: "6px 12px", background: x === active ? "#fff" : "transparent", color: x === active ? XL : MUTED, fontWeight: x === active ? 800 : 500, borderBottom: x === active ? `3px solid ${XL}` : "3px solid transparent" }}>
+            {x}
           </span>
         ))}
       </div>
@@ -840,7 +313,1554 @@ function Metricas({ t }: SceneProps) {
   );
 }
 
-// ── 14 · Errores ──────────────────────────────────────────
+const TABS = ["Instrucciones", "Supuestos", "Presupuesto", "Nombres_UTM", "Seguimiento", "Anuncios", "Dashboard"];
+
+/** Etiqueta pequeña de «caso de ejemplo». */
+function Example({ style }: { style?: CSSProperties }) {
+  return (
+    <span style={{ position: "absolute", padding: "5px 10px", borderRadius: 999, background: "#fff4dc", color: "#8a5a00", fontSize: 12, fontWeight: 800, letterSpacing: ".04em", zIndex: 20, ...style }}>
+      CASO DE EJEMPLO · CIFRAS ILUSTRATIVAS
+    </span>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+//  Las escenas
+// ══════════════════════════════════════════════════════════
+
+// ── 01 · Intro ────────────────────────────────────────────
+function Intro({ t, d }: SceneProps) {
+  return <TitleIntro t={t} d={d} title="Tu campaña de leads en Meta Ads, medida de punta a punta" />;
+}
+
+// ── 02 · El resultado ─────────────────────────────────────
+function Resultado({ t }: SceneProps) {
+  const leads = count(t, 11500, 15500, 0, K.d7.leads);
+  return (
+    <div className="axr-vs axr-vs--dark">
+      <Phone x={90} y={50} style={rise(inn(t, 0, 700), 50)}>
+        <FeedAd t={t} />
+      </Phone>
+      <div style={{ ...panel, left: 440, top: 60, width: 780, padding: 0, overflow: "hidden", ...rise(inn(t, 600, 600), 20) }}>
+        <div style={{ padding: "10px 16px", borderBottom: "1px solid #dadde1", display: "flex", gap: 10, alignItems: "center" }}>
+          <Glyph k="ads" size={22} />
+          <b>Administrador de anuncios · Campañas</b>
+        </div>
+        <Grid
+          cols={[
+            { h: "Campaña", w: 250 },
+            { h: "Entrega", w: 100 },
+            { h: "Presupuesto", w: 110 },
+            { h: "Finaliza", w: 90 },
+            { h: "Resultados", w: 100, align: "right" },
+            { h: "Coste/result.", w: 120, align: "right" },
+          ]}
+          rows={[[<b key="c">{NAMES.campaign}</b>, <Tag key="a" tone="ok">● Activa</Tag>, "15,00 € diario", "20/12/2026", <b key="r">{leads} leads</b>, t > 15500 ? <b key="k">{eur(K.d7.cpl)}</b> : "—"]]}
+          t={t}
+          at={900}
+          rowH={44}
+          font={13}
+        />
+      </div>
+      <div style={{ ...panel, left: 440, top: 200, width: 380, padding: 16, ...rise(inn(t, 5000, 600), 20) }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <Glyph k="events" size={24} />
+          <b>Píxel Kora · eventos</b>
+          <Tag tone="ok" style={{ marginLeft: "auto" }}>Activo</Tag>
+        </div>
+        {[
+          { k: "PageView", src: "Navegador · Servidor", note: "1.204 eventos" },
+          { k: "Lead", src: "Navegador · Servidor", note: "Deduplicado" },
+        ].map((e, i) => (
+          <div key={e.k} style={{ display: "grid", gridTemplateColumns: "90px 1fr auto", alignItems: "center", gap: 8, marginTop: 10, padding: "8px 10px", borderRadius: 8, background: i === 1 && t > 7000 ? "#fff4dc" : "#f7f6fb", fontSize: 13.5, ...rise(inn(t, 5600 + i * 600, 400), 8) }}>
+            <b>{e.k}</b>
+            <span style={{ color: MUTED, fontSize: 12 }}>{e.src}</span>
+            <Tag tone={i === 1 ? "info" : "ok"}>{e.note}</Tag>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...panel, left: 840, top: 200, width: 380, padding: 0, overflow: "hidden", ...rise(inn(t, 11000, 600), 20) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: XL, color: "#fff" }}>
+          <Glyph k="xlsx" size={20} />
+          <b style={{ fontSize: 13 }}>Dashboard · día 7</b>
+        </div>
+        {[
+          ["Gasto acumulado", eur(K.d7.spend)],
+          ["Leads", String(leads)],
+          ["CPL real", t > 15500 ? eur(K.d7.cpl) : "…"],
+          ["CPL objetivo", eur(K.cplTarget)],
+        ].map(([k, v], i) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "9px 14px", borderBottom: `1px solid ${LINE}`, background: i === 2 && t > 15500 ? "#e7f6f3" : "#fff", fontSize: 14 }}>
+            <span>{k}</span>
+            <b>{v}</b>
+          </div>
+        ))}
+        <div style={{ padding: "10px 14px", fontWeight: 800, color: OK, opacity: inn(t, 16000, 400) }}>✓ Rentable al CPL objetivo: sigue</div>
+      </div>
+      <div style={{ ...panel, left: 440, top: 470, width: 780, padding: "14px 18px", display: "flex", gap: 18, alignItems: "center", ...rise(inn(t, 17000, 500), 12) }}>
+        {[
+          ["Tope de gasto", "210 €"],
+          ["Fin", "14 días"],
+          ["Freno", "regla activa"],
+          ["Consentimiento", "RGPD"],
+        ].map(([k, v]) => (
+          <div key={k} style={{ flex: 1 }}>
+            <small style={{ color: MUTED }}>{k}</small>
+            <div style={{ fontSize: 20, fontWeight: 800 }}>{v}</div>
+          </div>
+        ))}
+      </div>
+      {t > 17000 && <Example style={{ left: 440, top: 430, ...rise(inn(t, 17000, 400), 6) }} />}
+    </div>
+  );
+}
+
+// ── 03 · Comparativa de herramientas ──────────────────────
+type Opt = { k: GlyphKind; name: string; price: string };
+const COMPARE: { job: string; at: number; pick: Opt; alts: [Opt, Opt]; why: string }[] = [
+  { job: "Campaña", at: 5000, pick: { k: "ads", name: "Ads Manager", price: "Sin cuota · pagas el anuncio" }, alts: [{ k: "birch", name: "Birch", price: "desde 49 $/mes" }, { k: "madgicx", name: "Madgicx", price: "desde 45 $/mes" }], why: "Reglas y columnas propias gratis" },
+  { job: "Medición (API)", at: 12500, pick: { k: "stape", name: "Stape CAPIG", price: "10 $/píxel/mes" }, alts: [{ k: "events", name: "Gateway de Meta", price: "AWS ~40 $/mes" }, { k: "google", name: "GTM servidor", price: "servidor aparte" }], why: "Sin servidor que mantener" },
+  { job: "Creatividades", at: 18500, pick: { k: "canva", name: "Canva", price: "Gratis · Pro 110 €/año" }, alts: [{ k: "figma", name: "Figma", price: "Starter gratis" }, { k: "express", name: "Adobe Express", price: "Gratis · Premium" }], why: "Formatos de Meta y Cambiar tamaño" },
+  { job: "Investigación", at: 24000, pick: { k: "library", name: "Biblioteca de anuncios", price: "Gratis" }, alts: [{ k: "foreplay", name: "Foreplay", price: "desde 49 $/mes" }, { k: "atria", name: "Atria", price: "desde 19 $/mes" }], why: "Es la fuente de los datos" },
+];
+
+function Comparativa({ t }: SceneProps) {
+  const cell = (o: Opt, chosen: boolean, on: boolean): ReactNode => (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, background: chosen ? (on ? "#e7f6f3" : "#f4fbf9") : "#f7f6fb", border: `2px solid ${chosen && on ? OK : "transparent"}`, opacity: chosen || !on ? 1 : 0.75 }}>
+      <Glyph k={o.k} size={30} />
+      <span style={{ minWidth: 0 }}>
+        <b style={{ display: "block", fontSize: 15 }}>{o.name}</b>
+        <small style={{ color: MUTED, fontSize: 12 }}>{o.price}</small>
+      </span>
+      {chosen && <span style={{ marginLeft: "auto", width: 22, height: 22, borderRadius: "50%", background: OK, color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 13, flex: "none" }}>✓</span>}
+    </div>
+  );
+  return (
+    <div className="axr-vs axr-vs--dark">
+      <h2 className="axr-vs__h" style={{ ...rise(inn(t, 0)), top: 34, fontSize: 38 }}>
+        Tres opciones por trabajo · <em>elegimos una</em>
+      </h2>
+      <div style={{ ...panel, left: 60, top: 110, width: 1160, padding: 16, ...rise(inn(t, 400, 600), 20) }}>
+        <div style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 210px", gap: 10, padding: "0 4px 8px", color: MUTED, fontSize: 12.5, fontWeight: 700 }}>
+          <span>Trabajo</span>
+          <span>La elegida</span>
+          <span>Alternativa 1</span>
+          <span>Alternativa 2</span>
+          <span>Por qué gana</span>
+        </div>
+        {COMPARE.map((r, i) => {
+          const on = t >= r.at;
+          const now = t >= r.at && (i === COMPARE.length - 1 || t < COMPARE[i + 1].at);
+          return (
+            <div key={r.job} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 210px", gap: 10, alignItems: "center", padding: "14px 4px", borderTop: `1px solid ${LINE}`, background: now ? "#fbfaff" : undefined, ...rise(inn(t, 900 + i * 250, 400), 10) }}>
+              <b style={{ fontSize: 16 }}>{r.job}</b>
+              {cell(r.pick, true, on)}
+              {cell(r.alts[0], false, on)}
+              {cell(r.alts[1], false, on)}
+              <span style={{ fontSize: 13.5, fontWeight: 700, color: on ? INK : "#bbb" }}>{on ? r.why : "…"}</span>
+            </div>
+          );
+        })}
+        <div style={{ marginTop: 8, fontSize: 12, color: MUTED }}>Precios publicados, comprobados el 2/12/2026. Enlaces de alta y descuentos en la ficha del challenge.</div>
+      </div>
+    </div>
+  );
+}
+
+// ── 04 · Enlaces y cuentas ────────────────────────────────
+function Cuentas({ t }: SceneProps) {
+  const items: { k: GlyphKind; title: string; url: string; at: number; note: string }[] = [
+    { k: "page", title: "Portfolio comercial + página + Instagram profesional", url: "business.facebook.com/overview", at: 4000, note: "La identidad que firma" },
+    { k: "card", title: "Cuenta publicitaria · EUR · Europe/Madrid", url: "Configuración del negocio › Cuentas publicitarias", at: 9500, note: "No se cambia después" },
+    { k: "ads", title: "Método de pago + límite de gasto de la cuenta", url: "Facturación y pagos › Límite de gasto: 210 €", at: 15500, note: "Segundo cinturón" },
+    { k: "stape", title: "Stape (API de conversiones)", url: "stape.io/sign-up", at: 20500, note: "7 días de prueba" },
+    { k: "canva", title: "Canva", url: "canva.com/es_es/precios", at: 21500, note: "Gratis · Pro 30 días" },
+    { k: "library", title: "Biblioteca de anuncios (España, activos)", url: "facebook.com/ads/library/?country=ES…", at: 22500, note: "Sin cuenta" },
+  ];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <div style={{ ...panel, left: 60, top: 40, width: 760, padding: 22, ...rise(inn(t, 0, 600), 24) }}>
+        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: ".1em", color: "#5b4bf5" }}>ENLACES Y CUENTAS · ÁBRELOS EN PESTAÑAS</span>
+        <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+          {items.map((it, i) => {
+            const done = t > it.at + 700;
+            return (
+              <div key={it.title} style={{ display: "grid", gridTemplateColumns: "28px 34px 1fr auto", alignItems: "center", gap: 12, padding: "9px 12px", borderRadius: 12, border: `1px solid ${done ? "#bfe7dd" : LINE}`, background: done ? "#f1fbf8" : "#fff", ...rise(inn(t, 400 + i * 220, 400), 10) }}>
+                <span style={{ width: 24, height: 24, borderRadius: 7, display: "grid", placeItems: "center", background: done ? OK : "#fff", border: `2px solid ${done ? OK : "#cfcbe3"}`, color: "#fff", fontWeight: 800, fontSize: 13 }}>{done ? "✓" : ""}</span>
+                <Glyph k={it.k} size={32} />
+                <span style={{ minWidth: 0 }}>
+                  <b style={{ display: "block", fontSize: 15 }}>{it.title}</b>
+                  <small style={{ fontFamily: "ui-monospace, Menlo, monospace", color: FB, fontSize: 12 }}>{it.url}</small>
+                </span>
+                <Tag tone={i === 1 ? "warn" : "mute"}>{it.note}</Tag>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <AppWindow x={850} y={70} w={380} h={420} url="business.facebook.com · Cuentas publicitarias" style={rise(inn(t, 9500, 600), 24)}>
+        <div style={{ position: "absolute", inset: 0, padding: 16, background: "#fff", color: "#1c2b33", fontSize: 13 }}>
+          <b style={{ fontSize: 15 }}>Crear una cuenta publicitaria</b>
+          <Field k="Nombre" w={110} v={typed("Kora (ejemplo)", t, 10200, 14)} />
+          <Field k="Zona horaria" w={110} v={t > 11800 ? <b>(GMT+01:00) Madrid</b> : "—"} />
+          <Field k="Moneda" w={110} v={t > 12600 ? <b>Euro (EUR)</b> : "—"} />
+          <div style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "#fff4dc", color: "#5a3b00", fontSize: 12.5, opacity: inn(t, 13200, 400) }}>Moneda y zona horaria no se pueden cambiar: tendrías que crear otra cuenta.</div>
+          <div style={{ marginTop: 14, opacity: inn(t, 15500, 400) }}>
+            <b style={{ fontSize: 14 }}>Límite de gasto de la cuenta</b>
+            <Field k="Importe" w={110} v={<b>{typed("210,00 €", t, 16200, 10)}</b>} />
+            <small style={{ display: "block", marginTop: 6, color: MUTED }}>Al llegar al límite, todos los anuncios se paran.</small>
+          </div>
+        </div>
+      </AppWindow>
+      <Cursor
+        t={t}
+        path={[
+          [800, [600, 600]],
+          [3600, [420, 150]],
+          [9200, [420, 210]],
+          [10000, [1020, 210]],
+          [11600, [1080, 252]],
+          [12400, [1080, 292]],
+          [16000, [1080, 420]],
+          [20200, [420, 330]],
+          [22800, [420, 440]],
+        ]}
+        clicks={[4000, 10000, 11800, 12600, 16100, 20500, 21500, 22500]}
+      />
+    </div>
+  );
+}
+
+// ── 05 · Biblioteca de anuncios ───────────────────────────
+const LIB = [
+  { who: "Coach Lumen (ficticio)", since: "4 jun 2026", days: 181, n: 6, fmt: "Vídeo", hook: "3 frases que te salvan en una entrevista en inglés", offer: "Guía gratis" },
+  { who: "Ensayo Inglés (ficticio)", since: "18 sept 2026", days: 75, n: 3, fmt: "Imagen", hook: "¿Entrevista con una empresa de EE. UU.?", offer: "Clase 15 min" },
+  { who: "Viva Talk (ficticio)", since: "21 nov 2026", days: 11, n: 1, fmt: "Carrusel", hook: "Inglés para profesionales: 40 % dto.", offer: "Descuento" },
+];
+
+function Biblioteca({ t }: SceneProps) {
+  const q = typed("entrevista en inglés", t, 5200, 16);
+  const sorted = t > 12500;
+  const order = sorted ? [0, 1, 2] : [2, 0, 1];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={t > 17000 ? 700 : 1160} h={600} url="facebook.com/ads/library" style={rise(inn(t, 0, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, background: "#f0f2f5", color: "#1c2b33", fontSize: 13 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "#fff", borderBottom: "1px solid #dadde1" }}>
+            <Glyph k="library" size={24} />
+            <b>Biblioteca de anuncios</b>
+          </div>
+          <div style={{ display: "flex", gap: 8, padding: "12px 16px", alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ padding: "7px 12px", borderRadius: 8, background: "#fff", border: `1px solid ${t > 4500 && t < 7000 ? FB : "#ccd0d5"}` }}>
+              País: <b>{t > 4800 ? "España" : "Todos"}</b>
+            </span>
+            <span style={{ padding: "7px 12px", borderRadius: 8, background: "#fff", border: "1px solid #ccd0d5" }}>
+              Categoría: <b>Todos los anuncios</b>
+            </span>
+            <span style={{ flex: 1, minWidth: 200, padding: "7px 12px", borderRadius: 8, background: "#fff", border: `2px solid ${t > 5200 && t < 9000 ? FB : "#ccd0d5"}` }}>
+              {q || <span style={{ color: "#8a8d91" }}>Buscar por palabra clave o anunciante</span>}
+              {t > 5200 && t < 7500 && <Caret t={t} color={FB} />}
+            </span>
+            <span style={{ padding: "7px 12px", borderRadius: 999, background: t > 10200 ? "#e7f0ff" : "#fff", border: `1px solid ${t > 10200 ? FB : "#ccd0d5"}`, color: t > 10200 ? FB : undefined, fontWeight: 700 }}>Estado: Activos</span>
+          </div>
+          <div style={{ padding: "0 16px", color: "#606770", opacity: inn(t, 8500, 400) }}>~{t > 10200 ? 140 : 310} resultados · ordenados por {sorted ? "más antiguos primero" : "relevancia"}</div>
+          <div style={{ display: "grid", gridTemplateColumns: t > 17000 ? "1fr 1fr" : "1fr 1fr 1fr", gap: 12, padding: 16 }}>
+            {order.slice(0, t > 17000 ? 2 : 3).map((idx, i) => {
+              const a = LIB[idx];
+              const best = sorted && idx === 0;
+              return (
+                <div key={a.who} style={{ background: "#fff", borderRadius: 10, padding: 12, border: `2px solid ${best ? KORA_ACC : "#dadde1"}`, opacity: inn(t, 8800 + i * 250, 400) }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <Tag tone="ok">● Activo</Tag>
+                    <small style={{ color: "#606770" }}>ID 8812…{idx}4</small>
+                  </div>
+                  <div style={{ marginTop: 8, fontSize: 12.5, color: "#1c2b33", background: best && t > 13500 ? "#fff4dc" : undefined, borderRadius: 4 }}>
+                    Empezó a circular el <b>{a.since}</b>
+                  </div>
+                  <small style={{ color: "#606770" }}>{a.n > 1 ? `${a.n} anuncios usan este contenido` : "1 anuncio"}</small>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                    <span style={{ width: 26, height: 26, borderRadius: "50%", background: "#d8d4ee", flex: "none" }} />
+                    <b style={{ fontSize: 12.5 }}>{a.who}</b>
+                  </div>
+                  <p style={{ margin: "6px 0", fontSize: 12.5, lineHeight: 1.35, minHeight: 34 }}>{a.hook}</p>
+                  <div style={{ height: t > 17000 ? 150 : 170, borderRadius: 6, background: `linear-gradient(135deg, ${["#c9e3ff", "#ffe1c9", "#e0d6ff"][idx]}, #fff)`, display: "grid", placeItems: "center", color: "#606770", fontWeight: 700 }}>{a.fmt}</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, fontSize: 12 }}>
+                    <span style={{ color: "#606770" }}>Facebook · Instagram · {a.offer}</span>
+                    <span style={{ padding: "4px 8px", borderRadius: 6, background: "#e4e6eb", fontWeight: 700 }}>Ver detalles del anuncio</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </AppWindow>
+      {t > 17000 && (
+        <div style={{ ...panel, left: 775, top: 90, width: 450, padding: 0, overflow: "hidden", ...rise(inn(t, 17000, 500), 20) }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: XL, color: "#fff" }}>
+            <Glyph k="xlsx" size={20} />
+            <b style={{ fontSize: 13 }}>Investigación · 10 anuncios</b>
+          </div>
+          <Grid
+            cols={[
+              { h: "Anunciante", w: 116 },
+              { h: "Días", w: 50, align: "right" },
+              { h: "Formato", w: 72 },
+              { h: "Gancho", w: 186 },
+            ]}
+            rows={LIB.map((a) => [a.who.replace(" (ficticio)", ""), String(a.days), a.fmt, a.hook])}
+            t={t}
+            at={17600}
+            every={500}
+            rowH={40}
+            font={12}
+            hl={t > 19500 ? [0] : []}
+          />
+          <div style={{ padding: "10px 12px", fontSize: 12.5, color: MUTED }}>Más de 30 días activo y varias versiones = señal de que le funciona. Copia el ángulo, nunca el anuncio.</div>
+        </div>
+      )}
+      <Example style={{ left: 80, top: 590 }} />
+      <Cursor
+        t={t}
+        path={[
+          [1000, [700, 500]],
+          [4300, [150, 120]],
+          [5000, [600, 120]],
+          [9800, [1080, 120]],
+          [12000, [400, 300]],
+          [14000, [200, 245]],
+        ]}
+        clicks={[4500, 5100, 10200]}
+        hidden={t > 16800}
+      />
+      <Turn t={t} at={23000} min={5} />
+    </div>
+  );
+}
+
+// ── 06 · Los números ──────────────────────────────────────
+function Numeros({ t }: SceneProps) {
+  const sup = t < 15500;
+  const v = (s: string, at: number) => (t > at ? s : "");
+  const supRows: SheetCell[][] = [
+    ["Precio del pack «Entrevista lista»", { v: v("149,00 €", 5000), input: true, hl: t > 5000 && t < 7500 }, "Tu precio de venta"],
+    ["Margen bruto", { v: v("70,00 %", 7500), input: true, hl: t > 7500 && t < 10000 }, "Precio − coste directo"],
+    ["Asistencia a la clase de prueba", { v: v("60,00 %", 10500), input: true, hl: t > 10500 && t < 12500 }, "Mídelo en tu calendario"],
+    ["Cierre tras la clase", { v: v("30,00 %", 12500), input: true, hl: t > 12500 && t < 15500 }, "De cada 10 que asisten"],
+    ["Colchón de seguridad", { v: "30,00 %", input: true }, "Prudente al empezar"],
+    ["Presupuesto diario de prueba", { v: "15,00 €", input: true }, "Lo que puedes perder aprendiendo"],
+    ["Días de prueba", { v: "14", input: true }, "Mínimo 7"],
+    ["Conversiones/semana (aprendizaje)", { v: "50", input: true }, "Referencia de Meta"],
+  ];
+  const n = (to: number, at: number) => (t < at ? "" : eur(count(t, at, at + 1200, 0, Math.round(to * 100)) / 100));
+  const preRows: SheetCell[][] = [
+    ["Valor de un cliente (margen)", { v: n(104.3, 15800), calc: true }, "Precio × margen"],
+    ["De lead a cliente", { v: "18,00 %", calc: true }, "Asistencia × cierre"],
+    ["CPL máximo rentable", { v: n(K.cplMax, 16400), calc: true, bold: true, hl: t > 16400 && t < 19000 }, "Lo máximo sin perder dinero"],
+    ["CPL objetivo", { v: n(K.cplTarget, 19000), calc: true, bold: true, hl: t > 19000 && t < 22000 }, "El número que vigilas"],
+    ["Tope de gasto de la prueba", { v: eur(K.cap), calc: true }, "Diario × días"],
+    ["Leads esperados al CPL objetivo", { v: "16,0", calc: true }, "Tope ÷ CPL objetivo"],
+    ["Clientes esperados", { v: "2,9", calc: true }, "Leads × de lead a cliente"],
+    ["Ingresos esperados", { v: "428,61 €", calc: true }, "Clientes × precio"],
+    ["ROAS esperado", { v: "2,04x", calc: true }, "Ingresos ÷ gasto"],
+    ["Diario para salir de aprendizaje", { v: n(K.learningDaily, 22000), calc: true, hl: t > 22000 }, "50 × CPL objetivo ÷ 7"],
+    ["¿Sale de aprendizaje?", { v: t > 23500 ? <b style={{ color: BAD }}>No: aprendizaje limitado</b> : "", calc: true, hl: t > 23500 }, "Normal con poco presupuesto"],
+  ];
+  const ref = sup ? (t < 7500 ? "B4" : t < 10500 ? "B5" : t < 12500 ? "B6" : "B7") : t < 19000 ? "B6" : t < 22000 ? "B7" : "B13";
+  const formula = sup
+    ? ref === "B4"
+      ? "149"
+      : ref === "B5"
+        ? "0,7"
+        : ref === "B6"
+          ? "0,6"
+          : "0,3"
+    : ref === "B6"
+      ? "=B4*B5"
+      : ref === "B7"
+        ? "=B6*(1-Supuestos!$B$8)"
+        : "=Supuestos!$B$11*B7/7";
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url="kora-plan-medios-meta-ads.xlsx" style={rise(inn(t, 0, 600), 30)}>
+        <Sheet
+          file="kora-plan-medios-meta-ads.xlsx"
+          tabs={TABS}
+          active={sup ? "Supuestos" : "Presupuesto"}
+          cols={[
+            { h: sup ? "Supuesto" : "Cálculo", w: 330 },
+            { h: sup ? "Valor" : "Resultado", w: 220, align: "right" },
+            { h: "Nota", w: 420 },
+          ]}
+          rows={sup ? supRows : preRows}
+          cellRef={ref}
+          formula={formula}
+          t={t}
+          at={sup ? 800 : 15500}
+          rowH={sup ? 38 : 33}
+          font={14}
+        />
+      </AppWindow>
+      <Rule t={t} at={16500} until={21800} label="La fórmula" style={{ right: 80, left: "auto", top: 230, bottom: "auto", width: 340 }}>
+        Precio × margen × asistencia × cierre = 18,77 €. Con un 30 % de colchón: 13,14 €.
+      </Rule>
+      <Rule t={t} at={23500} until={27200} label="Qué haces" style={{ right: 80, left: "auto", top: 230, bottom: "auto", width: 340 }}>
+        1 campaña · 1 conjunto · 3 anuncios. No repartas 15 € en varios conjuntos.
+      </Rule>
+      <Example style={{ left: 900, top: 113 }} />
+      <Turn t={t} at={27000} min={5} />
+    </div>
+  );
+}
+
+// ── 07 · El píxel ─────────────────────────────────────────
+function Pixel({ t }: SceneProps) {
+  const step = t < 5000 ? 0 : t < 9500 ? 1 : t < 15000 ? 2 : t < 20500 ? 3 : 4;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url={step < 4 ? "business.facebook.com/events_manager2" : "business.facebook.com/settings · Dominios"} style={rise(inn(t, 0, 600), 30)}>
+        <EventsShell crumb={["Orígenes de datos", "Conectar orígenes de datos › Web", "Configurar · Píxel Kora", "Píxel Kora › Configuración", "Configuración del negocio › Seguridad de la marca › Dominios"][step]}>
+          {step === 0 && (
+            <div style={{ height: "100%", display: "grid", placeItems: "center", background: "#fff", borderRadius: 8, position: "relative" }}>
+              <div style={{ textAlign: "center" }}>
+                <b style={{ fontSize: 20 }}>Conecta tu web para medir lo que pasa en ella</b>
+                <div style={{ marginTop: 14 }}>
+                  <span style={{ padding: "10px 18px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700 }}>＋ Conectar orígenes de datos</span>
+                </div>
+              </div>
+              {t > 2200 && (
+                <div style={{ ...panel, left: 290, top: 90, width: 500, padding: 22, ...pop(inn(t, 2200, 400)) }}>
+                  <b style={{ fontSize: 16 }}>Conectar un nuevo origen de datos</b>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
+                    {["Web", "App", "Sin conexión", "Mensajes"].map((o) => (
+                      <span key={o} style={{ padding: "14px 12px", borderRadius: 8, border: `2px solid ${o === "Web" && t > 3400 ? FB : "#dadde1"}`, fontWeight: 700, background: o === "Web" && t > 3400 ? "#e7f0ff" : "#fff" }}>
+                        {o}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {step === 1 && (
+            <div style={{ background: "#fff", borderRadius: 8, padding: 24, height: "100%" }}>
+              <b style={{ fontSize: 17 }}>Conectar tu sitio web</b>
+              <div style={{ marginTop: 16, maxWidth: 520 }}>
+                <small style={{ color: "#606770" }}>Nombre del conjunto de datos</small>
+                <div style={{ marginTop: 4, padding: "10px 12px", borderRadius: 6, border: `2px solid ${FB}`, fontSize: 15 }}>
+                  {typed("Píxel Kora", t, 5600, 12)}
+                  <Caret t={t} color={FB} />
+                </div>
+                <small style={{ display: "block", marginTop: 14, color: "#606770" }}>URL del sitio web (opcional)</small>
+                <div style={{ marginTop: 4, padding: "10px 12px", borderRadius: 6, border: "1px solid #ccd0d5", fontSize: 15 }}>{typed(`https://${LANDING}`, t, 7000, 26)}</div>
+              </div>
+            </div>
+          )}
+          {step === 2 && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, height: "100%" }}>
+              <div style={{ background: "#fff", borderRadius: 8, padding: 18 }}>
+                <b>¿Cómo quieres conectar tu sitio web?</b>
+                {["Configurar el píxel y la API de conversiones", "Configurar solo el píxel de Meta"].map((o, i) => (
+                  <div key={o} style={{ marginTop: 10, padding: 12, borderRadius: 8, border: `2px solid ${i === 0 && t > 10600 ? FB : "#dadde1"}`, background: i === 0 && t > 10600 ? "#e7f0ff" : "#fff", fontWeight: 600 }}>
+                    {o}
+                    {i === 0 && <Tag tone="info" style={{ marginLeft: 8 }}>Recomendado</Tag>}
+                  </div>
+                ))}
+              </div>
+              <div style={{ background: "#fff", borderRadius: 8, padding: 18, opacity: inn(t, 12000, 400) }}>
+                <b>Método de instalación</b>
+                {["Usar una integración de socio", "Instalar el código manualmente"].map((o, i) => (
+                  <div key={o} style={{ marginTop: 10, padding: 12, borderRadius: 8, border: `2px solid ${i === 1 && t > 13200 ? FB : "#dadde1"}`, background: i === 1 && t > 13200 ? "#e7f0ff" : "#fff", fontWeight: 600 }}>
+                    {o}
+                  </div>
+                ))}
+                <small style={{ display: "block", marginTop: 12, color: "#606770" }}>Usamos nuestra plantilla: carga el código base solo con consentimiento.</small>
+              </div>
+            </div>
+          )}
+          {step === 3 && (
+            <div style={{ background: "#fff", borderRadius: 8, padding: 20, height: "100%" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Glyph k="events" size={30} />
+                <b style={{ fontSize: 18 }}>Píxel Kora</b>
+                <Tag tone="warn">Sin actividad todavía</Tag>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 10, marginTop: 18, fontSize: 14 }}>
+                <span style={{ color: "#606770" }}>Identificador del conjunto de datos</span>
+                <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <b style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 17, padding: "4px 8px", borderRadius: 6, background: t > 16000 ? "#fff4dc" : "#f7f6fb" }}>{PIXEL_ID}</b>
+                  <span style={{ padding: "5px 10px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700, fontSize: 12 }}>⧉ Copiar</span>
+                </span>
+                <span style={{ color: "#606770" }}>Sitio web</span>
+                <span>{LANDING}</span>
+                <span style={{ color: "#606770" }}>Coincidencia avanzada automática</span>
+                <span>Activada</span>
+              </div>
+              <div style={{ marginTop: 22, padding: 14, borderRadius: 8, background: "#1c1e21", color: "#ddd", opacity: inn(t, 17600, 400) }}>
+                <small style={{ color: "#9a9aa2" }}>script.js · plantilla de landing</small>
+                <CodeLines lines={[`const PIXEL_ID = "${PIXEL_ID}"; // CAMBIA`]} t={t} at={18000} hl={[0]} />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14, opacity: inn(t, 19000, 400) }}>
+                {[
+                  ["PageView", "Lo manda el código base al cargar la página (solo tras «Aceptar»)."],
+                  ["Lead · Cliente potencial", "Lo manda script.js cuando el formulario se envía bien, con eventID."],
+                ].map(([k, v]) => (
+                  <div key={k} style={{ padding: 12, borderRadius: 8, border: "1px solid #dadde1" }}>
+                    <b>{k}</b>
+                    <div style={{ color: "#606770", marginTop: 4, lineHeight: 1.4 }}>{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {step === 4 && (
+            <div style={{ display: "flex", gap: 14, height: "100%" }}>
+              <div style={{ width: 230, background: "#fff", borderRadius: 8, padding: 12, display: "grid", alignContent: "start", gap: 6, fontSize: 13 }}>
+                <small style={{ color: "#606770", fontWeight: 700 }}>SEGURIDAD DE LA MARCA</small>
+                {["Dominios", "Bloquear listas", "Configuración de eventos"].map((x, i) => (
+                  <span key={x} style={{ padding: "8px 10px", borderRadius: 6, background: i === 0 ? "#e7f0ff" : undefined, fontWeight: i === 0 ? 700 : 500 }}>
+                    {x}
+                  </span>
+                ))}
+              </div>
+              <div style={{ flex: 1, background: "#fff", borderRadius: 8, padding: 18 }}>
+                <b style={{ fontSize: 16 }}>{LANDING}</b>
+                <Tag tone={t > 24500 ? "ok" : "warn"} style={{ marginLeft: 10 }}>
+                  {t > 24500 ? "● Verificado" : "● No verificado"}
+                </Tag>
+                <div style={{ marginTop: 14, color: "#606770" }}>Método: Etiqueta meta en el &lt;head&gt; (ya está en index.html, solo pegas el código)</div>
+                <div style={{ marginTop: 10, padding: 12, borderRadius: 8, background: "#1c1e21" }}>
+                  <CodeLines lines={['<meta name="facebook-domain-verification"', '      content="k3v9r0x2ejemplo7q1" />']} t={t} at={21200} every={300} hl={[1]} />
+                </div>
+                <span style={{ display: "inline-block", marginTop: 12, padding: "8px 14px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700 }}>Verificar dominio</span>
+              </div>
+            </div>
+          )}
+        </EventsShell>
+      </AppWindow>
+      <Toast t={t} at={16200} until={18000} x={540} y={560}>
+        ✓ ID copiado
+      </Toast>
+      <Keys t={t} at={18000} label="⌘ V" x={900} y={560} />
+      <Cursor
+        t={t}
+        path={[
+          [600, [800, 500]],
+          [1900, [640, 370]],
+          [3000, [420, 260]],
+          [5300, [400, 210]],
+          [10200, [360, 205]],
+          [13000, [880, 265]],
+          [15600, [785, 225]],
+          [20800, [380, 175]],
+          [24000, [406, 300]],
+        ]}
+        clicks={[2000, 3400, 10600, 13200, 15900, 21000, 24300]}
+      />
+    </div>
+  );
+}
+
+// ── 08 · Consentimiento y evento Lead ─────────────────────
+const SCRIPT_A = [
+  `const PIXEL_ID = "${PIXEL_ID}"; // CAMBIA`,
+  'const KEY = "kora-consent";',
+  "",
+  "function loadPixel() {",
+  "  if (window.fbq) return;",
+  "  /* código base oficial del píxel */",
+  "  fbq('init', PIXEL_ID);",
+  "  fbq('track', 'PageView');",
+  "}",
+  'if (getConsent() === "yes") loadPixel();',
+];
+const SCRIPT_B = [
+  "form.addEventListener('submit', async (e) => {",
+  "  e.preventDefault();",
+  "  const eventId = crypto.randomUUID();",
+  "  form.event_id.value = eventId;",
+  "  const r = await fetch(form.action, { … });",
+  "  if (!r.ok) throw new Error(r.status);",
+  "  // solo si el envío ha ido bien:",
+  "  fbq('track', 'Lead', { content_name: 'clase-prueba-20min' },",
+  "      { eventID: eventId });",
+  "});",
+];
+
+function Consentimiento({ t }: SceneProps) {
+  const second = t > 17000;
+  return (
+    <div className="axr-vs axr-vs--dark">
+      <AppWindow x={50} y={30} w={760} h={600} url="kora-landing/script.js" dark style={rise(inn(t, 0, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, display: "flex", background: "#1e1e2a", color: "#d8d8e0" }}>
+          <aside style={{ width: 170, padding: 12, borderRight: "1px solid #2e2e3c", fontSize: 13, display: "grid", alignContent: "start", gap: 6 }}>
+            <small style={{ color: "#8b8ba0", letterSpacing: ".08em" }}>KORA-LANDING</small>
+            {["index.html", "styles.css", "script.js", "LEEME.txt"].map((f, i) => (
+              <span key={f} style={{ padding: "6px 8px", borderRadius: 6, background: f === "script.js" && t > 2500 ? "#2f2f45" : undefined, color: f === "script.js" ? "#fff" : "#a9a9bd", ...rise(inn(t, 600 + i * 300, 300), 6) }}>
+                {f}
+              </span>
+            ))}
+          </aside>
+          <div style={{ flex: 1, padding: 18, fontSize: 15.5 }}>
+            {!second ? (
+              <CodeLines lines={SCRIPT_A.map((l, i) => (i === 0 ? (t > 5000 ? l : 'const PIXEL_ID = "000000000000000"; // CAMBIA') : l))} t={t} at={2600} every={160} hl={t > 5000 && t < 11000 ? [0] : t > 8000 ? [9] : []} />
+            ) : (
+              <CodeLines lines={SCRIPT_B} t={t} at={17200} every={170} hl={t > 22500 ? [2, 8] : [5, 6, 7, 8]} />
+            )}
+          </div>
+        </div>
+      </AppWindow>
+      <AppWindow x={840} y={60} w={390} h={540} url={LANDING} style={rise(inn(t, 8000, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, padding: 20, background: "#faf8ff", color: INK }}>
+          <b style={{ fontSize: 12, letterSpacing: ".14em", color: KORA_C }}>KORA</b>
+          <h3 style={{ margin: "12px 0 8px", fontSize: 25, lineHeight: 1.08, letterSpacing: "-0.02em" }}>Tu entrevista en inglés, sin quedarte en blanco</h3>
+          <p style={{ margin: 0, color: MUTED, fontSize: 13 }}>Primera clase gratis, 20 minutos, por videollamada.</p>
+          <span style={{ display: "inline-block", marginTop: 14, padding: "10px 16px", borderRadius: 999, background: KORA_C, color: "#fff", fontWeight: 800, fontSize: 13 }}>Reservar mi clase gratis</span>
+          <div style={{ position: "absolute", left: 14, right: 14, bottom: 14, padding: 14, borderRadius: 14, background: "#fff", boxShadow: "0 20px 50px rgba(0,0,0,.2)", fontSize: 12.5, border: t > 11500 && t < 17000 ? `2px solid ${KORA_ACC}` : "2px solid transparent", opacity: inn(t, 9000, 400) }}>
+            Usamos cookies de marketing (píxel de Meta) para medir qué anuncios funcionan. Solo se activan si aceptas.
+            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              {["Rechazar", "Aceptar"].map((b) => (
+                <span key={b} style={{ flex: 1, padding: "9px 0", textAlign: "center", borderRadius: 999, border: `2px solid ${INK}`, fontWeight: 800 }}>
+                  {b}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </AppWindow>
+      <Rule t={t} at={11800} until={16800} label="RGPD" style={{ left: 860, top: 320, bottom: "auto", width: 350 }}>
+        Aceptar y Rechazar con el mismo peso. Sin aceptar, el píxel no se carga.
+      </Rule>
+      {t > 22500 && (
+        <div style={{ ...panel, left: 120, top: 470, width: 620, padding: "14px 18px", fontFamily: "ui-monospace, Menlo, monospace", fontSize: 14, ...rise(inn(t, 22500, 400), 10) }}>
+          <span style={{ color: MUTED }}>eventID</span> <b>9f1c2a7e-4b8d-4e1a-a3c6-2d5f0e7b91aa</b>
+          <div style={{ fontFamily: "inherit", color: MUTED, fontSize: 12.5, marginTop: 6 }}>El mismo id viaja en el formulario (event_id) y en el píxel.</div>
+        </div>
+      )}
+      <Keys t={t} at={5000} label="⌘ V" x={430} y={560} />
+    </div>
+  );
+}
+
+// ── 09 · API de conversiones con Stape ────────────────────
+function Capi({ t }: SceneProps) {
+  const connected = t > 15500;
+  const merge = prog(t, 19500, 22500);
+  const blocked = t < 6500;
+  const node = (x: number, y: number, k: GlyphKind, label: string, sub: string, o = 1) => (
+    <div style={{ position: "absolute", left: x, top: y, width: 150, padding: 10, borderRadius: 14, background: "#fff", color: INK, textAlign: "center", boxShadow: "0 14px 40px rgba(0,0,0,.3)", opacity: o }}>
+      <div style={{ display: "grid", placeItems: "center" }}>
+        <Glyph k={k} size={34} />
+      </div>
+      <b style={{ display: "block", fontSize: 13.5, marginTop: 4 }}>{label}</b>
+      <small style={{ color: MUTED, fontSize: 11.5 }}>{sub}</small>
+    </div>
+  );
+  return (
+    <div className="axr-vs axr-vs--dark">
+      <svg style={{ position: "absolute", inset: 0 }} width="1280" height="720" aria-hidden>
+        <path d="M200 190 C 330 120, 380 120, 470 160" stroke={blocked ? "#e4462f" : "rgba(255,255,255,.5)"} strokeWidth="3" fill="none" strokeDasharray="8 8" strokeDashoffset={-t / 30} />
+        <path d="M200 260 C 260 330, 260 380, 200 420" stroke={t > 6500 ? "#7cc4ff" : "rgba(255,255,255,.15)"} strokeWidth="3" fill="none" strokeDasharray="8 8" strokeDashoffset={-t / 30} />
+        <path d="M200 470 C 330 520, 420 330, 470 240" stroke={connected ? "#7cc4ff" : "rgba(255,255,255,.15)"} strokeWidth="3" fill="none" strokeDasharray="8 8" strokeDashoffset={-t / 30} />
+      </svg>
+      {node(60, 160, "code", "Navegador", "Píxel (con consentimiento)")}
+      {node(60, 410, "stape", "Stape · CAPIG", "Servidor en la UE", inn(t, 6500, 500))}
+      {node(470, 150, "events", "Meta", "Conjunto de datos Píxel Kora")}
+      {blocked && (
+        <div style={{ position: "absolute", left: 270, top: 90, padding: "6px 10px", borderRadius: 8, background: "#e4462f", color: "#fff", fontWeight: 800, fontSize: 13, ...pop(inn(t, 1200, 400)) }}>✕ Bloqueador · límites del navegador</div>
+      )}
+      <div style={{ position: "absolute", left: 235, top: 300, width: 360, ...rise(inn(t, 19000, 400), 10) }}>
+        {(merge < 1 ? ["Navegador", "Servidor"] : ["Navegador + servidor"]).map((s, i) => (
+          <div key={s} style={{ padding: "8px 12px", marginTop: 6, borderRadius: 8, background: "#fff", color: INK, fontSize: 13, whiteSpace: "nowrap", transform: `translateY(${merge < 1 ? (i === 0 ? merge * 20 : -merge * 20) : 0}px)` }}>
+            <b>Lead</b> · {s} · <span style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>event_id 9f1c2a7e…</span>
+          </div>
+        ))}
+        {merge >= 1 && <Tag tone="ok" style={{ marginTop: 10, fontSize: 13 }}>✓ 1 Lead · deduplicado</Tag>}
+      </div>
+      {t > 24000 && (
+        <div style={{ position: "absolute", left: 60, top: 560, width: 470, padding: "12px 16px", borderRadius: 14, background: "#ffb547", color: INK, fontWeight: 700, fontSize: 15, ...rise(inn(t, 24000, 400), 8) }}>
+          Rechaza las cookies → el píxel no se carga → Stape no recibe nada.
+        </div>
+      )}
+      <AppWindow x={640} y={40} w={590} h={560} url={connected && t < 19000 ? "business.facebook.com · Autorizar" : "app.stape.io · Gateways"} style={rise(inn(t, 6500, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, background: "#f6f8fb", color: INK, fontSize: 13, padding: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Glyph k="stape" size={26} />
+            <b style={{ fontSize: 16 }}>Create gateway</b>
+          </div>
+          <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
+            {["Server GTM container", "Meta Conversions API Gateway", "Snapchat CAPI Gateway"].map((o, i) => (
+              <div key={o} style={{ padding: "11px 12px", borderRadius: 8, background: "#fff", border: `2px solid ${i === 1 && t > 8200 ? "#0a7cc2" : "#dfe4ea"}`, fontWeight: i === 1 ? 800 : 500 }}>
+                {o}
+                {i === 1 && <span style={{ float: "right", color: "#0a7cc2", fontSize: 12 }}>10 $/píxel/mes</span>}
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 12, opacity: inn(t, 9200, 400) }}>
+            <Field k="Nombre" w={150} v={typed("Kora CAPIG", t, 9600, 12)} />
+            <Field k="Ubicación del servidor" w={150} v={t > 11200 ? <b>EU · Fráncfort</b> : "—"} />
+          </div>
+          <span style={{ display: "inline-block", marginTop: 14, padding: "9px 16px", borderRadius: 8, background: connected ? OK : "#0a7cc2", color: "#fff", fontWeight: 800 }}>{connected ? "✓ Connected to Meta" : "Connect to Meta"}</span>
+          {t > 16500 && (
+            <div style={{ marginTop: 16, padding: 14, borderRadius: 10, background: "#fff", border: "1px solid #dfe4ea", ...rise(inn(t, 16500, 400), 8) }}>
+              <b>Kora CAPIG</b> <Tag tone="ok" style={{ marginLeft: 6 }}>● Running</Tag>
+              <div style={{ display: "grid", gridTemplateColumns: "170px 1fr", gap: 6, marginTop: 10 }}>
+                <span style={{ color: MUTED }}>Píxel conectado</span>
+                <span>Píxel Kora · {PIXEL_ID}</span>
+                <span style={{ color: MUTED }}>Plan</span>
+                <span>Pay as you go · 7 días de prueba</span>
+                <span style={{ color: MUTED }}>Eventos hoy</span>
+                <span>{t > 20000 ? "PageView 212 · Lead 2" : "—"}</span>
+              </div>
+            </div>
+          )}
+          {t > 13500 && t < 19000 && (
+            <div style={{ ...panel, left: 40, right: 40, top: 230, padding: 18, ...pop(inn(t, 13500, 400)) }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Glyph k="events" size={24} />
+                <b>Administrador de eventos</b>
+              </div>
+              <p style={{ fontSize: 13, color: "#3d3950", lineHeight: 1.45 }}>Stape quiere configurar la API de conversiones para el conjunto de datos <b>Píxel Kora</b> en la cuenta Kora (ejemplo).</p>
+              <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                <span style={{ padding: "8px 14px", borderRadius: 6, background: "#e4e6eb", fontWeight: 700 }}>Cancelar</span>
+                <span style={{ padding: "8px 14px", borderRadius: 6, background: t > 15200 ? OK : FB, color: "#fff", fontWeight: 700 }}>Permitir</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </AppWindow>
+      <Cursor
+        t={t}
+        path={[
+          [6800, [1000, 500]],
+          [8000, [900, 168]],
+          [10800, [1000, 272]],
+          [13000, [760, 320]],
+          [14600, [1110, 400]],
+          [17000, [1000, 520]],
+        ]}
+        clicks={[8200, 11000, 13200, 15200]}
+        hidden={t > 18500}
+      />
+    </div>
+  );
+}
+
+// ── 10 · Probar eventos ───────────────────────────────────
+function ProbarEventos({ t }: SceneProps) {
+  const pv = t > 6400;
+  const lead = t > 11200;
+  const accepted = t > 5600;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={50} y={30} w={720} h={600} url="business.facebook.com/events_manager2 · Probar eventos" style={rise(inn(t, 0, 600), 30)}>
+        <EventsShell crumb="Píxel Kora › Probar eventos">
+          <div style={{ background: "#fff", borderRadius: 8, padding: 16, height: "100%" }}>
+            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+              {["Navegador", "Servidor"].map((x, i) => (
+                <span key={x} style={{ padding: "6px 12px", borderRadius: 999, background: i === 0 ? "#e7f0ff" : "#f0f2f5", color: i === 0 ? FB : "#606770", fontWeight: 700, fontSize: 12 }}>
+                  {x}
+                </span>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <span style={{ flex: 1, padding: "8px 10px", borderRadius: 6, border: "1px solid #ccd0d5" }}>https://{LANDING}</span>
+              <span style={{ padding: "8px 12px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700 }}>Abrir sitio web</span>
+            </div>
+            <small style={{ display: "block", marginTop: 14, color: "#606770" }}>Eventos recibidos</small>
+            {[
+              { k: "PageView", on: pv, at: 6400, note: "" },
+              { k: "Lead", on: lead, at: 11200, note: "Deduplicado" },
+            ].map((e) => (
+              <div key={e.k} style={{ marginTop: 8, padding: "12px 14px", borderRadius: 8, border: "1px solid #dadde1", display: "grid", gridTemplateColumns: "100px 1fr auto", alignItems: "center", gap: 8, background: e.on && t < e.at + 2500 ? "#fff4dc" : "#fff", opacity: e.on ? 1 : 0.4 }}>
+                <b>{e.k}</b>
+                <span style={{ display: "flex", gap: 6 }}>
+                  <Tag tone={e.on ? "ok" : "mute"}>Navegador ✓</Tag>
+                  <Tag tone={e.on && t > e.at + 900 ? "ok" : "mute"}>Servidor {e.on && t > e.at + 900 ? "✓" : "…"}</Tag>
+                </span>
+                {e.note && e.on && t > e.at + 1600 ? <Tag tone="info">{e.note}</Tag> : <span />}
+              </div>
+            ))}
+            {lead && t > 12600 && t < 15500 && (
+              <div style={{ marginTop: 12, padding: 12, borderRadius: 8, background: "#f7f6fb", fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12, ...rise(inn(t, 12600, 400), 8) }}>
+                event_id: 9f1c2a7e-4b8d-4e1a-a3c6-2d5f0e7b91aa
+                <br />
+                content_name: clase-prueba-20min
+                <br />
+                origen: navegador + servidor (Stape) → 1 evento
+              </div>
+            )}
+            {t > 15500 && (
+              <div style={{ marginTop: 12, padding: 12, borderRadius: 8, background: "#fdecea", color: "#5a2420", lineHeight: 1.45, ...rise(inn(t, 15500, 400), 8) }}>
+                <b>¿No llega?</b> 1) PIXEL_ID correcto en script.js. 2) Has pulsado «Aceptar» en el banner. 3) Has vuelto a subir la carpeta. 4) Pixel Helper sin errores.
+              </div>
+            )}
+          </div>
+        </EventsShell>
+      </AppWindow>
+      <AppWindow x={800} y={60} w={430} h={540} url={LANDING} style={rise(inn(t, 3000, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, padding: 22, background: "#faf8ff", color: INK }}>
+          <b style={{ fontSize: 12, letterSpacing: ".14em", color: KORA_C }}>KORA</b>
+          <h3 style={{ margin: "10px 0 6px", fontSize: 24, lineHeight: 1.1 }}>Reserva tu clase de prueba</h3>
+          <div style={{ marginTop: 12, display: "grid", gap: 9, fontSize: 14 }}>
+            <div style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#fff" }}>{typed("Alex", t, 7600, 10) || <span style={{ color: "#aaa" }}>Nombre</span>}</div>
+            <div style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#fff" }}>{typed("alex@correo.test", t, 8300, 22) || <span style={{ color: "#aaa" }}>Email</span>}</div>
+            <div style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#fff" }}>{typed("Product Designer", t, 9200, 22) || <span style={{ color: "#aaa" }}>Puesto al que aspiras</span>}</div>
+            <label style={{ display: "flex", gap: 8, fontSize: 12, alignItems: "flex-start" }}>
+              <span style={{ width: 16, height: 16, borderRadius: 4, border: `2px solid ${KORA_C}`, background: t > 10200 ? KORA_C : "#fff", flex: "none" }} />
+              He leído la política de privacidad y acepto que Kora me escriba.
+            </label>
+            <span style={{ padding: "11px", borderRadius: 999, background: lead ? OK : KORA_C, color: "#fff", fontWeight: 800, textAlign: "center" }}>{lead ? "¡Hecho! Te escribimos hoy" : "Reservar mi clase gratis"}</span>
+          </div>
+          {!accepted && (
+            <div style={{ position: "absolute", left: 14, right: 14, bottom: 14, padding: 12, borderRadius: 14, background: "#fff", boxShadow: "0 20px 50px rgba(0,0,0,.2)", fontSize: 12, opacity: inn(t, 3600, 300) }}>
+              Usamos cookies de marketing (píxel de Meta)…
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                {["Rechazar", "Aceptar"].map((b) => (
+                  <span key={b} style={{ flex: 1, padding: "8px 0", textAlign: "center", borderRadius: 999, border: `2px solid ${INK}`, fontWeight: 800 }}>
+                    {b}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </AppWindow>
+      <Cursor
+        t={t}
+        path={[
+          [1200, [500, 300]],
+          [2600, [640, 205]],
+          [4800, [1110, 555]],
+          [7200, [1000, 205]],
+          [8000, [1000, 248]],
+          [9000, [1000, 292]],
+          [10000, [835, 335]],
+          [10800, [1010, 375]],
+        ]}
+        clicks={[2800, 5300, 7400, 8100, 9100, 10200, 11000]}
+      />
+      <Turn t={t} at={20500} min={9} />
+    </div>
+  );
+}
+
+// ── 11 · Canva ────────────────────────────────────────────
+function CanvaScene({ t }: SceneProps) {
+  const built = prog(t, 6500, 16500);
+  const resized = t > 18500;
+  const zones = inn(t, 22500, 500);
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url={resized ? "canva.com/design · Historia 1080 × 1920" : "canva.com/design · 1080 × 1350 px"} style={rise(inn(t, 0, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, display: "flex", background: "#ebecf0", color: INK }}>
+          <nav style={{ width: 70, background: "#fff", borderRight: `1px solid ${LINE}`, display: "grid", alignContent: "start", gap: 16, padding: "14px 0", justifyItems: "center", fontSize: 10.5, color: MUTED }}>
+            {["Diseño", "Elementos", "Texto", "Marca", "Subidos"].map((x, i) => (
+              <span key={x} style={{ display: "grid", justifyItems: "center", gap: 4, color: (i === 2 && t > 11000 && t < 14000) || (i === 1 && t > 14000 && t < 17000) || (i === 3 && t > 6500 && t < 11000) ? "#7d2ae8" : MUTED }}>
+                <i style={{ width: 22, height: 22, borderRadius: 6, background: "#f1f0f6" }} />
+                {x}
+              </span>
+            ))}
+          </nav>
+          <aside style={{ width: 260, background: "#fff", borderRight: `1px solid ${LINE}`, padding: 14, fontSize: 13 }}>
+            {t < 6500 ? (
+              <>
+                <b>Crear un diseño</b>
+                <div style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "#f4f4f7" }}>
+                  Tamaño personalizado
+                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <span style={{ flex: 1, padding: "6px 8px", borderRadius: 6, background: "#fff", border: "1px solid #ddd" }}>{typed("1080", t, 1800, 10) || "Ancho"}</span>
+                    <span style={{ flex: 1, padding: "6px 8px", borderRadius: 6, background: "#fff", border: "1px solid #ddd" }}>{typed("1350", t, 2800, 10) || "Alto"}</span>
+                    <span style={{ padding: "6px 6px", color: MUTED }}>px</span>
+                  </div>
+                </div>
+                <small style={{ display: "block", marginTop: 10, color: MUTED }}>4:5 ocupa un 25 % más de pantalla que el 1:1 en el feed del móvil.</small>
+              </>
+            ) : (
+              <>
+                <b>Kit de marca · Kora</b>
+                <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+                  {[KORA_C, "#5b2fd1", KORA_ACC, "#ffffff"].map((c) => (
+                    <i key={c} style={{ width: 30, height: 30, borderRadius: 6, background: c, border: "1px solid #ddd" }} />
+                  ))}
+                </div>
+                <div style={{ marginTop: 14, display: "grid", gap: 8 }}>
+                  {["Título · 64 pt · ExtraBold", "Etiqueta · 26 pt", "Logo pequeño · esquina"].map((x, i) => (
+                    <span key={x} style={{ padding: "9px 10px", borderRadius: 8, background: "#f4f4f7", fontWeight: i === 0 ? 800 : 500, opacity: inn(t, 7000 + i * 400, 300) }}>
+                      {x}
+                    </span>
+                  ))}
+                </div>
+                {t > 17000 && (
+                  <div style={{ marginTop: 14, padding: 12, borderRadius: 10, border: "2px solid #7d2ae8", ...pop(inn(t, 17000, 400)) }}>
+                    <b>Cambiar tamaño</b> <Tag tone="info">Pro</Tag>
+                    {["Publicación de Instagram (4:5)", "Historia de Instagram 1080 × 1920"].map((x, i) => (
+                      <div key={x} style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                        <span style={{ width: 16, height: 16, borderRadius: 4, border: "2px solid #7d2ae8", background: i === 1 && t > 17800 ? "#7d2ae8" : "#fff" }} />
+                        {x}
+                      </div>
+                    ))}
+                    <span style={{ display: "inline-block", marginTop: 10, padding: "6px 12px", borderRadius: 6, background: "#7d2ae8", color: "#fff", fontWeight: 700 }}>Copiar y cambiar tamaño</span>
+                  </div>
+                )}
+              </>
+            )}
+          </aside>
+          <div style={{ flex: 1, display: "grid", placeItems: "center", position: "relative" }}>
+            {!resized ? (
+              <div style={{ position: "relative", boxShadow: "0 10px 30px rgba(0,0,0,.15)", opacity: t > 3600 ? 1 : 0.3 }}>
+                <KoraAd w={380} built={built} />
+                {t > 11000 && t < 14000 && <div style={{ position: "absolute", left: 18, top: 28, width: 260, height: 96, border: "2px solid #7d2ae8", borderRadius: 3 }} />}
+              </div>
+            ) : (
+              <div style={{ display: "flex", gap: 30, alignItems: "center" }}>
+                <KoraAd w={230} style={{ boxShadow: "0 10px 30px rgba(0,0,0,.15)", opacity: 0.6 }} />
+                <div style={{ position: "relative", boxShadow: "0 10px 30px rgba(0,0,0,.15)" }}>
+                  <KoraAd w={260} fmt="9:16" built={prog(t, 18500, 21000)} />
+                  <SafeZones w={260} o={zones} />
+                </div>
+              </div>
+            )}
+            <span style={{ position: "absolute", top: 12, right: 14, padding: "7px 14px", borderRadius: 8, background: "#7d2ae8", color: "#fff", fontWeight: 700, fontSize: 12.5 }}>Compartir · Descargar PNG</span>
+          </div>
+        </div>
+      </AppWindow>
+      <Rule t={t} at={6800} until={11000} label="Ángulo 1" style={{ left: 80, bottom: 110 }}>
+        Miedo a quedarse en blanco. Una idea por anuncio.
+      </Rule>
+      <Rule t={t} at={11500} until={16800} label="La jerarquía" style={{ left: 80, bottom: 110 }}>
+        Titular arriba · persona en el centro · oferta en etiqueta.
+      </Rule>
+      <Cursor
+        t={t}
+        path={[
+          [800, [400, 400]],
+          [1600, [215, 200]],
+          [2600, [300, 200]],
+          [6800, [100, 230]],
+          [11200, [600, 200]],
+          [17400, [215, 520]],
+          [17800, [215, 520]],
+          [18300, [300, 580]],
+        ]}
+        clicks={[1700, 2700, 3600, 11200, 17800, 18300]}
+        hidden={t > 20000}
+      />
+    </div>
+  );
+}
+
+// ── 12 · Brief creativo y matriz ──────────────────────────
+function Matriz({ t }: SceneProps) {
+  const rows = [
+    { name: NAMES.ads[0], hook: "¿Te quedas en blanco cuando la entrevista pasa al inglés?", fmt: "Imagen 4:5 + 9:16", cta: "Registrarte", at: 5000 },
+    { name: NAMES.ads[1], hook: "Así suena una entrevista real con una empresa remota", fmt: "Vídeo 9:16 · 18 s", cta: "Reservar", at: 7200 },
+    { name: NAMES.ads[2], hook: "¿Entrevista esta semana? 20 minutos gratis", fmt: "Imagen 4:5 + 9:16", cta: "Más información", at: 9400 },
+  ];
+  const checks = ["Sin atributos personales («Sabemos que suspendiste…»)", "Sin promesas garantizadas ni cifras sin prueba", "La landing cumple lo que promete el anuncio", "Categoría especial: no aplica (formación)"];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url="kora-brief-creativo-matriz.docx" style={rise(inn(t, 0, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, background: "#e9ebf0", display: "flex", justifyContent: "center", padding: "18px 0", overflow: "hidden" }}>
+          <div style={{ width: 1000, background: "#fff", padding: "22px 30px", color: INK, boxShadow: "0 4px 20px rgba(0,0,0,.1)", fontSize: 13 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <Glyph k="word" size={26} />
+              <b style={{ fontSize: 20, color: "#2c2370" }}>4. Matriz de pruebas (3 ángulos × 2 formatos)</b>
+            </div>
+            <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "300px 1fr 150px 120px", border: `1px solid ${LINE}`, borderRadius: 6, overflow: "hidden" }}>
+              {["Nombre del anuncio", "Gancho", "Formato", "Botón"].map((h) => (
+                <b key={h} style={{ padding: "8px 10px", background: "#2c2370", color: "#fff", fontSize: 12.5 }}>
+                  {h}
+                </b>
+              ))}
+              {rows.map((r) => {
+                const on = t >= r.at;
+                const nameOn = t > 11500 + rows.indexOf(r) * 600;
+                return [
+                  <span key={`${r.name}n`} style={{ padding: "10px", borderTop: `1px solid ${LINE}`, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11.5, background: nameOn && t < 17000 ? "#eef0ff" : "#fff", color: nameOn ? INK : "#bbb" }}>
+                    {nameOn ? r.name : "=Nombres_UTM!F…"}
+                  </span>,
+                  <span key={`${r.name}h`} style={{ padding: "10px", borderTop: `1px solid ${LINE}`, opacity: on ? 1 : 0.2, background: on && t < r.at + 2200 ? "#fff4dc" : "#fff" }}>
+                    {r.hook}
+                  </span>,
+                  <span key={`${r.name}f`} style={{ padding: "10px", borderTop: `1px solid ${LINE}`, opacity: on ? 1 : 0.2 }}>
+                    {r.fmt}
+                  </span>,
+                  <span key={`${r.name}c`} style={{ padding: "10px", borderTop: `1px solid ${LINE}`, opacity: on ? 1 : 0.2 }}>
+                    {r.cta}
+                  </span>,
+                ];
+              })}
+            </div>
+            <div style={{ display: "flex", gap: 14, marginTop: 14 }}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} style={{ ...pop(inn(t, 5400 + i * 2200, 400)) }}>
+                  <KoraAd w={168} angle={i} />
+                </div>
+              ))}
+              <div style={{ flex: 1, marginLeft: 10, opacity: inn(t, 17000, 400) }}>
+                <b style={{ fontSize: 15, color: "#2c2370" }}>5. Revisión de políticas antes de subir</b>
+                {checks.map((c, i) => {
+                  const done = t > 17600 + i * 700;
+                  return (
+                    <div key={c} style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 7 }}>
+                      <span style={{ width: 18, height: 18, borderRadius: 5, background: done ? OK : "#fff", border: `2px solid ${done ? OK : "#cfcbe3"}`, color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800, flex: "none" }}>{done ? "✓" : ""}</span>
+                      {c}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </AppWindow>
+      <Turn t={t} at={21000} min={9} />
+    </div>
+  );
+}
+
+// ── 13 · La campaña ───────────────────────────────────────
+function Campana({ t }: SceneProps) {
+  const objs = ["Reconocimiento", "Tráfico", "Interacción", "Clientes potenciales", "Promoción de la app", "Ventas"];
+  const pick = t > 2600;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com" style={rise(inn(t, 0, 600), 30)}>
+        {t < 9800 ? (
+          <AdsShell right={<span style={{ padding: "7px 16px", borderRadius: 6, background: FB_GREEN, color: "#fff", fontWeight: 700 }}>＋ Crear</span>}>
+            <div style={{ padding: 30, color: "#606770", textAlign: "center" }}>Todavía no tienes campañas.</div>
+            <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.3)", display: "grid", placeItems: "center", opacity: inn(t, 900, 300) }}>
+              <div style={{ ...panel, position: "relative", width: 700, padding: 22, ...pop(inn(t, 900, 400)) }}>
+                {t < 5000 ? (
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                    <div>
+                      <b style={{ fontSize: 17 }}>Elige un objetivo de campaña</b>
+                      <div style={{ marginTop: 10, display: "grid", gap: 4 }}>
+                        {objs.map((o) => {
+                          const sel = o === "Clientes potenciales" && pick;
+                          return (
+                            <div key={o} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, background: sel ? "#e7f0ff" : undefined, fontWeight: sel ? 700 : 500 }}>
+                              <span style={{ width: 16, height: 16, borderRadius: "50%", border: `2px solid ${sel ? FB : "#bcc0c4"}`, boxShadow: sel ? `inset 0 0 0 3px #fff, inset 0 0 0 8px ${FB}` : undefined }} />
+                              {o}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div style={{ padding: 14, borderRadius: 10, background: "#f7f8fa", opacity: pick ? 1 : 0.3 }}>
+                      <b>Clientes potenciales</b>
+                      <p style={{ fontSize: 13, color: "#606770", lineHeight: 1.45 }}>Consigue contactos: formularios instantáneos, mensajes, llamadas o registros en tu sitio web.</p>
+                      <small style={{ color: "#606770" }}>Encaja con: el formulario de tu landing.</small>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <b style={{ fontSize: 17 }}>Configuración de la campaña</b>
+                    {[
+                      { k: "Campaña Advantage+ de clientes potenciales", d: "Presupuesto, público y ubicaciones automáticos. Recomendado con poco presupuesto." },
+                      { k: "Campaña de clientes potenciales manual", d: "Tú decides cada ajuste." },
+                    ].map((o, i) => {
+                      const sel = i === 0 && t > 6000;
+                      return (
+                        <div key={o.k} style={{ marginTop: 10, padding: 12, borderRadius: 8, border: `2px solid ${sel ? FB : "#dadde1"}`, background: sel ? "#e7f0ff" : "#fff" }}>
+                          <b>{o.k}</b>
+                          <div style={{ color: "#606770", fontSize: 12.5, marginTop: 3 }}>{o.d}</div>
+                        </div>
+                      );
+                    })}
+                    <div style={{ textAlign: "right", marginTop: 12 }}>
+                      <span style={{ padding: "8px 16px", borderRadius: 6, background: FB, color: "#fff", fontWeight: 700 }}>Continuar</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </AdsShell>
+        ) : (
+          <Editor t={t} level={0}>
+            <Section title="Nombre de la campaña" on={t < 15000}>
+              <Field
+                k="Nombre"
+                v={
+                  <b style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12.5 }}>
+                    {typed(NAMES.campaign, t, 10600, 20)}
+                    {t < 13000 && <Caret t={t} color={FB} />}
+                  </b>
+                }
+              />
+            </Section>
+            <Section title="Categorías especiales de anuncios" on={t > 15000 && t < 19800}>
+              <div style={{ color: "#606770" }}>Declara si tus anuncios tratan de crédito, empleo, vivienda o temas sociales, electorales o políticos.</div>
+              <Field k="Categorías" v={<span style={{ color: "#606770" }}>Ninguna (Kora vende formación)</span>} />
+            </Section>
+            <Section title="Presupuesto de la campaña Advantage+" on={t > 19800}>
+              <Field k="Presupuesto" v={<span>Diario · <b>{typed("15,00 €", t, 20600, 8)}</b></span>} />
+              <Field k="Estrategia de puja" v="Volumen más alto" />
+            </Section>
+            <Section title="Configuración Advantage+">
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Toggle on />
+                <span>Activada: público, ubicaciones y presupuesto los optimiza Meta.</span>
+              </div>
+            </Section>
+          </Editor>
+        )}
+      </AppWindow>
+      <Toast t={t} at={11000} until={13500} x={820} y={560}>
+        ⧉ Copiado de Nombres_UTM!F4
+      </Toast>
+      <Cursor
+        t={t}
+        path={[
+          [300, [700, 500]],
+          [800, [1150, 75]],
+          [2200, [440, 268]],
+          [5600, [560, 268]],
+          [8200, [920, 470]],
+          [10200, [700, 160]],
+          [15400, [700, 280]],
+          [20200, [700, 380]],
+        ]}
+        clicks={[900, 2600, 6000, 8400, 10400, 20500]}
+      />
+    </div>
+  );
+}
+
+// ── 14 · El conjunto de anuncios ──────────────────────────
+function Conjunto({ t }: SceneProps) {
+  const scroll = track(t, [
+    [0, 0],
+    [10000, 0],
+    [11000, 190],
+    [15500, 190],
+    [16500, 380],
+    [21000, 380],
+    [22000, 470],
+  ]);
+  const age = [Math.round(track(t, [[17000, 18], [18500, 25]])), Math.round(track(t, [[17000, 65], [18500, 45]]))];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com · Editar conjunto de anuncios">
+        <Editor t={t} level={1}>
+          <div style={{ transform: `translateY(${-scroll}px)`, maxWidth: 600 }}>
+            <Section title="Conversión" on={t < 10500}>
+              <Field k="Ubicación de la conversión" v={t > 1600 ? <b>Sitio web</b> : "—"} />
+              <Field k="Objetivo de rendimiento" v="Maximizar el número de conversiones" />
+              <Field k="Conjunto de datos" v={t > 5600 ? <b>Píxel Kora · {PIXEL_ID}</b> : "—"} />
+              <Field k="Evento de conversión" v={t > 7600 ? <b>Cliente potencial</b> : "—"} />
+            </Section>
+            <Section title="Presupuesto y calendario" on={t > 10500 && t < 16000}>
+              <Field k="Presupuesto" v="Presupuesto de campaña: 15,00 € diario" />
+              <Field k="Fecha de inicio" v="7 dic 2026 · 00:00" />
+              <Field k="Fecha de finalización" v={t > 12200 ? <b>20 dic 2026 · 23:59</b> : "Sin fecha de finalización"} />
+              <div style={{ marginTop: 8, color: "#0b7a6b", fontWeight: 700, opacity: inn(t, 13500, 400) }}>Gasto máximo: 210 € (15 € × 14 días)</div>
+            </Section>
+            <Section title="Público · Advantage+" on={t > 16000 && t < 21500}>
+              <Field k="Ubicaciones" v={<b>España</b>} />
+              <Field k="Edad mínima" v="18" />
+              <Field k="Sugerencia de público" v={<b>{age[0]} – {age[1]} · Todos los géneros</b>} />
+              <div style={{ marginTop: 8, color: "#606770" }}>Meta puede ir más allá de la sugerencia si encuentra leads más baratos.</div>
+            </Section>
+            <Section title="Ubicaciones" on={t > 21500 && t < 24500}>
+              <Field k="Ubicaciones Advantage+" v={<b>Activadas (recomendado)</b>} />
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                {["Feed", "Stories", "Reels", "Explorar"].map((p, i) => (
+                  <Tag key={p} tone="info" style={pop(inn(t, 22000 + i * 250, 300))}>
+                    {p}
+                  </Tag>
+                ))}
+              </div>
+            </Section>
+            <Section title="Transparencia de la UE (DSA)" on={t > 24500}>
+              <Field k="Beneficiario" v={typed("Kora Formación S.L. (ejemplo)", t, 25000, 26)} />
+              <Field k="Pagador" v={t > 26800 ? "El mismo que el beneficiario" : ""} />
+            </Section>
+          </div>
+        </Editor>
+      </AppWindow>
+      <div style={{ ...panel, left: 960, top: 110, width: 230, padding: 16, ...rise(inn(t, 16500, 500), 12) }}>
+        <small style={{ color: "#606770" }}>Tamaño estimado del público</small>
+        <div style={{ height: 10, borderRadius: 5, marginTop: 10, background: "linear-gradient(90deg,#e4462f,#ffb547,#42b72a)", position: "relative" }}>
+          <i style={{ position: "absolute", top: -4, left: `${track(t, [[17000, 40], [18800, 72]])}%`, width: 4, height: 18, background: INK, borderRadius: 2 }} />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#606770", marginTop: 4 }}>
+          <span>Específico</span>
+          <span>Amplio</span>
+        </div>
+        <div style={{ marginTop: 8, fontSize: 13 }}>
+          <b>14,2 M – 16,7 M</b> personas
+        </div>
+      </div>
+      <div style={{ ...panel, left: 960, top: 290, width: 230, padding: 16, ...rise(inn(t, 13000, 500), 12) }}>
+        <small style={{ color: "#606770" }}>Resultados diarios estimados</small>
+        <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>1 – 3</div>
+        <small style={{ color: "#606770" }}>clientes potenciales · estimación de Meta, no garantía</small>
+      </div>
+      <div style={{ ...panel, left: 960, top: 440, width: 230, padding: 16, ...rise(inn(t, 8000, 500), 12) }}>
+        <small style={{ color: "#606770" }}>Evento seleccionado</small>
+        <div style={{ fontSize: 16, fontWeight: 800, marginTop: 4 }}>Cliente potencial</div>
+        <Tag tone="ok" style={{ marginTop: 6 }}>● Activo · 2 eventos en 24 h</Tag>
+        <small style={{ display: "block", marginTop: 6, color: "#606770" }}>Los de tu prueba en «Probar eventos».</small>
+      </div>
+      <Cursor
+        t={t}
+        path={[
+          [600, [700, 500]],
+          [1400, [700, 140]],
+          [5200, [700, 215]],
+          [7200, [700, 250]],
+          [11800, [700, 210]],
+          [17200, [700, 220]],
+          [24800, [745, 330]],
+        ]}
+        clicks={[1600, 5600, 7600, 12200, 18000, 25000]}
+      />
+    </div>
+  );
+}
+
+// ── 15 · El anuncio ───────────────────────────────────────
+function Anuncio({ t }: SceneProps) {
+  const prim = typed(AD_COPY.primary, t, 10400, 34);
+  const url = typed(`https://${LANDING}`, t, 17000, 26);
+  const params = typed(URL_PARAMS, t, 18600, 40);
+  const scroll = track(t, [
+    [0, 0],
+    [9800, 0],
+    [10600, 150],
+    [16200, 150],
+    [17000, 330],
+    [23000, 330],
+    [24000, 500],
+  ]);
+  const enh = ["Mejoras visuales (brillo y contraste)", "Expandir imagen", "Añadir música", "Mejoras de texto", "Superposiciones de texto"];
+  const offAt = (i: number) => 24600 + i * 700;
+  const reel = t > 7200 && t < 10000;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com · Editar anuncio">
+        <Editor t={t} level={2} publish>
+          <div style={{ display: "flex", gap: 14 }}>
+            <div style={{ flex: 1, minWidth: 0, transform: `translateY(${-scroll}px)` }}>
+              <Section title="Identidad" on={t < 4500}>
+                <Field k="Página de Facebook" w={150} v={<b>Kora (ejemplo)</b>} />
+                <Field k="Cuenta de Instagram" w={150} v={<b>@kora.ejemplo</b>} />
+              </Section>
+              <Section title="Contenido multimedia" on={t > 4500 && t < 10000}>
+                <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <div style={pop(inn(t, 5200, 400))}>
+                    <KoraAd w={60} />
+                  </div>
+                  <div style={pop(inn(t, 6400, 400))}>
+                    <KoraAd w={42} fmt="9:16" />
+                  </div>
+                  <small style={{ color: "#606770" }}>4:5 · feed &nbsp;|&nbsp; 9:16 · stories y reels</small>
+                </div>
+              </Section>
+              <Section title="Texto principal · 1 de 3" on={t > 10000 && t < 16500}>
+                <div style={{ minHeight: 40, padding: "6px 10px", borderRadius: 6, border: "1px solid #ccd0d5", lineHeight: 1.35, fontSize: 12.5 }}>
+                  {prim}
+                  {t > 10400 && !typingDone(AD_COPY.primary, t, 10400, 34) && <Caret t={t} color={FB} />}
+                </div>
+                <small style={{ color: "#606770" }}>{prim.length} caracteres · lo importante, en los primeros 125</small>
+                <div style={{ marginTop: 6, color: FB, fontWeight: 700, opacity: inn(t, 14500, 300) }}>＋ Añadir opción de texto (2 variaciones más)</div>
+                <Field k="Titular" w={110} v={t > 13500 ? AD_COPY.headline : ""} />
+                <Field k="Botón" w={110} v={t > 14200 ? <b>{AD_COPY.cta}</b> : "Más información"} />
+              </Section>
+              <Section title="Destino" on={t > 16500 && t < 23500}>
+                <Field k="URL del sitio web" w={140} v={url} />
+                <div style={{ marginTop: 6 }}>
+                  <span style={{ color: "#606770" }}>Parámetros de URL</span>
+                  <div style={{ marginTop: 4, padding: "6px 10px", borderRadius: 6, border: `1px solid ${t > 18600 && t < 23500 ? FB : "#ccd0d5"}`, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11, lineHeight: 1.4, wordBreak: "break-all", minHeight: 44 }}>{params}</div>
+                </div>
+              </Section>
+              <Section title="Mejoras creativas de Advantage+" on={t > 23500}>
+                {enh.map((e, i) => (
+                  <div key={e} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+                    <Toggle on={i === 0 ? true : t < offAt(i)} />
+                    <span>{e}</span>
+                  </div>
+                ))}
+              </Section>
+            </div>
+            <div style={{ width: 230, flex: "none" }}>
+              <small style={{ color: "#606770" }}>Vista previa · {reel ? "Reels" : "Feed de Instagram"}</small>
+              <div style={{ marginTop: 6, borderRadius: 12, overflow: "hidden", background: "#fff", border: "1px solid #dadde1" }}>
+                {reel ? (
+                  <div style={{ position: "relative", display: "grid", placeItems: "center", background: "#111" }}>
+                    <KoraAd w={228} fmt="9:16" style={{ transform: "scale(.82)", margin: "-36px 0" }} />
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 10.5 }}>
+                    <div style={{ padding: "7px 9px" }}>
+                      <b>kora.ejemplo</b> · <span style={{ color: MUTED }}>Publicidad</span>
+                    </div>
+                    <KoraAd w={228} />
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 9px", background: "#f3f2f8", gap: 6 }}>
+                      <b>{t > 13500 ? AD_COPY.headline : "Titular"}</b>
+                      <span style={{ padding: "3px 7px", borderRadius: 6, background: "#e4e6eb", fontWeight: 700, whiteSpace: "nowrap" }}>{t > 14200 ? AD_COPY.cta : "Más información"}</span>
+                    </div>
+                    <div style={{ padding: "6px 9px", lineHeight: 1.3 }}>{prim.slice(0, 80) || "…"}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </Editor>
+      </AppWindow>
+      <Rule t={t} at={19500} until={23300} label="Dinámicos" style={{ left: 80, bottom: 110 }}>
+        {"{{campaign.name}} · {{adset.name}} · {{ad.name}}"} los rellena Meta.
+      </Rule>
+    </div>
+  );
+}
+
+// ── 16 · Publicar ─────────────────────────────────────────
+function Publicar({ t }: SceneProps) {
+  const status = t < 5000 ? "Borrador" : t < 10500 ? "En revisión" : "Activo";
+  const tone = status === "Activo" ? "ok" : status === "En revisión" ? "warn" : "mute";
+  const dup = (i: number) => t > 1200 + i * 1400;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url="adsmanager.facebook.com · Anuncios">
+        <AdsShell tab="Anuncios" right={t < 5000 ? <span style={{ padding: "7px 16px", borderRadius: 6, background: FB_GREEN, color: "#fff", fontWeight: 700 }}>Publicar</span> : undefined}>
+          <Grid
+            cols={[
+              { h: "Anuncio", w: 330 },
+              { h: "Entrega", w: 170 },
+              { h: "Conjunto", w: 250 },
+              { h: "Importe gastado", w: 140, align: "right" },
+              { h: "Resultados", w: 110, align: "right" },
+            ]}
+            rows={NAMES.ads
+              .filter((_, i) => i === 0 || dup(i))
+              .map((n) => [
+                <b key="n" style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11.5 }}>{n}</b>,
+                <Tag key="s" tone={tone}>● {status}{status === "Activo" && t > 11500 ? " · Aprendizaje" : ""}</Tag>,
+                <span key="c" style={{ fontSize: 11.5 }}>{NAMES.adset}</span>,
+                status === "Activo" ? eur(track(t, [[11000, 0], [16000, 1.84]])) : "0,00 €",
+                "—",
+              ])}
+            t={t}
+            at={-1000}
+            rowH={50}
+            font={13}
+          />
+          {t > 1200 && t < 5000 && (
+            <div style={{ margin: 16, padding: 12, borderRadius: 10, background: "#f7f8fa", ...rise(inn(t, 1200, 300), 6) }}>
+              <b>Duplicar</b> → cambia el contenido multimedia, el texto y el nombre (columna F de Nombres_UTM).
+            </div>
+          )}
+          {t > 5000 && t < 10500 && (
+            <div style={{ margin: 16, padding: 14, borderRadius: 10, background: "#fff8e6", fontSize: 14, ...rise(inn(t, 5200, 400), 8) }}>
+              <b>Tus anuncios se están revisando.</b> Meta comprueba que cumplen sus normas de publicidad. La mayoría se revisa en menos de 24 horas.
+            </div>
+          )}
+          {t > 11500 && (
+            <div style={{ margin: 16, display: "flex", gap: 12, ...rise(inn(t, 11500, 500), 10) }}>
+              {[
+                ["Presupuesto", "15 € al día"],
+                ["Finaliza", "20/12/2026"],
+                ["Gasto máximo", "210 €"],
+                ["Entrega", "Aprendizaje"],
+              ].map(([k, v]) => (
+                <div key={k} style={{ flex: 1, padding: 14, borderRadius: 10, background: "#f1fbf8", border: "1px solid #bfe7dd" }}>
+                  <small style={{ color: "#0b7a6b", fontWeight: 700 }}>{k}</small>
+                  <div style={{ fontSize: 22, fontWeight: 800 }}>{v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </AdsShell>
+      </AppWindow>
+      <Toast t={t} at={5000} until={7000} x={500} y={560} tone="ok">
+        ✓ Publicado · 3 anuncios
+      </Toast>
+      <Rule t={t} at={12500} until={16300} label="No toques" style={{ right: 80, left: "auto", bottom: 120, width: 380 }}>
+        Presupuesto, público o evento: cada cambio grande reinicia el aprendizaje.
+      </Rule>
+      <Turn t={t} at={16500} min={10} />
+    </div>
+  );
+}
+
+// ── 17 · Reglas automatizadas ─────────────────────────────
+function Reglas({ t }: SceneProps) {
+  const rows: [string, ReactNode, number][] = [
+    ["Aplicar regla a", "Todos los anuncios activos", 4500],
+    ["Acción", <b key="a">Desactivar anuncios</b>, 6000],
+    ["Condición 1", <span key="c1">Importe gastado <b>≥ {typed("26,28 €", t, 8000, 10)}</b></span>, 7500],
+    ["Condición 2", <span key="c2">Resultados <b>= 0</b></span>, 9500],
+    ["Intervalo de tiempo", "Tiempo máximo", 11500],
+    ["Programación", "Continuamente", 12500],
+    ["Notificación", "En Facebook y por correo electrónico", 13500],
+    ["Nombre de la regla", <b key="n">Freno · gasto sin leads</b>, 14500],
+  ];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={800} h={600} url="adsmanager.facebook.com · Reglas" style={rise(inn(t, 0, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, background: "#f0f2f5", color: "#1c2b33", fontSize: 13.5, padding: 18 }}>
+          <div style={{ ...panel, position: "relative", padding: 20 }}>
+            <b style={{ fontSize: 18 }}>Crear regla</b>
+            <div style={{ display: "grid", gap: 4, marginTop: 10 }}>
+              {rows.map(([k, v, at]) => (
+                <div key={k} style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 10, alignItems: "center", padding: "8px 10px", borderRadius: 8, background: t > at && t < at + 1800 ? "#e7f0ff" : "#fff", border: "1px solid #e4e6eb", opacity: 0.35 + inn(t, at, 400) * 0.65 }}>
+                  <span style={{ color: "#606770" }}>{k}</span>
+                  <span>{t > at ? v : "—"}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
+              <span style={{ padding: "8px 14px", borderRadius: 6, background: "#e4e6eb", fontWeight: 700 }}>Cancelar</span>
+              <span style={{ padding: "8px 16px", borderRadius: 6, background: t > 16000 ? OK : FB, color: "#fff", fontWeight: 700 }}>{t > 16000 ? "✓ Creada" : "Crear"}</span>
+            </div>
+          </div>
+          {t > 16500 && (
+            <div style={{ ...panel, position: "relative", marginTop: 12, padding: "12px 16px", display: "grid", gridTemplateColumns: "1fr auto auto", gap: 14, alignItems: "center", ...rise(inn(t, 16500, 400), 8) }}>
+              <b>Freno · gasto sin leads</b>
+              <Tag tone="ok">● Activa</Tag>
+              <small style={{ color: MUTED }}>Se aplica a 3 anuncios · revisión continua</small>
+            </div>
+          )}
+        </div>
+      </AppWindow>
+      <div style={{ ...panel, left: 890, top: 70, width: 330, padding: 18, ...rise(inn(t, 8500, 500), 16) }}>
+        <small style={{ color: MUTED, fontWeight: 700 }}>DE DÓNDE SALE 26,28 €</small>
+        <div style={{ fontSize: 15, marginTop: 8, lineHeight: 1.5 }}>
+          2 × CPL objetivo
+          <br />= 2 × {eur(K.cplTarget)}
+          <br />= <b>26,28 €</b>
+        </div>
+        <small style={{ color: MUTED }}>Hoja Presupuesto, fila 16.</small>
+      </div>
+      {t > 17500 && (
+        <div style={{ ...panel, left: 890, top: 290, width: 330, padding: 16, display: "flex", gap: 12, alignItems: "flex-start", ...rise(inn(t, 17500, 500), 14) }}>
+          <Glyph k="ads" size={30} />
+          <span>
+            <b>Freno · gasto sin leads</b>
+            <br />
+            <small style={{ color: MUTED }}>Día 6 · 03:12 · desactivó 1 anuncio: KORA_OFERTA-DIRECTA_IMG (27,00 €, 0 resultados)</small>
+          </span>
+        </div>
+      )}
+      <Example style={{ left: 890, top: 450 }} />
+    </div>
+  );
+}
+
+// ── 18 · La lectura del día 7 ─────────────────────────────
+const AD_ROWS = [
+  { n: NAMES.ads[0], spend: 48, imp: 6900, clicks: 138, visits: 117, leads: 7 },
+  { n: NAMES.ads[1], spend: 30, imp: 4300, clicks: 71, visits: 59, leads: 2 },
+  { n: NAMES.ads[2], spend: 27, imp: 3000, clicks: 27, visits: 22, leads: 0 },
+];
+const DIAG = ["Ganador: mantener y escalar +20 %", "Revisa la landing: el mensaje no casa", "Cambia la creatividad: el gancho no engancha"];
+
+function Metricas({ t }: SceneProps) {
+  const inSheet = t > 6500;
+  const cpm = (r: (typeof AD_ROWS)[number]) => eur((r.spend / r.imp) * 1000);
+  const ctr = (r: (typeof AD_ROWS)[number]) => pct(r.clicks / r.imp);
+  const conv = (r: (typeof AD_ROWS)[number]) => pct(r.leads / r.visits);
+  const cpl = (r: (typeof AD_ROWS)[number]) => (r.leads ? eur(r.spend / r.leads) : "—");
+  const diagAt = [11000, 16000, 22000];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={60} y={30} w={1160} h={600} url={inSheet ? "kora-plan-medios-meta-ads.xlsx · Anuncios" : "adsmanager.facebook.com · Anuncios · Columnas: Leads · lectura diaria"} style={rise(inn(t, 0, 600), 30)}>
+        {!inSheet ? (
+          <AdsShell tab="Anuncios" right={<span style={{ padding: "6px 12px", borderRadius: 6, background: "#f0f2f5", fontWeight: 700 }}>Columnas: Leads · lectura diaria ▾</span>}>
+            <Grid
+              cols={[
+                { h: "Anuncio", w: 290 },
+                { h: "Importe gastado", w: 110, align: "right" },
+                { h: "CPM", w: 80, align: "right" },
+                { h: "CTR (enlace)", w: 100, align: "right" },
+                { h: "CPC (enlace)", w: 100, align: "right" },
+                { h: "Visitas a la pág.", w: 110, align: "right" },
+                { h: "Clientes pot.", w: 100, align: "right" },
+                { h: "Coste por CP", w: 110, align: "right" },
+              ]}
+              rows={AD_ROWS.map((r) => [<b key="n" style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11 }}>{r.n}</b>, eur(r.spend), cpm(r), ctr(r), eur(r.spend / r.clicks), String(r.visits), String(r.leads), cpl(r)])}
+              t={t}
+              at={800}
+              every={300}
+              rowH={46}
+              font={12.5}
+            />
+            <div style={{ display: "grid", gridTemplateColumns: "290px 110px 80px 100px 100px 110px 100px 110px", fontSize: 12.5, fontWeight: 800, background: "#f7f8fa", height: 40, alignItems: "center", opacity: inn(t, 2000, 400) }}>
+              <span style={{ padding: "0 10px" }}>Total · 3 anuncios</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>{eur(K.d7.spend)}</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>{eur(K.d7.cpm)}</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>{pct(K.d7.ctr)}</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>0,44 €</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>{K.d7.visits}</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>{K.d7.leads}</span>
+              <span style={{ textAlign: "right", padding: "0 10px" }}>{eur(K.d7.cpl)}</span>
+            </div>
+            <div style={{ display: "flex", gap: 10, margin: 16, opacity: inn(t, 2800, 400) }}>
+              {["¿Gastó 2× CPL (26,28 €)?", "CTR del enlace ≥ 1 %", "Leads > 0", "Conv. landing ≥ 5 %", `CPL ≤ ${eur(K.cplTarget)}`].map((x, i) => (
+                <div key={x} style={{ flex: 1, padding: "10px 12px", borderRadius: 10, background: "#f7f8fa", border: "1px solid #e4e6eb", ...rise(inn(t, 3000 + i * 300, 300), 6) }}>
+                  <small style={{ color: FB, fontWeight: 800 }}>PASO {i + 1}</small>
+                  <div style={{ fontWeight: 700, marginTop: 2 }}>{x}</div>
+                </div>
+              ))}
+            </div>
+          </AdsShell>
+        ) : (
+          <Sheet
+            file="kora-plan-medios-meta-ads.xlsx"
+            tabs={TABS}
+            active="Anuncios"
+            cols={[
+              { h: "Anuncio", w: 300 },
+              { h: "Gasto", w: 80, align: "right" },
+              { h: "CTR enlace", w: 90, align: "right" },
+              { h: "Conv. landing", w: 105, align: "right" },
+              { h: "CPL", w: 80, align: "right" },
+              { h: "Diagnóstico", w: 360 },
+            ]}
+            rows={AD_ROWS.map((r, i) => [
+              { v: r.n, calc: true },
+              { v: eur(r.spend), input: true },
+              { v: ctr(r), calc: true, hl: i === 2 && t > 22000 },
+              { v: conv(r), calc: true, hl: i === 1 && t > 16000 && t < 22000 },
+              { v: cpl(r), calc: true, hl: i === 0 && t > 11000 && t < 16000 },
+              { v: t > diagAt[i] ? <b style={{ color: i === 0 ? OK : i === 1 ? "#8a5a00" : BAD }}>{DIAG[i]}</b> : "", calc: true },
+            ])}
+            cellRef={t < 16000 ? "F2" : t < 22000 ? "F3" : "F4"}
+            formula={'=IF(B2<Presupuesto!$B$16,"Esperar…",IF(C2<Supuestos!$B$12,"Cambia la creatividad…",IF(F2=0,"Pausar…",IF(D2<Supuestos!$B$13,"Revisa la landing…",…))))'}
+            t={t}
+            at={6800}
+            every={300}
+            rowH={44}
+            font={13}
+          />
+        )}
+      </AppWindow>
+      {t > 11000 && (
+        <div style={{ position: "absolute", left: 120, top: 400, display: "flex", gap: 14 }}>
+          {[0, 1, 2].map((i) =>
+            t > diagAt[i] ? (
+              <div key={i} style={{ ...panel, position: "relative", width: 320, padding: 14, borderTop: `5px solid ${i === 0 ? OK : i === 1 ? WARN : BAD}`, ...pop(inn(t, diagAt[i], 400)) }}>
+                <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <KoraAd w={54} angle={i} />
+                  <span>
+                    <b style={{ fontSize: 14 }}>{["Miedo al bloqueo", "Simulacro real", "Oferta directa"][i]}</b>
+                    <br />
+                    <small style={{ color: MUTED }}>{[`7 leads · CPL ${eur(48 / 7)}`, `CTR ${ctr(AD_ROWS[1])} · conv. ${conv(AD_ROWS[1])}`, `CTR ${ctr(AD_ROWS[2])} · 0 leads`][i]}</small>
+                  </span>
+                </div>
+              </div>
+            ) : null,
+          )}
+        </div>
+      )}
+      <Example style={{ left: 120, top: 540 }} />
+      <Turn t={t} at={26500} min={4} />
+    </div>
+  );
+}
+
+// ── 19 · Errores ──────────────────────────────────────────
 function Errores({ t }: SceneProps) {
   return (
     <ErrorsRow
@@ -853,102 +1873,130 @@ function Errores({ t }: SceneProps) {
       cards={[
         {
           at: 3500,
-          title: "Píxel sin probar",
-          fix: "Lead recibido antes de publicar",
+          title: "Leads contados dos veces",
+          fix: "El mismo eventID en píxel y servidor",
           bad: (
             <div style={{ display: "grid", gap: 6, width: "100%" }}>
-              <span>PageView · esperando…</span>
-              <span>Lead · esperando…</span>
+              <Tag tone="bad">Lead · Navegador · 9</Tag>
+              <Tag tone="bad">Lead · Servidor · 9</Tag>
+              <small style={{ color: BAD, fontWeight: 700 }}>Meta cuenta 18 leads</small>
             </div>
           ),
           good: (
             <div style={{ display: "grid", gap: 6, width: "100%" }}>
-              <Tag tone="ok">PageView · Recibido</Tag>
-              <Tag tone="ok">Lead · Recibido</Tag>
+              <Tag tone="ok">Lead · 9 · deduplicado</Tag>
+              <small style={{ color: OK, fontWeight: 700 }}>eventID: 9f1c2a7e…</small>
             </div>
           ),
         },
         {
-          at: 8000,
-          title: "Público diminuto",
-          fix: "País y edad, sin afinar de más",
-          bad: <span style={{ color: MUTED }}>Madrid · 31–33 · interés en «entrevistas en inglés para UX»</span>,
-          good: <span>España · 25–45 · ampliación de Meta activada</span>,
+          at: 9500,
+          title: "Tocar la campaña cada día",
+          fix: "Lecturas el día 3 y el día 7",
+          bad: (
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {["D1", "D2", "D3", "D4", "D5"].map((d) => (
+                <Tag key={d} tone="bad">
+                  {d} · editado
+                </Tag>
+              ))}
+              <small style={{ color: BAD, fontWeight: 700 }}>Aprendizaje reiniciado ×5</small>
+            </div>
+          ),
+          good: (
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {["D1", "D2", "D3", "D4", "D5", "D6", "D7"].map((d) => (
+                <Tag key={d} tone={d === "D3" || d === "D7" ? "ok" : "mute"}>
+                  {d}
+                </Tag>
+              ))}
+            </div>
+          ),
         },
         {
-          at: 12500,
-          title: "Imagen llena de texto",
-          fix: "Una idea, grande",
-          bad: <span style={{ fontSize: 11, color: MUTED, lineHeight: 1.3 }}>Clases de inglés con profesionales nativos expertos en entrevistas para empresas remotas internacionales. ¡Apúntate ya a nuestra clase gratis!</span>,
-          good: <KoraAd w={130} />,
+          at: 15000,
+          title: "Texto tapado en reels",
+          fix: "Dentro de la zona segura",
+          bad: (
+            <div style={{ position: "relative", margin: "0 auto" }}>
+              <KoraAd w={76} fmt="9:16" unsafe />
+              <SafeZones w={76} />
+            </div>
+          ),
+          good: (
+            <div style={{ position: "relative", margin: "0 auto" }}>
+              <KoraAd w={76} fmt="9:16" />
+              <SafeZones w={76} o={0.6} />
+            </div>
+          ),
         },
       ]}
     />
   );
 }
 
-// ── 15 · Comprobación final ───────────────────────────────
+// ── 20 · Comprobación final ───────────────────────────────
 function Prueba({ t }: SceneProps) {
   const checks = [
-    { at: 2500, k: "Campaña activa", v: "5 € al día · fin en 7 días" },
-    { at: 7000, k: "Vista previa en el móvil", v: "Feed e historias, legibles" },
-    { at: 12000, k: "Evento Lead", v: "Recibido al enviar el formulario" },
-    { at: 16000, k: "Revisión del día 3", v: "Apuntada en el calendario" },
+    { at: 2500, k: "Campaña activa", v: "15 € al día · fin el 20/12 · tope 210 €" },
+    { at: 7500, k: "Medición", v: "Lead deduplicado · píxel solo con consentimiento" },
+    { at: 12500, k: "Freno y hoja", v: "Regla «gasto sin leads» · Seguimiento con el día 1" },
+    { at: 17500, k: "Lecturas", v: "Día 3 y día 7 en el calendario" },
   ];
-  const story = t > 9200 && t < 12000;
+  const story = t > 7500 && t < 12500;
   return (
     <div className="axr-vs axr-vs--dark">
-      <Phone x={130} y={56} scale={1}>
+      <Phone x={130} y={56}>
         {story ? (
           <div style={{ position: "absolute", inset: 0, background: "#111", display: "grid", placeItems: "center" }}>
-            <KoraAd w={276} vertical />
+            <KoraAd w={276} fmt="9:16" />
           </div>
         ) : (
           <FeedAd t={t} />
         )}
       </Phone>
-      <div style={{ ...panel, left: 520, top: 80, width: 640, padding: 26 }}>
+      <div style={{ ...panel, left: 520, top: 70, width: 640, padding: 24 }}>
         <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: ".1em", color: "#5b4bf5" }}>COMPROBACIÓN FINAL</span>
-        <div style={{ display: "grid", gap: 12, marginTop: 14 }}>
+        <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
           {checks.map((c) => {
             const done = t > c.at + 900;
             return (
-              <div key={c.k} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 14, border: `1px solid ${done ? "#bfe7dd" : LINE}`, background: done ? "#f1fbf8" : "#fff", ...rise(inn(t, c.at, 500), 10) }}>
-                <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: done ? OK : "#fff", border: `2px solid ${done ? OK : "#cfcbe3"}`, color: "#fff", fontWeight: 800 }}>{done ? "✓" : ""}</span>
+              <div key={c.k} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 16px", borderRadius: 14, border: `1px solid ${done ? "#bfe7dd" : LINE}`, background: done ? "#f1fbf8" : "#fff", ...rise(inn(t, c.at, 500), 10) }}>
+                <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: done ? OK : "#fff", border: `2px solid ${done ? OK : "#cfcbe3"}`, color: "#fff", fontWeight: 800, flex: "none" }}>{done ? "✓" : ""}</span>
                 <span>
-                  <b style={{ fontSize: 18 }}>{c.k}</b>
+                  <b style={{ fontSize: 17 }}>{c.k}</b>
                   <br />
-                  <small style={{ color: MUTED, fontSize: 14 }}>{c.v}</small>
+                  <small style={{ color: MUTED, fontSize: 13.5 }}>{c.v}</small>
                 </span>
               </div>
             );
           })}
         </div>
       </div>
-      {t > 16200 && (
-        <div style={{ ...panel, left: 520, top: 520, width: 640, padding: "14px 18px", display: "flex", alignItems: "center", gap: 12, ...rise(inn(t, 16200, 500), 10) }}>
+      {t > 17800 && (
+        <div style={{ ...panel, left: 520, top: 480, width: 640, padding: "14px 18px", display: "flex", alignItems: "center", gap: 12, ...rise(inn(t, 17800, 500), 10) }}>
           <Glyph k="calendly" size={30} />
           <span>
-            <b>Jueves · 10:00 · Revisar campaña Kora</b>
+            <b>Jueves 10 dic · 9:00 · Lectura día 3 · Kora</b>
             <br />
-            <small style={{ color: MUTED }}>CTR del enlace, clics, leads y coste por lead</small>
+            <small style={{ color: MUTED }}>Ads Manager › Anuncios › Columnas «Leads · lectura diaria» → pestaña Anuncios</small>
           </span>
         </div>
       )}
-      <Turn t={t} at={19500} min={4} />
+      <Turn t={t} at={21500} min={3} />
     </div>
   );
 }
 
-// ── 16 · Cierre ───────────────────────────────────────────
+// ── 21 · Cierre ───────────────────────────────────────────
 function Cierre({ t }: SceneProps) {
   return (
     <Closing
       t={t}
       items={[
-        ["Resultado", "Campaña publicada, midiendo leads y con tope de gasto"],
-        ["Plantilla", "Plan, estructura de campaña y fórmulas de texto"],
-        ["Checklist", "Tope, píxel, Lead, creatividades, UTM y revisión"],
+        ["Resultado", "Campaña de leads activa, medida, con tope y freno"],
+        ["Archivos", "Plan de medios, landing con RGPD, brief, playbook y prompts"],
+        ["Checklist", "CPL, tope, consentimiento, API, dedup, UTM, DSA y freno"],
       ]}
       next="LinkedIn B2B: tus primeros 20 clientes potenciales"
     />
@@ -958,21 +2006,27 @@ function Cierre({ t }: SceneProps) {
 export const SCENES: Record<string, (p: SceneProps) => ReactNode> = {
   intro: Intro,
   resultado: Resultado,
-  herramientas: Herramientas,
+  comparativa: Comparativa,
   cuentas: Cuentas,
-  plan: Plan,
+  biblioteca: Biblioteca,
+  numeros: Numeros,
   pixel: Pixel,
-  "pixel-prueba": PixelPrueba,
+  consentimiento: Consentimiento,
+  capi: Capi,
+  "probar-eventos": ProbarEventos,
   canva: CanvaScene,
+  matriz: Matriz,
   campana: Campana,
   conjunto: Conjunto,
   anuncio: Anuncio,
   publicar: Publicar,
+  reglas: Reglas,
   metricas: Metricas,
   errores: Errores,
   prueba: Prueba,
   cierre: Cierre,
 };
+
 
 // ══════════════════════════════════════════════════════════
 //  Piezas comunes de la escena
@@ -1014,7 +2068,18 @@ type GlyphKind =
   | "mail"
   | "google"
   | "card"
-  | "page";
+  | "page"
+  | "stape"
+  | "library"
+  | "birch"
+  | "madgicx"
+  | "figma"
+  | "express"
+  | "foreplay"
+  | "atria"
+  | "xlsx"
+  | "word"
+  | "code";
 
 /** Iconos de trazo propio: sugieren la herramienta sin copiar su logotipo. */
 function Glyph({ k, size = 40 }: { k: GlyphKind; size?: number }) {
@@ -1165,6 +2230,86 @@ function Glyph({ k, size = 40 }: { k: GlyphKind; size?: number }) {
           <rect x="11" y="22" width="8" height="3" rx="1.5" fill="#fff" />
         </>,
       );
+    case "stape":
+      return tile(
+        "#e9f7ff",
+        <>
+          <rect x="9" y="9" width="22" height="8" rx="2.5" fill="#0a7cc2" />
+          <rect x="9" y="22" width="22" height="8" rx="2.5" fill="#0a7cc2" opacity=".6" />
+          <circle cx="13" cy="13" r="1.6" fill="#fff" />
+          <circle cx="13" cy="26" r="1.6" fill="#fff" />
+          <path d="M24 13h4M24 26h4" stroke="#fff" strokeWidth="1.6" />
+        </>,
+      );
+    case "library":
+      return tile(
+        "#e7f0ff",
+        <>
+          <rect x="8" y="9" width="7" height="22" rx="1.6" fill="#1877f2" />
+          <rect x="17" y="9" width="7" height="22" rx="1.6" fill="#1877f2" opacity=".6" />
+          <path d="M27 10l5 1.4-5.4 19.6-5-1.4z" fill="#1877f2" opacity=".85" />
+        </>,
+      );
+    case "birch":
+      return tile(
+        "#eefbe9",
+        <>
+          <path d="M20 8v24" stroke="#2f7d32" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M20 16l-7-4M20 22l7-5M20 27l-6-3" stroke="#2f7d32" strokeWidth="2.2" strokeLinecap="round" />
+        </>,
+      );
+    case "madgicx":
+      return tile("#f0ebff", <path d="M9 29V13l6 8 5-10 5 10 6-8v16" stroke="#6b3df5" strokeWidth="2.6" fill="none" strokeLinejoin="round" />);
+    case "figma":
+      return tile(
+        "#f5f5f7",
+        <>
+          <circle cx="16" cy="12" r="4" fill="#f24e1e" />
+          <circle cx="24" cy="12" r="4" fill="#ff7262" />
+          <circle cx="16" cy="20" r="4" fill="#a259ff" />
+          <circle cx="24" cy="20" r="4" fill="#1abcfe" />
+          <circle cx="16" cy="28" r="4" fill="#0acf83" />
+        </>,
+      );
+    case "express":
+      return tile("#ffecec", <path d="M12 30L20 9l8 21M15 23h10" stroke="#e1251b" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />);
+    case "foreplay":
+      return tile(
+        "#1b1b1f",
+        <>
+          <rect x="9" y="10" width="10" height="9" rx="2" fill="#fff" />
+          <rect x="21" y="10" width="10" height="9" rx="2" fill="#7c7cff" />
+          <rect x="9" y="21" width="10" height="9" rx="2" fill="#7c7cff" />
+          <rect x="21" y="21" width="10" height="9" rx="2" fill="#fff" />
+        </>,
+      );
+    case "atria":
+      return tile(
+        "#fff3e6",
+        <>
+          <path d="M20 8l11 22H9z" fill="none" stroke="#ff7a00" strokeWidth="2.6" strokeLinejoin="round" />
+          <circle cx="20" cy="23" r="3" fill="#ff7a00" />
+        </>,
+      );
+    case "xlsx":
+      return tile(
+        "#e6f4ea",
+        <>
+          <rect x="9" y="8" width="22" height="24" rx="3" fill="#107c41" />
+          <path d="M14 15l6 9M20 15l-6 9" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M23 15h5M23 20h5M23 25h5" stroke="#bfe6cd" strokeWidth="1.6" />
+        </>,
+      );
+    case "word":
+      return tile(
+        "#e8f0fb",
+        <>
+          <rect x="9" y="8" width="22" height="24" rx="3" fill="#185abd" />
+          <path d="M13 15l2.5 10 2.5-7 2.5 7 2.5-10" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinejoin="round" />
+        </>,
+      );
+    case "code":
+      return tile("#1e1e2a", <path d="M15 14l-6 6 6 6M25 14l6 6-6 6M22 11l-4 18" stroke="#9ec5ff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />);
     case "page":
       return tile(
         "#e7f0ff",

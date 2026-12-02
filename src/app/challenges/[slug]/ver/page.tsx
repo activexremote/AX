@@ -9,7 +9,8 @@ import { DeviceGate } from "@/components/challenges/device-gate";
 import { challengesCopy } from "@/app/challenges/copy";
 import { CATEGORIES, challengeBySlug, challengeTitle, isAvailable } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
-import { deliverablesFor, videoMeta } from "@/lib/challenges/videos";
+import { deliverablesFor, proFor, videoMeta } from "@/lib/challenges/videos";
+import { Downloads, ToolStack, Tricks } from "@/components/challenges/pro";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usuarioActual } from "@/lib/data/usuario";
 import { getLocale } from "@/lib/i18n/server";
@@ -56,6 +57,7 @@ export default async function WatchPage({ params }: Params) {
   const c = challengesCopy[locale];
   const w = c.watch;
   const deliv = deliverablesFor(ch.slug);
+  const pro = proFor(ch.slug);
 
   return (
     <main className="axr-lp axr-ch axr-ch-watch" style={{ ["--c" as string]: CATEGORIES[ch.category].color }}>
@@ -77,7 +79,7 @@ export default async function WatchPage({ params }: Params) {
             showChapters
             finished={
               <div className="axr-ch-lock">
-                <b>🎉 {w.finishedTitle}</b>
+                <b>{w.finishedTitle}</b>
                 <p>{w.finishedBody}</p>
                 <div className="axr-ch-detail__buy">
                   <a href="#entregables" className="axr-lp__btn axr-lp__btn--solid">
@@ -99,11 +101,35 @@ export default async function WatchPage({ params }: Params) {
           <div className="axr-ch-sec__inner axr-ch-deliv">
             <h2>{w.deliverables}</h2>
             <div className="axr-ch-deliv__grid">
-              <TemplateBox title={w.template} text={deliv.template} filename={deliv.filename} labels={w} />
+              <TemplateBox title={deliv.title ?? w.template} text={deliv.template} filename={deliv.filename} labels={w} />
               <Checklist storageKey={`axr-ch-${ch.slug}-checklist`} title={w.checklist} hint={w.checklistHint} items={deliv.checklist} />
             </div>
           </div>
         </section>
+      )}
+
+      {pro && (
+        <>
+          {pro.files.length > 0 && (
+            <section id="descargas" className="axr-ch-sec">
+              <div className="axr-ch-sec__inner">
+                <Downloads slug={ch.slug} files={pro.files} labels={c.pro} open />
+              </div>
+            </section>
+          )}
+          <section className="axr-ch-sec axr-ch-sec--tint">
+            <div className="axr-ch-sec__inner">
+              <ToolStack pro={pro} labels={c.pro} />
+            </div>
+          </section>
+          {pro.tricks.length > 0 && (
+            <section className="axr-ch-sec">
+              <div className="axr-ch-sec__inner">
+                <Tricks pro={pro} labels={c.pro} />
+              </div>
+            </section>
+          )}
+        </>
       )}
     </main>
   );

@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
     "/admin/comercial/playbook/pdf": ["./private/comercial/**"],
     // Los corchetes de la ruta dinámica, escapados: la clave es un glob.
     "/admin/comercial/material/archivo/\\[nombre\\]": ["./private/comercial/**"],
+    // Los descargables de los challenges: fuera de public/, sólo con acceso.
+    "/challenges/\\[slug\\]/descargas/\\[file\\]": ["./private/challenges/**"],
     "/lens/calculadora-matriculas/pdf": ["./node_modules/pdfkit/js/data/**"],
     // Las piezas de banners se componen con Inter estática leída del disco
     // (Satori no entiende fuentes variables): misma historia que los .afm.

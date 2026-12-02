@@ -1,4 +1,4 @@
-import { CHECKLIST, LANDING_TEMPLATE, LANDING_VIDEO } from "@/lib/challenges/videos/landing-page";
+import * as C_LANDING_PAGE from "@/lib/challenges/videos/landing-page";
 import * as C_VALIDA_TU_IDEA from "@/lib/challenges/videos/valida-tu-idea";
 import * as C_PRECIOS_SERVICIOS from "@/lib/challenges/videos/precios-servicios";
 import * as C_PRODUCTO_DIGITAL from "@/lib/challenges/videos/producto-digital";
@@ -18,16 +18,12 @@ import * as C_TALENTO_INTERNACIONAL from "@/lib/challenges/videos/talento-intern
 import * as C_PRIMER_EQUIPO_REMOTO from "@/lib/challenges/videos/primer-equipo-remoto";
 import * as C_EMPRESA_INTERNACIONAL from "@/lib/challenges/videos/empresa-internacional";
 import * as C_GESTION_EMPRESA_REMOTA from "@/lib/challenges/videos/gestion-empresa-remota";
-import { chapterStarts, durationOf, type Deliverables, type DeliversLine, type VideoScript } from "@/lib/challenges/videos/types";
+import { chapterStarts, durationOf, type Deliverables, type DeliversLine, type Pro, type VideoScript } from "@/lib/challenges/videos/types";
 
-type Module = { VIDEO: VideoScript; DELIVERABLES: Deliverables; DELIVERS: DeliversLine };
+type Module = { VIDEO: VideoScript; DELIVERABLES: Deliverables; DELIVERS: DeliversLine; PRO?: Pro };
 
 const MODULES: Record<string, Module> = {
-  "landing-page": {
-    VIDEO: LANDING_VIDEO,
-    DELIVERABLES: { template: LANDING_TEMPLATE, filename: "plantilla-landing-7-bloques.md", checklist: CHECKLIST },
-    DELIVERS: { result: "", template: "", checklist: "" },
-  },
+  "landing-page": C_LANDING_PAGE,
   "valida-tu-idea": C_VALIDA_TU_IDEA,
   "precios-servicios": C_PRECIOS_SERVICIOS,
   "producto-digital": C_PRODUCTO_DIGITAL,
@@ -64,6 +60,12 @@ export function videoFor(slug: string): VideoScript | null {
 export function deliverablesFor(slug: string): Deliverables | null {
   const m = MODULES[slug];
   return m && ready(m) ? m.DELIVERABLES : null;
+}
+
+/** Herramientas, descargas y trucos del challenge, si ya los tiene. */
+export function proFor(slug: string): Pro | null {
+  const m = MODULES[slug];
+  return m && ready(m) ? m.PRO ?? null : null;
 }
 
 /** Lo que el servidor necesita saber del vídeo para medir el consumo. */

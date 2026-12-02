@@ -3,19 +3,20 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { Camera, Caret, Cursor, Spot, ease, inn, pop, prog, rise, track, typed, typingDone } from "@/components/challenges/player/anim";
+import { Camera, Caret, Cursor, ease, inn, pop, prog, rise, track, typed, typingDone } from "@/components/challenges/player/anim";
 import { AppWindow, Keys, Toast, type SceneProps } from "@/components/challenges/videos/kit";
-import { ROLES_EXAMPLE } from "@/lib/challenges/videos/coste-equipo-remoto";
 
 // ══════════════════════════════════════════════════════════
-//  Challenge 16 · Cuánto cuesta realmente contratar un equipo remoto
-//  Las 15 escenas. El guion (tiempos y narración) está en
+//  Challenge 16 · Cuánto cuesta realmente contratar un equipo remoto (PRO)
+//  Las 21 escenas. El guion (tiempos y narración) está en
 //  lib/challenges/videos/coste-equipo-remoto.ts: los instantes de aquí van
 //  atados a esos subtítulos.
 //
-//  La calculadora de Deel y Google Sheets se dibujan con trazo propio y
-//  genérico: ni logotipos ni capturas. Las cifras son ilustrativas y así
-//  se rotulan en pantalla.
+//  Todas las herramientas se dibujan con trazo propio y genérico: ni
+//  logotipos ni capturas. Las cifras son las del modelo descargable
+//  (scripts/challenges/coste-equipo-remoto/build.py), ilustrativas, y así se
+//  rotulan en pantalla. De Deel sólo sale la calculadora pública: nunca
+//  precios ni cuotas.
 // ══════════════════════════════════════════════════════════
 
 const AMBER = "#d97706";
@@ -23,16 +24,30 @@ const INK = "#161326";
 const GREEN = "#188038";
 const BLUE = "#1a73e8";
 const CALC = "#3b4bd8";
+const RED = "#b3261e";
+const MUTED = "#6c6880";
+const WISE = "#2f7a4f";
 
 /** 48000 → «48.000». */
 function n0(n: number): string {
   const s = String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return n < 0 ? `−${s}` : s;
 }
-
+/** 390.4 → «390,40». */
+function n2(n: number): string {
+  const [i, d] = Math.abs(n).toFixed(2).split(".");
+  return `${n < 0 ? "−" : ""}${i.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${d}`;
+}
+/** 0.1948 → «19,48 %». */
+function pc(x: number, d = 2): string {
+  return `${(x * 100).toFixed(d).replace(".", ",")} %`;
+}
 function count(t: number, a: number, b: number, from: number, to: number): number {
   return from + (to - from) * ease.out(prog(t, a, b));
 }
+
+const card: CSSProperties = { position: "absolute", borderRadius: 20, background: "#fff", boxShadow: "0 24px 70px rgba(41,29,112,.16)" };
+const kicker: CSSProperties = { color: AMBER, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 12 };
 
 // ── Iconos propios (no son logotipos) ─────────────────────
 function SheetsGlyph({ size = 40 }: { size?: number }) {
@@ -46,13 +61,45 @@ function SheetsGlyph({ size = 40 }: { size?: number }) {
   );
 }
 
-function CalcGlyph({ size = 40 }: { size?: number }) {
+function CalcGlyph({ size = 40, color = CALC }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
-      <rect x="4" y="4" width="32" height="32" rx="9" fill="#eef0ff" stroke={CALC} strokeWidth="2" />
-      <circle cx="20" cy="17" r="7.5" fill="none" stroke={CALC} strokeWidth="2" />
-      <path d="M12.5 17h15M20 9.5c-3 3-3 12 0 15M20 9.5c3 3 3 12 0 15" stroke={CALC} strokeWidth="1.5" fill="none" />
+      <rect x="4" y="4" width="32" height="32" rx="9" fill="#fff" stroke={color} strokeWidth="2" />
+      <circle cx="20" cy="17" r="7.5" fill="none" stroke={color} strokeWidth="2" />
+      <path d="M12.5 17h15M20 9.5c-3 3-3 12 0 15M20 9.5c3 3 3 12 0 15" stroke={color} strokeWidth="1.5" fill="none" />
       <path d="M12 30h16" stroke={AMBER} strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function WalletGlyph({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
+      <rect x="5" y="10" width="30" height="22" rx="5" fill="#e6f4ea" stroke={WISE} strokeWidth="2" />
+      <path d="M13 21h9m-3-3 3 3-3 3M27 17h-9" stroke={WISE} strokeWidth="2" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function FileGlyph({ ext, size = 40 }: { ext: string; size?: number }) {
+  const col = ext === "XLSX" ? "#23a566" : ext === "PDF" ? "#d93025" : ext === "DOCX" ? "#2b6cd8" : ext === "CSV" ? "#0f9d8a" : "#6c6880";
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
+      <path d="M9 3h16l8 8v24a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#fff" stroke={col} strokeWidth="2" />
+      <path d="M25 3v8h8" fill="none" stroke={col} strokeWidth="2" />
+      <rect x="5" y="20" width="26" height="11" rx="3" fill={col} />
+      <text x="18" y="28.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#fff">
+        {ext}
+      </text>
+    </svg>
+  );
+}
+
+function ChatGlyph({ size = 34 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden>
+      <path d="M5 8a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H14l-6 6v-6H9a4 4 0 0 1-4-4z" fill="#efeaff" stroke="#6b4fe0" strokeWidth="2" />
+      <path d="M11 12h12M11 16h8" stroke="#6b4fe0" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -65,7 +112,7 @@ function Turn({ t, at, min }: { t: number; at: number; min: number }) {
   );
 }
 
-function Illustrative({ x, y, t, at, dark }: { x: number; y: number; t: number; at: number; dark?: boolean }) {
+function Illustrative({ x, y, t, at, dark, text }: { x: number; y: number; t: number; at: number; dark?: boolean; text?: string }) {
   return (
     <div
       style={{
@@ -81,89 +128,80 @@ function Illustrative({ x, y, t, at, dark }: { x: number; y: number; t: number; 
         fontWeight: 700,
         letterSpacing: "0.02em",
         zIndex: 12,
+        whiteSpace: "nowrap",
         ...pop(inn(t, at, 500)),
       }}
     >
-      Cifras ilustrativas · las tuyas salen de la calculadora
+      {text ?? "Caso inventado · cifras ilustrativas"}
     </div>
   );
 }
 
 // ── Hoja de cálculo genérica ──────────────────────────────
-const G = { bar: 40, tb: 46, fx: 32, ch: 24, hr: 46, rh: 36, rn: 40 } as const;
-const LETTERS = "ABCDEFGHIJKLMN";
+const G = { bar: 40, tb: 46, fx: 32, ch: 24, rn: 40, tabs: 30 } as const;
+const LETTERS = "ABCDEFGHIJKLMNOPQ";
+const TABS = ["Instrucciones", "Supuestos", "Equipo", "Escenarios", "Flujo de caja", "Dashboard"];
 
-type SRow = { cells: ReactNode[]; o?: number; total?: boolean; hl?: boolean };
+type SRow = {
+  cells: ReactNode[];
+  o?: number;
+  total?: boolean;
+  hl?: boolean;
+  head?: boolean;
+  /** Columnas de entrada (celdas amarillas). */
+  inputs?: number[];
+  /** Columnas en rojo (alerta). */
+  red?: number[];
+};
 
-function cellBox(widths: number[], r: number, c: number) {
+function cellBox(widths: number[], r: number, c: number, rh: number) {
   const x = G.rn + widths.slice(0, c).reduce((a, b) => a + b, 0);
-  const y = G.ch + (r === 0 ? 0 : G.hr + (r - 1) * G.rh);
-  return { x, y, w: widths[c], h: r === 0 ? G.hr : G.rh };
+  return { x, y: G.ch + r * rh, w: widths[c], h: rh };
 }
 
 /** Centro de una celda en coordenadas del escenario, para una hoja dentro de una AppWindow en (wx, wy). */
-function cellCenter(wx: number, wy: number, widths: number[], r: number, c: number): [number, number] {
-  const b = cellBox(widths, r, c);
+function cellCenter(wx: number, wy: number, widths: number[], r: number, c: number, rh = 34): [number, number] {
+  const b = cellBox(widths, r, c, rh);
   return [wx + b.x + b.w / 2, wy + G.bar + G.tb + G.fx + b.y + b.h / 2];
 }
 
 function Sheet({
   title,
   widths,
-  head,
   rows,
+  startRow = 1,
   sel,
   fxRef,
   fx,
   marks = [],
   num = [],
-  fill,
+  tab,
+  rh = 34,
 }: {
   title: ReactNode;
   widths: number[];
-  head: ReactNode[];
   rows: SRow[];
+  startRow?: number;
   sel?: [number, number];
   fxRef?: string;
   fx?: ReactNode;
   marks?: { r: number; c: number; color: string }[];
   num?: number[];
-  /** Arrastre del controlador de relleno: [fila desde, fila hasta (0..1 de avance), columna(s)]. */
-  fill?: { r0: number; r1: number; c0: number; c1: number; p: number };
+  tab?: string;
+  rh?: number;
 }) {
-  const cell = (r: number, c: number, content: ReactNode, extra?: CSSProperties) => (
-    <div
-      key={`${r}-${c}`}
-      style={{
-        width: widths[c],
-        flex: "none",
-        padding: "0 8px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: num.includes(c) && r > 0 ? "flex-end" : "flex-start",
-        borderRight: "1px solid #e2e3e3",
-        overflow: "hidden",
-        whiteSpace: r === 0 ? "normal" : "nowrap",
-        lineHeight: 1.15,
-        fontVariantNumeric: "tabular-nums",
-        ...extra,
-      }}
-    >
-      {content}
-    </div>
-  );
   return (
     <div style={{ position: "absolute", inset: 0, background: "#fff", color: "#202124", fontSize: 12.5 }}>
       <div style={{ height: G.tb, display: "flex", alignItems: "center", gap: 12, padding: "0 14px", borderBottom: "1px solid #e2e3e3" }}>
         <SheetsGlyph size={26} />
         <div style={{ display: "grid" }}>
           <b style={{ fontSize: 15, fontWeight: 500 }}>{title}</b>
-          <span style={{ fontSize: 11, color: "#5f6368" }}>Archivo · Editar · Ver · Insertar · Formato · Datos</span>
+          <span style={{ fontSize: 11, color: "#5f6368" }}>Archivo · Editar · Ver · Insertar · Formato · Datos · Herramientas</span>
         </div>
         <span style={{ marginLeft: "auto", padding: "7px 16px", borderRadius: 999, background: "#c2e7ff", fontSize: 12, fontWeight: 600 }}>Compartir</span>
       </div>
-      <div style={{ height: G.fx, display: "flex", alignItems: "center", gap: 10, padding: "0 10px", borderBottom: "1px solid #e2e3e3" }}>
-        <span style={{ width: 52, padding: "3px 6px", border: "1px solid #dadce0", borderRadius: 4, fontSize: 12 }}>{fxRef ?? ""}</span>
+      <div style={{ height: G.fx, display: "flex", alignItems: "center", gap: 10, padding: "0 10px", borderBottom: "1px solid #e2e3e3", overflow: "hidden", whiteSpace: "nowrap" }}>
+        <span style={{ width: 52, flex: "none", padding: "3px 6px", border: "1px solid #dadce0", borderRadius: 4, fontSize: 12 }}>{fxRef ?? ""}</span>
         <i style={{ color: "#80868b", fontSize: 13 }}>fx</i>
         <span style={{ fontFamily: "var(--axr-code, monospace)", fontSize: 13 }}>{fx}</span>
       </div>
@@ -176,69 +214,101 @@ function Sheet({
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", height: G.hr, borderBottom: "1px solid #e2e3e3", fontWeight: 700, background: "#fdf6e3" }}>
-          <div style={{ width: G.rn, flex: "none", textAlign: "center", lineHeight: `${G.hr}px`, color: "#5f6368", fontSize: 11, fontWeight: 400, background: "#f8f9fa", borderRight: "1px solid #e2e3e3" }}>1</div>
-          {widths.map((_, c) => cell(0, c, head[c] ?? ""))}
-        </div>
         {rows.map((row, i) => (
           <div
             key={i}
             style={{
               display: "flex",
-              height: G.rh,
+              height: rh,
               borderBottom: "1px solid #e2e3e3",
               opacity: row.o ?? 1,
-              fontWeight: row.total ? 800 : 400,
-              background: row.hl ? "#fff4dc" : row.total ? "#f1f8f3" : "#fff",
-              transition: "background .3s",
+              fontWeight: row.total || row.head ? 700 : 400,
+              background: row.head ? INK : row.hl ? "#fff4dc" : row.total ? "#e8f5ec" : "#fff",
+              color: row.head ? "#fff" : undefined,
             }}
           >
-            <div style={{ width: G.rn, flex: "none", textAlign: "center", lineHeight: `${G.rh}px`, color: "#5f6368", fontSize: 11, background: "#f8f9fa", borderRight: "1px solid #e2e3e3", fontWeight: 400 }}>
-              {i + 2}
+            <div style={{ width: G.rn, flex: "none", textAlign: "center", lineHeight: `${rh}px`, color: "#5f6368", fontSize: 11, background: sel?.[0] === i ? "#d3e3fd" : "#f8f9fa", borderRight: "1px solid #e2e3e3", fontWeight: 400 }}>
+              {startRow + i}
             </div>
-            {widths.map((_, c) => cell(i + 1, c, row.cells[c] ?? ""))}
+            {widths.map((w, c) => (
+              <div
+                key={c}
+                style={{
+                  width: w,
+                  flex: "none",
+                  padding: "0 7px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: num.includes(c) && !row.head ? "flex-end" : "flex-start",
+                  borderRight: `1px solid ${row.head ? "#2e2a44" : "#e2e3e3"}`,
+                  overflow: "hidden",
+                  whiteSpace: row.head ? "normal" : "nowrap",
+                  lineHeight: 1.1,
+                  fontSize: row.head ? 11 : undefined,
+                  fontVariantNumeric: "tabular-nums",
+                  background: row.inputs?.includes(c) ? "#fff2cc" : undefined,
+                  color: row.red?.includes(c) ? RED : undefined,
+                }}
+              >
+                {row.cells[c] ?? ""}
+              </div>
+            ))}
           </div>
         ))}
         {marks.map((m, i) => {
-          const b = cellBox(widths, m.r, m.c);
+          const b = cellBox(widths, m.r, m.c, rh);
           return <div key={i} style={{ position: "absolute", left: b.x, top: b.y, width: b.w, height: b.h, border: `2px dashed ${m.color}`, background: `${m.color}14`, pointerEvents: "none" }} />;
         })}
-        {fill && fill.p > 0 && (
-          <div
-            style={{
-              position: "absolute",
-              left: cellBox(widths, fill.r0, fill.c0).x,
-              top: cellBox(widths, fill.r0, fill.c0).y,
-              width: widths.slice(fill.c0, fill.c1 + 1).reduce((a, b) => a + b, 0),
-              height: G.rh * (1 + (fill.r1 - fill.r0) * fill.p),
-              border: "2px dashed #1a73e8",
-              pointerEvents: "none",
-            }}
-          />
-        )}
-        {sel && (() => {
-          const b = cellBox(widths, sel[0], sel[1]);
-          return (
-            <div style={{ position: "absolute", left: b.x - 1, top: b.y - 1, width: b.w + 2, height: b.h + 2, border: `2px solid ${BLUE}`, pointerEvents: "none" }}>
-              <i style={{ position: "absolute", right: -4, bottom: -4, width: 7, height: 7, background: BLUE, border: "1px solid #fff" }} />
-            </div>
-          );
-        })()}
+        {sel &&
+          (() => {
+            const b = cellBox(widths, sel[0], sel[1], rh);
+            return (
+              <div style={{ position: "absolute", left: b.x - 1, top: b.y - 1, width: b.w + 2, height: b.h + 2, border: `2px solid ${BLUE}`, pointerEvents: "none" }}>
+                <i style={{ position: "absolute", right: -4, bottom: -4, width: 7, height: 7, background: BLUE, border: "1px solid #fff" }} />
+              </div>
+            );
+          })()}
       </div>
+      {tab && (
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: G.tabs, display: "flex", alignItems: "stretch", gap: 2, padding: "0 10px", background: "#f8f9fa", borderTop: "1px solid #e2e3e3", fontSize: 12, overflow: "hidden" }}>
+          <span style={{ display: "grid", placeItems: "center", width: 28, color: "#5f6368", fontSize: 16 }}>+</span>
+          {TABS.map((k) => (
+            <span
+              key={k}
+              style={{
+                display: "grid",
+                placeItems: "center",
+                padding: "0 12px",
+                whiteSpace: "nowrap",
+                background: k === tab ? "#fff" : undefined,
+                color: k === tab ? "#0b57d0" : "#444746",
+                fontWeight: k === tab ? 700 : 500,
+                borderBottom: k === tab ? "3px solid #0b57d0" : "3px solid transparent",
+              }}
+            >
+              {k}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-// Datos del caso (ilustrativos).
-const HEAD = ["Rol", "País", "Modalidad", "Salario bruto", "Coste empleador", "Contratación", "Operativos", "Cuota proveedor", "Total año 1", "Mensual"];
-const W10 = [150, 92, 96, 100, 112, 100, 96, 100, 106, 86];
-const NUM10 = [3, 4, 5, 6, 7, 8, 9];
-const FINAL: string[][] = [
-  ["Backend", "Polonia", "EOR", "48.000", "57.600", "3.000", "2.400", "0", "63.000", "5.250"],
-  ["Diseño de producto", "Portugal", "EOR", "34.000", "42.100", "2.500", "2.400", "0", "47.000", "3.917"],
-  ["Soporte al cliente", "Colombia", "Contractor", "22.080", "22.080", "1.500", "1.800", "0", "25.380", "2.115"],
+// ── Datos del caso (los del .xlsx; ilustrativos) ──────────
+const TITLE = "calculadora-coste-equipo-remoto · Brisa Labs";
+const EQ_HEAD = ["Rol", "País", "Modalidad", "Salario €", "Cargas %", "Coste empleador", "Operativos", "Contratación", "Divisa", "Cuota prov.", "Total año 1"];
+const EQ_W = [150, 82, 92, 88, 72, 108, 92, 96, 70, 90, 104];
+const EQ_NUM = [3, 4, 5, 6, 7, 8, 9, 10];
+const EQ_ROWS: string[][] = [
+  ["Backend sénior", "Polonia", "EOR", "48.000", "19,48 %", "57.395", "3.440", "3.500", "0", "0", "64.335"],
+  ["Diseño de producto", "Portugal", "EOR", "34.000", "23,75 %", "44.625", "3.380", "2.500", "0", "0", "50.505"],
+  ["Soporte al cliente", "Colombia", "Contractor", "20.640", "0,00 %", "20.640", "3.070", "1.200", "93", "0", "25.003"],
 ];
-const TITLE = "Costes equipo · Brisa Labs";
+const EQ_IN = [0, 1, 2, 9];
+function eqRows(extra?: (i: number) => Partial<SRow>): SRow[] {
+  return [{ cells: EQ_HEAD, head: true }, ...EQ_ROWS.map((cells, i) => ({ cells, inputs: EQ_IN, ...(extra?.(i) ?? {}) }))];
+}
 
 // ── 01 · Intro ────────────────────────────────────────────
 function Intro({ t }: SceneProps) {
@@ -267,7 +337,7 @@ function Intro({ t }: SceneProps) {
       </svg>
       <div className="axr-vs__title-text">
         <span className="axr-vs__eyebrow" style={rise(inn(t, 400))}>
-          <BrandMark size={14} /> ActiveXRemote · 45 MIN CHALLENGE · Remote
+          <BrandMark size={14} /> ActiveXRemote · 45 MIN CHALLENGE PRO · Remote
         </span>
         <h1 style={{ fontSize: 56 }}>
           {words.map((w, i) => (
@@ -277,8 +347,8 @@ function Intro({ t }: SceneProps) {
           ))}
         </h1>
         <div className="axr-vs__pills">
-          {["Learn", "Build", "Launch"].map((p, i) => (
-            <span key={p} style={pop(inn(t, 3600 + i * 380, 500))}>
+          {["Salario", "Cargas", "Operativos", "Divisa", "Proveedor"].map((p, i) => (
+            <span key={p} style={pop(inn(t, 3600 + i * 300, 500))}>
               {p}
             </span>
           ))}
@@ -290,247 +360,456 @@ function Intro({ t }: SceneProps) {
 
 // ── 02 · El resultado ─────────────────────────────────────
 function Resultado({ t }: SceneProps) {
-  const rows: SRow[] = FINAL.map((cells, i) => ({ cells, o: inn(t, 700 + i * 350, 400), hl: t > 5000 && t < 10200 && i === 0 }));
-  rows.push({ cells: [], o: 0.5 });
-  rows.push({ cells: ["Total equipo", "", "", "", "", "", "", "", "135.380", "11.282"], total: true, o: inn(t, 10500, 500) });
+  const rows = eqRows((i) => ({ o: inn(t, 700 + i * 350, 400), hl: t > 5500 && t < 11000 && i === 0 }));
+  const tot = (label: string, v: string, at: number, red?: boolean): SRow => ({
+    cells: [label, "", "", "", "", "", "", "", "", "", v],
+    total: true,
+    o: inn(t, at, 400),
+    red: red ? [10] : undefined,
+  });
+  rows.push({ cells: [], o: 0.6 });
+  rows.push(tot("Total equipo", "139.843", 11500));
+  rows.push(tot("Contingencia 5 %", "6.992", 12300));
+  rows.push(tot("Total con contingencia", "146.835", 13100));
+  rows.push(tot("% del presupuesto", "104,9 %", 14000, true));
   return (
     <div className="axr-vs axr-vs--dark">
       <Camera
         t={t}
         keys={[
           [0, [640, 360, 1]],
-          [4800, [640, 360, 1]],
-          [5800, [560, 300, 1.3]],
-          [9800, [560, 300, 1.3]],
-          [10800, [640, 360, 1]],
+          [5200, [640, 360, 1]],
+          [6200, [560, 250, 1.35]],
+          [10800, [560, 250, 1.35]],
+          [11800, [900, 430, 1.35]],
+          [16800, [900, 430, 1.35]],
+          [17600, [640, 360, 1]],
         ]}
       >
-        <AppWindow x={60} y={40} w={1160} h={470} url="docs.google.com/spreadsheets" style={rise(inn(t, 0, 700), 40)}>
-          <Sheet title={TITLE} widths={W10} head={HEAD} rows={rows} num={NUM10} fxRef={t > 10500 ? "I6" : "A2"} fx={t > 10500 ? "=SUMA(I2:I4)" : "Backend"} sel={t > 10500 ? [5, 8] : undefined} />
+        <AppWindow x={60} y={40} w={1160} h={520} url="docs.google.com/spreadsheets · Equipo" style={rise(inn(t, 0, 700), 40)}>
+          <Sheet
+            title={TITLE}
+            widths={EQ_W}
+            rows={rows}
+            startRow={4}
+            num={EQ_NUM}
+            tab="Equipo"
+            fxRef={t > 14000 ? "N12" : t > 11500 ? "N9" : "N5"}
+            fx={t > 14000 ? "=N11/Supuestos!$B$4" : t > 11500 ? "=SUMA(N5:N7)" : "=H5+J5+K5+L5+M5"}
+            sel={t > 14000 ? [8, 10] : t > 11500 ? [5, 10] : [1, 10]}
+          />
         </AppWindow>
       </Camera>
-      <div className="axr-vs__badge" style={{ left: 300, top: 540, width: 300, ...pop(inn(t, 11200, 520)) }}>
-        <SheetsGlyph size={30} />
-        <span>
-          <b>Equipo · año 1</b>
-          <small>135.380 € (ejemplo)</small>
-        </span>
-        <i>✓</i>
-      </div>
-      <div className="axr-vs__badge" style={{ left: 680, top: 540, width: 300, ...pop(inn(t, 12200, 520)) }}>
-        <SheetsGlyph size={30} />
-        <span>
-          <b>Equipo · al mes</b>
-          <small>11.282 € (ejemplo)</small>
-        </span>
-        <i>✓</i>
-      </div>
-      <Illustrative x={430} y={10} t={t} at={15500} dark />
+      {[
+        { k: "Total año 1", v: "146.835 €", at: 15000 },
+        { k: "Al mes (media)", v: "12.236 €", at: 15600 },
+        { k: "Presupuesto", v: "104,9 %", at: 16200, red: true },
+      ].map((b, i) => (
+        <div key={b.k} className="axr-vs__badge" style={{ left: 200 + i * 300, top: 586, width: 260, ...pop(inn(t, b.at, 520)) }}>
+          <SheetsGlyph size={30} />
+          <span>
+            <b>{b.k}</b>
+            <small style={{ color: b.red ? RED : undefined, fontWeight: b.red ? 800 : undefined }}>{b.v}</small>
+          </span>
+        </div>
+      ))}
+      <Illustrative x={330} y={6} t={t} at={17500} dark text="Caso inventado · cifras ilustrativas · las tuyas, de la calculadora y de un profesional" />
     </div>
   );
 }
 
-// ── 03 · Las herramientas ─────────────────────────────────
-function Herramientas({ t }: SceneProps) {
-  const fly = ease.inOut(prog(t, 10500, 13000));
+// ── 03 · Comparativa de herramientas ──────────────────────
+function Comparativa({ t }: SceneProps) {
+  const tools = [
+    { name: "Deel", sub: "Calculadora de costes de empleo", color: CALC, gives: "Desglose por concepto y al mes · pagos únicos aparte · neto estimado", reg: "Pública; puede pedir email", pick: true },
+    { name: "Remote", sub: "Calculadora de costes", color: "#0f9d8a", gives: "Coste total por país; desglose ampliado con cuenta", reg: "Gratis; cuenta para ampliar", pick: false },
+    { name: "Oyster", sub: "Coste de contratación por país", color: "#9334e6", gives: "Fichas por país con impuestos y contribuciones", reg: "Pública", pick: false },
+  ];
+  const chosen = t > 10500;
   return (
     <div className="axr-vs axr-vs--dark">
-      <h2 className="axr-vs__h" style={rise(inn(t, 0))}>
-        2 herramientas · <em>0 € para empezar</em>
+      <h2 className="axr-vs__h" style={{ top: 34, fontSize: 38, ...rise(inn(t, 0)) }}>
+        3 calculadoras gratuitas · <em>elegimos una</em>
       </h2>
-      <div className="axr-vs__tool" style={{ left: 300, width: 240, ...pop(inn(t, 3500, 600)) }}>
-        <CalcGlyph size={64} />
-        <b>Deel</b>
-        <span>Calculadora de costes de empleo por país</span>
-        <small>Pública y gratuita</small>
-      </div>
-      <div className="axr-vs__tool" style={{ left: 740, width: 240, ...pop(inn(t, 9000, 600)) }}>
-        <SheetsGlyph size={64} />
-        <b>Google Sheets</b>
-        <span>Juntarlo todo y hacer las cuentas</span>
-        <small>Gratis con tu cuenta de Google</small>
-      </div>
-      <svg className="axr-vs__flow" width="1280" height="720" aria-hidden>
-        <path d="M560 360 C 620 320, 680 320, 730 360" stroke="rgba(255,207,122,.6)" strokeWidth="3" fill="none" strokeDasharray="8 8" strokeDashoffset={-t / 30} style={{ opacity: inn(t, 9600, 500) }} />
-      </svg>
-      {t > 10500 && t < 13600 && (
-        <div
-          style={{
-            position: "absolute",
-            left: 520 + fly * 300,
-            top: 300 - Math.sin(fly * Math.PI) * 60,
-            padding: "6px 12px",
-            borderRadius: 10,
-            background: "#ffb547",
-            color: INK,
-            fontWeight: 800,
-            fontSize: 15,
-            opacity: 1 - prog(t, 13000, 13600),
-          }}
-        >
-          57.600 €
+      {tools.map((x, i) => {
+        const glow = x.pick && chosen ? inn(t, 10500, 600) : 0;
+        const dim = chosen && !x.pick ? 0.55 : 1;
+        const p = inn(t, 1200 + i * 1500, 600);
+        return (
+          <div
+            key={x.name}
+            style={{
+              ...card,
+              left: 70 + i * 390,
+              top: 120,
+              width: 360,
+              padding: "22px 24px",
+              display: "grid",
+              gap: 12,
+              boxShadow: glow ? `0 0 0 ${4 * glow}px #ffb547, 0 24px 60px rgba(0,0,0,.35)` : "0 24px 60px rgba(0,0,0,.35)",
+              ...pop(p),
+              opacity: Math.min(1, p * 1.6) * dim,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <CalcGlyph size={40} color={x.color} />
+              <span style={{ display: "grid" }}>
+                <b style={{ fontSize: 22 }}>{x.name}</b>
+                <small style={{ color: MUTED }}>{x.sub}</small>
+              </span>
+              {x.pick && <span style={{ marginLeft: "auto", padding: "4px 10px", borderRadius: 999, background: "#ffb547", color: INK, fontWeight: 800, fontSize: 12, opacity: glow }}>La usamos</span>}
+            </div>
+            <div style={{ display: "grid", gap: 4 }}>
+              <small style={kicker}>Qué te da</small>
+              <span style={{ fontSize: 15, lineHeight: 1.35 }}>{x.gives}</span>
+            </div>
+            <div style={{ display: "grid", gap: 4 }}>
+              <small style={kicker}>Acceso</small>
+              <span style={{ fontSize: 15 }}>{x.reg}</span>
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 70, top: 400, width: 750, padding: "16px 20px", borderRadius: 16, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.16)", color: "#fff", ...rise(inn(t, 17500, 600)) }}>
+        <small style={{ color: "#ffcf7a", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 12 }}>Por qué gana para este caso</small>
+        <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+          {["Cada cotización, al mes", "Pagos únicos separados", "Neto para comparar ofertas", "Sirve para preguntar al proveedor"].map((s, i) => (
+            <span key={s} style={{ padding: "7px 12px", borderRadius: 999, background: "rgba(255,181,71,.16)", color: "#ffe2a8", fontWeight: 700, fontSize: 14, ...pop(inn(t, 18000 + i * 500, 400)) }}>
+              ✓ {s}
+            </span>
+          ))}
         </div>
-      )}
+      </div>
+      <div style={{ position: "absolute", left: 850, top: 400, width: 360, display: "grid", gap: 10 }}>
+        {[
+          { icon: <SheetsGlyph size={30} />, k: "Google Sheets", v: "el modelo y los escenarios", at: 23000 },
+          { icon: <WalletGlyph size={30} />, k: "Wise Business", v: "pagar en otra divisa", at: 24600 },
+        ].map((s) => (
+          <div key={s.k} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderRadius: 14, background: "#fff", color: INK, ...rise(inn(t, s.at, 500), 14) }}>
+            {s.icon}
+            <span style={{ display: "grid" }}>
+              <b>{s.k}</b>
+              <small style={{ color: MUTED }}>{s.v}</small>
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-// ── 04 · Las cuentas ──────────────────────────────────────
+// ── 04 · Enlaces y cuentas ────────────────────────────────
 function Cuentas({ t }: SceneProps) {
   const items = [
-    { icon: <SheetsGlyph size={34} />, title: "Cuenta de Google", detail: "Para crear la hoja en sheets.new", at: 3000 },
-    { icon: <CalcGlyph size={34} />, title: "Calculadora de costes de Deel", detail: "Pública · puede pedirte un email para ver el desglose", at: 6500 },
+    { icon: <CalcGlyph size={32} />, title: "Calculadora de costes de empleo", url: "deel.com/es/employee-cost-calculator", detail: "Pública · puede pedirte un email para el desglose", at: 3500 },
+    { icon: <SheetsGlyph size={32} />, title: "Google Drive → Nuevo → Subir archivo", url: "drive.google.com", detail: "Abre el .xlsx con Hojas de cálculo de Google", at: 10000 },
     {
       icon: (
-        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
-          <rect x="6" y="4" width="22" height="26" rx="4" fill="#fff4dc" stroke={AMBER} strokeWidth="2" />
-          <path d="M11 12h12M11 17h12M11 22h8" stroke={AMBER} strokeWidth="2" strokeLinecap="round" />
+        <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden>
+          <rect x="5" y="4" width="24" height="26" rx="4" fill="#fff4dc" stroke={AMBER} strokeWidth="2" />
+          <path d="M10 12h14M10 17h14M10 22h9" stroke={AMBER} strokeWidth="2" strokeLinecap="round" />
         </svg>
       ),
-      title: "Tu lista de roles",
-      detail: "Qué perfiles necesitas y en qué países los buscarías",
-      at: 11000,
+      title: "Bases y tipos de cotización (España)",
+      url: "seg-social.es › Cotización › Bases y tipos",
+      detail: "Referencia oficial para comparar",
+      at: 15000,
     },
+    { icon: <WalletGlyph size={32} />, title: "Wise Business · alta de empresa", url: "wise.com/register?isBusiness=true", detail: "Ten a mano el CIF y los datos de la sociedad", at: 20500 },
   ];
+  const active = items.reduce((k, it, i) => (t >= it.at ? i : k), -1);
   return (
     <div className="axr-vs axr-vs--soft">
-      <div className="axr-vs__card axr-vs__card--list" style={rise(inn(t, 0, 600), 30)}>
-        <span className="axr-vs__card-kicker">Preparación · 1 de 2</span>
-        <h3>Ten esto a mano</h3>
-        <ul>
+      <div style={{ ...card, left: 60, top: 40, width: 760, padding: "22px 26px", ...rise(inn(t, 0, 600), 30) }}>
+        <span className="axr-vs__card-kicker">Preparación · enlaces y cuentas</span>
+        <h3 style={{ margin: "6px 0 14px", fontSize: 28, letterSpacing: "-0.02em" }}>Abre estas cuatro pestañas</h3>
+        <div style={{ display: "grid", gap: 10 }}>
           {items.map((it, i) => {
-            const done = t > it.at + 700;
+            const done = t > it.at + 1500;
+            const on = i === active;
             return (
-              <li key={it.title} style={rise(inn(t, 500 + i * 300), 12)} className={done ? "is-done" : undefined}>
-                <span className="axr-vs__check">{done ? "✓" : ""}</span>
+              <div key={it.title} style={{ display: "grid", gridTemplateColumns: "28px 40px 1fr", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, border: `1.5px solid ${on ? AMBER : "#ebe9f4"}`, background: on ? "#fffaf0" : "#fff", ...rise(inn(t, 400 + i * 250), 10) }}>
+                <span style={{ display: "grid", placeItems: "center", width: 24, height: 24, borderRadius: 7, background: done ? "#0f9d8a" : "#eceaf6", color: done ? "#fff" : MUTED, fontWeight: 800, fontSize: 13 }}>{done ? "✓" : i + 1}</span>
                 {it.icon}
-                <span>
-                  <b>{it.title}</b>
-                  <small>{it.detail}</small>
+                <span style={{ display: "grid", gap: 2 }}>
+                  <b style={{ fontSize: 16 }}>{it.title}</b>
+                  <code style={{ fontSize: 13, color: BLUE }}>{it.url}</code>
+                  <small style={{ color: MUTED }}>{it.detail}</small>
                 </span>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 850, top: 40, width: 380, height: 470, borderRadius: 18, background: "#fff", boxShadow: "0 24px 70px rgba(41,29,112,.16)", overflow: "hidden", ...rise(inn(t, 2000, 600), 20) }}>
+        <div style={{ display: "flex", gap: 4, padding: "10px 10px 0", background: "#eceaf6" }}>
+          {["Calculadora", "Drive", "Seg. Social", "Wise"].map((k, i) => (
+            <span key={k} style={{ flex: 1, padding: "8px 8px", borderRadius: "10px 10px 0 0", fontSize: 12, fontWeight: 700, background: i === active ? "#fff" : "transparent", color: i <= active ? INK : "#9a98ad", opacity: t > items[i].at ? 1 : 0.4 }}>
+              {k}
+            </span>
+          ))}
+        </div>
+        <div style={{ padding: 22, display: "grid", gap: 12 }}>
+          {active < 0 && <span style={{ color: MUTED }}>Una pestaña por herramienta…</span>}
+          {active === 0 && (
+            <>
+              <b style={{ fontSize: 20 }}>Calculadora de costes de empleo</b>
+              {["País", "Moneda", "Salario bruto", "Periodo: anual / mensual"].map((f) => (
+                <span key={f} style={{ padding: "10px 12px", borderRadius: 10, border: "1.5px solid #d6d6e0", color: MUTED, fontSize: 14 }}>
+                  {f}
+                </span>
+              ))}
+            </>
+          )}
+          {active === 1 && (
+            <>
+              <span style={{ justifySelf: "start", padding: "10px 18px", borderRadius: 14, background: "#c2e7ff", fontWeight: 700 }}>+ Nuevo</span>
+              {["Carpeta nueva", "Subir archivo", "Subir carpeta", "Hojas de cálculo de Google"].map((m, i) => (
+                <span key={m} style={{ padding: "9px 12px", borderRadius: 8, background: i === 1 ? "#e8f0fe" : undefined, fontWeight: i === 1 ? 700 : 400 }}>
+                  {m}
+                </span>
+              ))}
+            </>
+          )}
+          {active === 2 && (
+            <>
+              <b style={{ fontSize: 18 }}>Bases y tipos de cotización</b>
+              {[
+                ["Contingencias comunes", "23,60 %"],
+                ["Desempleo (indefinido)", "5,50 %"],
+                ["FOGASA", "0,20 %"],
+                ["Formación profesional", "0,60 %"],
+                ["MEI (empresa)", "0,75 %"],
+              ].map(([k, v]) => (
+                <div key={k} style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px dashed #e4e2ef", padding: "6px 0", fontSize: 14 }}>
+                  <span>{k}</span>
+                  <b>{v}</b>
+                </div>
+              ))}
+              <small style={{ color: "#8a5300" }}>Tipos de empresa de ejemplo · compruébalos en la web oficial</small>
+            </>
+          )}
+          {active === 3 && (
+            <>
+              <b style={{ fontSize: 18 }}>Crear cuenta · Empresa</b>
+              {["Email de trabajo", "País de la empresa: España", "Tipo: sociedad limitada", "CIF"].map((f) => (
+                <span key={f} style={{ padding: "10px 12px", borderRadius: 10, border: "1.5px solid #d6d6e0", fontSize: 14 }}>
+                  {f}
+                </span>
+              ))}
+            </>
+          )}
+        </div>
       </div>
       <Cursor
         t={t}
         path={[
-          [1200, [900, 620]],
-          [2800, [392, 268]],
-          [6200, [392, 268]],
-          [6700, [392, 356]],
-          [10700, [392, 356]],
-          [11200, [392, 444]],
-          [13500, [620, 560]],
+          [1500, [1000, 640]],
+          [3300, [300, 190]],
+          [9600, [300, 190]],
+          [10000, [300, 272]],
+          [14600, [300, 272]],
+          [15000, [300, 354]],
+          [20100, [300, 354]],
+          [20500, [300, 436]],
+          [23500, [600, 600]],
         ]}
-        clicks={[3000, 6700, 11200]}
+        clicks={[3500, 10100, 15100, 20600]}
       />
     </div>
   );
 }
 
-// ── 05 · Los roles ────────────────────────────────────────
-function Roles({ t }: SceneProps) {
-  const lines = ROLES_EXAMPLE.split("\n").map((l) => {
-    const [k, ...v] = l.split(":");
-    return { k, v: v.join(":").trim() };
-  });
-  const starts = [600, 5600, 7400, 9200, 12000, 14200];
-  // Mapa esquemático: Valencia y los tres países candidatos.
-  const home: [number, number] = [335, 96];
-  const pins = [
-    { name: "Polonia", xy: [411, 49] as [number, number], at: 6000 },
-    { name: "Portugal", xy: [292, 104] as [number, number], at: 7800 },
-    { name: "Colombia", xy: [76, 228] as [number, number], at: 9600 },
+// ── 05 · Los descargables ─────────────────────────────────
+function Descargas({ t }: SceneProps) {
+  const files = [
+    { ext: "XLSX", name: "calculadora-coste-equipo-remoto.xlsx", v: "El modelo · 6 pestañas" },
+    { ext: "CSV", name: "roles-brisa-labs.csv", v: "Roles del ejemplo" },
+    { ext: "PDF", name: "matriz-contractor-o-empleo.pdf", v: "7 preguntas puntuadas" },
+    { ext: "DOCX", name: "solicitud-presupuesto-eor.docx", v: "Correo + 14 preguntas" },
+    { ext: "MD", name: "prompt-auditoria-presupuesto.md", v: "Prompt de revisión" },
   ];
+  const legend = inn(t, 10500, 500);
+  const menu = inn(t, 15500, 400);
   return (
     <div className="axr-vs axr-vs--soft">
-      <div className="axr-vs__note" style={{ left: 50, top: 110, width: 660, ...rise(inn(t, 0, 600), 30) }}>
-        <div className="axr-vs__note-head">
-          <span>Mis roles</span>
-          <small>caso inventado · cifras de ejemplo</small>
-        </div>
-        {lines.map((l, i) => {
-          const txt = typed(l.v, t, starts[i], 44);
-          const active = t >= starts[i] && !typingDone(l.v, t, starts[i], 44);
-          return (
-            <div key={l.k} className={`axr-vs__note-row${t >= starts[i] ? " is-on" : ""}`} style={{ gridTemplateColumns: "180px 1fr", fontSize: 16 }}>
-              <b>{l.k}</b>
-              <span>
-                {txt}
-                {active && <Caret t={t} color={AMBER} />}
+      <div style={{ ...card, left: 50, top: 50, width: 470, padding: "20px 22px", ...rise(inn(t, 0, 600), 24) }}>
+        <span className="axr-vs__card-kicker">Descargas del challenge</span>
+        <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+          {files.map((f, i) => (
+            <div key={f.name} style={{ display: "grid", gridTemplateColumns: "40px 1fr", alignItems: "center", gap: 12, padding: "8px 10px", borderRadius: 12, background: i === 0 && t > 3500 ? "#e8f5ec" : "#f8f7fc", ...rise(inn(t, 600 + i * 450, 400), 10) }}>
+              <FileGlyph ext={f.ext} size={36} />
+              <span style={{ display: "grid" }}>
+                <b style={{ fontSize: 14 }}>{f.name}</b>
+                <small style={{ color: MUTED }}>{f.v}</small>
               </span>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 740,
-          top: 150,
-          width: 490,
-          height: 320,
-          borderRadius: 22,
-          background: "#fff",
-          boxShadow: "0 30px 80px rgba(41,29,112,.18)",
-          overflow: "hidden",
-          ...rise(inn(t, 4800, 600), 24),
-        }}
-      >
-        <svg width="490" height="320" viewBox="0 0 490 320" aria-hidden>
-          <defs>
-            <pattern id="ce-dots" width="12" height="12" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.4" fill="#d9d6ea" />
-            </pattern>
-          </defs>
-          <rect width="490" height="320" fill="url(#ce-dots)" />
-          <ellipse cx="380" cy="80" rx="95" ry="55" fill="#eceaf6" />
-          <ellipse cx="110" cy="230" rx="70" ry="75" fill="#eceaf6" />
-          {pins.map((p) => {
-            const k = ease.inOut(prog(t, p.at, p.at + 1200));
-            const mx = (home[0] + p.xy[0]) / 2;
-            const my = Math.min(home[1], p.xy[1]) - 50;
-            return (
-              <g key={p.name}>
-                <path d={`M${home[0]} ${home[1]} Q ${mx} ${my} ${p.xy[0]} ${p.xy[1]}`} stroke={AMBER} strokeWidth="2.5" fill="none" strokeDasharray="420" strokeDashoffset={420 * (1 - k)} />
-                <circle cx={p.xy[0]} cy={p.xy[1]} r={6 * k} fill={AMBER} />
-                <text x={p.xy[0] + 10} y={p.xy[1] + (p.name === "Portugal" ? 18 : -8)} fontSize="13" fontWeight="700" fill={INK} opacity={k}>
-                  {p.name}
-                </text>
-              </g>
-            );
-          })}
-          <circle cx={home[0]} cy={home[1]} r="7" fill={INK} />
-          <text x={home[0] + 10} y={home[1] - 8} fontSize="13" fontWeight="800" fill={INK}>
-            Valencia
-          </text>
-        </svg>
+      <AppWindow x={560} y={50} w={670} h={420} url="docs.google.com/spreadsheets · Supuestos" style={rise(inn(t, 3500, 600), 30)}>
+        <Sheet
+          title={TITLE}
+          widths={[250, 130, 220]}
+          startRow={3}
+          tab="Supuestos"
+          rows={[
+            { cells: ["Empresa", "Brisa Labs (ejemplo)", ""], inputs: [1] },
+            { cells: ["Presupuesto máximo año 1 (€)", "140.000 €", ""], inputs: [1] },
+            { cells: ["Tipo de cambio USD → EUR", "0,8600", ""], inputs: [1] },
+            { cells: ["Coste de conversión de divisa", "0,45 %", ""], inputs: [1] },
+            { cells: ["Contingencia", "5,00 %", ""], inputs: [1] },
+            { cells: ["Portátil por persona (€)", "1.800 €", ""], inputs: [1] },
+            { cells: ["Años de amortización", "3", ""], inputs: [1] },
+          ]}
+          num={[1]}
+          sel={t > 10500 ? [1, 1] : undefined}
+          fxRef="B4"
+          fx="140000"
+        />
+      </AppWindow>
+      <div style={{ position: "absolute", left: 600, top: 486, display: "flex", gap: 14, ...rise(legend, 12) }}>
+        <span style={{ padding: "8px 14px", borderRadius: 10, background: "#fff2cc", border: "1px solid #f0d58a", fontWeight: 700 }}>Amarillo = lo cambias tú</span>
+        <span style={{ padding: "8px 14px", borderRadius: 10, background: "#fff", border: "1px solid #dadce0", fontWeight: 700 }}>Blanco = fórmula, no la toques</span>
       </div>
-      <Turn t={t} at={17000} min={4} />
+      {menu > 0 && (
+        <div style={{ ...card, left: 140, top: 400, width: 300, padding: 10, zIndex: 20, ...pop(menu) }}>
+          <small style={{ color: MUTED, padding: "4px 8px", display: "block" }}>Abrir con</small>
+          {["Hojas de cálculo de Google", "Vista previa", "Conectar más aplicaciones"].map((m, i) => (
+            <div key={m} style={{ padding: "9px 10px", borderRadius: 8, background: i === 0 ? "#e8f0fe" : undefined, fontWeight: i === 0 ? 700 : 400, display: "flex", gap: 8, alignItems: "center" }}>
+              {i === 0 && <SheetsGlyph size={18} />}
+              {m}
+            </div>
+          ))}
+        </div>
+      )}
+      <Cursor
+        t={t}
+        path={[
+          [15200, [480, 560]],
+          [16200, [260, 456]],
+          [19000, [260, 456]],
+        ]}
+        clicks={[16400]}
+        hidden={t < 15200}
+      />
     </div>
   );
 }
 
-// ── 06 · La hoja ──────────────────────────────────────────
-function Hoja({ t }: SceneProps) {
-  const at = [8500, 9400, 10300, 11200, 13000, 13900, 14800, 15700, 18000, 19200];
-  const cur = at.reduce((k, a, i) => (t >= a ? i : k), -1);
-  const head = HEAD.map((h, i) => {
-    if (t < at[i]) return "";
-    if (i === cur) {
-      return (
-        <span>
-          {typed(h, t, at[i], 30)}
-          {!typingDone(h, t, at[i], 30) && <Caret t={t} color={BLUE} />}
-        </span>
-      );
-    }
-    return h;
-  });
-  const title = t < 1200 ? "Hoja de cálculo sin título" : typed(TITLE, t, 1200, 30) || "Hoja de cálculo sin título";
-  const emptyRows: SRow[] = [0, 1, 2, 3, 4, 5, 6].map(() => ({ cells: [] }));
+// ── 06 · Los roles ────────────────────────────────────────
+function Roles({ t }: SceneProps) {
+  const W = [150, 86, 96, 70, 112, 104, 108];
+  const head = ["Rol", "País", "Modalidad", "Moneda", "Salario anual", "Licencias €/mes", "Contratación €"];
+  const data = [
+    ["Backend sénior", "Polonia", "EOR", "EUR", "48.000", "85", "3.500"],
+    ["Diseño de producto", "Portugal", "EOR", "EUR", "34.000", "110", "2.500"],
+    ["Soporte al cliente", "Colombia", "Contractor", "USD", "24.000", "60", "1.200"],
+  ];
+  const rowAt = [5500, 8500, 11000];
+  const rows: SRow[] = [
+    { cells: head, head: true },
+    ...data.map((r, i) => ({
+      cells: r.map((v, c) => {
+        if (t < rowAt[i] + c * 220) return "";
+        if (c === 1 && i === 0 && t < 8200)
+          return (
+            <span key="d" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              {t > 7300 ? "Polonia" : ""} <i style={{ fontStyle: "normal", color: "#5f6368" }}>▾</i>
+            </span>
+          );
+        return v;
+      }),
+      inputs: [0, 1, 2, 3, 4, 5, 6],
+    })),
+  ];
+  const WX = 50;
+  const WY = 40;
+  const dd = t > 6400 && t < 7600;
+  const [ddx, ddy] = cellCenter(WX, WY, W, 1, 1);
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={WX} y={WY} w={820} h={330} url="docs.google.com/spreadsheets · Equipo" style={rise(inn(t, 0, 600), 30)}>
+        <Sheet title={TITLE} widths={W} rows={rows} startRow={4} num={[4, 5, 6]} tab="Equipo" sel={t > 11000 ? [3, 4] : t > 8500 ? [2, 4] : [1, 1]} fxRef={t > 11000 ? "E7" : t > 8500 ? "E6" : "B5"} fx={t > 11000 ? "24000" : t > 8500 ? "34000" : "Polonia"} />
+      </AppWindow>
+      {dd && (
+        <div style={{ ...card, left: ddx - 43, top: ddy + 16, width: 150, padding: 6, zIndex: 20, fontSize: 13, ...pop(inn(t, 6400, 250)) }}>
+          {["España", "Polonia", "Portugal", "Rumanía", "Colombia"].map((c) => (
+            <div key={c} style={{ padding: "6px 8px", borderRadius: 6, background: c === "Polonia" && t > 7000 ? "#e8f0fe" : undefined, fontWeight: c === "Polonia" ? 700 : 400 }}>
+              {c}
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ ...card, left: 900, top: 40, width: 330, padding: "20px 22px", ...rise(inn(t, 600, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Brisa Labs · Valencia</span>
+        <p style={{ margin: "8px 0 12px", fontSize: 15, lineHeight: 1.4 }}>Software de reservas para clínicas veterinarias. Primeras contrataciones fuera de España.</p>
+        {[
+          ["Backend", "Polonia · EOR"],
+          ["Diseño", "Portugal · EOR"],
+          ["Soporte", "Colombia · contractor"],
+        ].map(([k, v], i) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderTop: "1px dashed #e4e2ef", ...rise(inn(t, 5500 + i * 1000, 400), 8) }}>
+            <b>{k}</b>
+            <span style={{ color: MUTED }}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...card, left: 50, top: 400, width: 820, padding: "16px 20px", display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", ...rise(inn(t, 12000, 600), 16) }}>
+        <small style={{ ...kicker, color: CALC }}>Por cada rol</small>
+        {["País", "Modalidad", "Moneda", "Salario anual", "Licencias", "Selección"].map((k, i) => (
+          <span key={k} style={{ padding: "6px 12px", borderRadius: 999, background: "#eef0ff", color: CALC, fontWeight: 700, fontSize: 14, ...pop(inn(t, 12300 + i * 400, 400)) }}>
+            {k}
+          </span>
+        ))}
+      </div>
+      <div style={{ ...card, left: 900, top: 340, width: 330, padding: "18px 22px", display: "grid", gap: 4, ...pop(inn(t, 18000, 600)) }}>
+        <small style={{ color: MUTED }}>Supuestos!B4 · presupuesto año 1</small>
+        <b style={{ fontSize: 36, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{n0(count(t, 18000, 19500, 0, 140000))} €</b>
+      </div>
+      <Cursor
+        t={t}
+        path={[
+          [5000, [600, 560]],
+          [6300, [ddx + 30, ddy]],
+          [7000, [ddx + 10, ddy + 62]],
+          [8600, [ddx + 10, ddy + 62]],
+          [9500, [500, 560]],
+        ]}
+        clicks={[6400, 7100]}
+        hidden={t > 9800}
+      />
+      <Illustrative x={50} y={510} t={t} at={1500} />
+      <Turn t={t} at={21500} min={4} />
+    </div>
+  );
+}
+
+// ── 07 · Supuestos ────────────────────────────────────────
+function Supuestos({ t }: SceneProps) {
+  const W = [270, 110, 130, 120, 110, 300];
+  const r = (cells: string[], at: number, inputs: number[] = [1]): SRow => ({ cells, inputs, o: inn(t, at, 400) });
+  const rows: SRow[] = [
+    r(["Presupuesto máximo año 1 (€)", "140.000 €"], 4500),
+    r(["Tipo de cambio USD → EUR", "0,8600"], 5500),
+    r(["Coste de conversión de divisa", "0,45 %"], 6500),
+    r(["Contingencia", "5,00 %"], 7500),
+    r(["Portátil por persona (€)", "1.800 €"], 10000),
+    r(["Años de amortización", "3"], 10700),
+    r(["Formación por persona y año", "500 €"], 11400),
+    r(["Viaje de equipo por persona y año", "900 €"], 12100),
+    r(["Fecha de consulta de la calculadora", "2 dic. 2026"], 12800),
+    { cells: [] },
+    { cells: ["Tabla de países (la leen Equipo y Escenarios)"], o: inn(t, 15500, 400), total: true },
+    { cells: ["País", "Cargas empleador", "Obligatorios €/año", "Teletrabajo €/mes", "Envío equipo €", "Fuente y fecha"], head: true, o: inn(t, 15500, 400) },
+    r(["España", "32,15 %", "0", "30", "0", "seg-social.es · 2 dic. 2026"], 16000, [1, 2, 3, 4, 5]),
+    r(["Polonia", "", "", "30", "60", ""], 16500, [1, 2, 3, 4, 5]),
+    r(["Portugal", "", "", "0", "60", ""], 17000, [1, 2, 3, 4, 5]),
+    r(["Rumanía", "2,25 %", "4", "75", "60", "Calculadora · 2 dic. 2026"], 17500, [1, 2, 3, 4, 5]),
+    r(["Colombia", "0,00 %", "0", "0", "350", "Contractor: sin cargas"], 18000, [1, 2, 3, 4, 5]),
+  ];
+  const sel: [number, number] = t > 21500 ? [13, 1] : t > 15500 ? [12, 1] : t > 10000 ? [4, 1] : [0, 1];
+  const fx = sel[0] === 0 ? "140000" : sel[0] === 4 ? "1800" : sel[0] === 12 ? "0,3215" : "";
   return (
     <div className="axr-vs axr-vs--soft">
       <Camera
@@ -538,625 +817,1015 @@ function Hoja({ t }: SceneProps) {
         keys={[
           [0, [640, 360, 1]],
           [3800, [640, 360, 1]],
-          [5200, [420, 250, 1.5]],
-          [12600, [420, 250, 1.5]],
-          [14000, [860, 250, 1.5]],
-          [20800, [860, 250, 1.5]],
-          [21800, [640, 360, 1]],
+          [4800, [420, 250, 1.4]],
+          [14800, [420, 300, 1.4]],
+          [15800, [600, 430, 1.15]],
         ]}
       >
-        <AppWindow x={60} y={40} w={1160} h={560} url="docs.google.com/spreadsheets" style={rise(inn(t, 0, 600), 30)}>
-          <Sheet
-            title={title}
-            widths={W10}
-            head={head}
-            rows={emptyRows}
-            num={NUM10}
-            sel={cur >= 0 ? [0, cur] : [0, 0]}
-            fxRef={`${LETTERS[Math.max(cur, 0)]}1`}
-            fx={cur >= 0 ? typed(HEAD[cur], t, at[cur], 30) : ""}
-          />
+        <AppWindow x={50} y={14} w={1180} h={690} url="docs.google.com/spreadsheets · Supuestos" style={rise(inn(t, 0, 600), 30)}>
+          <Sheet title={TITLE} widths={W} rows={rows} startRow={4} num={[1, 2, 3, 4]} tab="Supuestos" rh={29} sel={sel} fxRef={`B${4 + sel[0]}`} fx={fx} />
         </AppWindow>
       </Camera>
-      <Keys t={t} at={4200} label="⌘ ↵" x={640} y={640} />
+      <div className="axr-vs__rule" style={{ left: 820, bottom: 150, maxWidth: 400, ...rise(inn(t, 21500, 500)) }}>
+        <b>Un sitio para cada dato</b>
+        Cambias un tipo en Supuestos y se mueven Equipo, Escenarios y Dashboard.
+      </div>
     </div>
   );
 }
 
-// ── 07 · La calculadora de Deel (recreación genérica) ─────
-function CalcForm({ t, country, salary, cAt, sAt, press }: { t: number; country: string; salary: string; cAt: number; sAt: number; press: number }) {
-  const field = (label: string, value: string, at: number) => (
-    <label style={{ display: "grid", gap: 6, fontSize: 13, color: "#55546a" }}>
+// ── 08–09 · La calculadora (recreación genérica) ──────────
+function CalcField({ t, label, value, at, w }: { t: number; label: string; value: string; at: number; w?: number }) {
+  const typing = t > at && !typingDone(value, t, at, 22);
+  return (
+    <label style={{ display: "grid", gap: 5, fontSize: 12.5, color: "#55546a", width: w }}>
       {label}
-      <span style={{ padding: "12px 14px", border: `1.5px solid ${t > at && !typingDone(value, t, at, 20) ? CALC : "#d6d6e0"}`, borderRadius: 10, fontSize: 17, color: INK, minHeight: 22, background: "#fff" }}>
-        {typed(value, t, at, 20)}
-        {t > at && !typingDone(value, t, at, 20) && <Caret t={t} color={CALC} />}
+      <span style={{ padding: "10px 12px", border: `1.5px solid ${typing ? CALC : "#d6d6e0"}`, borderRadius: 10, fontSize: 16, color: INK, minHeight: 20, background: "#fff" }}>
+        {typed(value, t, at, 22)}
+        {typing && <Caret t={t} color={CALC} />}
       </span>
     </label>
   );
-  return (
-    <div style={{ display: "grid", gap: 18, alignContent: "start" }}>
-      {field("País donde vive la persona", country, cAt)}
-      {field("Salario bruto anual", salary, sAt)}
-      <span
-        style={{
-          justifySelf: "start",
-          padding: "12px 26px",
-          borderRadius: 10,
-          background: CALC,
-          color: "#fff",
-          fontWeight: 700,
-          transform: `scale(${t > press && t < press + 180 ? 0.93 : 1})`,
-        }}
-      >
-        Calcular coste
-      </span>
-    </div>
-  );
 }
 
-function CalcResult({ t, at, rows, total }: { t: number; at: number; rows: [string, number][]; total: number }) {
-  const p = inn(t, at, 500);
-  if (p <= 0) return <div style={{ display: "grid", placeItems: "center", color: "#9a98ad", border: "1.5px dashed #d6d6e0", borderRadius: 16, height: 300 }}>El desglose aparecerá aquí</div>;
+type CalcLine = { k: string; rate?: string; v: number; at: number };
+
+function Calculator({
+  t,
+  country,
+  salary,
+  monthly,
+  monthlyLabel = "Salario bruto mensual",
+  monthlyNote,
+  at,
+  lines,
+  monthlyTotal,
+  fixed,
+  fixedTitle,
+  fixedAt,
+  annual,
+  annualAt,
+  hlSum,
+}: {
+  t: number;
+  country: string;
+  salary: string;
+  monthly: number;
+  monthlyLabel?: string;
+  monthlyNote?: string;
+  at: number[];
+  lines: CalcLine[];
+  monthlyTotal: { label: string; v: number; at: number };
+  fixed: { k: string; v: string }[];
+  fixedTitle: string;
+  fixedAt: number;
+  annual: number;
+  annualAt: number;
+  hlSum?: [number, number];
+}) {
+  const res = inn(t, at[3], 500);
   return (
-    <div style={{ padding: "22px 24px", borderRadius: 16, background: "#f6f7ff", border: "1px solid #dfe2ff", display: "grid", gap: 10, ...rise(p, 16) }}>
-      <small style={{ color: CALC, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 12 }}>Coste anual estimado del empleador</small>
-      {rows.map(([k, v], i) => (
-        <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #e4e6fb", fontSize: 16, opacity: inn(t, at + 400 + i * 600, 400) }}>
-          <span>{k}</span>
-          <b style={{ fontVariantNumeric: "tabular-nums" }}>{i === 0 ? "" : "+ "}{n0(count(t, at + 400 + i * 600, at + 1400 + i * 600, 0, v))} €</b>
+    <div style={{ position: "absolute", inset: 0, background: "#fff", padding: "18px 28px", display: "grid", gridTemplateRows: "auto 1fr", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <CalcGlyph size={32} />
+        <div style={{ display: "grid" }}>
+          <b style={{ fontSize: 20, letterSpacing: "-0.02em" }}>Calculadora de costes de empleo</b>
+          <small style={{ color: MUTED }}>Recreación simplificada · los campos reales pueden variar · cifras ilustrativas</small>
         </div>
-      ))}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 6 }}>
-        <span style={{ fontWeight: 700 }}>Total coste anual</span>
-        <b style={{ fontSize: 34, letterSpacing: "-0.02em", color: INK, fontVariantNumeric: "tabular-nums" }}>{n0(count(t, at + 2200, at + 4200, 0, total))} €</b>
       </div>
-    </div>
-  );
-}
-
-function DeelCalculadora({ t }: SceneProps) {
-  const second = t > 20500;
-  return (
-    <div className="axr-vs axr-vs--soft">
-      <AppWindow x={80} y={36} w={1120} h={560} url="deel.com · calculadora de costes de empleo" style={rise(inn(t, 0, 600), 30)}>
-        <div style={{ position: "absolute", inset: 0, background: "#fff", padding: "26px 40px", display: "grid", gridTemplateRows: "auto 1fr", gap: 18 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <CalcGlyph size={34} />
-            <div style={{ display: "grid" }}>
-              <b style={{ fontSize: 22, letterSpacing: "-0.02em" }}>Calculadora de costes de empleo</b>
-              <small style={{ color: "#6c6880" }}>Recreación simplificada · los campos reales pueden variar</small>
+      <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 28 }}>
+        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <CalcField t={t} label="País del empleado" value={country} at={at[0]} />
+          <div style={{ display: "flex", gap: 10 }}>
+            <CalcField t={t} label="Moneda" value="EUR" at={at[1]} w={90} />
+            <CalcField t={t} label="Salario bruto" value={salary} at={at[1] + 600} w={200} />
+          </div>
+          <div style={{ display: "flex", borderRadius: 10, border: "1.5px solid #d6d6e0", overflow: "hidden", fontSize: 14, fontWeight: 700 }}>
+            <span style={{ flex: 1, padding: "8px 0", textAlign: "center", background: CALC, color: "#fff" }}>Anual</span>
+            <span style={{ flex: 1, padding: "8px 0", textAlign: "center", color: MUTED }}>Mensual</span>
+          </div>
+          <span style={{ justifySelf: "start", padding: "11px 24px", borderRadius: 10, background: CALC, color: "#fff", fontWeight: 700, transform: `scale(${t > at[2] && t < at[2] + 180 ? 0.93 : 1})` }}>Calcular coste</span>
+          {monthlyNote && <div style={{ padding: "10px 12px", borderRadius: 10, background: "#fff4dc", color: "#8a5300", fontWeight: 700, fontSize: 14, ...pop(inn(t, at[3] + 800, 500)) }}>{monthlyNote}</div>}
+        </div>
+        {res <= 0 ? (
+          <div style={{ display: "grid", placeItems: "center", color: "#9a98ad", border: "1.5px dashed #d6d6e0", borderRadius: 16, height: 380 }}>El desglose aparecerá aquí</div>
+        ) : (
+          <div style={{ padding: "14px 18px", borderRadius: 16, background: "#f6f7ff", border: "1px solid #dfe2ff", display: "grid", gap: 4, alignContent: "start", ...rise(res, 16) }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
+              <span style={{ color: MUTED }}>{monthlyLabel}</span>
+              <b style={{ fontVariantNumeric: "tabular-nums" }}>{n2(monthly)} €</b>
+            </div>
+            <small style={{ color: CALC, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 11, marginTop: 6 }}>Costes del empleador · al mes</small>
+            {lines.map((l) => (
+              <div key={l.k} style={{ display: "grid", gridTemplateColumns: "1fr 70px 90px", gap: 8, padding: "6px 6px", borderRadius: 6, borderBottom: "1px solid #e4e6fb", fontSize: 14, opacity: inn(t, l.at, 400), background: hlSum && t > hlSum[0] && t < hlSum[1] && l.rate ? "#fff4dc" : undefined }}>
+                <span>{l.k}</span>
+                <span style={{ color: MUTED, textAlign: "right" }}>{l.rate ?? ""}</span>
+                <b style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{n2(l.v)} €</b>
+              </div>
+            ))}
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 6px 2px", fontWeight: 800, opacity: inn(t, monthlyTotal.at, 400) }}>
+              <span>{monthlyTotal.label}</span>
+              <span style={{ fontVariantNumeric: "tabular-nums" }}>{n2(monthlyTotal.v)} €</span>
+            </div>
+            <div style={{ marginTop: 6, padding: "8px 10px", borderRadius: 10, background: "#fff", border: "1px dashed #c9cdf6", opacity: inn(t, fixedAt, 400) }}>
+              <small style={{ color: AMBER, fontWeight: 800, fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase" }}>{fixedTitle}</small>
+              {fixed.map((f) => (
+                <div key={f.k} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, paddingTop: 3 }}>
+                  <span>{f.k}</span>
+                  <b>{f.v}</b>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 6, opacity: inn(t, annualAt, 400) }}>
+              <span style={{ fontWeight: 700 }}>Coste anual del empleador</span>
+              <b style={{ fontSize: 30, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{n0(count(t, annualAt, annualAt + 1800, 0, annual))} €</b>
             </div>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "380px 1fr", gap: 40 }}>
-            {!second ? (
-              <CalcForm t={t} country="Polonia" salary="48.000 €" cAt={3800} sAt={6200} press={8800} />
-            ) : (
-              <CalcForm t={t} country="Portugal" salary="34.000 €" cAt={20800} sAt={22000} press={23300} />
-            )}
-            {!second ? (
-              <CalcResult t={t} at={9300} rows={[["Salario bruto", 48000], ["Cotizaciones del empleador (ej.)", 8400], ["Otros costes obligatorios (ej.)", 1200]]} total={57600} />
-            ) : (
-              <CalcResult t={t} at={23600} rows={[["Salario bruto", 34000], ["Cotizaciones del empleador (ej.)", 7200], ["Otros costes obligatorios (ej.)", 900]]} total={42100} />
-            )}
-          </div>
-        </div>
-      </AppWindow>
-      <Spot t={t} at={15500} until={20200} x={540} y={460} w={600} h={56} r={10} />
-      <div className="axr-vs__rule" style={{ left: 60, bottom: 130, ...rise(inn(t, 15800, 500)), opacity: 1 - prog(t, 20000, 20400) }}>
-        <b>La clave</b>
-        La persona cuesta el total, no el salario.
+        )}
       </div>
-      <Illustrative x={820} y={604} t={t} at={11000} />
+    </div>
+  );
+}
+
+function CalcPolonia({ t }: SceneProps) {
+  const L0 = 7400;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={70} y={24} w={1140} h={590} url="deel.com/es/employee-cost-calculator" style={rise(inn(t, 0, 600), 30)}>
+        <Calculator
+          t={t}
+          country="Polonia"
+          salary="48.000"
+          monthly={4000}
+          at={[1200, 3400, 6200, 6600]}
+          lines={[
+            { k: "Pensión (emerytalne)", rate: "9,76 %", v: 390.4, at: L0 },
+            { k: "Incapacidad (rentowe)", rate: "6,50 %", v: 260, at: L0 + 900 },
+            { k: "Fondo de Trabajo", rate: "2,45 %", v: 98, at: L0 + 1800 },
+            { k: "Seguro de accidentes", rate: "0,67 %", v: 26.8, at: L0 + 2700 },
+            { k: "Fondo de garantía (FGŚP)", rate: "0,10 %", v: 4, at: L0 + 3600 },
+          ]}
+          monthlyTotal={{ label: "Cargas del empleador · 19,48 %", v: 779.2, at: 15000 }}
+          hlSum={[15000, 20500]}
+          fixedTitle="Pagos únicos"
+          fixed={[{ k: "Reconocimiento médico previo", v: "45,00 €" }]}
+          fixedAt={21000}
+          annual={57395}
+          annualAt={25500}
+        />
+      </AppWindow>
+      <div style={{ position: "absolute", left: 100, top: 450, width: 300, padding: "12px 16px", borderRadius: 14, background: INK, color: "#fff", zIndex: 15, ...rise(inn(t, 15600, 500)), opacity: inn(t, 15600, 500) * (1 - prog(t, 20400, 20800)) }}>
+        <small style={{ color: "#ffcf7a", fontWeight: 800 }}>A la hoja: Supuestos!B17</small>
+        <div style={{ fontFamily: "var(--axr-code, monospace)", fontSize: 15, marginTop: 4 }}>779,20 / 4.000 = 19,48 %</div>
+      </div>
+      <div style={{ position: "absolute", left: 100, top: 450, width: 300, padding: "12px 16px", borderRadius: 14, background: "#ffb547", color: INK, zIndex: 15, fontWeight: 700, ...rise(inn(t, 21200, 500)), opacity: inn(t, 21200, 500) * (1 - prog(t, 25000, 25400)) }}>
+        Pago único → Supuestos, columna C (costes obligatorios €/año)
+      </div>
+      <div className="axr-vs__rule" style={{ left: 100, bottom: 120, maxWidth: 300, ...rise(inn(t, 25800, 500)) }}>
+        <b>48.000 € de salario</b>
+        cuestan 57.395 € al año, antes de selección y operativos.
+      </div>
       <Cursor
         t={t}
         path={[
-          [1500, [900, 640]],
-          [3500, [360, 236]],
-          [5800, [360, 236]],
-          [6100, [360, 320]],
-          [8400, [360, 320]],
-          [8800, [250, 392]],
-          [10500, [700, 520]],
-          [20400, [700, 520]],
-          [20700, [360, 236]],
-          [21800, [360, 320]],
-          [23200, [250, 392]],
-          [25500, [700, 540]],
+          [600, [700, 650]],
+          [1100, [250, 165]],
+          [3100, [250, 165]],
+          [3400, [140, 240]],
+          [4000, [300, 240]],
+          [6000, [300, 240]],
+          [6200, [190, 370]],
+          [8000, [600, 640]],
         ]}
-        clicks={[3600, 6200, 8800, 20800, 22000, 23300]}
+        clicks={[1200, 3400, 4000, 6200]}
+        hidden={t > 9000}
       />
     </div>
   );
 }
 
-// ── 08 · Pasar los datos a la hoja ────────────────────────
-const W6 = [150, 92, 96, 104, 130, 150];
-function CopiarDatos({ t }: SceneProps) {
-  const WX = 420;
-  const WY = 40;
-  const results = [
-    { label: "Backend · Polonia", v: "57.600 €", at: 1400 },
-    { label: "Diseño · Portugal", v: "42.100 €", at: 3000 },
-    { label: "Soporte · Colombia", v: "Contractor: sin cargas", at: 10500 },
-  ];
-  const landed = (i: number) => t > results[i].at + 1200;
-  const eVal = ["57.600", "42.100", "22.080"];
-  const rows: SRow[] = FINAL.map((r, i) => ({
-    cells: [r[0], r[1], r[2], r[3], landed(i) ? eVal[i] : "", i < 2 && t > 5000 ? <span style={{ color: "#8a5300", fontSize: 11 }}>Deel · 2 dic. 2026</span> : i === 2 && t > 12000 ? <span style={{ color: "#8a5300", fontSize: 11 }}>factura su tarifa</span> : ""],
-    hl: t > results[i].at + 1200 && t < results[i].at + 2400,
-  }));
-  const head = ["Rol", "País", "Modalidad", "Salario bruto", "Coste empleador", "Fuente y fecha"];
+function CalcPortugal({ t }: SceneProps) {
   return (
     <div className="axr-vs axr-vs--soft">
-      <div style={{ position: "absolute", left: 40, top: 120, width: 340, display: "grid", gap: 14 }}>
-        <small style={{ color: CALC, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", fontSize: 12, ...rise(inn(t, 0)) }}>Resultados de la calculadora</small>
-        {results.map((r, i) => (
-          <div key={r.label} style={{ padding: "16px 18px", borderRadius: 14, background: "#fff", boxShadow: "0 16px 40px rgba(41,29,112,.12)", display: "grid", gap: 4, ...rise(inn(t, i === 2 ? 10000 : 300 + i * 300), 14) }}>
-            <small style={{ color: "#6c6880" }}>{r.label}</small>
-            <b style={{ fontSize: i === 2 ? 17 : 24, color: i === 2 ? "#8a5300" : INK }}>{r.v}</b>
-          </div>
-        ))}
-      </div>
-      <AppWindow x={WX} y={WY} w={820} h={420} url="docs.google.com/spreadsheets" style={rise(inn(t, 0, 600), 30)}>
-        <Sheet title={TITLE} widths={W6} head={head} rows={rows} num={[3, 4]} fxRef={t > 10500 ? "E4" : t > 3000 ? "E3" : "E2"} fx={t > 10500 ? "=D4" : t > 3000 ? "42100" : "57600"} sel={[t > 10500 ? 3 : t > 3000 ? 2 : 1, 4]} />
+      <AppWindow x={70} y={24} w={1140} h={590} url="deel.com/es/employee-cost-calculator" style={rise(inn(t, 0, 600), 30)}>
+        <Calculator
+          t={t}
+          country="Portugal"
+          salary="34.000"
+          monthly={2428.57}
+          monthlyLabel="Salario bruto por paga (14 pagas)"
+          monthlyNote="14 pagas: 34.000 / 14 = 2.428,57 € por paga"
+          at={[600, 1800, 3400, 3800]}
+          lines={[{ k: "Segurança Social · empleador (TSU)", rate: "23,75 %", v: 576.79, at: 11000 }]}
+          monthlyTotal={{ label: "Por paga · × 14 = 8.075 € al año", v: 576.79, at: 12500 }}
+          hlSum={[11000, 15000]}
+          fixedTitle="Costes que no son porcentaje · al año"
+          fixed={[
+            { k: "Seguro de accidentes de trabajo", v: "937 €" },
+            { k: "Subsidio de comida (126 € × 11)", v: "1.386 €" },
+            { k: "Salud y seguridad laboral", v: "227 €" },
+          ]}
+          fixedAt={15500}
+          annual={44625}
+          annualAt={18500}
+        />
       </AppWindow>
-      {results.map((r, i) => {
-        const p = ease.inOut(prog(t, r.at, r.at + 1200));
-        if (p <= 0 || p >= 1) return null;
-        const [tx, ty] = cellCenter(WX, WY, W6, i + 1, 4);
-        const sx = 210;
-        const sy = 190 + i * 96;
-        return (
-          <div key={i} style={{ position: "absolute", left: sx + (tx - sx) * p - 40, top: sy + (ty - sy) * p - Math.sin(p * Math.PI) * 70 - 14, padding: "5px 10px", borderRadius: 8, background: "#ffb547", color: INK, fontWeight: 800, fontSize: 14, zIndex: 20 }}>
-            {i === 2 ? "22.080" : r.v.replace(" €", "")}
-          </div>
-        );
-      })}
-      <Toast t={t} at={5200} until={9600} x={760} y={490}>
-        Nota en la celda: fuente y fecha de la consulta
-      </Toast>
-      <Turn t={t} at={15500} min={8} />
+      <div style={{ position: "absolute", left: 440, top: 552, padding: "8px 14px", borderRadius: 12, background: INK, color: "#fff", fontWeight: 700, fontSize: 14, zIndex: 15, ...rise(inn(t, 19000, 500)) }}>
+        Supuestos · Portugal: 23,75 % + 2.550 €/año de obligatorios
+      </div>
+      <Turn t={t} at={21500} min={8} />
     </div>
   );
 }
 
-// ── 09 · Las fórmulas ─────────────────────────────────────
-function Formulas({ t }: SceneProps) {
-  const F1 = "=E2+F2+G2+H2";
-  const F2 = "=I2/12";
-  const F3 = "=SUMA(I2:I4)";
-  const i2 = t > 8200;
-  const j2 = t > 12300;
-  const down = prog(t, 14600, 16400);
-  const tot = t > 22200;
-  const base = [
-    ["Backend", "Polonia", "EOR", "48.000", "57.600", "3.000", "", "0"],
-    ["Diseño de producto", "Portugal", "EOR", "34.000", "42.100", "2.500", "", "0"],
-    ["Soporte al cliente", "Colombia", "Contractor", "22.080", "22.080", "1.500", "", "0"],
+// ── 10 · Pasar los datos a la hoja ────────────────────────
+function PasarDatos({ t }: SceneProps) {
+  const WX = 420;
+  const WY = 60;
+  const W = [100, 100, 110, 100, 90, 230];
+  const chips = [
+    { v: "19,48 %", r: 2, c: 1, at: 5200, from: [200, 200] as [number, number] },
+    { v: "45", r: 2, c: 2, at: 6800, from: [200, 230] as [number, number] },
+    { v: "23,75 %", r: 3, c: 1, at: 10200, from: [200, 330] as [number, number] },
+    { v: "2.550", r: 3, c: 2, at: 11800, from: [200, 360] as [number, number] },
   ];
-  const I = ["60.600", "44.600", "23.580"];
-  const J = ["5.050", "3.717", "1.965"];
-  const rows: SRow[] = base.map((r, i) => ({
-    cells: [...r, (i === 0 && i2) || (i > 0 && down >= i / 2) ? I[i] : "", (i === 0 && j2) || (i > 0 && down >= i / 2) ? J[i] : ""],
-  }));
-  rows.push({ cells: [] });
-  rows.push({ cells: ["Total equipo", "", "", "", "", "", "", "", tot ? "128.780" : t > 19500 ? typed(F3, t, 19800, 14) : "", tot ? "10.732" : ""], total: t > 19500 });
-  let fxRef = "I2";
-  let fx: ReactNode = "";
-  let sel: [number, number] = [1, 8];
-  let marks: { r: number; c: number; color: string }[] = [];
-  if (t < 8200) {
-    fx = (
-      <>
-        {typed(F1, t, 3800, 4)}
-        {t > 3800 && <Caret t={t} color={BLUE} />}
-      </>
-    );
-    const shown = typed(F1, t, 3800, 4);
-    const cols = [
-      ["E2", 4, "#1a73e8"],
-      ["F2", 5, "#d93025"],
-      ["G2", 6, "#9334e6"],
-      ["H2", 7, "#188038"],
-    ] as const;
-    marks = cols.filter(([ref]) => shown.includes(ref)).map(([, c, color]) => ({ r: 1, c, color }));
-  } else if (t < 12300) {
-    fxRef = "J2";
-    sel = [1, 9];
-    fx = t > 10000 ? (
-      <>
-        {typed(F2, t, 10200, 4)}
-        <Caret t={t} color={BLUE} />
-      </>
+  const landed = (i: number) => t > chips[i].at + 1100;
+  const src = (r: number) =>
+    r === 2 && t > 15000 ? (
+      <span style={{ color: "#8a5300", fontSize: 11 }}>Calculadora · ZUS · 2 dic. 2026</span>
+    ) : r === 3 && t > 16200 ? (
+      <span style={{ color: "#8a5300", fontSize: 11 }}>Calculadora · TSU · 2 dic. 2026</span>
     ) : (
-      F1
+      ""
     );
-    marks = t > 10200 ? [{ r: 1, c: 8, color: "#1a73e8" }] : [];
-  } else if (t < 19500) {
-    fxRef = "I2";
-    fx = F1;
-  } else {
-    fxRef = "I6";
-    sel = [5, 8];
-    fx = tot ? F3 : typed(F3, t, 19800, 14);
-  }
+  const rows: SRow[] = [
+    { cells: ["País", "Cargas %", "Obligat. €/año", "Teletr. €/mes", "Envío €", "Fuente y fecha"], head: true },
+    { cells: ["España", "32,15 %", "0", "30", "0", "seg-social.es · 2 dic. 2026"], inputs: [1, 2, 3, 4, 5] },
+    { cells: ["Polonia", landed(0) ? "19,48 %" : "", landed(1) ? "45" : "", "30", "60", src(2)], inputs: [1, 2, 3, 4, 5], hl: t > 5000 && t < 9000 },
+    { cells: ["Portugal", landed(2) ? "23,75 %" : "", landed(3) ? "2.550" : "", "0", "60", src(3)], inputs: [1, 2, 3, 4, 5], hl: t > 10000 && t < 14000 },
+    { cells: ["Rumanía", "2,25 %", "4", "75", "60", "Calculadora · 2 dic. 2026"], inputs: [1, 2, 3, 4, 5] },
+    { cells: ["Colombia", "0,00 %", "0", "0", "350", "Contractor: sin cargas"], inputs: [1, 2, 3, 4, 5] },
+  ];
+  const sel: [number, number] = t > 15000 ? [t > 16200 ? 3 : 2, 5] : t > 10000 ? [3, landed(2) ? 2 : 1] : [2, landed(0) ? 2 : 1];
+  const fx = sel[1] === 5 ? "Calculadora · 2 dic. 2026" : sel[0] === 2 ? (sel[1] === 1 ? "19,48%" : "45") : sel[1] === 1 ? "23,75%" : "2550";
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <div style={{ position: "absolute", left: 40, top: 70, width: 340, display: "grid", gap: 14 }}>
+        <small style={{ ...kicker, color: CALC, ...rise(inn(t, 0)) }}>De la calculadora</small>
+        {[
+          { k: "Polonia", lines: ["Cargas del empleador: 19,48 %", "Pago único: 45 €"], at: 300 },
+          { k: "Portugal", lines: ["TSU del empleador: 23,75 %", "Fijos: 937 + 1.386 + 227 = 2.550 €"], at: 700 },
+        ].map((c) => (
+          <div key={c.k} style={{ padding: "16px 18px", borderRadius: 14, background: "#fff", boxShadow: "0 16px 40px rgba(41,29,112,.12)", display: "grid", gap: 6, ...rise(inn(t, c.at), 14) }}>
+            <b style={{ fontSize: 18 }}>{c.k}</b>
+            {c.lines.map((l) => (
+              <span key={l} style={{ fontSize: 15, color: "#3a3850" }}>
+                {l}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <AppWindow x={WX} y={WY} w={820} h={380} url="docs.google.com/spreadsheets · Supuestos" style={rise(inn(t, 0, 600), 30)}>
+        <Sheet title={TITLE} widths={W} rows={rows} startRow={15} num={[1, 2, 3, 4]} tab="Supuestos" sel={sel} fxRef={`${LETTERS[sel[1]]}${15 + sel[0]}`} fx={fx} />
+      </AppWindow>
+      {chips.map((c, i) => {
+        const p = ease.inOut(prog(t, c.at, c.at + 1100));
+        if (p <= 0 || p >= 1) return null;
+        const [tx, ty] = cellCenter(WX, WY, W, c.r, c.c);
+        const [sx, sy] = c.from;
+        return (
+          <div key={i} style={{ position: "absolute", left: sx + (tx - sx) * p - 34, top: sy + (ty - sy) * p - Math.sin(p * Math.PI) * 60 - 14, padding: "5px 10px", borderRadius: 8, background: "#ffb547", color: INK, fontWeight: 800, fontSize: 14, zIndex: 20 }}>
+            {c.v}
+          </div>
+        );
+      })}
+      <Toast t={t} at={15200} until={21500} x={560} y={470}>
+        Fuente y fecha en cada fila: las cargas cambian cada año
+      </Toast>
+    </div>
+  );
+}
+
+// ── 11 · Las fórmulas de Equipo ───────────────────────────
+function Formulas({ t }: SceneProps) {
+  const phases = [
+    { at: 5000, ref: "F7", r: 3, c: 3, f: '=SI(D7="USD";E7*Supuestos!$B$5;E7)', marks: [{ r: 3, c: 2, color: "#9334e6" }], note: "Salario en €: 24.000 USD × 0,86 = 20.640 €" },
+    { at: 11000, ref: "G5", r: 1, c: 4, f: '=SI(C5="Contractor";0;BUSCARV(B5;Supuestos!$A$16:$F$20;2;FALSO))', marks: [{ r: 1, c: 1, color: "#d93025" }, { r: 1, c: 2, color: "#9334e6" }], note: "Cargas: busca «Polonia» en la tabla → 19,48 %" },
+    { at: 17000, ref: "H5", r: 1, c: 5, f: '=F5*(1+G5)+SI(C5="Contractor";0;BUSCARV(B5;Supuestos!$A$16:$F$20;3;FALSO))', marks: [{ r: 1, c: 3, color: BLUE }, { r: 1, c: 4, color: "#d93025" }], note: "Coste empleador: 48.000 × 1,1948 + 45 = 57.395 €" },
+    {
+      at: 23000,
+      ref: "N5",
+      r: 1,
+      c: 10,
+      f: "=H5+J5+K5+L5+M5",
+      marks: [
+        { r: 1, c: 5, color: BLUE },
+        { r: 1, c: 6, color: "#d93025" },
+        { r: 1, c: 7, color: "#9334e6" },
+        { r: 1, c: 8, color: GREEN },
+        { r: 1, c: 9, color: AMBER },
+      ],
+      note: "Total año 1: 57.395 + 3.440 + 3.500 + 0 + 0 = 64.335 €",
+    },
+  ];
+  const k = phases.reduce((a, p, i) => (t >= p.at ? i : a), -1);
+  const ph = k >= 0 ? phases[k] : null;
+  const shown = ph ? typed(ph.f, t, ph.at + 300, 26) : "";
+  const done = ph ? typingDone(ph.f, t, ph.at + 300, 26) : false;
   return (
     <div className="axr-vs axr-vs--soft">
       <Camera
         t={t}
         keys={[
           [0, [640, 360, 1]],
-          [3000, [640, 360, 1]],
-          [4200, [820, 300, 1.35]],
-          [18800, [820, 300, 1.35]],
-          [19800, [820, 380, 1.35]],
+          [4400, [640, 360, 1]],
+          [5400, [460, 230, 1.25]],
+          [10400, [460, 230, 1.25]],
+          [11400, [540, 230, 1.25]],
+          [22400, [600, 230, 1.25]],
+          [23400, [780, 230, 1.25]],
         ]}
       >
-        <AppWindow x={60} y={40} w={1160} h={480} url="docs.google.com/spreadsheets" style={rise(inn(t, 0, 600), 30)}>
+        <AppWindow x={60} y={40} w={1160} h={300} url="docs.google.com/spreadsheets · Equipo" style={rise(inn(t, 0, 600), 30)}>
           <Sheet
             title={TITLE}
-            widths={W10}
-            head={HEAD}
-            rows={rows}
-            num={NUM10}
-            fxRef={fxRef}
-            fx={fx}
-            sel={sel}
-            marks={marks}
-            fill={{ r0: 1, r1: 3, c0: 8, c1: 9, p: t > 14000 && t < 16800 ? Math.max(0.01, down) : 0 }}
+            widths={EQ_W}
+            rows={eqRows()}
+            startRow={4}
+            num={EQ_NUM}
+            tab="Equipo"
+            sel={ph ? [ph.r, ph.c] : [1, 0]}
+            fxRef={ph?.ref ?? "A5"}
+            fx={
+              ph ? (
+                <>
+                  {shown}
+                  {!done && <Caret t={t} color={BLUE} />}
+                </>
+              ) : (
+                "Backend sénior"
+              )
+            }
+            marks={ph && done ? ph.marks : []}
           />
         </AppWindow>
       </Camera>
-      <Keys t={t} at={8000} label="↵" x={640} y={600} />
-      <Keys t={t} at={12100} label="↵" x={640} y={600} />
-      <Cursor
-        t={t}
-        path={[
-          [13600, [1080, 330]],
-          [14300, [1150, 302]],
-          [16400, [1150, 376]],
-          [17600, [1000, 470]],
-        ]}
-        clicks={[14400]}
-        hidden={t < 13600 || t > 18200}
-      />
+      <div style={{ position: "absolute", left: 60, top: 470, width: 1160, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        {phases.map((p, i) => (
+          <div key={p.ref} style={{ padding: "14px 16px", borderRadius: 14, background: i === k ? INK : "#fff", color: i === k ? "#fff" : INK, boxShadow: "0 14px 40px rgba(41,29,112,.12)", display: "grid", gap: 6, ...rise(inn(t, p.at, 500), 12) }}>
+            <small style={{ color: i === k ? "#ffcf7a" : AMBER, fontWeight: 800 }}>{p.ref}</small>
+            <span style={{ fontSize: 14, lineHeight: 1.35 }}>{p.note}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-// ── 10 · Costes operativos ────────────────────────────────
+// ── 12 · Operativos ───────────────────────────────────────
 function Operativos({ t }: SceneProps) {
   const items = [
-    { k: "Licencias de software", v: "100 €/mes × 12", n: 1200, at: 4500 },
-    { k: "Portátil (1.800 € en 3 años)", v: "amortizado", n: 600, at: 6000 },
-    { k: "Formación", v: "al año", n: 300, at: 7500 },
-    { k: "Viaje de equipo", v: "parte de 1 al año", n: 300, at: 9000 },
+    { k: "Licencias", v: "85 € × 12", n: 1020, at: 4000 },
+    { k: "Portátil", v: "1.800 € / 3 años", n: 600, at: 5300 },
+    { k: "Formación", v: "al año", n: 500, at: 6600 },
+    { k: "Viaje de equipo", v: "parte de 1 al año", n: 900, at: 7900 },
+    { k: "Envío del equipo", v: "dentro de la UE", n: 60, at: 10000 },
+    { k: "Teletrabajo", v: "30 € × 12 (Polonia lo regula)", n: 360, at: 15000, hl: true },
   ];
   const sum = items.reduce((a, it) => a + (t > it.at + 400 ? it.n : 0), 0);
-  const filled = t > 10000;
-  const g = filled ? ["2.400", "2.400", "1.800"] : ["", "", ""];
-  const iFrom = [60600, 44600, 23580];
-  const iTo = [63000, 47000, 25380];
-  const iNow = iFrom.map((f, k) => count(t, 10000, 11400, f, iTo[k]));
-  const head = ["Rol", "Contratación", "Operativos", "Cuota proveedor", "Total año 1"];
-  const W5 = [150, 110, 110, 130, 120];
-  const rows: SRow[] = FINAL.map((r, i) => ({
-    cells: [r[0], r[5], g[i], <span key="h" style={{ color: t > 10500 ? AMBER : undefined, fontWeight: t > 10500 ? 800 : 400 }}>0</span>, n0(iNow[i])],
-    hl: filled && t < 12000,
-  }));
-  rows.push({ cells: [] });
-  rows.push({ cells: ["Total equipo", "", "", "", n0(count(t, 10000, 11400, 128780, 135380))], total: true });
+  const W = [150, 82, 110, 120, 104];
+  const rows: SRow[] = [
+    { cells: ["Rol", "País", "Licencias €/mes", "Operativos €/año", "Total año 1"], head: true },
+    { cells: ["Backend sénior", "Polonia", "85", t > 16000 ? "3.440" : "", t > 16000 ? "64.335" : ""], inputs: [2] },
+    { cells: ["Diseño de producto", "Portugal", "110", t > 16500 ? "3.380" : "", t > 16500 ? "50.505" : ""], inputs: [2] },
+    { cells: ["Soporte al cliente", "Colombia", "60", t > 17000 ? "3.070" : "", t > 17000 ? "25.003" : ""], inputs: [2] },
+  ];
   return (
     <div className="axr-vs axr-vs--soft">
-      <div style={{ position: "absolute", left: 50, top: 100, width: 470, padding: "24px 26px", borderRadius: 22, background: "#fff", boxShadow: "0 30px 80px rgba(41,29,112,.16)", ...rise(inn(t, 0, 600), 24) }}>
-        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Operativos · Backend</span>
-        <h3 style={{ margin: "6px 0 14px", fontSize: 26, letterSpacing: "-0.02em" }}>Lo que no sale en la nómina</h3>
+      <div style={{ ...card, left: 50, top: 40, width: 470, padding: "20px 24px", ...rise(inn(t, 0, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Operativos · Backend · Polonia</span>
+        <h3 style={{ margin: "6px 0 8px", fontSize: 24, letterSpacing: "-0.02em" }}>Lo que no sale en la nómina</h3>
         {items.map((it) => (
-          <div key={it.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "11px 0", borderTop: "1px dashed #e4e2ef", ...rise(inn(t, it.at, 400), 8) }}>
+          <div key={it.k} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "7px 8px", borderTop: "1px dashed #e4e2ef", borderRadius: 6, background: it.hl && t > it.at && t < it.at + 4000 ? "#fff4dc" : undefined, ...rise(inn(t, it.at, 400), 8) }}>
             <span style={{ display: "grid" }}>
-              <b style={{ fontSize: 16 }}>{it.k}</b>
-              <small style={{ color: "#6c6880" }}>{it.v}</small>
+              <b style={{ fontSize: 15 }}>{it.k}</b>
+              <small style={{ color: MUTED }}>{it.v}</small>
             </span>
             <b style={{ fontVariantNumeric: "tabular-nums" }}>{n0(it.n)} €</b>
           </div>
         ))}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 12, borderTop: `2px solid ${INK}` }}>
-          <b>Operativos al año</b>
-          <b style={{ fontSize: 28, color: AMBER, fontVariantNumeric: "tabular-nums" }}>{n0(sum)} €</b>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 10, borderTop: `2px solid ${INK}` }}>
+          <b>Operativos al año (J5)</b>
+          <b style={{ fontSize: 26, color: AMBER, fontVariantNumeric: "tabular-nums" }}>{n0(sum)} €</b>
         </div>
       </div>
-      <AppWindow x={560} y={70} w={680} h={380} url="docs.google.com/spreadsheets" style={rise(inn(t, 300, 600), 30)}>
-        <Sheet title={TITLE} widths={W5} head={head} rows={rows} num={[1, 2, 3, 4]} fxRef={t > 10500 ? "H2" : "G2"} fx={t > 10500 ? "0  ← pon la cuota de tu presupuesto" : filled ? "=1200+600+300+300" : ""} sel={t > 10500 ? [1, 3] : [1, 2]} />
+      <div style={{ ...card, left: 560, top: 40, width: 670, padding: "18px 22px", display: "grid", gap: 10, ...rise(inn(t, 10000, 600), 20) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Envío del equipo (Supuestos, columna E · ejemplo)</span>
+        {[
+          { k: "Dentro de la UE", v: 60, max: 350 },
+          { k: "Colombia, con aduanas", v: 350, max: 350 },
+        ].map((b, i) => (
+          <div key={b.k} style={{ display: "grid", gridTemplateColumns: "190px 1fr 70px", alignItems: "center", gap: 12 }}>
+            <span>{b.k}</span>
+            <span style={{ display: "block", height: 16 }}>
+              <i style={{ display: "block", height: 16, borderRadius: 999, width: `${(b.v / b.max) * 100 * ease.out(prog(t, 10600 + i * 500, 11800 + i * 500))}%`, background: i ? AMBER : "#c9c4dc" }} />
+            </span>
+            <b style={{ textAlign: "right" }}>{b.v} €</b>
+          </div>
+        ))}
+      </div>
+      <AppWindow x={560} y={200} w={670} h={330} url="docs.google.com/spreadsheets · Equipo" style={rise(inn(t, 600, 600), 30)}>
+        <Sheet title={TITLE} widths={W} rows={rows} startRow={4} num={[2, 3, 4]} tab="Equipo" sel={[1, 3]} fxRef="J5" fx={t > 16000 ? "=I5*12+Supuestos!$B$8/Supuestos!$B$9+Supuestos!$B$10+…" : ""} />
       </AppWindow>
-      <div style={{ position: "absolute", left: 840, top: 470, padding: "10px 16px", borderRadius: 12, background: INK, color: "#fff", fontWeight: 800, fontSize: 17, ...pop(inn(t, 11600, 500)) }}>
-        +6.600 € al año que no estaban
-      </div>
-      <div className="axr-vs__rule" style={{ left: 560, bottom: 110, maxWidth: 420, ...rise(inn(t, 13200, 500)) }}>
-        <b>Cuota del proveedor</b>
-        La de tu presupuesto real. Aquí, a cero: no la inventamos.
-      </div>
-      <Turn t={t} at={17500} min={9} />
+      <Turn t={t} at={19500} min={8} />
     </div>
   );
 }
 
-// ── 11 · Contractor o empleo ──────────────────────────────
-function Modalidad({ t }: SceneProps) {
-  const signals = [
-    { k: "Horario fijo", at: 9800 },
-    { k: "Exclusividad", at: 11000 },
-    { k: "Dirección diaria", at: 12200 },
-  ];
-  const on = signals.filter((s) => t > s.at + 300).length;
-  const needle = track(t, [
-    [9500, -60],
-    [10100, -30],
-    [11300, 0],
-    [12500, 45],
-  ]);
-  const eorGlow = inn(t, 15000, 600);
-  const card = (x: number, title: string, lines: string[], at: number, glow: number, tone: string) => (
-    <div
-      style={{
-        position: "absolute",
-        left: x,
-        top: 150,
-        width: 340,
-        padding: "24px 26px",
-        borderRadius: 22,
-        background: "#fff",
-        boxShadow: glow > 0 ? `0 0 0 ${4 * glow}px ${tone}66, 0 24px 60px rgba(0,0,0,.35)` : "0 24px 60px rgba(0,0,0,.35)",
-        display: "grid",
-        gap: 10,
-        ...pop(inn(t, at, 600)),
-      }}
-    >
-      <span style={{ justifySelf: "start", padding: "4px 12px", borderRadius: 999, background: `${tone}1c`, color: tone, fontWeight: 800, fontSize: 13 }}>{title}</span>
-      {lines.map((l) => (
-        <div key={l} style={{ display: "flex", gap: 10, fontSize: 16, lineHeight: 1.35 }}>
-          <i style={{ fontStyle: "normal", color: tone, fontWeight: 800 }}>·</i>
-          {l}
+// ── 13 · Pagar al contractor en otra divisa ───────────────
+function Contractor({ t }: SceneProps) {
+  const amount = typed("2.000,00", t, 8200, 14);
+  const quote = inn(t, 10000, 500);
+  const fee = t > 13000 && t < 19000;
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <div style={{ ...card, left: 50, top: 50, width: 400, padding: "22px 24px", display: "grid", gap: 10, ...rise(inn(t, 0, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Soporte al cliente · Colombia</span>
+        {[
+          ["Modalidad", "Contractor"],
+          ["Factura", "2.000 USD al mes"],
+          ["Cargas de empleador", "0 €"],
+          ["Al año", "24.000 USD = 20.640 €"],
+        ].map(([k, v], i) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderTop: "1px dashed #e4e2ef", ...rise(inn(t, 600 + i * 700, 400), 8) }}>
+            <span style={{ color: MUTED }}>{k}</span>
+            <b>{v}</b>
+          </div>
+        ))}
+      </div>
+      <Illustrative x={50} y={330} t={t} at={2000} text="Tipo y comisión de ejemplo · mira los reales" />
+      <AppWindow x={490} y={40} w={420} h={540} url="wise.com · Enviar dinero" style={rise(inn(t, 6500, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, background: "#fff", padding: "20px 22px", display: "grid", gap: 12, alignContent: "start" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <WalletGlyph size={28} />
+            <b style={{ fontSize: 18 }}>Enviar dinero</b>
+            <small style={{ marginLeft: "auto", color: MUTED }}>Recreación genérica</small>
+          </div>
+          <div style={{ padding: "12px 14px", borderRadius: 12, border: `1.5px solid ${t > 8200 && t < 10000 ? WISE : "#d6d6e0"}` }}>
+            <small style={{ color: MUTED }}>El contractor recibe</small>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, fontWeight: 800 }}>
+              <span>
+                {amount}
+                {t > 8200 && !typingDone("2.000,00", t, 8200, 14) && <Caret t={t} color={WISE} />}
+              </span>
+              <span>USD</span>
+            </div>
+          </div>
+          <div style={{ display: "grid", gap: 6, padding: "4px 2px", fontSize: 14, opacity: quote }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 4px" }}>
+              <span style={{ color: MUTED }}>Tipo de cambio (ej.)</span>
+              <b>1 USD = 0,8600 EUR</b>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", background: fee ? "#fff4dc" : undefined, outline: fee ? `2px solid ${AMBER}` : undefined, borderRadius: 6, padding: "2px 4px" }}>
+              <span style={{ color: MUTED }}>Comisión (0,45 % ej.)</span>
+              <b>7,74 EUR</b>
+            </div>
+          </div>
+          <div style={{ padding: "12px 14px", borderRadius: 12, border: "1.5px solid #d6d6e0", opacity: quote }}>
+            <small style={{ color: MUTED }}>Tú envías</small>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, fontWeight: 800 }}>
+              <span>1.727,74</span>
+              <span>EUR</span>
+            </div>
+          </div>
+          <div style={{ fontSize: 13, color: MUTED, opacity: quote }}>Destinatario: contractor · Medellín (ejemplo)</div>
+          <span style={{ padding: "12px 0", borderRadius: 999, background: WISE, color: "#fff", fontWeight: 800, textAlign: "center", opacity: quote }}>Continuar</span>
         </div>
-      ))}
+      </AppWindow>
+      <div style={{ ...card, left: 950, top: 120, width: 280, padding: "18px 20px", display: "grid", gap: 8, ...rise(inn(t, 19000, 600), 20) }}>
+        <small style={kicker}>Equipo · columna L</small>
+        <code style={{ fontSize: 12.5, color: BLUE, wordBreak: "break-all" }}>=SI(D7=&quot;EUR&quot;;0;F7*Supuestos!$B$6)</code>
+        <span style={{ color: MUTED, fontSize: 14 }}>20.640 € × 0,45 %</span>
+        <b style={{ fontSize: 30 }}>{n2(count(t, 19800, 21300, 0, 92.88))} €</b>
+        <small style={{ color: MUTED }}>al año · 7,74 € al mes</small>
+      </div>
+      <Cursor
+        t={t}
+        path={[
+          [7600, [800, 620]],
+          [8000, [600, 190]],
+          [11000, [600, 190]],
+          [12500, [700, 540]],
+        ]}
+        clicks={[8100]}
+        hidden={t > 13000}
+      />
     </div>
   );
+}
+
+// ── 14 · Contractor o empleo: la matriz ───────────────────
+function Modalidad({ t }: SceneProps) {
+  const qs = [
+    { k: "Horario fijo marcado por ti", s: 2 },
+    { k: "Trabaja sólo para ti", s: 2 },
+    { k: "Instrucciones diarias y evaluación", s: 1 },
+    { k: "Tu correo, tu marca y tus herramientas", s: 2 },
+    { k: "Importe fijo al mes", s: 2 },
+    { k: "Relación indefinida, sin entregables", s: 0 },
+    { k: "Le apruebas las vacaciones", s: 0 },
+  ];
+  const at = (i: number) => 10000 + i * 800;
+  const total = qs.reduce((a, q, i) => a + (t > at(i) + 300 ? q.s : 0), 0);
+  const needle = track(t, [
+    [10000, -80],
+    [16000, -80 + (9 / 14) * 160],
+  ]);
   return (
     <div className="axr-vs axr-vs--dark">
-      <h2 className="axr-vs__h" style={{ top: 50, ...rise(inn(t, 0)) }}>
-        Contractor o empleo: <em>coste y riesgo</em>
-      </h2>
-      {card(60, "Contractor", ["Factura su tarifa", "Sin cargas de empleador", "Trabaja con autonomía", "Tú no eres su empleador"], 4500, 0, "#0f9d8a")}
-      {card(880, "Empleo vía EOR", ["El proveedor la contrata en su país", "Nómina y cargas locales", "Beneficios obligatorios", "Tú diriges el trabajo"], 15000, eorGlow, AMBER)}
-      <div style={{ position: "absolute", left: 440, top: 150, width: 400, height: 380, padding: "20px 24px", borderRadius: 22, background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.16)", color: "#fff", ...rise(inn(t, 9500, 600), 20) }}>
-        <small style={{ color: "#ffcf7a", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>¿Cómo trabajará la persona?</small>
-        <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
-          {signals.map((s) => (
-            <div key={s.k} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 12, background: t > s.at + 300 ? "rgba(255,181,71,.16)" : "rgba(255,255,255,.05)", fontSize: 16 }}>
-              <span style={{ display: "grid", placeItems: "center", width: 24, height: 24, borderRadius: 7, border: "2px solid #ffcf7a", color: INK, background: t > s.at + 300 ? "#ffcf7a" : "transparent", fontWeight: 800, fontSize: 13 }}>{t > s.at + 300 ? "✓" : ""}</span>
-              {s.k}
+      <div style={{ ...card, left: 60, top: 40, width: 640, padding: "20px 24px", ...rise(inn(t, 5000, 600), 24) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <FileGlyph ext="PDF" size={30} />
+          <b style={{ fontSize: 18 }}>matriz-contractor-o-empleo.pdf</b>
+          <small style={{ marginLeft: "auto", color: MUTED }}>0 no · 1 a veces · 2 sí</small>
+        </div>
+        <div style={{ display: "grid", gap: 6, marginTop: 12 }}>
+          {qs.map((q, i) => (
+            <div key={q.k} style={{ display: "grid", gridTemplateColumns: "24px 1fr 120px", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 10, background: i % 2 ? "#f8f7fc" : "#fff", ...rise(inn(t, 5600 + i * 200, 400), 8) }}>
+              <b style={{ color: MUTED }}>{i + 1}</b>
+              <span style={{ fontSize: 15 }}>{q.k}</span>
+              <span style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                {[0, 1, 2].map((v) => {
+                  const on = t > at(i) && q.s === v;
+                  return (
+                    <i key={v} style={{ display: "grid", placeItems: "center", width: 28, height: 28, borderRadius: 8, fontStyle: "normal", fontWeight: 800, fontSize: 13, border: `2px solid ${on ? AMBER : "#dcd9ea"}`, background: on ? AMBER : "#fff", color: on ? "#fff" : MUTED }}>
+                      {v}
+                    </i>
+                  );
+                })}
+              </span>
             </div>
           ))}
         </div>
-        <svg width="352" height="150" viewBox="0 0 352 150" style={{ marginTop: 10 }} aria-hidden>
-          <path d="M46 130 A 130 130 0 0 1 306 130" stroke="rgba(255,255,255,.18)" strokeWidth="14" fill="none" strokeLinecap="round" />
-          <path d="M46 130 A 130 130 0 0 1 306 130" stroke="url(#ce-gauge)" strokeWidth="14" fill="none" strokeLinecap="round" strokeDasharray="410" strokeDashoffset={410 * (1 - on / 3)} />
-          <defs>
-            <linearGradient id="ce-gauge" x1="0" x2="1">
-              <stop offset="0" stopColor="#0f9d8a" />
-              <stop offset="1" stopColor={AMBER} />
-            </linearGradient>
-          </defs>
-          <line x1="176" y1="130" x2="176" y2="30" stroke="#fff" strokeWidth="4" strokeLinecap="round" transform={`rotate(${needle} 176 130)`} />
-          <circle cx="176" cy="130" r="8" fill="#fff" />
-          <text x="40" y="148" fill="#9ee0d3" fontSize="12" fontWeight="700">Contractor</text>
-          <text x="232" y="148" fill="#ffcf7a" fontSize="12" fontWeight="700">Parece empleo</text>
+      </div>
+      <div style={{ position: "absolute", left: 740, top: 40, width: 480, height: 470, padding: "22px 24px", borderRadius: 22, background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.16)", color: "#fff", ...rise(inn(t, 600, 600), 20) }}>
+        <small style={{ color: "#ffcf7a", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>Soporte al cliente · Colombia</small>
+        <div style={{ fontSize: 60, fontWeight: 800, letterSpacing: "-0.03em", marginTop: 4 }}>
+          {total}
+          <span style={{ fontSize: 24, color: "#b9b2ff" }}> / 14</span>
+        </div>
+        <svg width="432" height="170" viewBox="0 0 432 170" aria-hidden>
+          <path d="M56 150 A 160 160 0 0 1 132 14" stroke="#0f9d8a" strokeWidth="18" fill="none" />
+          <path d="M132 14 A 160 160 0 0 1 300 14" stroke="#ffb547" strokeWidth="18" fill="none" />
+          <path d="M300 14 A 160 160 0 0 1 376 150" stroke="#e4462f" strokeWidth="18" fill="none" />
+          <line x1="216" y1="150" x2="216" y2="40" stroke="#fff" strokeWidth="5" strokeLinecap="round" transform={`rotate(${needle} 216 150)`} />
+          <circle cx="216" cy="150" r="10" fill="#fff" />
         </svg>
+        <div style={{ display: "grid", gap: 6, marginTop: 6, fontSize: 14 }}>
+          {[
+            ["0–4", "Contractor", "#0f9d8a"],
+            ["5–8", "Revisa contrato y forma de trabajar", "#ffb547"],
+            ["9–14", "Valora un EOR · consulta a una asesoría", "#e4462f"],
+          ].map(([r, k, c]) => (
+            <div key={r} style={{ display: "flex", gap: 10, alignItems: "center", opacity: t > 16000 && r !== "9–14" ? 0.45 : 1 }}>
+              <i style={{ width: 12, height: 12, borderRadius: 4, background: c }} />
+              <b style={{ width: 44 }}>{r}</b>
+              {k}
+            </div>
+          ))}
+        </div>
       </div>
-      <div style={{ position: "absolute", left: 210, right: 210, top: 560, padding: "12px 18px", borderRadius: 14, background: "#ffb547", color: INK, fontWeight: 700, fontSize: 16, textAlign: "center", ...rise(inn(t, 19000, 500)) }}>
-        Las reglas cambian por país: confírmalo con el proveedor o una asesoría. Esto no es asesoramiento legal.
+      <div style={{ position: "absolute", left: 160, right: 160, top: 536, padding: "12px 18px", borderRadius: 14, background: "#ffb547", color: INK, fontWeight: 700, fontSize: 15, textAlign: "center", ...rise(inn(t, 16500, 500)) }}>
+        Orientativo: cada país tiene sus criterios. Confírmalo con una asesoría laboral del país. No es asesoramiento legal.
       </div>
+      <Turn t={t} at={21500} min={4} />
     </div>
   );
 }
 
-// ── 12 · El tipo de cambio ────────────────────────────────
-function Divisa({ t }: SceneProps) {
-  const FX = '=GOOGLEFINANCE("CURRENCY:USDEUR")';
-  const rateShown = t > 8600;
-  const rate = t > 15000 ? count(t, 15000, 17000, 0.92, 0.95) : 0.92;
-  const d4 = t > 12000 ? 24000 * rate : null;
-  const head = ["Rol", "Salario (USD)", "Salario bruto (€)", "Coste empleador", "Total año 1", "", "USD→EUR"];
-  const W7 = [150, 110, 130, 130, 120, 40, 120];
-  const rows: SRow[] = [
-    { cells: ["Backend", "", "48.000", "57.600", "63.000", "", rateShown ? rate.toFixed(2).replace(".", ",") : t > 4500 ? <span key="r" style={{ color: BLUE }}>…</span> : ""] },
-    { cells: ["Diseño de producto", "", "34.000", "42.100", "47.000", "", ""] },
-    {
-      cells: ["Soporte al cliente", "24.000", d4 ? n0(d4) : t > 10000 ? <span key="d" style={{ color: BLUE }}>=24000*$G$2</span> : "", d4 ? n0(d4) : "", d4 ? n0(d4 + 3300) : ""],
-      hl: t > 12000 && t < 14000,
-    },
+// ── 15 · El presupuesto del proveedor ─────────────────────
+function Proveedor({ t }: SceneProps) {
+  const lines = [
+    "Asunto: Solicitud de presupuesto EOR · Brisa Labs · Polonia y Portugal",
+    "Hola:",
+    "Preparamos nuestro primer equipo remoto y queremos un presupuesto por escrito, desglosado por país:",
+    "· Backend sénior · Polonia · 48.000 € · alta 1 de febrero",
+    "· Diseño de producto · Portugal · 34.000 € (14 pagas)",
+    "Adjuntamos 14 preguntas para comparar en las mismas condiciones.",
   ];
-  let fxRef = "G2";
-  let fx: ReactNode = (
-    <>
-      {typed(FX, t, 4600, 10)}
-      {t > 4600 && t < 8600 && <Caret t={t} color={BLUE} />}
-    </>
-  );
-  let sel: [number, number] = [1, 6];
-  if (t > 10000) {
-    fxRef = "C4";
-    sel = [3, 2];
-    fx = "=24000*$G$2";
-  }
+  const qs = ["Cuota por persona y mes", "Depósito inicial", "Provisión fin de contrato", "Margen sobre el cambio", "Días hasta la 1.ª nómina"];
   return (
     <div className="axr-vs axr-vs--soft">
-      <AppWindow x={60} y={40} w={900} h={430} url="docs.google.com/spreadsheets" style={rise(inn(t, 0, 600), 30)}>
-        <Sheet title={TITLE} widths={W7} head={head} rows={rows} num={[1, 2, 3, 4, 6]} fxRef={fxRef} fx={fx} sel={sel} marks={t > 10000 && t < 12000 ? [{ r: 1, c: 6, color: "#9334e6" }] : []} />
-      </AppWindow>
-      <div style={{ position: "absolute", left: 990, top: 70, width: 250, display: "grid", gap: 14 }}>
-        <div style={{ padding: "18px 20px", borderRadius: 18, background: "#fff", boxShadow: "0 20px 50px rgba(41,29,112,.15)", ...rise(inn(t, 8800, 500), 14) }}>
-          <small style={{ color: "#6c6880" }}>Cambio del día (ejemplo)</small>
-          <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{rate.toFixed(2).replace(".", ",")}</div>
-          <small style={{ color: t > 15000 ? AMBER : "#6c6880", fontWeight: 700 }}>{t > 15000 ? "el cambio se ha movido" : "1 USD en euros"}</small>
+      <div style={{ ...card, left: 50, top: 40, width: 600, padding: "20px 24px", display: "grid", gap: 8, ...rise(inn(t, 4500, 600), 24) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <FileGlyph ext="DOCX" size={30} />
+          <b>solicitud-presupuesto-eor.docx</b>
         </div>
-        <div style={{ padding: "18px 20px", borderRadius: 18, background: INK, color: "#fff", display: "grid", gap: 6, ...rise(inn(t, 12200, 500), 14) }}>
-          <small style={{ color: "#ffcf7a" }}>Soporte · Colombia</small>
-          <b style={{ fontSize: 20 }}>24.000 USD</b>
-          <span style={{ color: "#b9b2ff" }}>↓</span>
-          <b style={{ fontSize: 28, fontVariantNumeric: "tabular-nums" }}>{d4 ? n0(d4) : "—"} €</b>
-        </div>
+        {lines.map((l, i) => (
+          <p key={i} style={{ margin: 0, minHeight: 20, fontSize: 14.5, fontWeight: i === 0 ? 800 : 400, lineHeight: 1.4, color: "#2a2840" }}>
+            {typed(l, t, 5200 + i * 700, 90)}
+          </p>
+        ))}
       </div>
-      <div className="axr-vs__rule" style={{ left: 60, bottom: 110, maxWidth: 520, ...rise(inn(t, 15400, 500)) }}>
-        <b>Sin tipos a mano</b>
-        Si el cambio se mueve, tu presupuesto se mueve con él.
-      </div>
-      <Keys t={t} at={8300} label="↵" x={500} y={500} />
-    </div>
-  );
-}
-
-// ── 13 · Errores habituales ───────────────────────────────
-function Errores({ t }: SceneProps) {
-  const cards = [
-    { at: 3500, title: "Bruto = coste", bad: "48.000 €", good: "57.600 €", fix: "Presupuesta el coste total" },
-    { at: 8000, title: "Cambio a mano", bad: "0,85 (de marzo)", good: "=GOOGLEFINANCE(…)", fix: "El cambio del día" },
-    { at: 12500, title: "Falso contractor", bad: "Contractor · horario fijo", good: "Revisar: ¿EOR?", fix: "Pasa las preguntas" },
-  ];
-  return (
-    <div className="axr-vs axr-vs--dark">
-      <h2 className="axr-vs__h" style={rise(inn(t, 0))}>
-        3 errores que vemos <em>siempre</em>
-      </h2>
-      {cards.map((c, i) => {
-        const p = inn(t, c.at, 600);
-        const fixed = prog(t, c.at + 2400, c.at + 3200);
-        return (
-          <div key={c.title} className="axr-vs__err" style={{ left: 90 + i * 380, ...pop(p) }}>
-            <span className="axr-vs__err-n">0{i + 1}</span>
-            <b>{c.title}</b>
-            <div className="axr-vs__err-mock">
-              <p style={{ color: fixed > 0.5 ? INK : "#8a8597", fontSize: i === 1 && fixed > 0.5 ? 17 : 21, fontFamily: i === 1 && fixed > 0.5 ? "var(--axr-code, monospace)" : undefined }}>
-                {fixed > 0.5 ? c.good : c.bad}
-              </p>
+      <div style={{ ...card, left: 690, top: 84, width: 540, padding: "18px 20px", ...rise(inn(t, 10500, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Comparar presupuestos</span>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.5fr) repeat(3, minmax(0,1fr))", marginTop: 10, fontSize: 13 }}>
+          {["Concepto", "Proveedor A", "Proveedor B", "Proveedor C"].map((h) => (
+            <b key={h} style={{ padding: "8px 8px", background: INK, color: "#fff" }}>
+              {h}
+            </b>
+          ))}
+          {qs.map((q, i) => (
+            <div key={q} style={{ display: "contents" }}>
+              <span style={{ padding: "8px 8px", borderBottom: "1px solid #ebe9f4", opacity: inn(t, 11000 + i * 700, 300) }}>{q}</span>
+              {[0, 1, 2].map((c) => (
+                <span key={c} style={{ padding: "8px 8px", borderBottom: "1px solid #ebe9f4", color: "#9a98ad", opacity: inn(t, 11000 + i * 700, 300) }}>
+                  pendiente
+                </span>
+              ))}
             </div>
-            <span className={`axr-vs__err-tag${fixed > 0.5 ? " is-ok" : ""}`}>{fixed > 0.5 ? `✓ ${c.fix}` : "✕ Error"}</span>
-          </div>
-        );
-      })}
-      <Turn t={t} at={17000} min={5} />
+          ))}
+        </div>
+      </div>
+      <AppWindow x={50} y={396} w={600} h={220} url="docs.google.com/spreadsheets · Equipo" style={rise(inn(t, 17000, 600), 20)}>
+        <Sheet
+          title={TITLE}
+          widths={[150, 90, 130, 110]}
+          startRow={4}
+          rows={[
+            { cells: ["Rol", "País", "Cuota prov. (M)", "Total año 1"], head: true },
+            {
+              cells: [
+                "Backend sénior",
+                "Polonia",
+                <b key="m" style={{ color: AMBER }}>
+                  0 · pendiente
+                </b>,
+                "64.335",
+              ],
+              inputs: [2],
+            },
+          ]}
+          num={[3]}
+          sel={[1, 2]}
+          fxRef="M5"
+          fx="0"
+        />
+      </AppWindow>
+      <div className="axr-vs__rule" style={{ left: 690, bottom: 120, maxWidth: 480, ...rise(inn(t, 17500, 500)) }}>
+        <b>No la inventes</b>
+        La cuota sale de un presupuesto por escrito. Pide al menos dos.
+      </div>
+      <Turn t={t} at={21500} min={5} />
     </div>
   );
 }
 
-// ── 14 · Escenarios y prueba final ────────────────────────
+// ── 16 · Escenarios ───────────────────────────────────────
 function Escenarios({ t }: SceneProps) {
   const bars = [
-    { k: "Polonia", v: 63000, mod: "EOR", hours: "Misma hora", ok: true },
-    { k: "Portugal", v: 58000, mod: "EOR", hours: "−1 h", ok: true },
-    { k: "Colombia", v: 45000, mod: "Contractor · revisa", hours: "−6 h · solape bajo", ok: false },
+    { k: "España", v: 70312, rate: "32,15 %", solape: "misma hora", c: "#c9c4dc" },
+    { k: "Polonia", v: 64335, rate: "19,48 %", solape: "misma hora", c: AMBER },
+    { k: "Rumanía", v: 50429, rate: "2,25 %", solape: "+1 h", c: "#0f9d8a" },
   ];
-  const max = 70000;
-  const hire = t > 12600 ? count(t, 12600, 13600, 3000, 6000) : 3000;
-  const total = 135380 + (hire - 3000);
-  const budget = 140000;
-  const pct = total / budget;
-  const chips = inn(t, 5000, 600);
+  const max = 76000;
+  const pct = t > 19500 ? count(t, 19500, 21500, 1.0488, 0.9445) : 1.0488;
+  const over = pct > 1;
   return (
     <div className="axr-vs axr-vs--soft">
-      <div style={{ position: "absolute", left: 50, top: 60, width: 640, height: 470, padding: "24px 28px", borderRadius: 22, background: "#fff", boxShadow: "0 30px 80px rgba(41,29,112,.16)", ...rise(inn(t, 0, 600), 24) }}>
-        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Backend · total año 1 (ejemplo)</span>
-        <div style={{ position: "relative", height: 300, marginTop: 20, display: "flex", alignItems: "flex-end", gap: 50, padding: "0 30px", borderBottom: "2px solid #e4e2ef" }}>
+      <div style={{ ...card, left: 50, top: 30, width: 1180, padding: "14px 22px", display: "flex", alignItems: "center", gap: 20, ...rise(inn(t, 0, 600), 16) }}>
+        <div style={{ display: "grid", width: 230 }}>
+          <small style={{ color: MUTED }}>Equipo con contingencia</small>
+          <b style={{ fontSize: 28, fontVariantNumeric: "tabular-nums" }}>{n0(pct * 140000)} €</b>
+        </div>
+        <div style={{ flex: 1, height: 18, borderRadius: 999, background: "#eceaf6", position: "relative" }}>
+          <i style={{ position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 999, width: `${Math.min(1, pct / 1.1) * 100}%`, background: over ? "#e4462f" : GREEN }} />
+          <i style={{ position: "absolute", left: `${(1 / 1.1) * 100}%`, top: -6, bottom: -6, width: 3, background: INK }} />
+        </div>
+        <b style={{ fontSize: 26, color: over ? RED : GREEN, width: 110, textAlign: "right" }}>{pc(pct, 1)}</b>
+        <small style={{ color: MUTED, width: 120 }}>del presupuesto de 140.000 €</small>
+      </div>
+      <div style={{ ...card, left: 50, top: 130, width: 720, height: 450, padding: "18px 26px", ...rise(inn(t, 7000, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Escenarios · backend · total año 1 (ejemplo)</span>
+        <div style={{ height: 290, marginTop: 14, display: "flex", alignItems: "flex-end", gap: 60, padding: "0 40px", borderBottom: "2px solid #e4e2ef" }}>
           {bars.map((b, i) => {
-            const h = (b.v / max) * 280 * ease.out(prog(t, 800 + i * 400, 2200 + i * 400));
+            const h = (b.v / max) * 250 * ease.out(prog(t, 7600 + i * 500, 9200 + i * 500));
             return (
-              <div key={b.k} style={{ width: 130, display: "grid", justifyItems: "center", gap: 6 }}>
-                <b style={{ fontVariantNumeric: "tabular-nums", opacity: inn(t, 2000 + i * 400, 400) }}>{n0(b.v)} €</b>
-                <i style={{ display: "block", width: 100, height: h, borderRadius: "10px 10px 0 0", background: b.ok ? AMBER : "#c9c4dc" }} />
+              <div key={b.k} style={{ width: 140, display: "grid", justifyItems: "center", gap: 6 }}>
+                <b style={{ fontVariantNumeric: "tabular-nums", opacity: inn(t, 8800 + i * 500, 400) }}>{n0(b.v)} €</b>
+                <i style={{ display: "block", width: 110, height: h, borderRadius: "10px 10px 0 0", background: b.c, boxShadow: i === 2 && t > 19500 ? "0 0 0 4px #0f9d8a55" : undefined }} />
               </div>
             );
           })}
         </div>
-        <div style={{ display: "flex", gap: 50, padding: "10px 30px 0" }}>
-          {bars.map((b) => (
-            <div key={b.k} style={{ width: 130, display: "grid", justifyItems: "center", gap: 6, textAlign: "center" }}>
+        <div style={{ display: "flex", gap: 60, padding: "10px 40px 0" }}>
+          {bars.map((b, i) => (
+            <div key={b.k} style={{ width: 140, display: "grid", justifyItems: "center", gap: 5, textAlign: "center" }}>
               <b>{b.k}</b>
-              <small style={{ opacity: chips, padding: "3px 8px", borderRadius: 999, background: b.ok ? "#e7f6f3" : "#fdecea", color: b.ok ? "#0b7a6b" : "#b3261e", fontWeight: 700, fontSize: 11 }}>{b.hours}</small>
-              <small style={{ opacity: chips, color: "#6c6880", fontSize: 11 }}>{b.mod}</small>
+              <small style={{ padding: "3px 8px", borderRadius: 999, background: i === 2 && t > 13000 ? "#e7f6f3" : "#f1eff8", color: i === 2 && t > 13000 ? "#0b7a6b" : MUTED, fontWeight: 700, fontSize: 12, opacity: inn(t, 9500, 500) }}>cargas {b.rate}</small>
+              <small style={{ color: MUTED, fontSize: 12, opacity: inn(t, 24000, 500) }}>solape: {b.solape}</small>
             </div>
           ))}
         </div>
       </div>
-      <div style={{ position: "absolute", left: 730, top: 60, width: 500, padding: "22px 26px", borderRadius: 22, background: "#fff", boxShadow: "0 30px 80px rgba(41,29,112,.16)", display: "grid", gap: 12, ...rise(inn(t, 10800, 600), 24) }}>
-        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Prueba: cambia una celda</span>
-        <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 14px", borderRadius: 12, border: `2px solid ${t > 12400 && t < 14200 ? BLUE : "#ebe9f4"}` }}>
-          <span>F2 · Contratación backend</span>
-          <b style={{ fontVariantNumeric: "tabular-nums" }}>{n0(hire)} €</b>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 14px", borderRadius: 12, background: "#f1f8f3" }}>
-          <span>I6 · Total equipo</span>
-          <b style={{ fontSize: 22, fontVariantNumeric: "tabular-nums", color: GREEN }}>{n0(total)} €</b>
-        </div>
-        <small style={{ color: "#6c6880" }}>Presupuesto máximo: 140.000 €</small>
-        <div style={{ height: 16, borderRadius: 999, background: "#eceaf6", overflow: "hidden" }}>
-          <i style={{ display: "block", height: "100%", width: `${Math.min(1, pct) * 100}%`, background: pct > 0.98 ? "#e4462f" : GREEN, transition: "background .3s" }} />
-        </div>
-        <b style={{ color: pct > 0.98 ? "#b3261e" : "#0b7a6b" }}>{Math.round(pct * 100)} % del presupuesto</b>
+      <div style={{ ...card, left: 800, top: 130, width: 430, padding: "18px 22px", display: "grid", gap: 10, ...rise(inn(t, 13000, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Rumanía · ojo</span>
+        <span style={{ fontSize: 15, lineHeight: 1.45 }}>Las cotizaciones las paga casi todas la persona: el empleador, un 2,25 % (ejemplo). Para el mismo neto, el bruto tiene que ser más alto.</span>
+        <span style={{ fontSize: 15, lineHeight: 1.45, color: MUTED }}>Compara también el neto que recibe la persona en la calculadora.</span>
       </div>
-      <Toast t={t} at={14400} until={16800} x={760} y={430} tone="ok">
-        ✓ Recalculado solo
-      </Toast>
-      <Cursor
-        t={t}
-        path={[
-          [11400, [1100, 560]],
-          [12300, [1100, 172]],
-          [14000, [1000, 300]],
-        ]}
-        clicks={[12400]}
-        hidden={t > 15000}
-      />
-      <Turn t={t} at={17000} min={4} />
+      <div style={{ ...card, left: 800, top: 380, width: 430, padding: "16px 22px", display: "grid", gap: 8, ...rise(inn(t, 24000, 600), 20) }}>
+        <span className="axr-vs__card-kicker" style={{ color: CALC }}>Además del coste</span>
+        {["Solape horario con Valencia", "Idioma de trabajo", "Mercado de talento del rol"].map((k, i) => (
+          <span key={k} style={{ fontSize: 15, ...rise(inn(t, 24300 + i * 400, 300), 6) }}>
+            ✓ {k}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
-// ── 15 · Cierre ───────────────────────────────────────────
+// ── 17 · El tipo de cambio y el pesimista ─────────────────
+function Divisa({ t }: SceneProps) {
+  const FX = '=GOOGLEFINANCE("CURRENCY:USDEUR")';
+  const done = typingDone(FX, t, 4600, 12);
+  const val = !done ? "" : t < 8400 ? "Cargando…" : "0,8600";
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={50} y={40} w={560} h={300} url="docs.google.com/spreadsheets · Supuestos" style={rise(inn(t, 0, 600), 30)}>
+        <Sheet
+          title={TITLE}
+          widths={[250, 230]}
+          startRow={4}
+          tab="Supuestos"
+          rows={[
+            { cells: ["Presupuesto máximo año 1 (€)", "140.000 €"], inputs: [1] },
+            { cells: ["Tipo de cambio USD → EUR", t < 4600 ? "0,8600" : val], inputs: [1], hl: t > 8400 && t < 10400 },
+            { cells: ["Coste de conversión de divisa", "0,45 %"], inputs: [1] },
+          ]}
+          num={[1]}
+          sel={[1, 1]}
+          fxRef="B5"
+          fx={
+            t < 4600 ? (
+              "0,86"
+            ) : (
+              <>
+                {typed(FX, t, 4600, 12)}
+                {!done && <Caret t={t} color={BLUE} />}
+              </>
+            )
+          }
+        />
+      </AppWindow>
+      <Keys t={t} at={7600} label="↵" x={330} y={360} />
+      <Toast t={t} at={8600} until={10400} x={120} y={410} tone="ok">
+        ✓ Cambio del día, sin escribirlo a mano
+      </Toast>
+      <div style={{ ...card, left: 650, top: 40, width: 580, padding: "18px 22px", ...rise(inn(t, 10500, 600), 24) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Escenarios · sensibilidad del equipo</span>
+        <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1fr", marginTop: 12, fontSize: 14 }}>
+          {["Ajuste", "Base", "Pesimista", "Optimista"].map((h) => (
+            <b key={h} style={{ padding: "8px 8px", background: INK, color: "#fff" }}>
+              {h}
+            </b>
+          ))}
+          {[
+            ["Tipo de cambio", "× 1,00", "× 1,05", "× 0,97"],
+            ["Selección", "× 1,00", "× 1,50", "× 0,80"],
+            ["Operativos", "× 1,00", "× 1,20", "× 0,90"],
+            ["Total con contingencia", "146.835 €", "153.781 €", "143.632 €"],
+            ["% del presupuesto", "104,9 %", "109,8 %", "102,6 %"],
+          ].map((r, i) => (
+            <div key={r[0]} style={{ display: "contents" }}>
+              {r.map((c, j) => (
+                <span key={j} style={{ padding: "8px 8px", borderBottom: "1px solid #ebe9f4", background: j > 0 && i < 3 ? "#fff2cc" : i === 4 ? "#fdecea" : undefined, fontWeight: i >= 3 ? 800 : 400, color: i === 4 ? RED : undefined, opacity: inn(t, 11000 + i * 500, 300) }}>
+                  {c}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="axr-vs__rule" style={{ left: 650, bottom: 150, maxWidth: 580, ...rise(inn(t, 16500, 500)) }}>
+        <b>Regla</b>
+        Si el pesimista no cabe en el presupuesto, el plan no está listo.
+      </div>
+    </div>
+  );
+}
+
+// ── 18 · Auditoría con IA ─────────────────────────────────
+function Auditoria({ t }: SceneProps) {
+  const prompt = "Actúa como controller financiero de una startup que contrata en remoto en varios países. Señala, fila por fila, los costes que faltan… No inventes tipos: si no sabes una cifra, dime en qué fuente oficial mirarla.";
+  const reply = [
+    ["5 · Backend Polonia", "Cuota del proveedor a 0", "Pide presupuesto y rellena M"],
+    ["6 · Diseño Portugal", "¿El bruto incluye las 14 pagas?", "Confírmalo antes de ofertar"],
+    ["7 · Soporte Colombia", "RIESGO DE CLASIFICACIÓN", "Asesoría laboral en Colombia"],
+  ];
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <AppWindow x={140} y={30} w={1000} h={570} url="Tu asistente de IA (Claude o ChatGPT)" style={rise(inn(t, 0, 600), 30)}>
+        <div style={{ position: "absolute", inset: 0, background: "#fbfaff", padding: "20px 28px", display: "grid", gap: 14, alignContent: "start" }}>
+          <div style={{ justifySelf: "end", maxWidth: 700, padding: "14px 16px", borderRadius: "16px 16px 4px 16px", background: "#efeaff", fontSize: 14.5, lineHeight: 1.45, ...rise(inn(t, 600, 500), 10) }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
+              <FileGlyph ext="MD" size={22} />
+              <b>prompt-auditoria-presupuesto.md</b>
+            </div>
+            {typed(prompt, t, 1000, 70)}
+            <div style={{ marginTop: 8, padding: "8px 10px", borderRadius: 8, background: "#fff", fontFamily: "var(--axr-code, monospace)", fontSize: 12, color: MUTED, opacity: inn(t, 5000, 400) }}>
+              Rol⇥País⇥Modalidad⇥Salario €⇥Cargas %⇥Coste empleador⇥…⇥Total año 1
+              <br />
+              Backend sénior⇥Polonia⇥EOR⇥48000⇥19,48%⇥57395⇥…⇥64335
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 12, alignItems: "flex-start", ...rise(inn(t, 12000, 500), 10) }}>
+            <ChatGlyph size={30} />
+            <div style={{ flex: 1, padding: "14px 16px", borderRadius: "16px 16px 16px 4px", background: "#fff", boxShadow: "0 10px 30px rgba(41,29,112,.1)" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1.1fr 1.3fr 1.2fr", fontSize: 14 }}>
+                {["Fila", "Problema", "Qué hacer"].map((h) => (
+                  <b key={h} style={{ padding: "7px 8px", borderBottom: `2px solid ${INK}` }}>
+                    {h}
+                  </b>
+                ))}
+                {reply.map((r, i) => (
+                  <div key={r[0]} style={{ display: "contents" }}>
+                    {r.map((c, j) => (
+                      <span key={j} style={{ padding: "8px 8px", borderBottom: "1px solid #ebe9f4", color: j === 1 && i === 2 ? RED : undefined, fontWeight: j === 1 && i === 2 ? 800 : 400, opacity: inn(t, 17000 + i * 700, 400) }}>
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <small style={{ display: "block", marginTop: 8, color: MUTED, opacity: inn(t, 19500, 400) }}>Para cualquier tipo que no tengas, mira la calculadora o la Seguridad Social del país: no lo des por bueno sin fuente.</small>
+            </div>
+          </div>
+        </div>
+      </AppWindow>
+      <Keys t={t} at={5600} label="⌘ V" x={640} y={540} />
+      <Illustrative x={140} y={612} t={t} at={12500} text="Sin datos personales de candidatos: sólo rol, país y cifras" />
+    </div>
+  );
+}
+
+// ── 19 · Errores típicos ──────────────────────────────────
+function Errores({ t }: SceneProps) {
+  const cards = [
+    { at: 3500, title: "Bruto = coste", bad: "48.000 €", good: "57.395 €", fix: "Calculadora" },
+    { at: 7500, title: "Pagas y fijos", bad: "÷ 12 y sin fijos", good: "14 pagas + obligatorios", fix: "Columna C" },
+    { at: 12000, title: "Cambio viejo", bad: "0,92 (de marzo)", good: "GOOGLEFINANCE", fix: "Cambio del día" },
+    { at: 16000, title: "Falso contractor", bad: "Contractor · 9 puntos", good: "Revisar · ¿EOR?", fix: "La matriz" },
+    { at: 20000, title: "Cuota supuesta", bad: "«Unos 300 €»", good: "Presupuesto escrito", fix: "Plantilla .docx" },
+  ];
+  return (
+    <div className="axr-vs axr-vs--dark">
+      <h2 className="axr-vs__h" style={{ top: 50, ...rise(inn(t, 0)) }}>
+        5 errores que vemos <em>siempre</em>
+      </h2>
+      {cards.map((c, i) => {
+        const p = inn(t, c.at, 600);
+        const fixed = prog(t, c.at + 1800, c.at + 2500) > 0.5;
+        return (
+          <div key={c.title} style={{ ...card, left: 50 + i * 240, top: 170, width: 220, height: 330, padding: 18, display: "grid", gridTemplateRows: "auto auto 1fr auto", gap: 10, ...pop(p) }}>
+            <span style={{ fontSize: 13, fontWeight: 800, color: "#6b4fe0" }}>0{i + 1}</span>
+            <b style={{ fontSize: 19 }}>{c.title}</b>
+            <div style={{ display: "grid", placeItems: "center", borderRadius: 12, background: "#f4f3fb", padding: 12 }}>
+              <p style={{ margin: 0, textAlign: "center", fontSize: 18, fontWeight: 800, lineHeight: 1.25, color: fixed ? INK : "#8a8597", textDecoration: fixed ? undefined : "line-through" }}>{fixed ? c.good : c.bad}</p>
+            </div>
+            <span style={{ justifySelf: "start", padding: "6px 10px", borderRadius: 999, fontSize: 13, fontWeight: 700, background: fixed ? "#e7f6f3" : "#fdecea", color: fixed ? "#0b7a6b" : RED }}>{fixed ? `✓ ${c.fix}` : "✕ Error"}</span>
+          </div>
+        );
+      })}
+      <Turn t={t} at={24000} min={5} />
+    </div>
+  );
+}
+
+// ── 20 · Dashboard y prueba final ─────────────────────────
+function Dashboard({ t }: SceneProps) {
+  const ch = t > 17500;
+  const k = ch ? ease.out(prog(t, 18500, 20000)) : 0;
+  const sal = t > 18300 ? 36000 : 34000;
+  const roles = [
+    { k: "Backend", v: 64335 },
+    { k: "Diseño", v: 50505 + 2475 * k },
+    { k: "Soporte", v: 25003 },
+  ];
+  const total = 146835 + 2599 * k;
+  const pct = total / 140000;
+  const m1 = 18254 + 206 * k;
+  const mx = 11054 + 206 * k;
+  const months = Array.from({ length: 12 }, (_, i) => (i === 0 ? m1 : mx));
+  return (
+    <div className="axr-vs axr-vs--soft">
+      <div style={{ position: "absolute", left: 50, top: 80, width: 1180, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        {[
+          { k: "Total año 1 (con contingencia)", v: `${n0(total)} €` },
+          { k: "Coste medio al mes", v: `${n0(total / 12)} €` },
+          { k: "% del presupuesto", v: pc(pct, 1), red: pct > 1 },
+          { k: "Cuota del proveedor", v: "Pendiente", amber: true },
+        ].map((x, i) => (
+          <div key={x.k} style={{ padding: "14px 18px", borderRadius: 16, background: "#fff", boxShadow: "0 14px 40px rgba(41,29,112,.12)", ...rise(inn(t, 300 + i * 300, 500), 12) }}>
+            <small style={{ color: MUTED }}>{x.k}</small>
+            <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums", color: x.red ? RED : x.amber ? AMBER : INK }}>{x.v}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ ...card, left: 50, top: 190, width: 470, height: 340, padding: "16px 20px", ...rise(inn(t, 6500, 600), 20) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Total año 1 por rol (€)</span>
+        <div style={{ display: "grid", gap: 18, marginTop: 22 }}>
+          {roles.map((r, i) => (
+            <div key={r.k} style={{ display: "grid", gridTemplateColumns: "80px 1fr 80px", alignItems: "center", gap: 10 }}>
+              <b>{r.k}</b>
+              <span style={{ display: "block", height: 30 }}>
+                <i style={{ display: "block", height: 30, borderRadius: 8, width: `${(r.v / 70000) * 100 * ease.out(prog(t, 7000 + i * 300, 8500 + i * 300))}%`, background: i === 1 && ch ? BLUE : AMBER }} />
+              </span>
+              <b style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{n0(r.v)}</b>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: 26, padding: "10px 12px", borderRadius: 12, border: `2px solid ${ch && t < 21500 ? BLUE : "#ebe9f4"}`, display: "flex", justifyContent: "space-between", opacity: inn(t, 17000, 400) }}>
+          <span>Equipo!E6 · salario diseño</span>
+          <b style={{ fontVariantNumeric: "tabular-nums" }}>{n0(sal)} €</b>
+        </div>
+      </div>
+      <div style={{ ...card, left: 550, top: 190, width: 680, height: 340, padding: "16px 20px", ...rise(inn(t, 7200, 600), 20) }}>
+        <span className="axr-vs__card-kicker" style={{ color: AMBER }}>Flujo de caja · 12 meses</span>
+        <div style={{ height: 220, marginTop: 18, display: "flex", alignItems: "flex-end", gap: 12, borderBottom: "2px solid #e4e2ef", padding: "0 6px" }}>
+          {months.map((v, i) => (
+            <div key={i} style={{ flex: 1, display: "grid", justifyItems: "center", gap: 4 }}>
+              {i === 0 && <small style={{ fontWeight: 800, color: RED, opacity: inn(t, 12000, 400), whiteSpace: "nowrap" }}>{n0(v)} €</small>}
+              <i style={{ display: "block", width: "100%", height: (v / 20000) * 190 * ease.out(prog(t, 8000 + i * 120, 9200 + i * 120)), borderRadius: "6px 6px 0 0", background: i === 0 ? "#e4462f" : "#c9c4dc" }} />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 12, padding: "6px 6px 0", fontSize: 11, color: MUTED }}>
+          {months.map((_, i) => (
+            <span key={i} style={{ flex: 1, textAlign: "center" }}>
+              M{i + 1}
+            </span>
+          ))}
+        </div>
+        <small style={{ display: "block", marginTop: 8, color: MUTED, opacity: inn(t, 12500, 400) }}>Mes 1 = recurrente / 12 + selección (pago único). Resto de meses: {n0(mx)} €.</small>
+      </div>
+      <Toast t={t} at={20200} until={23500} x={520} y={550} tone="ok">
+        ✓ Recalculado: diseño, total, % y flujo de caja
+      </Toast>
+      <Cursor
+        t={t}
+        path={[
+          [16800, [700, 620]],
+          [17500, [440, 494]],
+          [20500, [440, 494]],
+          [21500, [640, 620]],
+        ]}
+        clicks={[17600]}
+        hidden={t < 16800 || t > 22000}
+      />
+      <Turn t={t} at={22000} min={3} />
+    </div>
+  );
+}
+
+// ── 21 · Cierre ───────────────────────────────────────────
 function Cierre({ t }: SceneProps) {
   const items = [
-    { n: "01", k: "Resultado", v: "Tu calculadora de costes por persona y por país" },
-    { n: "02", k: "Plantilla", v: "Columnas, fórmulas y costes operativos" },
-    { n: "03", k: "Checklist", v: "Coste empleador, divisa, modalidad y confirmación" },
+    { ext: "XLSX", k: "Modelo de coste", v: "6 pestañas con fórmulas" },
+    { ext: "CSV", k: "Roles", v: "Listos para importar" },
+    { ext: "PDF", k: "Matriz", v: "Contractor o empleo" },
+    { ext: "DOCX", k: "Presupuesto", v: "Solicitud al EOR" },
+    { ext: "MD", k: "Prompt", v: "Auditoría con IA" },
   ];
   const tag = ["Learn something.", "Build something.", "Launch something."];
-  const end = prog(t, 13400, 14200);
+  const end = prog(t, 13800, 14500);
   return (
     <div className="axr-vs axr-vs--title">
       <div className="axr-vs__glow" />
-      <div style={{ opacity: 1 - end }}>
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - end }}>
         <h2 className="axr-vs__h" style={rise(inn(t, 0))}>
           Lo que te llevas
         </h2>
         {items.map((it, i) => (
-          <div key={it.k} className="axr-vs__take" style={{ left: 110 + i * 360, ...pop(inn(t, 600 + i * 500, 600)) }}>
-            <span style={{ fontSize: 30, fontWeight: 800, color: "#ffcf7a" }}>{it.n}</span>
-            <b>{it.k}</b>
-            <small>{it.v}</small>
-            <i style={{ opacity: inn(t, 5200 + i * 400, 400) }}>✓</i>
+          <div key={it.k} style={{ position: "absolute", left: 70 + i * 232, top: 190, width: 212, padding: "20px 18px", borderRadius: 20, background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.16)", display: "grid", gap: 8, ...pop(inn(t, 5000 + i * 350, 600)) }}>
+            <FileGlyph ext={it.ext} size={44} />
+            <b style={{ fontSize: 22 }}>{it.k}</b>
+            <small style={{ color: "#d4cffa", fontSize: 15 }}>{it.v}</small>
           </div>
         ))}
-        <div className="axr-vs__next" style={rise(inn(t, 10000, 600), 24)}>
+        <div className="axr-vs__next" style={{ top: 420, ...rise(inn(t, 11000, 600), 24) }}>
           <small>Siguiente challenge</small>
           <b>Contrata talento internacional sin abrir una oficina →</b>
         </div>
       </div>
       <div className="axr-vs__tagline">
         {tag.map((w, i) => (
-          <span key={w} style={rise(inn(t, 14000 + i * 500, 600), 30)}>
+          <span key={w} style={rise(inn(t, 14500 + i * 500, 600), 30)}>
             {w}
           </span>
         ))}
-        <em style={{ opacity: inn(t, 15600, 600) }}>
+        <em style={{ opacity: inn(t, 16000, 600) }}>
           <BrandMark size={16} /> ActiveXRemote · 45 MIN CHALLENGES
         </em>
       </div>
@@ -1167,17 +1836,23 @@ function Cierre({ t }: SceneProps) {
 export const SCENES: Record<string, (p: SceneProps) => ReactNode> = {
   intro: Intro,
   resultado: Resultado,
-  herramientas: Herramientas,
+  comparativa: Comparativa,
   cuentas: Cuentas,
+  descargas: Descargas,
   roles: Roles,
-  hoja: Hoja,
-  "deel-calculadora": DeelCalculadora,
-  "copiar-datos": CopiarDatos,
+  supuestos: Supuestos,
+  "calc-polonia": CalcPolonia,
+  "calc-portugal": CalcPortugal,
+  "pasar-datos": PasarDatos,
   formulas: Formulas,
   operativos: Operativos,
+  contractor: Contractor,
   modalidad: Modalidad,
-  divisa: Divisa,
-  errores: Errores,
+  proveedor: Proveedor,
   escenarios: Escenarios,
+  divisa: Divisa,
+  auditoria: Auditoria,
+  errores: Errores,
+  dashboard: Dashboard,
   cierre: Cierre,
 };

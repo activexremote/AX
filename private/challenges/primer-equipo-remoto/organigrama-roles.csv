@@ -1,0 +1,8 @@
+﻿id,rol,reporta_a,area,fase,pais,modalidad,mes_inicio,color_fase
+R0,Dirección (persona fundadora),,Dirección,0,España,Socia,0,#161326
+R1,Operaciones y proyectos,R0,Operaciones,1,España,Empleo,1,#22A06B
+R2,Lead de calidad lingüística,R0,Traducción y calidad,1,Portugal,EOR,2,#22A06B
+R3,Ventas y cuentas,R0,Ventas,2,España,Empleo,4,#F2B705
+R4,Atención al cliente,R1,Atención,3,Colombia,Contractor,7,#A5A3B5
+R5,Marketing de contenidos,R3,Marketing,3,España,Empleo,9,#A5A3B5
+F1,Red de traductores freelance,R2,Traducción y calidad,0,Varios,Proveedores,0,#FFFFFF

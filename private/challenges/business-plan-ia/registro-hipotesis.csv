@@ -1,0 +1,11 @@
+﻿id,hipotesis,tipo,celda_del_modelo,valor_en_modelo,umbral_de_exito,experimento,coste_eur,responsable,fecha_limite,estado,resultado
+H1,Un responsable de personas paga 79 €/plaza/mes sin negociar a la baja,viabilidad,Supuestos!B7,79 €,≥ 3 de 10 aceptan el precio en la llamada,10 llamadas con propuesta de precio cerrada,0,Fundador/a,2027-01-15,Pendiente,
+H2,El CPL en LinkedIn Ads para RR. HH. de 20–199 personas es ≤ 85 €,viabilidad,Supuestos!D17,85 €,CPL ≤ 85 € con 300 € gastados,"Campaña de formulario nativo, 300 €, 14 días",300,Fundador/a,2027-01-20,Pendiente,
+H3,El 28 % de los leads reserva una demo,deseabilidad,Supuestos!D18,28 %,≥ 8 demos de 30 leads,Secuencia de 3 emails + enlace de agenda,0,Fundador/a,2027-01-31,Pendiente,
+H4,El 22 % de las demos firma,viabilidad,Supuestos!D19,22 %,≥ 2 firmas de 10 demos,10 demos con piloto de 1 mes,0,Fundador/a,2027-02-15,Pendiente,
+H5,Las empresas cancelan menos del 3 % al mes,deseabilidad,Supuestos!D21,3 %,Asistencia media ≥ 75 % en el piloto,Piloto de 2 meses con 2 empresas y registro de asistencia,0,Coordinación,2027-03-01,Pendiente,
+H6,Un profesor freelance cobra 30 €/h por grupo de 6,factibilidad,Supuestos!B11,20 €/plaza,3 profesores aceptan 30 €/h,Oferta en 2 bolsas de empleo docente,0,Fundador/a,2027-01-10,Pendiente,
+H7,Cada empresa empieza con 6 plazas,viabilidad,Supuestos!B8,6 plazas,Media ≥ 6 en las 5 primeras firmas,Propuesta con mínimo de un grupo,0,Fundador/a,2027-02-28,Pendiente,
+H8,Conseguimos 1 empresa al mes por referidos y outbound,viabilidad,Supuestos!D20,"1,0",≥ 1 empresa firmada por referidos en 30 días,Programa de referidos: 1 mes gratis por empresa referida,79,Fundador/a,2027-02-28,Pendiente,
+H9,Una persona comercial añade 1 empresa al mes desde el mes 10,viabilidad,Supuestos!B30,"1,0",Pipeline ≥ 3× objetivo antes de contratar,Prueba de 3 meses a comisión antes del contrato fijo,0,Fundador/a,2027-09-01,Pendiente,
+H10,Con 20.000 € de caja no hace falta financiación en el escenario base,viabilidad,Dashboard!C5,10.254 €,Caja mínima ≥ colchón (5.000 €),Revisar el modelo cada mes con datos reales,0,Fundador/a,2027-03-31,Pendiente,

@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+  ════════════════════════════════════════════════════════════════
+  Plantilla de landing de 7 bloques · 45 MIN CHALLENGE · ActiveXRemote
+  Caso de EJEMPLO: «Órbita», asesoría fiscal online para nómadas
+  digitales. Es una empresa ficticia: cambia todos los textos por los
+  de tu negocio antes de publicar.
+
+  Cómo usarla:
+  1. Busca «CAMBIA:» en este archivo y en styles.css: son los puntos
+     que tienes que tocar (textos, color, enlaces, ID de GTM).
+  2. Para publicarla gratis: arrastra la carpeta descomprimida a
+     https://app.netlify.com/drop  → tendrás una URL en segundos.
+     El formulario funciona solo en Netlify (atributo data-netlify).
+  3. Si construyes en Framer, úsala como referencia de estructura,
+     textos y medición: el orden de bloques y los eventos son los mismos.
+  ════════════════════════════════════════════════════════════════
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CAMBIA: título (≤ 60 caracteres) y descripción (≤ 155) para Google -->
+  <title>Órbita · Tributa bien desde cualquier país</title>
+  <meta name="description" content="Diagnóstico fiscal gratuito de 20 minutos para freelancers españoles que trabajan desde otro país. Gestores colegiados, 100 % online.">
+  <meta property="og:title" content="Órbita · Tributa bien desde cualquier país">
+  <meta property="og:description" content="Diagnóstico fiscal gratuito de 20 minutos para freelancers que trabajan desde otro país.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- 1) Consentimiento por defecto DENEGADO (Google Consent Mode v2).
+       Va ANTES de GTM. El banner de cookies (script.js) lo actualiza. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      analytics_storage: 'denied', wait_for_update: 500
+    });
+  </script>
+
+  <!-- 2) Google Tag Manager. CAMBIA: GTM-XXXXXXX por el ID de tu contenedor
+       (tagmanager.google.com → Administrar → Instalar Google Tag Manager).
+       Dentro de GTM van GA4 y el píxel de Meta: aquí no se pega nada más. -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Órbita, inicio">
+      <svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.4" fill="currentColor"/><ellipse cx="9" cy="9" rx="8" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-25 9 9)"/></svg>
+      Órbita
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#precio">Precio</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <!-- Un solo destino en toda la página: el formulario. -->
+    <a class="btn btn--sm" href="#diagnostico" data-cta="nav">Diagnóstico gratis</a>
+  </header>
+
+  <main id="contenido">
+    <!-- ═══ BLOQUE 1 · HERO: resultado + a quién + una acción ═══ -->
+    <section class="hero" id="top">
+      <div class="hero__text">
+        <p class="kicker">Para freelancers españoles que trabajan desde otro país</p>
+        <!-- CAMBIA: titular = el resultado de tu cliente, < 10 palabras -->
+        <h1>Trabaja desde cualquier país sin miedo a Hacienda</h1>
+        <p class="lead">En 20 minutos te decimos dónde tienes que tributar y qué tienes que presentar. Gestores colegiados, 100 % online.</p>
+        <a class="btn" href="#diagnostico" data-cta="hero">Quiero mi diagnóstico gratis</a>
+        <p class="micro">Sin compromiso · Respuesta en 24 h laborables</p>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="62" fill="currentColor" opacity=".14"/><circle cx="110" cy="110" r="44" fill="currentColor"/><ellipse cx="110" cy="110" rx="100" ry="34" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-24 110 110)"/></svg>
+      </div>
+    </section>
+
+    <!-- ═══ BLOQUE 2 · PROBLEMA: con las palabras del cliente ═══ -->
+    <section class="problem">
+      <h2>¿Te suena alguna?</h2>
+      <ul>
+        <li>«No sé si tengo que tributar en España, aquí o en los dos sitios.»</li>
+        <li>«Llevo meses fuera y no he presentado nada. ¿Me va a llegar una multa?»</li>
+        <li>«Cada gestor me dice una cosa distinta y ninguno conoce mi caso.»</li>
+      </ul>
+    </section>
+
+    <!-- ═══ BLOQUE 3 · SOLUCIÓN: qué haces y qué cambia ═══ -->
+    <section class="solution">
+      <h2>Te decimos dónde tributar y lo dejamos en regla</h2>
+      <div class="cards">
+        <article><h3>Residencia fiscal clara</h3><p>Analizamos días, centro de intereses y convenio de doble imposición. Sales sabiendo dónde eres residente.</p></article>
+        <article><h3>Papeles al día</h3><p>Modelos, plazos y certificados de residencia: te decimos qué toca y lo presentamos por ti.</p></article>
+        <article><h3>Un gestor, siempre el mismo</h3><p>Conoce tu caso y te responde por escrito. Nada de centralitas.</p></article>
+      </div>
+    </section>
+
+    <!-- ═══ BLOQUE 4 · PRUEBA: real y verificable. Sin testimonios inventados.
+         CAMBIA: si no tienes testimonios, usa credenciales, garantía o proceso. -->
+    <section class="proof" aria-label="Por qué confiar">
+      <div><b>Colegiados</b><span>gestores con nº de colegiado visible</span></div>
+      <div><b>24 h</b><span>respuesta por escrito en días laborables</span></div>
+      <div><b>20 min</b><span>primer diagnóstico, sin coste</span></div>
+    </section>
+
+    <!-- ═══ BLOQUE 5 · CÓMO FUNCIONA: 3 pasos ═══ -->
+    <section class="steps" id="como-funciona">
+      <h2>Cómo funciona</h2>
+      <ol>
+        <li><b>1</b><span><strong>Reservas</strong> tu diagnóstico en el calendario.</span></li>
+        <li><b>2</b><span><strong>Hablamos 20 minutos</strong> por videollamada.</span></li>
+        <li><b>3</b><span><strong>Recibes tu plan</strong> por escrito con plazos y precio cerrado.</span></li>
+      </ol>
+      <p class="price" id="precio">Acompañamiento anual desde <b>79 €/mes</b> (IVA no incluido). Precio de ejemplo.</p>
+    </section>
+
+    <!-- ═══ BLOQUE 6 · PREGUNTAS: las dudas que frenan la compra ═══ -->
+    <section class="faq" id="faq">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>¿El diagnóstico es gratis de verdad?</summary><p>Sí. Son 20 minutos y no tienes que contratar nada después.</p></details>
+      <details><summary>Ya tengo gestor en España. ¿Me sirve?</summary><p>Sí. Te damos un informe por escrito que puedes pasarle a tu gestor.</p></details>
+      <details><summary>¿Y si llevo meses sin presentar nada?</summary><p>Es lo más habitual. Te decimos qué regularizar primero y en qué plazo.</p></details>
+      <details><summary>¿Qué datos necesitáis?</summary><p>Países y fechas de estancia del último año y cómo facturas. Nada más para empezar.</p></details>
+    </section>
+
+    <!-- ═══ BLOQUE 7 · LLAMADA A LA ACCIÓN + FORMULARIO ═══
+         Netlify Forms: data-netlify="true" + name. Al enviar va a gracias.html,
+         y ahí se mide el lead (evento generate_lead / Lead). Campo trampa contra spam. -->
+    <section class="cta" id="diagnostico">
+      <h2>Tu diagnóstico, gratis y en 20 minutos</h2>
+      <form name="diagnostico" method="POST" action="gracias.html" data-netlify="true" netlify-honeypot="empresa-web" id="form-diagnostico">
+        <input type="hidden" name="form-name" value="diagnostico">
+        <p class="hp"><label>No rellenes este campo <input name="empresa-web" tabindex="-1" autocomplete="off"></label></p>
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" autocomplete="given-name" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <label for="pais">¿Desde qué país trabajas?</label>
+        <input id="pais" name="pais" autocomplete="country-name" placeholder="Portugal, México, Tailandia…">
+        <!-- UTM: script.js los copia aquí desde la URL para saber qué anuncio trajo el lead -->
+        <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content">
+        <label class="check"><input type="checkbox" name="privacidad" required> He leído la <a href="#privacidad">política de privacidad</a> y acepto que Órbita me contacte sobre mi diagnóstico.</label>
+        <button class="btn btn--block" type="submit">Quiero mi diagnóstico gratis</button>
+        <p class="micro">Responsable: Órbita (ejemplo). Finalidad: atender tu solicitud. Derechos: acceso, rectificación y supresión en privacidad@ejemplo.com.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot" id="privacidad">
+    <p>© Órbita · Empresa de ejemplo de un 45 MIN CHALLENGE de ActiveXRemote · <a href="#" data-cookies>Configurar cookies</a></p>
+    <!-- CAMBIA: enlaza tu aviso legal, privacidad y cookies reales (revisados por un profesional). -->
+  </footer>
+
+  <!-- Banner de cookies mínimo. En Framer usa el componente Cookie Banner. -->
+  <div class="cookies" id="cookies" role="dialog" aria-live="polite" aria-label="Cookies" hidden>
+    <p>Usamos cookies de analítica y publicidad solo si las aceptas.</p>
+    <div><button class="btn btn--ghost" data-consent="deny">Rechazar</button><button class="btn" data-consent="grant">Aceptar</button></div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

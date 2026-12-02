@@ -1,0 +1,23 @@
+PLANTILLA WEB · PAUSA (45 MIN CHALLENGE · ActiveXRemote)
+Caso de ejemplo ficticio. Cambia textos, precios y datos por los tuyos.
+
+QUÉ HAY
+  index.html       La web: inicio, servicios, cómo funciona, sobre, preguntas y contacto.
+  styles.css       Todo el diseño. Colores y fuente en :root, al principio.
+  script.js        Menú móvil y envío del formulario a Supabase (tabla «solicitudes»).
+  privacidad.html  Política de privacidad orientativa (revísala con un profesional).
+  aviso-legal.html Aviso legal LSSI orientativo.
+  robots.txt / sitemap.xml  Para Google. Cambia el dominio.
+
+CÓMO USARLA
+  1. Busca «CAMBIA:» y «[PENDIENTE» en todos los archivos y rellena.
+  2. Ejecuta supabase-solicitudes.sql en Supabase > SQL Editor.
+  3. En script.js pega tu SUPABASE_URL y tu clave publishable (sb_publishable_...).
+  4. Publica: entra en https://app.netlify.com/drop y arrastra la carpeta.
+     O pídele a Lovable que replique esta estructura y estos textos.
+  5. Prueba el formulario y mira la fila en Supabase > Table Editor > solicitudes.
+
+USOS EN EL CHALLENGE
+  - Referencia de estructura y textos para el prompt de Lovable.
+  - Plan B si te quedas sin créditos: la misma web, publicada gratis en Netlify Drop.
+  - privacidad.html y aviso-legal.html: base para las páginas legales de tu web.

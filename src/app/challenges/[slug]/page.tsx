@@ -23,7 +23,8 @@ import {
   isAvailable,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
-import { videoFor } from "@/lib/challenges/videos";
+import { proFor, videoFor } from "@/lib/challenges/videos";
+import { Downloads, ToolStack } from "@/components/challenges/pro";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
 import { getLocale } from "@/lib/i18n/server";
@@ -63,6 +64,7 @@ export default async function ChallengePage({ params }: Params) {
   const teacher = teacherFor(ch.category);
   const live = isAvailable(ch);
   const video = videoFor(ch.slug);
+  const pro = proFor(ch.slug);
   const ready = stripeConfigured();
   const mine = await getMyChallenges();
   const via = live ? viaFor(mine, ch.slug) : null;
@@ -200,6 +202,23 @@ export default async function ChallengePage({ params }: Params) {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+      )}
+
+      {/* Lo que se lleva y con qué se hace: los archivos (cerrados sin
+          acceso) y las herramientas con sus enlaces de alta. */}
+      {pro && pro.files.length > 0 && (
+        <section className="axr-ch-sec axr-ch-sec--tint">
+          <div className="axr-ch-sec__inner">
+            <Downloads slug={ch.slug} files={pro.files} labels={c.pro} open={Boolean(via)} />
+          </div>
+        </section>
+      )}
+      {pro && (
+        <section className="axr-ch-sec">
+          <div className="axr-ch-sec__inner">
+            <ToolStack pro={pro} labels={c.pro} />
           </div>
         </section>
       )}
