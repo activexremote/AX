@@ -1,3 +1,4 @@
+import { nombreCurso } from "@/lib/banners/producto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -63,12 +64,12 @@ export default async function CampanaPage({
         <div>
           <h1>{c.name}</h1>
           <p>
-            {copy.course[c.course]} · {copy.objective[c.objective]} · {c.bilingual ? copy.bilingual : c.language === "en" ? "English" : "Español"} ·{" "}
+            {nombreCurso(c.course, locale === "en" ? "en" : "es", copy.course)} · {copy.objective[c.objective]} · {c.bilingual ? copy.bilingual : c.language === "en" ? "English" : "Español"} ·{" "}
             {fill(copy.spent, formatoUsd(gasto, locale))}
           </p>
           {c.audience || c.notes ? <p className="axr-bancamp__brief">{[c.audience, c.notes].filter(Boolean).join(" · ")}</p> : null}
         </div>
-        <AccionesCampana id={c.id} copy={copy} aprobadas={aprobadas} clon={c.kind === "clon"} carpetas={carpetas} carpeta={c.folder_id} />
+        <AccionesCampana id={c.id} course={c.course} copy={copy} aprobadas={aprobadas} clon={c.kind === "clon"} carpetas={carpetas} carpeta={c.folder_id} />
       </div>
 
       {aviso ? <div className="axr-login__error" style={{ marginBottom: "1rem" }}>{aviso}</div> : null}

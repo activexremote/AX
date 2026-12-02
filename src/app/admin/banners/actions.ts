@@ -1,12 +1,13 @@
 "use server";
 
+import { cursoValido, nombreCorto } from "@/lib/banners/producto";
 import { revalidatePath } from "next/cache";
 
 import type { Calidad } from "@/lib/banners/costes";
 import {
   ANGULOS,
+  angulosDe,
   CTAS,
-  CURSOS,
   OBJETIVOS,
   PLANTILLAS,
   difElementos,
@@ -82,13 +83,14 @@ async function apuntarGasto(supabase: Supabase, userId: string, campaignId: stri
 }
 
 /** La revisión de una variante tal como está guardada (o como va a quedar). */
-function flagsDe(b: Pick<AdBanner, "copy" | "copy_alt" | "elements" | "image_source" | "template">, c: Pick<AdCampaign, "language">): Flag[] {
+function flagsDe(b: Pick<AdBanner, "copy" | "copy_alt" | "elements" | "image_source" | "template">, c: Pick<AdCampaign, "language" | "course">): Flag[] {
   return revisarVariante({
     copy: leerCopy(b.copy),
     copyAlt: b.copy_alt ? leerCopy(b.copy_alt) : null,
     altLang: otroIdioma(c.language),
     imagenIa: b.image_source === "ia" && usaImagen(b.template),
     elementos: leerElementos(b.elements),
+    course: c.course,
   });
 }
 
@@ -264,7 +266,7 @@ async function guardarVariantes(
         // A la carpeta de la variante de la que salen («más como esta») o a la de la campaña.
         folder_id: (igual ? igual.folder_id : null) ?? campaign.folder_id ?? null,
         ...(igual ? { elements: igual.elements } : {}),
-        review: { flags: revisar(v.copy, { imagenIa: usaImagen(plantillas[i]) }), checkedAt: new Date().toISOString() },
+        review: { flags: revisar(v.copy, { imagenIa: usaImagen(plantillas[i]), course: campaign.course }), checkedAt: new Date().toISOString() },
       })),
     )
     .select("id, campaign_id, image_path, image_prompt, visual_ref, template");
@@ -290,7 +292,7 @@ export async function crearCampana(formData: FormData): Promise<{ id?: string; e
   const { language, bilingual } = leerIdioma(formData.get("language"));
   const style = String(formData.get("style") ?? "foto") as Plantilla;
   const calidad = String(formData.get("quality") ?? "medium") as Calidad;
-  const angulos = ANGULOS.filter((a) => formData.getAll("angles").map(String).includes(a)).slice(0, MAX_VARIANTES);
+  const angulos = angulosDe(course).filter((a) => formData.getAll("angles").map(String).includes(a)).slice(0, MAX_VARIANTES);
   let visualRefs: Ref[] = [];
   try {
     visualRefs = usaImagen(style) ? leerRefs(JSON.parse(String(formData.get("visual") ?? "[]")), MAX_VARIANTES) : [];
@@ -305,14 +307,14 @@ export async function crearCampana(formData: FormData): Promise<{ id?: string; e
   const total = Math.min(MAX_VARIANTES, Math.max(1, pedidas, visualRefs.length));
   const angles = angulos.length ? Array.from({ length: total }, (_, i) => angulos[i % angulos.length]) : [];
 
-  if (!CURSOS.includes(course) || !OBJETIVOS.includes(objective) || !PLANTILLAS.includes(style) || !CALIDADES.includes(calidad)) {
+  if (!cursoValido(course) || !OBJETIVOS.includes(objective) || !PLANTILLAS.includes(style) || !CALIDADES.includes(calidad)) {
     return { error: "Hay un valor del formulario que no se reconoce." };
   }
   if (!angles.length) return { error: "Elige al menos un ángulo." };
   const carpeta = await carpetaDelFormulario(supabase, userId, formData);
   if (carpeta.error) return { error: carpeta.error };
 
-  const nombreAuto = `${course === "escuela" ? "Escuela" : course === "remote-founder" ? "Founder" : "Professional"} · ${objective} · ${new Date().toLocaleDateString("es-ES")}`;
+  const nombreAuto = `${nombreCorto(course)} · ${objective} · ${new Date().toLocaleDateString("es-ES")}`;
   const { data, error } = await supabase
     .from("ad_campaigns")
     .insert({
@@ -347,8 +349,9 @@ export async function anadirVariantes(campaignId: string, angles: string[], n?: 
   const { supabase, userId } = await assertAdmin();
   const { data } = await supabase.from("ad_campaigns").select("*").eq("id", campaignId).maybeSingle();
   if (!data) return { error: "La campaña no existe." };
-  const elegidos = ANGULOS.filter((a) => angles.includes(a));
-  const base = elegidos.length ? elegidos : [...ANGULOS].sort(() => Math.random() - 0.5);
+  const posibles = angulosDe((data as AdCampaign).course);
+  const elegidos = posibles.filter((a) => angles.includes(a));
+  const base = elegidos.length ? elegidos : [...posibles].sort(() => Math.random() - 0.5);
   const total = Math.min(MAX_NUEVAS, Math.max(1, Math.round(n ?? base.length)));
   const lista = Array.from({ length: total }, (_, i) => base[i % base.length]);
   // Unas cuantas en formato nativo, para seguir mezclando.
@@ -599,7 +602,7 @@ export async function clonarBanner(formData: FormData): Promise<{ id?: string; e
   const plantillaPedida = String(formData.get("style") ?? "auto");
   const carpeta = await carpetaDelFormulario(supabase, userId, formData);
   if (carpeta.error) return { error: carpeta.error };
-  if (!CURSOS.includes(course) || !CALIDADES.includes(calidad)) return { error: "Hay un valor del formulario que no se reconoce." };
+  if (!cursoValido(course) || !CALIDADES.includes(calidad)) return { error: "Hay un valor del formulario que no se reconoce." };
 
   // La campaña se crea antes de llamar a la IA: así la referencia queda
   // guardada aunque OpenAI falle, y se puede reintentar.
@@ -689,11 +692,11 @@ export async function idearImagenesAccion(input: {
   const { supabase, userId } = await assertAdmin();
   const course = input.course as AdCourse;
   const objective = input.objective as AdObjective;
-  if (!CURSOS.includes(course) || !OBJETIVOS.includes(objective)) return { ideas: [], error: "Hay un valor del formulario que no se reconoce." };
+  if (!cursoValido(course) || !OBJETIVOS.includes(objective)) return { ideas: [], error: "Hay un valor del formulario que no se reconoce." };
   const r = await idearImagenes({
     course,
     objective,
-    angles: ANGULOS.filter((a) => input.angles.includes(a)),
+    angles: angulosDe(course).filter((a) => input.angles.includes(a)),
     imageBrief: String(input.imageBrief ?? "").slice(0, 1000),
     evitar: (input.evitar ?? []).map((t) => String(t).slice(0, 120)).slice(0, 36),
   });

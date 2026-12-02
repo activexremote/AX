@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import {
-  ACENTO,
+  acentoDe,
   ELEMENTOS_POR_DEFECTO,
   ETIQUETA_IA,
   FORMATOS,
@@ -289,7 +289,7 @@ function Fondo({ imagen, w, h, mov }: { imagen: string; w: number; h: number; mo
 
 export function Banner(p: Pieza) {
   const f = FORMATOS[p.formato];
-  const a = ACENTO[p.course];
+  const a = acentoDe(p.course);
   const { w, h, safe } = f;
   const c = p.copy;
   const el = p.elementos ?? ELEMENTOS_POR_DEFECTO;
@@ -774,7 +774,7 @@ export function Banner(p: Pieza) {
   }
 
   if (composicion === "panel") {
-    const color = p.course === "remote-founder" ? "#2A0F2C" : "#161326";
+    const color = acentoDe(p.course).fondo;
     if (p.formato === "post") {
       const corte = Math.round(w * 0.52);
       return (

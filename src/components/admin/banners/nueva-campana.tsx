@@ -9,7 +9,9 @@ import { SelectorVisual } from "@/components/admin/banners/selector-visual";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import type { Ref } from "@/lib/banners/direcciones";
 import { estimar, type Calidad } from "@/lib/banners/costes";
-import { ANGULOS, CURSOS, OBJETIVOS, PLANTILLAS, usaImagen, type Angulo, type Plantilla } from "@/lib/banners/formatos";
+import { ElegirProducto } from "@/components/admin/banners/elegir-producto";
+import { esDeChallenges } from "@/lib/banners/producto";
+import { angulosDe, OBJETIVOS, PLANTILLAS, usaImagen, type Angulo, type Plantilla } from "@/lib/banners/formatos";
 import type { BanCopy } from "@/lib/i18n/banners";
 import { fill } from "@/lib/i18n/publicaciones";
 import { formatoUsd } from "@/lib/social/costes";
@@ -95,8 +97,17 @@ export function NuevaCampana({
   const coste = estimar(textModel, IMAGE_MODEL, variantes, false, calidad) + (conFoto ? estimar(textModel, IMAGE_MODEL, variantes - enNativo, true, calidad) - estimar(textModel, IMAGE_MODEL, variantes - enNativo, false, calidad) : 0);
   const segundos = conFoto ? 45 + (calidad === "high" ? 30 : 0) : 15;
 
+  const angulos = angulosDe(course);
   const alternar = (a: Angulo) =>
-    setAngles((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : ANGULOS.filter((x) => x === a || prev.includes(x))));
+    setAngles((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : angulos.filter((x) => x === a || prev.includes(x))));
+  // Cambiar de programa a challenges (o al revés) cambia los ángulos posibles.
+  const elegirCurso = (c: AdCourse) => {
+    const antes = angulosDe(course).join();
+    setCourse(c);
+    const nuevos = angulosDe(c);
+    if (nuevos.join() !== antes) setAngles(nuevos.filter((a) => a !== "herramientas").slice(0, 5));
+    else setAngles((prev) => prev.filter((a) => nuevos.includes(a)));
+  };
 
   function handle(formData: FormData) {
     setError(null);
@@ -117,15 +128,7 @@ export function NuevaCampana({
         <div className="axr-pubnew__q">
           <span className="axr-pubnew__n">1</span> {copy.qCourse}
         </div>
-        <div className="axr-ban-choices" role="radiogroup" aria-label={copy.qCourse}>
-          {CURSOS.map((c) => (
-            <label key={c} className={`axr-ban-choice axr-ban-choice--${c}${course === c ? " is-on" : ""}`}>
-              <input type="radio" name="course" value={c} checked={course === c} onChange={() => setCourse(c)} />
-              <strong>{copy.course[c]}</strong>
-              <small>{copy.courseHint[c]}</small>
-            </label>
-          ))}
-        </div>
+        <ElegirProducto copy={copy} locale={locale} value={course} onChange={elegirCurso} />
 
         {/* ── Para qué ── */}
         <div className="axr-pubnew__q">
@@ -147,12 +150,12 @@ export function NuevaCampana({
         </div>
         <small className="axr-pubnew__hint">{copy.qAnglesHint}</small>
         <div className="axr-ban-choices axr-ban-choices--angles" role="group" aria-label={copy.qAngles}>
-          {ANGULOS.map((a) => (
+          {angulos.map((a) => (
             <label key={a} className={`axr-ban-choice axr-ban-choice--check${angles.includes(a) ? " is-on" : ""}`}>
               <input type="checkbox" name="angles" value={a} checked={angles.includes(a)} onChange={() => alternar(a)} />
               <span className="axr-pubnew__check">{angles.includes(a) ? <Icono n="ok" size={12} /> : null}</span>
               <strong>{copy.angle[a]}</strong>
-              <small>{copy.angleHint[a]}</small>
+              <small>{(esDeChallenges(course) ? copy.angleHintChallenges[a as keyof typeof copy.angleHintChallenges] : undefined) ?? copy.angleHint[a]}</small>
             </label>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { challengesAnunciables, cursoValido } from "@/lib/banners/producto";
 import "server-only";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -31,7 +32,7 @@ import {
   BOTON_COLORES,
   BOTON_FORMAS,
   COMPOSICIONES,
-  CURSOS,
+  angulosDe,
   FORMATOS,
   FORMATO_IDS,
   MAX_GALERIA,
@@ -293,11 +294,16 @@ export function registrarHerramientas(server: McpServer) {
       description:
         "Crea una campaña y genera sus variantes con IA (textos, imágenes y formatos nativos tipo chat, correo o tuit). Gasta saldo de OpenAI y tarda 1-3 minutos. Devuelve la campaña con todas sus variantes.",
       inputSchema: {
-        curso: z.enum(CURSOS as [string, ...string[]]).describe("escuela, remote-professional o remote-founder"),
+        curso: z
+          .string()
+          .refine(cursoValido, "Curso no reconocido")
+          .describe(
+            `Qué se anuncia: escuela, remote-professional, remote-founder, challenges (los 45 MIN CHALLENGES en general: la línea, el pase y el primero gratis) o challenge:<slug> para uno concreto. Slugs: ${challengesAnunciables().map((c) => c.slug).join(", ")}`,
+          ),
         objetivo: z.enum(OBJETIVOS as [string, ...string[]]).optional().describe("leads (por defecto), alcance o retargeting"),
         variantes: z.number().int().min(1).max(8).optional().describe("Cuántas variantes (5 por defecto)"),
         nativas: z.number().int().min(0).max(8).optional().describe("Cuántas en formato nativo: chat, correo, tuit, nota… (2 por defecto)"),
-        angulos: z.array(z.enum(ANGULOS)).optional().describe("Ángulos a usar; por defecto, cinco distintos"),
+        angulos: z.array(z.enum(ANGULOS)).optional().describe("Ángulos a usar; por defecto, cinco distintos. Programas: obstaculo, aspiracion, metodo, directo, herramientas, convocatoria. Challenges: obstaculo, rapidez, resultado, entregables, herramientas y gratis (sólo en challenges y challenge:valida-tu-idea)"),
         plantilla: z.enum(PLANTILLAS as [string, ...string[]]).optional().describe("foto (por defecto), tarjeta o marca (sin foto, no gasta imagen)"),
         idioma: z.enum(["es", "en", "ambos"]).optional(),
         publico: z.string().max(1000).optional(),
@@ -314,7 +320,7 @@ export function registrarHerramientas(server: McpServer) {
       const fd = new FormData();
       fd.set("course", a.curso);
       fd.set("objective", a.objetivo ?? "leads");
-      for (const x of a.angulos?.length ? a.angulos : ["obstaculo", "aspiracion", "metodo", "directo", "convocatoria"]) fd.append("angles", x);
+      for (const x of a.angulos?.length ? a.angulos : angulosDe(a.curso).filter((x) => x !== "herramientas").slice(0, 5)) fd.append("angles", x);
       fd.set("count", String(a.variantes ?? 5));
       fd.set("native", String(a.nativas ?? 2));
       fd.set("style", a.plantilla ?? "foto");

@@ -426,7 +426,8 @@ export interface SocialUsage {
 }
 
 // ── Banners (0020) ───────────────────────────────────────
-export type AdCourse = "escuela" | "remote-professional" | "remote-founder";
+/** De qué es la campaña: un programa, los challenges en general o uno concreto (0046 · banners/producto.ts). */
+export type AdCourse = "escuela" | "remote-professional" | "remote-founder" | "challenges" | `challenge:${string}`;
 export type AdObjective = "leads" | "alcance" | "retargeting";
 export type AdBannerStatus = "borrador" | "aprobado" | "descartado";
 
