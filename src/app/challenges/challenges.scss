@@ -549,7 +549,6 @@
     font-size: 0.72rem;
     font-weight: 800;
     background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(6px);
     &.is-live { background: #19c08a; color: #06281c; }
   }
   &__who { font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); b { color: #fff; } }
@@ -572,7 +571,7 @@
     cursor: pointer;
     transition: background 0.2s ease;
     &:hover { background: #ece9ff; }
-    &.is-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(6px); &:hover { background: rgba(255, 255, 255, 0.18); } }
+    &.is-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); &:hover { background: rgba(255, 255, 255, 0.18); } }
   }
   // el botón de compra lleva su propio contenedor (mensajes de error)
   .axr-ch-buy, form { position: relative; z-index: 2; display: block; }
@@ -710,8 +709,8 @@ $ink: #07060d;
       radial-gradient(40% 35% at 72% 40%, rgba(91, 75, 245, 0.55), transparent 70%),
       radial-gradient(30% 30% at 20% 20%, rgba(227, 194, 122, 0.22), transparent 70%),
       radial-gradient(35% 30% at 85% 85%, rgba(228, 70, 47, 0.28), transparent 70%);
-    filter: blur(30px);
     animation: axr-chx-aurora 18s ease-in-out infinite alternate;
+    will-change: transform;
   }
   &__grid {
     position: absolute;
@@ -870,7 +869,6 @@ $ink: #07060d;
       position: absolute;
       transform: translate(-8%, -14%) rotate(-8deg);
       opacity: 0.55;
-      filter: blur(0.5px);
       animation: axr-chx-float-back 9s ease-in-out infinite;
       .axr-chx__card-k { position: absolute; right: 1.4rem; top: 1.3rem; }
     }
@@ -1076,4 +1074,23 @@ $ink: #07060d;
   li { counter-increment: t; position: relative; padding: 1.1rem 1.1rem 1.1rem 3.2rem; border-radius: 16px; background: #fff; border: 1px solid #e7e4f5; &::before { content: counter(t); position: absolute; left: 1rem; top: 1rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--c, #5b4bf5); color: #fff; font-weight: 800; font-size: 0.8rem; } }
   b { display: block; margin-bottom: 0.25rem; }
   p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--lp-body, #514d69); }
+}
+
+.axr-ch-detail__free { display: block; margin-top: 0.2rem; color: var(--lp-body, #514d69); font-size: 0.85rem; }
+
+// ══════════════════════════════════════════════════════════
+//  Rendimiento (dic. 2026)
+//  - Lo que está fuera de pantalla no se pinta (content-visibility).
+//  - La cabecera para sus animaciones cuando no se ve (.is-still, motion.tsx).
+//  - En el móvil, fuera las animaciones que repintan (brillo del titular,
+//    aurora, tarjeta flotante): sólo quedan las de transformación.
+// ══════════════════════════════════════════════════════════
+.axr-ch > .axr-ch-sec:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+.axr-chx.is-still *, .axr-chx.is-still *::before, .axr-chx.is-still *::after { animation-play-state: paused !important; }
+@media (max-width: 760px) {
+  .axr-chx__aurora, .axr-chx__title strong, .axr-chx__card, .axr-chx__card--back { animation: none !important; }
+  .axr-chx__grain { display: none; }
 }

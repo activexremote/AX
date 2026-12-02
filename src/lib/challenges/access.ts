@@ -2,7 +2,7 @@ import "server-only";
 
 import { getCurrentProfile } from "@/lib/data/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PASSES, PASS_COURSE, type PassPlan } from "@/lib/challenges/catalog";
+import { PASSES, PASS_COURSE, type PassPlan, isFreeChallenge } from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Quién puede ver qué challenge
@@ -17,7 +17,7 @@ import { PASSES, PASS_COURSE, type PassPlan } from "@/lib/challenges/catalog";
 //  viene del navegador sino del token verificado.
 // ══════════════════════════════════════════════════════════
 
-export type Via = "equipo" | "pase" | "compra";
+export type Via = "equipo" | "pase" | "compra" | "gratis";
 
 export type MyChallenges = {
   signedIn: boolean;
@@ -75,6 +75,8 @@ export function viaFor(mine: MyChallenges, slug: string): Via | null {
   if (mine.staff) return "equipo";
   if (mine.owned.includes(slug)) return "compra";
   if (mine.pass) return "pase";
+  // El gratuito: basta con tener cuenta.
+  if (mine.signedIn && isFreeChallenge(slug)) return "gratis";
   return null;
 }
 

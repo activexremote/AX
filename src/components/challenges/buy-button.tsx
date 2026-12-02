@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { loadStripe, type Appearance, type Stripe } from "@stripe/stripe-js";
+// /pure: Stripe.js no se descarga al cargar la página, sólo al abrir el pago.
+import { loadStripe } from "@stripe/stripe-js/pure";
+import type { Appearance, Stripe } from "@stripe/stripe-js";
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 
 import { startChallengeCheckout } from "@/app/challenges/actions";

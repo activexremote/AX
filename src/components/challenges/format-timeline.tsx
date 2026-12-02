@@ -176,41 +176,42 @@ function Scene({ k }: { k: string }) {
 export function FormatTimeline({ locale }: { locale: string }) {
   const t = COPY[locale === "en" ? "en" : "es"];
   const [idx, setIdx] = useState(0);
-  const [p, setP] = useState(0); // avance dentro del bloque, 0..1
   const [auto, setAuto] = useState(true);
-  const root = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const clock = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // Sin estado por fotograma: el relleno de la barra es una animación CSS
+  // y el reloj se escribe directo en el DOM cuatro veces por segundo.
   useEffect(() => {
     if (!inView) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setP(1);
-      return;
-    }
-    let raf = 0;
+    const st = t.stages[idx];
     const start = performance.now();
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / STEP_MS);
-      setP(k);
-      if (k < 1) raf = requestAnimationFrame(tick);
-      else if (auto) setIdx((i) => (i + 1) % t.stages.length);
+    const paint = () => {
+      const k = Math.min(1, (performance.now() - start) / STEP_MS);
+      const minute = st.from + (st.to - st.from) * k;
+      const mm = Math.floor(minute);
+      const ss = Math.floor((minute - mm) * 60);
+      if (clock.current) clock.current.textContent = `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [idx, auto, inView, t.stages.length]);
+    paint();
+    const tick = setInterval(paint, 250);
+    const next = auto ? setTimeout(() => setIdx((i) => (i + 1) % t.stages.length), STEP_MS) : undefined;
+    return () => {
+      clearInterval(tick);
+      if (next) clearTimeout(next);
+    };
+  }, [idx, auto, inView, t.stages]);
 
   const s = t.stages[idx];
-  const minute = s.from + (s.to - s.from) * p;
-  const mm = Math.floor(minute);
-  const ss = Math.floor((minute - mm) * 60);
 
   return (
     <div className="axr-ft" ref={root}>
@@ -235,7 +236,11 @@ export function FormatTimeline({ locale }: { locale: string }) {
               setIdx(i);
             }}
           >
-            <span className="axr-ft__fill" style={{ width: i < idx ? "100%" : i === idx ? `${p * 100}%` : "0%" }} />
+            <span
+              key={i === idx ? `run-${idx}` : "still"}
+              className={`axr-ft__fill${i < idx ? " is-done" : i === idx ? (auto && inView ? " is-run" : " is-full") : ""}`}
+              style={{ ["--d" as string]: `${STEP_MS}ms` }}
+            />
             <small>
               {String(st.from).padStart(2, "0")}–{st.to}
             </small>
@@ -243,7 +248,7 @@ export function FormatTimeline({ locale }: { locale: string }) {
           </button>
         ))}
         <span className="axr-ft__clock" aria-hidden>
-          {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
+          <span ref={clock}>{String(s.from).padStart(2, "0")}:00</span>
           <small> / 45:00</small>
         </span>
       </div>
@@ -269,7 +274,7 @@ export function FormatTimeline({ locale }: { locale: string }) {
             </div>
           </dl>
         </div>
-        <div className="axr-ft__screen" key={`s-${s.key}`} aria-hidden>
+        <div className={`axr-ft__screen${inView ? "" : " is-paused"}`} key={`s-${s.key}`} aria-hidden>
           <Scene k={s.key} />
         </div>
       </div>

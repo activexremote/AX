@@ -42,6 +42,15 @@ export type Challenge = {
   delivers?: { result: string; template: string; checklist: string };
 };
 
+/**
+ * El challenge gratuito: se ve entero gratis, pero sólo con cuenta. Es la
+ * puerta de entrada (registro) y por eso no tiene precio ni oferta en Stripe.
+ */
+export const FREE_CHALLENGE = "valida-tu-idea";
+export function isFreeChallenge(slug: string): boolean {
+  return slug === FREE_CHALLENGE;
+}
+
 /** Precio de un challenge suelto, en céntimos. Igual para todos. */
 export const CHALLENGE_PRICE_CENTS = 2999;
 /** Cuota mensual del pase de UN dispositivo (el ordenador), en céntimos. */

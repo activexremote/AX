@@ -112,6 +112,9 @@
 @keyframes art-flag { 0%, 100% { transform: skewY(0); } 50% { transform: skewY(-6deg); } }
 @keyframes art-tick { 0%, 5% { transform: scale(0); } 18%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
 
+// Fuera de pantalla o en una tarjeta apagada (art-governor.tsx).
+.axr-art[data-off], .axr-art[data-off] * { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .axr-art *, .axr-art { animation: none !important; }
   .axr-art .a-draw { stroke-dashoffset: 0; }

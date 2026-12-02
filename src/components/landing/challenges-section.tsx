@@ -2,6 +2,7 @@ import { LocaleLink } from "@/components/locale-link";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ChallengeBuyButton } from "@/components/challenges/buy-button";
 import { ChIcon } from "@/components/challenges/icons";
+import { ArtGovernor } from "@/components/challenges/art-governor";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
   CATEGORIES,
@@ -13,6 +14,7 @@ import {
   challengeOutcome,
   challengeTitle,
   isAvailable,
+  isFreeChallenge,
 } from "@/lib/challenges/catalog";
 import { teacherFor } from "@/lib/challenges/teachers";
 import { formatAmount } from "@/lib/stripe/catalog";
@@ -115,6 +117,7 @@ export function ChallengesSection({ locale }: { locale: Locale }) {
 
   return (
     <section id="challenges" className="axr-hc" aria-labelledby="axr-hc-title">
+      <ArtGovernor />
       <div className="axr-hc__bg" aria-hidden>
         <span className="axr-hc__aurora" />
         <span className="axr-hc__grid" />
@@ -208,7 +211,7 @@ export function ChallengesSection({ locale }: { locale: Locale }) {
                 <span className="axr-hc__mini-who">
                   {t.createdBy} <b>{teacherFor(ch.category).name}</b>
                 </span>
-                <span className={`axr-hc__mini-soon${isAvailable(ch) ? " is-live" : ""}`}>{isAvailable(ch) ? `${t.soon} · ${single}` : t.soonLater}</span>
+                <span className={`axr-hc__mini-soon${isAvailable(ch) ? " is-live" : ""}`}>{isFreeChallenge(ch.slug) ? cc.cro.freeBadge : isAvailable(ch) ? `${t.soon} · ${single}` : t.soonLater}</span>
               </li>
             );
           })}
@@ -298,10 +301,14 @@ function FeaturedCard({
 
         <div className="axr-hc__buy">
           <div className="axr-hc__price">
-            <b>{single}</b>
-            <small>{t.once}</small>
+            <b>{isFreeChallenge(featured.slug) ? cc.cro.freePrice : single}</b>
+            <small>{isFreeChallenge(featured.slug) ? cc.cro.freeNote : t.once}</small>
           </div>
-          {ready ? (
+          {isFreeChallenge(featured.slug) ? (
+            <LocaleLink href={`/login?mode=signup&redirect=/challenges/${featured.slug}/ver`} className="axr-hc__cta">
+              {cc.cro.freeCta}
+            </LocaleLink>
+          ) : ready ? (
             <ChallengeBuyButton
               offerKey={challengeOfferKey(featured.slug)}
               label={buyLabel}

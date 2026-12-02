@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ChallengeArt } from "@/components/challenges/illustrations";
+import { ArtGovernor } from "@/components/challenges/art-governor";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { CATEGORIES, CHALLENGES, challengeTitle, isAvailable } from "@/lib/challenges/catalog";
 import { teacherFor } from "@/lib/challenges/teachers";
@@ -65,6 +66,7 @@ export async function ChallengesPanel() {
 
   return (
     <section className="axr-home__ch">
+      <ArtGovernor />
       <header className="axr-home__ch-head">
         <div>
           <span className="axr-home__ch-kicker">{t.kicker}</span>

@@ -25,7 +25,6 @@ $ink: #07060d;
       radial-gradient(40% 35% at 18% 20%, rgba($gold, 0.22), transparent 70%),
       radial-gradient(35% 30% at 85% 15%, rgba(91, 75, 245, 0.28), transparent 70%),
       radial-gradient(40% 35% at 70% 80%, rgba(15, 157, 138, 0.16), transparent 70%);
-    filter: blur(20px);
     animation: axr-hc-aurora 18s ease-in-out infinite alternate;
   }
   &__grid {
@@ -102,7 +101,7 @@ $ink: #07060d;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(8px);
+
     }
     b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; color: $gold; font-variant-numeric: tabular-nums; }
     span { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); }
@@ -473,3 +472,7 @@ $ink: #07060d;
 @media (prefers-reduced-motion: reduce) {
   .axr-hc *, .axr-hc *::before, .axr-hc *::after { animation: none !important; }
 }
+
+// Quieta cuando no se ve (art-governor.tsx).
+.axr-hc.is-still *, .axr-hc.is-still *::before, .axr-hc.is-still *::after { animation-play-state: paused !important; }
+@media (max-width: 760px) { .axr-hc__aurora, .axr-hc h2 span:nth-child(2) { animation: none !important; } }
