@@ -11,7 +11,8 @@ import {
 } from "@/app/admin/banners/actions";
 import { ElegirCarpeta, type ValorCarpeta } from "@/components/admin/banners/elegir-carpeta";
 import { Icono } from "@/components/admin/publicaciones/iconos";
-import { ANGULOS, type Angulo } from "@/lib/banners/formatos";
+import { angulosDe, type Angulo } from "@/lib/banners/formatos";
+import { esDeChallenges } from "@/lib/banners/producto";
 import type { BanCopy } from "@/lib/i18n/banners";
 import { fill } from "@/lib/i18n/publicaciones";
 
@@ -22,7 +23,9 @@ export function AccionesCampana({
   clon = false,
   carpetas,
   carpeta,
+  course = "escuela",
 }: {
+  course?: string;
   id: string;
   copy: BanCopy;
   aprobadas: number;
@@ -109,7 +112,7 @@ export function AccionesCampana({
             <small className="axr-ban-help">{copy.addHint}</small>
             <details className="axr-ban-pop__angles">
               <summary>{copy.addAngles}</summary>
-              {ANGULOS.map((a) => (
+              {angulosDe(course).map((a) => (
                 <label key={a}>
                   <input
                     type="checkbox"
@@ -117,7 +120,7 @@ export function AccionesCampana({
                     onChange={() => setAngles((p) => (p.includes(a) ? p.filter((x) => x !== a) : [...p, a]))}
                   />
                   <span>
-                    <strong>{copy.angle[a]}</strong> <small>{copy.angleHint[a]}</small>
+                    <strong>{copy.angle[a]}</strong> <small>{(esDeChallenges(course) ? copy.angleHintChallenges[a as keyof typeof copy.angleHintChallenges] : undefined) ?? copy.angleHint[a]}</small>
                   </span>
                 </label>
               ))}

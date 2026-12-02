@@ -1,3 +1,4 @@
+import { nombreCurso } from "@/lib/banners/producto";
 import Link from "next/link";
 
 import { BorrarCampana } from "@/components/admin/banners/acciones-campana";
@@ -58,7 +59,7 @@ export default async function BannersPage() {
                   <span className="axr-ban-card__body">
                     <strong>{c.name}</strong>
                     <small>
-                      {copy.course[c.course]} · {copy.objective[c.objective]} · {c.bilingual ? copy.bilingual : c.language.toUpperCase()}
+                      {nombreCurso(c.course, locale === "en" ? "en" : "es", copy.course)} · {copy.objective[c.objective]} · {c.bilingual ? copy.bilingual : c.language.toUpperCase()}
                     </small>
                     <span className="axr-ban-card__meta">
                       {c.kind === "clon" ? <span className="axr-ban-pill">{copy.tabClone}</span> : null}

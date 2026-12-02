@@ -151,12 +151,18 @@ const es = {
   waitSteps: ["Leyendo el brief", "Escribiendo las variantes", "Revisando las normas de Meta", "Pintando las fotos", "Componiendo las piezas"],
   waitSeconds: "{n} s",
 
-  course: { escuela: "La escuela", "remote-professional": "Remote Professional", "remote-founder": "Remote Founder" },
+  course: { escuela: "La escuela", "remote-professional": "Remote Professional", "remote-founder": "Remote Founder", challenges: "Todos los challenges" },
   courseHint: {
     escuela: "Los dos caminos, marca general",
     "remote-professional": "Trabajar en remoto para empresas internacionales",
     "remote-founder": "Montar un negocio sin fronteras",
+    challenges: "La línea de 45 MIN CHALLENGES, el pase y el primero gratis",
   },
+  courseGroupSchool: "Programas",
+  courseGroupChallenges: "45 MIN CHALLENGES",
+  courseOne: "Un challenge concreto",
+  courseOneHint: "Su resultado, sus herramientas y sus archivos",
+  courseOnePick: "¿Cuál?",
   objective: { leads: "Conseguir leads", alcance: "Darnos a conocer", retargeting: "Recuperar visitas" },
   objectiveHint: {
     leads: "Llevar al formulario de información",
@@ -170,6 +176,14 @@ const es = {
     directo: "En directo",
     herramientas: "Herramientas",
     convocatoria: "Convocatoria",
+    rapidez: "45 minutos",
+    resultado: "Resultado",
+    entregables: "Entregables",
+    gratis: "Gratis",
+  },
+  angleHintChallenges: {
+    obstaculo: "«No te falta otro curso de 40 horas…»",
+    herramientas: "Tres opciones por paso, la mejor",
   },
   angleHint: {
     obstaculo: "«No es que te falte talento…»",
@@ -178,6 +192,10 @@ const es = {
     directo: "Clases en vivo, grupo reducido",
     herramientas: "Notion, Slack, Deel, Zapier…",
     convocatoria: "La fecha real de inicio",
+    rapidez: "Una sesión con pausas, a tu ritmo",
+    resultado: "Lo que tienes al minuto 45",
+    entregables: "Plantillas y archivos de verdad",
+    gratis: "El primero, gratis con registro",
   },
   template: { foto: "Foto a sangre", tarjeta: "Foto + tarjeta", marca: "Marca (sin foto)" },
   templateHint: {
@@ -483,12 +501,18 @@ const en: typeof es = {
   waitSteps: ["Reading the brief", "Writing the variants", "Checking Meta's rules", "Painting the photos", "Composing the pieces"],
   waitSeconds: "{n} s",
 
-  course: { escuela: "The school", "remote-professional": "Remote Professional", "remote-founder": "Remote Founder" },
+  course: { escuela: "The school", "remote-professional": "Remote Professional", "remote-founder": "Remote Founder", challenges: "All challenges" },
   courseHint: {
     escuela: "Both paths, general brand",
     "remote-professional": "Work remotely for international companies",
     "remote-founder": "Build a borderless business",
+    challenges: "The 45 MIN CHALLENGES line, the pass and the free first one",
   },
+  courseGroupSchool: "Programmes",
+  courseGroupChallenges: "45 MIN CHALLENGES",
+  courseOne: "One specific challenge",
+  courseOneHint: "Its result, its tools and its files",
+  courseOnePick: "Which one?",
   objective: { leads: "Get leads", alcance: "Get known", retargeting: "Win back visitors" },
   objectiveHint: {
     leads: "Send to the information form",
@@ -502,6 +526,14 @@ const en: typeof es = {
     directo: "Live",
     herramientas: "Tools",
     convocatoria: "Intake",
+    rapidez: "45 minutes",
+    resultado: "Result",
+    entregables: "Deliverables",
+    gratis: "Free",
+  },
+  angleHintChallenges: {
+    obstaculo: "“You don't need another 40-hour course…”",
+    herramientas: "Three options per step, the best one",
   },
   angleHint: {
     obstaculo: "“It's not that you lack talent…”",
@@ -510,6 +542,10 @@ const en: typeof es = {
     directo: "Live classes, small group",
     herramientas: "Notion, Slack, Deel, Zapier…",
     convocatoria: "The real start date",
+    rapidez: "One session with pauses, at your pace",
+    resultado: "What you have at minute 45",
+    entregables: "Real templates and files",
+    gratis: "The first one, free with sign-up",
   },
   template: { foto: "Full-bleed photo", tarjeta: "Photo + card", marca: "Brand (no photo)" },
   templateHint: {

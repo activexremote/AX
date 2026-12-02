@@ -27,6 +27,7 @@
 //  Sin nada de servidor: el editor revisa mientras se escribe.
 // ══════════════════════════════════════════════════════════
 
+import { admiteGratis } from "@/lib/banners/producto";
 import { ELEMENTOS_POR_DEFECTO, LIMITES, type BannerCopy, type Elemento, type Elementos } from "@/lib/banners/formatos";
 
 export type Nivel = "bloquea" | "aviso";
@@ -190,7 +191,7 @@ const palabras = (s: string) => s.split(/\s+/).filter(Boolean).length;
  * Revisión fija, sin IA. Devuelve una lista de avisos: lo que «bloquea» no se
  * puede aprobar; lo que «avisa» se puede aprobar sabiendo lo que se hace.
  */
-export function revisar(c: BannerCopy, opts: { imagenIa?: boolean; elementos?: Elementos } = {}): Flag[] {
+export function revisar(c: BannerCopy, opts: { imagenIa?: boolean; elementos?: Elementos; course?: string } = {}): Flag[] {
   const out: Flag[] = [];
   // Sólo cuenta lo que se ve: un texto apagado no está en la pieza.
   const el = opts.elementos ?? ELEMENTOS_POR_DEFECTO;
@@ -206,6 +207,14 @@ export function revisar(c: BannerCopy, opts: { imagenIa?: boolean; elementos?: E
     const objetivo = r.donde === "todo" ? `${textos.pieza}\n${textos.meta}` : textos[r.donde];
     const m = objetivo.match(r.re);
     if (!m) continue;
+    // «Gratis» es verdad en los challenges (el primero, con registro): se
+    // permite si el anuncio dice que hace falta la cuenta.
+    if (r.rule === "Gratis" && opts.course && admiteGratis(opts.course)) {
+      if (!/regist|cuenta|sign.?up|account/i.test(objetivo)) {
+        out.push({ level: "aviso", rule: "Gratis", text: `«${m[0].trim()}»: es gratis con registro. Dilo en la pieza o en el texto («gratis con tu cuenta»), o parecerá que no hay que dar nada.` });
+      }
+      continue;
+    }
     const clave = `${r.rule}|${r.text}`;
     if (vistos.has(clave)) continue;
     vistos.add(clave);
@@ -268,11 +277,12 @@ export function revisarVariante(v: {
   altLang?: "es" | "en";
   imagenIa?: boolean;
   elementos?: Elementos;
+  course?: string;
 }): Flag[] {
-  const out = revisar(v.copy, { imagenIa: v.imagenIa, elementos: v.elementos });
+  const out = revisar(v.copy, { imagenIa: v.imagenIa, elementos: v.elementos, course: v.course });
   if (v.copyAlt) {
     const tag = (v.altLang ?? "en").toUpperCase();
-    for (const f of revisar(v.copyAlt, { elementos: v.elementos })) out.push({ ...f, rule: `${tag} · ${f.rule}` });
+    for (const f of revisar(v.copyAlt, { elementos: v.elementos, course: v.course })) out.push({ ...f, rule: `${tag} · ${f.rule}` });
   }
   return out;
 }

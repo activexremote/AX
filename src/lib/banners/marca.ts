@@ -13,7 +13,9 @@
 //     que llevar IVA y condiciones).
 // ══════════════════════════════════════════════════════════
 
-import type { AdCourse } from "@/lib/supabase/types";
+import { challengeDe, challengesAnunciables, esDeChallenges, PROGRAMAS } from "@/lib/banners/producto";
+import { CATEGORIES, FORMAT, FREE_CHALLENGE, challengeBySlug } from "@/lib/challenges/catalog";
+import { proFor } from "@/lib/challenges/videos";
 
 export const MARCA = `ActiveXRemote es The Remote Business School: una escuela online que forma a
 profesionales para trabajar en remoto para empresas de todo el mundo y para
@@ -29,7 +31,7 @@ TONO DE VOZ:
 - Comillas latinas «» y puntos suspensivos de un carácter (…).
 - Títulos en frase, no En Mayúscula Cada Palabra.`;
 
-export const DATOS: Record<AdCourse, string> = {
+export const DATOS: Record<(typeof PROGRAMAS)[number], string> = {
   escuela: `- 14 módulos en directo: 7 de núcleo comunes y 7 de especialización.
 - Dos caminos: Remote Professional (trabajar en remoto para empresas
   internacionales) y Remote Founder (montar un negocio sin fronteras). Se
@@ -61,6 +63,81 @@ export const DATOS: Record<AdCourse, string> = {
 - Herramientas: Notion, Slack, Wise, Deel, Zapier, LLMs.
 - La próxima convocatoria arranca el 9 de enero.`,
 };
+
+// ── Los 45 MIN CHALLENGES ─────────────────────────────────
+// Sale del catálogo (lib/challenges/catalog.ts) y de la ficha PRO de cada
+// vídeo (lib/challenges/videos): si cambia un challenge, el anuncio cambia
+// con él. Sin precios, como en la escuela: sólo que el primero es gratis.
+
+const FORMATO_45 = FORMAT.map((f) => `${String(f.from).padStart(2, "0")}–${String(f.to).padStart(2, "0")} ${f.title}`).join(" · ");
+
+function datosChallenges(): string {
+  const lista = challengesAnunciables();
+  const porCategoria = Object.entries(CATEGORIES)
+    .map(([k, c]) => {
+      const de = lista.filter((x) => x.category === k);
+      return de.length ? `  · ${c.short} (${de.length}): ${de.map((x) => x.title).join(" | ")}` : null;
+    })
+    .filter(Boolean)
+    .join("\n");
+  const gratis = challengeBySlug(FREE_CHALLENGE);
+  return `- 45 MIN CHALLENGES: la línea de vídeos prácticos de ActiveXRemote. ${lista.length} challenges; cada uno resuelve UNA tarea concreta de negocio en 45 minutos.
+- Formato idéntico en todos: ${FORMATO_45}. Es un vídeo con pausas marcadas para ir haciéndolo a la vez: se ve a tu ritmo, NO es en directo ni tiene convocatoria.
+- Cada challenge deja tres cosas: un resultado construido (algo publicado o en marcha), plantillas descargables de verdad (hojas de cálculo, frameworks, prompts, webs) y un checklist para implementarlo.
+- En cada paso se comparan tres herramientas del mercado y se trabaja con la mejor, con enlace directo para darse de alta.
+- Ejemplos ficticios pero realistas, listos para copiar a tu caso.
+- El primero es gratis con tu cuenta${gratis ? ` («${gratis.title}»)` : ""}: basta con registrarse.
+- En esta campaña SÍ se puede decir «gratis», pero siempre con «con tu cuenta» o «con registro» al lado, y sólo del primero.
+- Se compran sueltos o con un pase mensual que abre todos.
+- Categorías y títulos:
+${porCategoria}`;
+}
+
+function datosChallenge(slug: string): string {
+  const ch = challengeBySlug(slug)!;
+  const pro = proFor(slug);
+  const herramientas = pro?.tools.length
+    ? pro.tools.map((t) => `  · ${t.job}: ${t.pick.name} (frente a ${t.alternatives.map((a) => a.name).join(" y ")}). ${t.reason}`).join("\n")
+    : `  · ${ch.tools.join(", ")}`;
+  const archivos = pro?.files.length ? pro.files.map((f) => `  · ${f.label}: ${f.description}`).join("\n") : null;
+  const gratis = slug === FREE_CHALLENGE;
+  return `- Challenge ${String(ch.n).padStart(2, "0")} de los 45 MIN CHALLENGES de ActiveXRemote, categoría ${CATEGORIES[ch.category].label}.
+- Título: «${ch.title}».
+- Qué consigues en 45 minutos: ${ch.outcome}
+- Es un vídeo de 45 minutos con pausas para hacerlo a la vez (${FORMATO_45}). Se ve a tu ritmo: NO es en directo ni tiene convocatoria.
+${ch.delivers ? `- Lo que te llevas:
+  · Resultado: ${ch.delivers.result}
+  · Plantillas: ${ch.delivers.template}
+  · Checklist: ${ch.delivers.checklist}` : ""}
+- Herramientas (en cada paso, tres opciones del mercado y se trabaja con la mejor):
+${herramientas}
+${archivos ? `- Archivos descargables:\n${archivos}` : ""}
+- ${gratis ? "Es GRATIS con tu cuenta: basta con registrarse para verlo entero. En esta campaña SÍ se puede decir «gratis», siempre con «con tu cuenta» o «con registro» al lado." : "Se compra suelto o dentro del pase mensual de los challenges. Este NO es gratis: no digas «gratis» en esta campaña."}
+- Es uno de ${challengesAnunciables().length} challenges.`.replace(/\n{2,}/g, "\n");
+}
+
+/** Los únicos hechos que la IA puede usar para lo que anuncia la campaña. */
+export function datosDe(course: string): string {
+  if (course === "challenges") return datosChallenges();
+  const ch = challengeDe(course);
+  if (ch) return datosChallenge(ch.slug);
+  return DATOS[course as keyof typeof DATOS] ?? DATOS.escuela;
+}
+
+/** Qué pide cada ángulo en un challenge (vídeo de 45 minutos). */
+const ANGULO_GUIA_CHALLENGES: Record<string, string> = {
+  obstaculo: "Obstáculo: no te falta otro curso de 40 horas; te falta hacerlo una vez, guiado. Contraste «no es X, es Y». Sin atribuir la barrera a quien lee.",
+  rapidez: "Rapidez: 45 minutos, con pausas para hacerlo a la vez. Lo que antes era un fin de semana de tutoriales, en una sesión.",
+  resultado: "Resultado: lo que tienes construido al minuto 45 (publicado, en marcha, medido). Concreto y visual, sin prometer ventas ni clientes.",
+  entregables: "Entregables: las plantillas y archivos que te llevas (hojas de cálculo, frameworks, prompts, checklist). Que se vea que son de verdad.",
+  herramientas: "Herramientas: el stack que se usa, comparando tres opciones y quedándose con la mejor. Nombres en texto, sin logos.",
+  gratis: "Gratis: el primer challenge se ve entero gratis con tu cuenta, sólo hay que registrarse. Sin «oferta limitada» ni cuentas atrás.",
+};
+
+/** La guía del ángulo para lo que se anuncia. */
+export function guiaAngulo(a: string, course: string): string {
+  return (esDeChallenges(course) ? ANGULO_GUIA_CHALLENGES[a] : undefined) ?? ANGULO_GUIA[a] ?? a;
+}
 
 /** Qué pide cada ángulo. Lo lee la IA; en el panel se enseña la etiqueta. */
 export const ANGULO_GUIA: Record<string, string> = {

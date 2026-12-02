@@ -7,7 +7,8 @@ import { clonarBanner } from "@/app/admin/banners/actions";
 import { ElegirCarpeta, type ValorCarpeta } from "@/components/admin/banners/elegir-carpeta";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { costeUsd, TOKENS_IMAGEN, type Calidad } from "@/lib/banners/costes";
-import { CURSOS, PLANTILLAS, type Plantilla } from "@/lib/banners/formatos";
+import { ElegirProducto } from "@/components/admin/banners/elegir-producto";
+import { PLANTILLAS, type Plantilla } from "@/lib/banners/formatos";
 import type { BanCopy } from "@/lib/i18n/banners";
 import { fill } from "@/lib/i18n/publicaciones";
 import { formatoUsd } from "@/lib/social/costes";
@@ -201,15 +202,7 @@ export function Clonador({
         <div className="axr-pubnew__q">
           <span className="axr-pubnew__n">3</span> {copy.qCourse}
         </div>
-        <div className="axr-ban-choices" role="radiogroup" aria-label={copy.qCourse}>
-          {CURSOS.map((c) => (
-            <label key={c} className={`axr-ban-choice axr-ban-choice--${c}${course === c ? " is-on" : ""}`}>
-              <input type="radio" name="course" value={c} checked={course === c} onChange={() => setCourse(c)} />
-              <strong>{copy.course[c]}</strong>
-              <small>{copy.courseHint[c]}</small>
-            </label>
-          ))}
-        </div>
+        <ElegirProducto copy={copy} locale={locale} value={course} onChange={setCourse} />
 
         {/* ── Cómo se ve ── */}
         <div className="axr-pubnew__q">

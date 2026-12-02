@@ -9,6 +9,7 @@
 //  el 20 %, así que quien cumple con Reels cumple con los dos.
 // ══════════════════════════════════════════════════════════
 
+import { acentoChallenges, admiteGratis, esDeChallenges, PROGRAMAS, type Acento } from "@/lib/banners/producto";
 import type { AdCourse, AdObjective } from "@/lib/supabase/types";
 
 export type FormatoId = "post" | "vertical" | "story";
@@ -189,9 +190,10 @@ export function repartirBotones(n: number, usados: unknown[] = []): BotonEstilo[
 }
 
 // ── Cursos y su acento (BRANDBOOK §5–6) ───────────────────
-export const CURSOS: AdCourse[] = ["escuela", "remote-professional", "remote-founder"];
+/** Los programas de la escuela. Los challenges se validan con cursoValido (producto.ts). */
+export const CURSOS: AdCourse[] = [...PROGRAMAS];
 
-export const ACENTO: Record<AdCourse, { accent: string; mesh: string; grad: string; nombre: string }> = {
+const ACENTO: Record<(typeof PROGRAMAS)[number], { accent: string; mesh: string; grad: string; nombre: string }> = {
   escuela: {
     accent: "#5B4BF5",
     nombre: "ActiveXRemote",
@@ -215,6 +217,14 @@ export const ACENTO: Record<AdCourse, { accent: string; mesh: string; grad: stri
   },
 };
 
+/** El acento de lo que se anuncia: el del programa o el negro y oro de los challenges. */
+export function acentoDe(course: string): Acento {
+  const ch = acentoChallenges(course);
+  if (ch) return ch;
+  const p = ACENTO[course as keyof typeof ACENTO] ?? ACENTO.escuela;
+  return { ...p, fondo: course === "remote-founder" ? "#2A0F2C" : "#161326" };
+}
+
 /** Verde de acción (globals.scss → --axr-go): lo pulsable es verde en toda la marca. */
 export const VERDE = "#038632";
 
@@ -231,8 +241,26 @@ export const ANGULOS = [
   "directo",
   "herramientas",
   "convocatoria",
+  // Los de los challenges (vídeo de 45 minutos, no un programa en directo).
+  "rapidez",
+  "resultado",
+  "entregables",
+  "gratis",
 ] as const;
 export type Angulo = (typeof ANGULOS)[number];
+
+const ANGULOS_PROGRAMA: readonly Angulo[] = ["obstaculo", "aspiracion", "metodo", "directo", "herramientas", "convocatoria"];
+const ANGULOS_CHALLENGES: readonly Angulo[] = ["obstaculo", "rapidez", "resultado", "entregables", "herramientas", "gratis"];
+
+/**
+ * Los ángulos que tienen sentido para lo que se anuncia. «Directo» y
+ * «Convocatoria» no existen en un challenge; «Gratis» sólo en la línea entera
+ * (el primero es gratis) y en el propio challenge gratuito.
+ */
+export function angulosDe(course: string): Angulo[] {
+  if (!esDeChallenges(course)) return [...ANGULOS_PROGRAMA];
+  return ANGULOS_CHALLENGES.filter((a) => a !== "gratis" || admiteGratis(course));
+}
 
 // ── Llamadas a la acción ──────────────────────────────────
 // Las mismas que ofrece el botón de Meta: lo que dice la pieza y lo que dice

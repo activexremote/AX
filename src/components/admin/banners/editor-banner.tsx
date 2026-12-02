@@ -228,8 +228,8 @@ export function EditorBanner({
   const conImagen = Boolean(banner.image_path && imagenUrl);
   const imagenIa = banner.image_source === "ia" && usaImagen(template) && conImagen;
   const flags = useMemo(
-    () => revisarVariante({ copy: main, copyAlt: alt, altLang: otro, imagenIa, elementos }),
-    [main, alt, otro, imagenIa, elementos],
+    () => revisarVariante({ copy: main, copyAlt: alt, altLang: otro, imagenIa, elementos, course: campaign.course }),
+    [main, alt, otro, imagenIa, elementos, campaign.course],
   );
   const bloqueado = bloquea(flags);
   const descartado = banner.status === "descartado";
