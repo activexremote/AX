@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LocaleLink } from "@/components/locale-link";
 import { ChallengeArt } from "@/components/challenges/illustrations";
+import { ToolBadge } from "@/components/challenges/tool-badge";
+import { ChIcon } from "@/components/challenges/icons";
 import "./jewel.scss";
 
 // La rejilla del marketplace con su filtro por categoría. Los datos llegan ya
@@ -23,6 +25,12 @@ export type GridItem = {
   launch?: number;
   owned: boolean;
   teacher: string;
+  /** Lo que la tarjeta enseña para decidir (ver cardFacts en la página). */
+  steps: string[];
+  minutes: number;
+  pauses: number;
+  fileCount: number;
+  fileTypes: string[];
 };
 
 export function CatalogGrid({
@@ -34,7 +42,7 @@ export function CatalogGrid({
 }: {
   items: GridItem[];
   categories: { key: string; label: string; color: string }[];
-  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; by: string; preview: string };
+  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; by: string; preview: string; toolsLabel: string; facts: string; files: string };
   /** Precio de un challenge suelto, ya formateado. */
   price?: string;
   /** Botón de compra por slug (sólo los disponibles que no son tuyos). */
@@ -141,7 +149,48 @@ export function CatalogGrid({
               </div>
               <h3>{i.title}</h3>
               <p className="axr-jw__out">{i.outcome}</p>
-              <span className="axr-jw__tools">{i.tools.slice(0, 3).join(" · ")}</span>
+
+              {/* Con qué vas a trabajar */}
+              <div className="axr-jw__stack">
+                <small>{labels.toolsLabel}</small>
+                <span>
+                  {i.tools.slice(0, 5).map((t) => (
+                    <span key={t} className="axr-jw__tool">
+                      <ToolBadge name={t} size={20} />
+                      {t}
+                    </span>
+                  ))}
+                </span>
+              </div>
+
+              {/* Lo que harás tú: los pasos reales del vídeo */}
+              {i.steps.length > 0 && (
+                <ul className="axr-jw__check">
+                  {i.steps.map((st) => (
+                    <li key={st}>
+                      <ChIcon name="check" size={13} />
+                      {st}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* El formato y lo que te llevas */}
+              <div className="axr-jw__facts">
+                {i.minutes > 0 && (
+                  <span>
+                    <ChIcon name="play" size={12} /> {labels.facts.replace("{min}", String(i.minutes)).replace("{n}", String(i.pauses))}
+                  </span>
+                )}
+                {i.fileCount > 0 && (
+                  <span className="axr-jw__files">
+                    {i.fileCount} {labels.files}
+                    {i.fileTypes.slice(0, 4).map((x) => (
+                      <em key={x}>{x}</em>
+                    ))}
+                  </span>
+                )}
+              </div>
               <div className="axr-jw__foot">
                 <span className="axr-jw__who">
                   <small>{labels.by}</small>

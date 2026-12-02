@@ -93,7 +93,7 @@ $ink: #07060d;
     position: relative;
     border-radius: 16px;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
     background:
       radial-gradient(75% 70% at 50% 58%, color-mix(in srgb, var(--c) 48%, transparent), transparent 78%),
       #0a0814;
@@ -207,6 +207,78 @@ $ink: #07060d;
     text-decoration: none;
     &:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   }
+}
+
+// ── Lo que decide la compra ──
+.axr-jw__stack {
+  display: grid;
+  gap: 0.4rem;
+  small { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+  > span { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+}
+.axr-jw__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.55rem 0.22rem 0.22rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  .axr-tb { border-radius: 6px; b { font-size: 0.52rem; } }
+}
+.axr-tb {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9px;
+  color: #fff;
+  background: color-mix(in srgb, var(--tb) 26%, #120f22);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tb) 45%, transparent);
+  b { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.02em; color: #f6e2b0; }
+}
+.axr-jw.is-on .axr-tb { background: color-mix(in srgb, var(--tb) 40%, #120f22); }
+.axr-jw__check {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0.8rem;
+  display: grid;
+  gap: 0.42rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    align-items: start;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.84);
+    svg { margin-top: 1px; padding: 2px; border-radius: 50%; box-sizing: content-box; background: rgba(25, 192, 138, 0.18); color: #6fe0bd; }
+  }
+}
+.axr-jw__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+  > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  svg { color: #e3c27a; }
+}
+.axr-jw__files em {
+  font-style: normal;
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  background: rgba(227, 194, 122, 0.14);
+  color: #f6e2b0;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 @keyframes axr-jw-sheen { from { transform: translateX(-70%); } to { transform: translateX(70%); } }
