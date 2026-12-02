@@ -1,0 +1,218 @@
+// ══════════════════════════════════════════════════════════
+//  Tarjeta del marketplace: una pieza negra y oro (components/challenges/catalog-grid.tsx)
+//
+//  El mismo envoltorio que el pase de la cabecera: negro profundo, filo de
+//  oro y un brillo que cruza. El color del tema sólo vive dentro de la
+//  ventana de la ilustración. Sólo la tarjeta encendida anima y brilla.
+// ══════════════════════════════════════════════════════════
+$gold: #e3c27a;
+$gold-2: #f6e2b0;
+$gold-3: #a67c35;
+$ink: #07060d;
+
+.axr-jw-grid {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 1.25rem;
+}
+
+.axr-jw {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.1rem 1.1rem 1.15rem;
+  border-radius: 24px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba($gold, 0.13), transparent 55%),
+    linear-gradient(160deg, #17142a 0%, #0b0a14 55%, #15112a 100%);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+
+  // Filo de oro, en degradado, como el canto de una tarjeta metálica.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(145deg, rgba($gold-2, 0.75), rgba($gold, 0.18) 30%, rgba($gold, 0.08) 60%, rgba($gold-2, 0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    opacity: 0.6;
+  }
+
+  &.is-on {
+    transform: translateY(-6px);
+    box-shadow: 0 40px 80px -34px color-mix(in srgb, var(--c) 55%, #000), 0 0 0 1px rgba($gold, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    &::before { opacity: 1; }
+    .axr-jw__sheen { animation: axr-jw-sheen 1.6s ease-out 1; }
+    .axr-jw__window { filter: none; }
+    .axr-jw__window::after { opacity: 1; }
+  }
+
+  // Sólo anima la encendida (tras el arranque, para no congelar fotogramas vacíos).
+  &.is-ready:not(.is-on) .axr-art,
+  &.is-ready:not(.is-on) .axr-art * { animation-play-state: paused !important; }
+
+  &__link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  &__sheen {
+    position: absolute;
+    inset: -40%;
+    z-index: 3;
+    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.12) 48%, rgba($gold-2, 0.2) 50%, transparent 57%);
+    transform: translateX(-70%);
+    pointer-events: none;
+  }
+
+  &__top { display: flex; align-items: center; justify-content: space-between; }
+  &__mark {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, $gold-2, $gold 60%, $gold-3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    i { font-style: normal; font-size: 0.62rem; letter-spacing: 0.22em; margin-left: 0.15rem; }
+  }
+  &__no { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.28em; color: rgba($gold, 0.85); font-variant-numeric: tabular-nums; }
+
+  // La ventana: lo único con color.
+  &__window {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background:
+      radial-gradient(75% 70% at 50% 58%, color-mix(in srgb, var(--c) 48%, transparent), transparent 78%),
+      #0a0814;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 -30px 40px -30px rgba(0, 0, 0, 0.8);
+    filter: saturate(0.55) brightness(0.85);
+    transition: filter 0.45s ease;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+  }
+  &__art { display: block; width: 100%; height: 100%; }
+  &__cat {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(7, 6, 13, 0.72);
+    backdrop-filter: blur(8px);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+  }
+  &__owned {
+    position: absolute;
+    right: 0.6rem;
+    top: 0.6rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: #19c08a;
+    color: #06281c;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+
+  h3 { margin: 0.15rem 0 0; font-size: 1.16rem; line-height: 1.18; letter-spacing: -0.02em; font-weight: 800; }
+  &__out {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.66);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  &__tools { font-size: 0.72rem; color: rgba(255, 255, 255, 0.45); letter-spacing: 0.02em; }
+
+  &__foot {
+    margin-top: auto;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba($gold, 0.16);
+  }
+  &__who {
+    display: grid;
+    small { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+    b { font-size: 0.95rem; color: $gold-2; font-weight: 800; }
+  }
+  &__price {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__actions { position: relative; z-index: 4; display: grid; gap: 0.45rem; .axr-ch-buy, form { display: block; width: 100%; } }
+  &__cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 13px;
+    background: linear-gradient(180deg, $gold-2, $gold 60%, #c9a35a);
+    color: $ink;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -12px rgba($gold, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    &:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba($gold, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+    &:disabled { opacity: 0.7; cursor: progress; }
+    &.is-ghost { background: transparent; color: $gold-2; box-shadow: inset 0 0 0 1px rgba($gold, 0.45); }
+  }
+  &__more {
+    justify-self: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    &:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  }
+}
+
+@keyframes axr-jw-sheen { from { transform: translateX(-70%); } to { transform: translateX(70%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .axr-jw, .axr-jw__window { transition: none; }
+  .axr-jw.is-on { transform: none; }
+  .axr-jw__sheen { display: none; }
+}
