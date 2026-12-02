@@ -16,7 +16,6 @@ import {
   isAvailable,
   isFreeChallenge,
 } from "@/lib/challenges/catalog";
-import { teacherFor } from "@/lib/challenges/teachers";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
 import type { Locale } from "@/lib/i18n/config";
@@ -51,7 +50,6 @@ const COPY = {
     includes: "Te llevas",
     deliv: { result: "Resultado", template: "Plantilla", checklist: "Checklist" },
     delivEn: null,
-    createdBy: "Creado por",
     once: "pago único",
     preview: "Ver el primer capítulo gratis",
     formatTitle: "Así son los 45 minutos",
@@ -86,7 +84,6 @@ const COPY = {
       template: "A 7-block conversion-focused landing structure + the prompts.",
       checklist: "Analytics, Meta Pixel, Google Ads, forms, domain and conversion events.",
     },
-    createdBy: "Created by",
     once: "one-off payment",
     preview: "Watch the first chapter free",
     formatTitle: "How the 45 minutes go",
@@ -208,9 +205,6 @@ export function ChallengesSection({ locale }: { locale: Locale }) {
                   {ch.tools.slice(0, 2).join(" · ")}
                 </span>
                 <h3>{challengeTitle(ch, locale)}</h3>
-                <span className="axr-hc__mini-who">
-                  {t.createdBy} <b>{teacherFor(ch.category).name}</b>
-                </span>
                 <span className={`axr-hc__mini-soon${isAvailable(ch) ? " is-live" : ""}`}>{isFreeChallenge(ch.slug) ? cc.cro.freeBadge : isAvailable(ch) ? `${t.soon} · ${single}` : t.soonLater}</span>
               </li>
             );
@@ -294,10 +288,6 @@ function FeaturedCard({
             </ul>
           </div>
         )}
-
-        <span className="axr-hc__who">
-          {t.createdBy} <b>{teacherFor(featured.category).name}</b>
-        </span>
 
         <div className="axr-hc__buy">
           <div className="axr-hc__price">

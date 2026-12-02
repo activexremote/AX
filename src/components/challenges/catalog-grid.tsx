@@ -22,7 +22,6 @@ export type GridItem = {
   available: boolean;
   launch?: number;
   owned: boolean;
-  teacher: string;
   /** Lo que la tarjeta enseña para decidir (ver cardFacts en la página). */
   steps: string[];
   minutes: number;
@@ -45,7 +44,7 @@ export function CatalogGrid({
 }: {
   items: GridItem[];
   categories: { key: string; label: string; color: string }[];
-  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; by: string; preview: string; toolsLabel: string; facts: string; files: string; freeBadge: string; freePrice: string };
+  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; preview: string; toolsLabel: string; facts: string; files: string; freeBadge: string; freePrice: string };
   /** Precio de un challenge suelto, ya formateado. */
   price?: string;
   /** Botón de compra por slug (sólo los disponibles que no son tuyos). */
@@ -199,10 +198,6 @@ export function CatalogGrid({
                 )}
               </div>
               <div className="axr-jw__foot">
-                <span className="axr-jw__who">
-                  <small>{labels.by}</small>
-                  <b>{i.teacher}</b>
-                </span>
                 {i.free ? (
                   <span className="axr-jw__price is-free">{labels.freePrice}</span>
                 ) : (

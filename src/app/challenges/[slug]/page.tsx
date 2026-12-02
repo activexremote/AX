@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { ChIcon } from "@/components/challenges/icons";
-import { teacherFor } from "@/lib/challenges/teachers";
 import { notFound } from "next/navigation";
 
 import { LandingNav } from "@/components/landing/landing-nav";
@@ -61,7 +60,6 @@ export default async function ChallengePage({ params }: Params) {
   const c = challengesCopy[locale];
   const d = c.detail;
   const cat = CATEGORIES[ch.category];
-  const teacher = teacherFor(ch.category);
   const live = isAvailable(ch);
   const video = videoFor(ch.slug);
   const pro = proFor(ch.slug);
@@ -128,10 +126,6 @@ export default async function ChallengePage({ params }: Params) {
                 <i /> {String(ch.n).padStart(2, "0")} · {cat.label}
               </span>
               <h1>{challengeTitle(ch, locale)}</h1>
-              <span className="axr-ch-detail__who">
-                {c.cro.createdBy} <b>{teacher.name}</b>
-                <i>{teacher.area[locale]}</i>
-              </span>
               <p className="axr-ch-detail__outcome">
                 <b>{d.outcome}:</b> {challengeOutcome(ch, locale)}
               </p>

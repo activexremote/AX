@@ -577,31 +577,7 @@
   .axr-ch-buy, form { position: relative; z-index: 2; display: block; }
 }
 
-// ── Profes ──
 .axr-ch-sec__lead { margin: -0.6rem 0 1.6rem; max-width: 62ch; color: var(--lp-body, #514d69); line-height: 1.55; }
-.axr-ch-teachers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.1rem;
-  li {
-    position: relative;
-    padding: 1.6rem 1.5rem 1.4rem;
-    border-radius: 24px;
-    overflow: hidden;
-    background: #161326;
-    color: #fff;
-    &::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--c); }
-    &::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent), transparent 70%); }
-    div { position: relative; z-index: 1; display: grid; gap: 0.3rem; }
-    b { font-size: 1.45rem; letter-spacing: -0.02em; }
-    span { font-size: 0.95rem; color: rgba(255, 255, 255, 0.75); }
-    small { margin-top: 0.6rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb547; }
-  }
-}
-
 // ── Precio ──
 .axr-ch-price__dev { display: inline-flex; gap: 0.35rem; color: #c9c1ff; }
 .axr-ch-price__owned { display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -669,7 +645,7 @@
   background-clip: text;
   color: transparent;
 }
-.axr-ch-feat__who b, .axr-ch-detail__who b, .axr-ch-teachers b { font-weight: 800; }
+.axr-ch-feat__who b, .axr-ch-detail__who b { font-weight: 800; }
 
 // ══════════════════════════════════════════════════════════
 //  Cabecera de acceso privado (dic. 2026)

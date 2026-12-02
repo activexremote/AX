@@ -14,7 +14,6 @@ import { proFor, videoFor, videoMeta } from "@/lib/challenges/videos";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ArtGovernor } from "@/components/challenges/art-governor";
 import { ToolBadge } from "@/components/challenges/tool-badge";
-import { teacherFor, teacherList } from "@/lib/challenges/teachers";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
   CATEGORIES,
@@ -96,7 +95,6 @@ export default async function ChallengesPage() {
   const first = CHALLENGES.find(isAvailable);
 
   const items: GridItem[] = CHALLENGES.map((ch) => {
-    const t = teacherFor(ch.category);
     return {
       slug: ch.slug,
       n: ch.n,
@@ -109,7 +107,6 @@ export default async function ChallengesPage() {
       available: isAvailable(ch),
       launch: ch.launch,
       owned: isAvailable(ch) && viaFor(mine, ch.slug) !== null,
-      teacher: t.name,
       ...cardFacts(ch.slug),
       free: isFreeChallenge(ch.slug),
       art: <ChallengeArt slug={ch.slug} color={CATEGORIES[ch.category].color} className="axr-jw__art" />,
@@ -287,35 +284,10 @@ export default async function ChallengesPage() {
               label: CATEGORIES[k].label,
               color: CATEGORIES[k].color,
             }))}
-            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles, freeBadge: c.cro.freeBadge, freePrice: c.cro.freePrice }}
+            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles, freeBadge: c.cro.freeBadge, freePrice: c.cro.freePrice }}
             buy={buy}
             price={single}
           />
-        </div>
-      </section>
-
-      {/* ── Los profes ── */}
-      <section className="axr-ch-sec">
-        <div className="axr-ch-sec__inner">
-          <span className="axr-ch-kicker">{c.cro.teachersKicker}</span>
-          <h2>{c.cro.teachersTitle}</h2>
-          <p className="axr-ch-sec__lead">{c.cro.teachersLead}</p>
-          <ul className="axr-ch-teachers">
-            {teacherList().map((t) => {
-              const n = CHALLENGES.filter((ch) => teacherFor(ch.category).id === t.id).length;
-              return (
-                <li key={t.id} style={{ ["--c" as string]: t.color }}>
-                  <div>
-                    <b>{t.name}</b>
-                    <span>{t.area[locale]}</span>
-                    <small>
-                      {n} {c.cro.teachersCount}
-                    </small>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </section>
 
