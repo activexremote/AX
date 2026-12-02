@@ -20,6 +20,9 @@ $ink: #07060d;
 }
 
 .axr-jw {
+  // Las tarjetas que no se ven no se pintan (gran ahorro en el móvil).
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
   position: relative;
   isolation: isolate;
   display: flex;

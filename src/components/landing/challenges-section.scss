@@ -472,3 +472,7 @@ $ink: #07060d;
 @media (prefers-reduced-motion: reduce) {
   .axr-hc *, .axr-hc *::before, .axr-hc *::after { animation: none !important; }
 }
+
+// Quieta cuando no se ve (art-governor.tsx).
+.axr-hc.is-still *, .axr-hc.is-still *::before, .axr-hc.is-still *::after { animation-play-state: paused !important; }
+@media (max-width: 760px) { .axr-hc__aurora, .axr-hc h2 span:nth-child(2) { animation: none !important; } }

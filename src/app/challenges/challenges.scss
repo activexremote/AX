@@ -1077,3 +1077,20 @@ $ink: #07060d;
 }
 
 .axr-ch-detail__free { display: block; margin-top: 0.2rem; color: var(--lp-body, #514d69); font-size: 0.85rem; }
+
+// ══════════════════════════════════════════════════════════
+//  Rendimiento (dic. 2026)
+//  - Lo que está fuera de pantalla no se pinta (content-visibility).
+//  - La cabecera para sus animaciones cuando no se ve (.is-still, motion.tsx).
+//  - En el móvil, fuera las animaciones que repintan (brillo del titular,
+//    aurora, tarjeta flotante): sólo quedan las de transformación.
+// ══════════════════════════════════════════════════════════
+.axr-ch > .axr-ch-sec:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+.axr-chx.is-still *, .axr-chx.is-still *::before, .axr-chx.is-still *::after { animation-play-state: paused !important; }
+@media (max-width: 760px) {
+  .axr-chx__aurora, .axr-chx__title strong, .axr-chx__card, .axr-chx__card--back { animation: none !important; }
+  .axr-chx__grain { display: none; }
+}

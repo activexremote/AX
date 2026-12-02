@@ -37,6 +37,15 @@ export function ArtGovernor() {
         io.observe(svg);
       });
     scan();
+    // Las secciones con animación propia (cabecera, sección de la home) se
+    // quedan quietas cuando no se ven.
+    const still = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle("is-still", !e.isIntersecting);
+      },
+      { rootMargin: "80px" },
+    );
+    document.querySelectorAll(".axr-chx, .axr-hc").forEach((el) => still.observe(el));
     const mo = new MutationObserver((muts) => {
       scan();
       for (const m of muts) {
@@ -48,6 +57,7 @@ export function ArtGovernor() {
     mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
     return () => {
       io.disconnect();
+      still.disconnect();
       mo.disconnect();
     };
   }, []);

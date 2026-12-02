@@ -224,7 +224,7 @@ export function CatalogGrid({
                   </LocaleLink>
                 )}
                 <LocaleLink href={`/challenges/${i.slug}`} className="axr-jw__more">
-                  {i.available && !i.owned ? labels.preview : labels.details} →
+                  {i.available && !i.owned && !i.free ? labels.preview : labels.details} →
                 </LocaleLink>
               </div>
             </li>
