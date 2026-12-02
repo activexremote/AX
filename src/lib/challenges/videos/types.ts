@@ -70,3 +70,13 @@ export function chapterStarts(v: VideoScript): { key: FormatKey; start: number; 
   }
   return out;
 }
+
+/** Plantilla (copiar / descargar) y checklist de la página del vídeo. */
+export type Deliverables = {
+  template: string;
+  filename: string;
+  checklist: readonly { key: string; label: string; detail: string }[];
+};
+
+/** Los tres entregables en una línea cada uno, para la ficha del catálogo. */
+export type DeliversLine = { result: string; template: string; checklist: string };

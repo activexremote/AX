@@ -9,8 +9,7 @@ import { DeviceGate } from "@/components/challenges/device-gate";
 import { challengesCopy } from "@/app/challenges/copy";
 import { CATEGORIES, challengeBySlug, challengeTitle, isAvailable } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
-import { videoMeta } from "@/lib/challenges/videos";
-import { CHECKLIST, LANDING_TEMPLATE } from "@/lib/challenges/videos/landing-page";
+import { deliverablesFor, videoMeta } from "@/lib/challenges/videos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usuarioActual } from "@/lib/data/usuario";
 import { getLocale } from "@/lib/i18n/server";
@@ -29,10 +28,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: ch ? `${ch.title} · 45 MIN CHALLENGE` : "45 MIN CHALLENGE", robots: { index: false, follow: false } };
 }
 
-/** Los entregables de cada challenge con vídeo. */
-const DELIVERABLES: Record<string, { template: string; filename: string; checklist: readonly { key: string; label: string; detail: string }[] }> = {
-  "landing-page": { template: LANDING_TEMPLATE, filename: "plantilla-landing-7-bloques.md", checklist: CHECKLIST },
-};
 
 // El challenge completo. Sólo con acceso (comprado, pase o equipo): sin
 // sesión, al login y de vuelta aquí; con sesión y sin acceso, a su página,
@@ -60,7 +55,7 @@ export default async function WatchPage({ params }: Params) {
   const resumeAt = view && !view.completed_at && view.max_position_ms > 10_000 ? view.max_position_ms - 2_000 : 0;
   const c = challengesCopy[locale];
   const w = c.watch;
-  const deliv = DELIVERABLES[ch.slug];
+  const deliv = deliverablesFor(ch.slug);
 
   return (
     <main className="axr-lp axr-ch axr-ch-watch" style={{ ["--c" as string]: CATEGORIES[ch.category].color }}>

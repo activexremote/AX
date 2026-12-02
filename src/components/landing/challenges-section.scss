@@ -433,6 +433,7 @@ $ink: #07060d;
     font-size: 0.7rem;
     font-weight: 800;
     color: rgba(255, 255, 255, 0.8);
+    &.is-live { background: rgba(25, 192, 138, 0.16); color: #8fe3cf; }
   }
   &__mini--all {
     place-content: center;
