@@ -50,6 +50,45 @@ const es = {
     devicesNote:
       "El pase es personal y se usa en los dispositivos que registras: el de 79,99 € funciona sólo en tu ordenador; el de 99,99 €, en tu ordenador y en tu móvil. El primer dispositivo desde el que abres un vídeo queda registrado. Puedes cambiar de dispositivo una vez cada 30 días.",
   },
+  graded: {
+    single: {
+      grade: "SUELTO",
+      tagline: "Para probar el formato con el resultado que necesitas ahora.",
+      points: [
+        { icon: "check", strong: "1 challenge a elegir,", text: "tuyo para siempre" },
+        { icon: "play", strong: "Vídeo animado de 8–9 min", text: "con 6–7 pausas «Tu turno» para hacerlo a la vez" },
+        { icon: "template", strong: "5–6 archivos de trabajo:", text: "hojas con fórmulas, plantillas web, frameworks y prompts" },
+        { icon: "spark", strong: "3 herramientas por paso,", text: "con enlace de alta y descuentos comprobados" },
+        { icon: "checklist", strong: "Checklist y trucos de experto", text: "para darlo por terminado" },
+        { icon: "shield", text: "Sin suscripción. Primer capítulo gratis antes de pagar" },
+      ],
+    },
+    pass: {
+      grade: "TODOS",
+      badge: "Mejor valor",
+      tagline: "Los {n} challenges abiertos desde hoy, en tu ordenador.",
+      note: "Los {n} sueltos valen {total}",
+      points: [
+        { icon: "check", strong: "Los {n} challenges", text: "desde el primer día: negocio, growth, IA y remote" },
+        { icon: "spark", strong: "Los nuevos, según salen,", text: "sin pagar nada más" },
+        { icon: "template", strong: "{files} archivos de trabajo", text: "para descargar y usar con tus datos" },
+        { icon: "clock", strong: "{hours} horas de taller guiado,", text: "a tu ritmo" },
+        { icon: "laptop", strong: "1 dispositivo:", text: "tu ordenador" },
+        { icon: "shield", text: "Cancela cuando quieras, sin permanencia" },
+      ],
+    },
+    plus: {
+      grade: "TOTAL",
+      tagline: "Todo el pase, también en el móvil: aprende donde estés.",
+      points: [
+        { icon: "check", strong: "Todo lo del pase:", text: "los {n} challenges, los nuevos y los {files} archivos" },
+        { icon: "phone", strong: "2 dispositivos:", text: "tu ordenador y tu móvil" },
+        { icon: "play", strong: "Mira en el móvil", text: "y construye en el ordenador" },
+        { icon: "spark", strong: "¿Ya tienes el pase de PC?", text: "Cambias pagando sólo la diferencia" },
+        { icon: "shield", text: "Cancela cuando quieras, sin permanencia" },
+      ],
+    },
+  },
   market: {
     kicker: "Marketplace",
     title: "Elige tu próximo challenge",
@@ -264,6 +303,45 @@ const en: ChallengesCopy = {
     vat: "VAT included. Secure payment with Stripe.",
     devicesNote:
       "The pass is personal and works on the devices you register: the €79.99 one only on your computer; the €99.99 one on your computer and your phone. The first device you open a video on is registered. You can switch devices once every 30 days.",
+  },
+  graded: {
+    single: {
+      grade: "SINGLE",
+      tagline: "To try the format with the result you need right now.",
+      points: [
+        { icon: "check", strong: "1 challenge of your choice,", text: "yours forever" },
+        { icon: "play", strong: "8–9 min animated video", text: "with 6–7 «Your turn» pauses to build along" },
+        { icon: "template", strong: "5–6 working files:", text: "spreadsheets with formulas, web templates, frameworks and prompts" },
+        { icon: "spark", strong: "3 tools per step,", text: "with sign-up links and checked discounts" },
+        { icon: "checklist", strong: "Checklist and expert tricks", text: "to call it done" },
+        { icon: "shield", text: "No subscription. First chapter free before paying" },
+      ],
+    },
+    pass: {
+      grade: "ALL",
+      badge: "Best value",
+      tagline: "All {n} challenges open today, on your computer.",
+      note: "The {n} bought one by one are worth {total}",
+      points: [
+        { icon: "check", strong: "All {n} challenges", text: "from day one: business, growth, AI and remote" },
+        { icon: "spark", strong: "New ones as they come out,", text: "at no extra cost" },
+        { icon: "template", strong: "{files} working files", text: "to download and use with your data" },
+        { icon: "clock", strong: "{hours} hours of guided workshop,", text: "at your pace" },
+        { icon: "laptop", strong: "1 device:", text: "your computer" },
+        { icon: "shield", text: "Cancel any time, no commitment" },
+      ],
+    },
+    plus: {
+      grade: "TOTAL",
+      tagline: "The whole pass, on your phone too: learn wherever you are.",
+      points: [
+        { icon: "check", strong: "Everything in the pass:", text: "all {n} challenges, new ones and the {files} files" },
+        { icon: "phone", strong: "2 devices:", text: "your computer and your phone" },
+        { icon: "play", strong: "Watch on your phone", text: "and build on your computer" },
+        { icon: "spark", strong: "Already on the PC pass?", text: "Switch paying only the difference" },
+        { icon: "shield", text: "Cancel any time, no commitment" },
+      ],
+    },
   },
   market: {
     kicker: "Marketplace",
