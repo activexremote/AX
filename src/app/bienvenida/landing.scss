@@ -4359,3 +4359,22 @@ $axr-tool-cats:
 // Dentro de la tarjeta el plegable ocupa todo el ancho (la tarjeta es flex en
 // columna y, con margin auto, se encogía y se centraba).
 .axr-lp__track .axr-lp__curriculum-fold { width: 100%; margin: 0; }
+
+// Enlace «Challenges» del nav y del menú móvil: una píldora dorada con
+// «Nuevo» para que se vea entre los demás enlaces.
+.axr-lp__nav-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  &::after {
+    content: attr(data-badge);
+    padding: 0.14rem 0.45rem;
+    border-radius: 999px;
+    background: #e3c27a;
+    color: #07060d;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}

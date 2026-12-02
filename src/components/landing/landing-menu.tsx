@@ -10,6 +10,10 @@ import type { LandingCopy } from "@/app/bienvenida/copy";
 
 type NavCopy = LandingCopy["nav"];
 
+// El enlace con `badge` (Challenges) lleva una píldora «Nuevo» por CSS.
+const badge = (l: { badge?: string }) =>
+  l.badge ? { className: "axr-lp__nav-new", "data-badge": l.badge } : {};
+
 // Menú del móvil. Por debajo de 981px el nav no tiene sitio para los enlaces,
 // así que se pliegan en una hoja a pantalla completa. Es cliente porque hay
 // que cerrarla al navegar, con Escape, y bloquear el scroll del fondo — cosas
@@ -135,7 +139,7 @@ export function LandingMenu({ copy, base = "" }: { copy: NavCopy; base?: string 
               </a>
             ) : (
               <LocaleLink key={l.href} href={l.href} className="axr-lp__menu-link">
-                {l.label}
+                <span {...badge(l)}>{l.label}</span>
                 <span aria-hidden>→</span>
               </LocaleLink>
             ),

@@ -13,6 +13,9 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
+// Las animaciones van con el componente: se usa en /challenges y en la home.
+import "./art.scss";
+
 const W = "rgba(255,255,255,0.9)";
 const S = "rgba(255,255,255,0.32)";
 const F = "rgba(255,255,255,0.07)";
