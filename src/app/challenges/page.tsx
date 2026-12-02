@@ -12,6 +12,8 @@ import { FormatTimeline } from "@/components/challenges/format-timeline";
 import { GradedPlans, type GradedPlan } from "@/components/challenges/graded-plans";
 import { proFor, videoFor, videoMeta } from "@/lib/challenges/videos";
 import { ChallengeArt } from "@/components/challenges/illustrations";
+import { ArtGovernor } from "@/components/challenges/art-governor";
+import { ToolBadge } from "@/components/challenges/tool-badge";
 import { teacherFor, teacherList } from "@/lib/challenges/teachers";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
@@ -27,6 +29,8 @@ import {
   challengeOutcome,
   challengeTitle,
   isAvailable,
+  isFreeChallenge,
+  FREE_CHALLENGE,
   type ChallengeCategory,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
@@ -107,13 +111,24 @@ export default async function ChallengesPage() {
       owned: isAvailable(ch) && viaFor(mine, ch.slug) !== null,
       teacher: t.name,
       ...cardFacts(ch.slug),
+      free: isFreeChallenge(ch.slug),
+      art: <ChallengeArt slug={ch.slug} color={CATEGORIES[ch.category].color} className="axr-jw__art" />,
+      toolBadges: ch.tools.slice(0, 5).map((tool) => ({ name: tool, icon: <ToolBadge name={tool} size={20} /> })),
     };
   });
 
   const buy = Object.fromEntries(
     CHALLENGES.filter(isAvailable).map((ch) => [
       ch.slug,
-      ready ? (
+      isFreeChallenge(ch.slug) ? (
+        <LocaleLink
+          key={ch.slug}
+          href={mine.signedIn ? `/challenges/${ch.slug}/ver` : `/login?mode=signup&redirect=/challenges/${ch.slug}/ver`}
+          className="axr-jw__cta"
+        >
+          {mine.signedIn ? c.cro.freeStart : c.cro.freeCta}
+        </LocaleLink>
+      ) : ready ? (
         <ChallengeBuyButton
           key={ch.slug}
           offerKey={challengeOfferKey(ch.slug)}
@@ -132,7 +147,6 @@ export default async function ChallengesPage() {
     ]),
   );
 
-  const featuredTeacher = first ? teacherFor(first.category) : null;
   const anchor = c.cro.anchor
     .replace("{total}", formatAmount(CHALLENGE_PRICE_CENTS * CHALLENGES.length, locale))
     .replace("{pass}", pass);
@@ -210,124 +224,56 @@ export default async function ChallengesPage() {
     name: c.brand,
     description: c.meta.description,
     numberOfItems: CHALLENGES.length,
-    itemListElement: CHALLENGES.map((ch, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: `${SITE_URL}${withLocale(locale, `/challenges/${ch.slug}`)}`,
-      name: challengeTitle(ch, locale),
-    })),
+    itemListElement: CHALLENGES.map((ch, i) => {
+      const url = `${SITE_URL}${withLocale(locale, `/challenges/${ch.slug}`)}`;
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        url,
+        item: {
+          "@type": "Course",
+          name: challengeTitle(ch, locale),
+          description: challengeOutcome(ch, locale),
+          url,
+          inLanguage: locale === "en" ? "en" : "es",
+          provider: { "@type": "Organization", name: "ActiveXRemote", sameAs: SITE_URL },
+          hasCourseInstance: { "@type": "CourseInstance", courseMode: "online", courseWorkload: "PT45M" },
+          offers: {
+            "@type": "Offer",
+            price: isFreeChallenge(ch.slug) ? "0" : (CHALLENGE_PRICE_CENTS / 100).toFixed(2),
+            priceCurrency: "EUR",
+            category: isFreeChallenge(ch.slug) ? "Free" : "Paid",
+            availability: "https://schema.org/InStock",
+            url,
+          },
+        },
+      };
+    }),
+  };
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faq.items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
 
   return (
     <main className="axr-lp axr-ch">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <LandingNav base="/bienvenida" ticker={false} />
+      <ArtGovernor />
 
       {/* ── Cabecera ── */}
       <ChallengesHero
         eyebrow={c.cro.eyebrow}
         title={c.cro.heroTitle as [string, string]}
         lead={c.cro.heroLead}
-        primary={first ? { href: `/challenges/${first.slug}`, label: c.cro.heroPrimary } : null}
+        primary={{ href: mine.signedIn ? `/challenges/${FREE_CHALLENGE}/ver` : `/login?mode=signup&redirect=/challenges/${FREE_CHALLENGE}/ver`, label: c.cro.heroPrimary }}
         secondary={{ href: "#precio", label: c.cro.heroSecondary.replace("{pass}", pass) }}
         trust={c.cro.trust}
         card={c.cro.card}
         ticker={CHALLENGES.map((ch) => challengeTitle(ch, locale))}
       />
-
-      {/* ── El que ya se puede hacer: la compra más corta posible ── */}
-      {first && featuredTeacher && (
-        <section className="axr-ch-sec axr-ch-feat-sec">
-          <div className="axr-ch-sec__inner">
-            <article className="axr-ch-feat" style={{ ["--c" as string]: CATEGORIES[first.category].color }}>
-              <div className="axr-ch-feat__photo">
-                <ChallengeArt slug={first.slug} color={CATEGORIES[first.category].color} className="axr-ch-feat__art" />
-                <span className="axr-ch-feat__who">
-                  {c.cro.createdBy} <b>{featuredTeacher.name}</b>
-                </span>
-              </div>
-              <div className="axr-ch-feat__body">
-                <span className="axr-ch-feat__kicker">
-                  <i /> {c.cro.featuredKicker} · {String(first.n).padStart(2, "0")} · {CATEGORIES[first.category].label}
-                </span>
-                <h2>{challengeTitle(first, locale)}</h2>
-                <p className="axr-ch-feat__lead">{challengeOutcome(first, locale)}</p>
-                {first.delivers && (
-                  <ul className="axr-ch-feat__list">
-                    {(
-                      [
-                        ["result", c.detail.result, first.delivers.result],
-                        ["template", c.detail.template, first.delivers.template],
-                        ["checklist", c.detail.checklist, first.delivers.checklist],
-                      ] as const
-                    ).map(([icon, t, b]) => (
-                      <li key={t}>
-                        <span className="axr-ch-ico">
-                          <ChIcon name={icon} />
-                        </span>
-                        <span>
-                          <b>{t}.</b> {b}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="axr-ch-feat__tools">
-                  <ChIcon name="clock" size={16} /> 45 min
-                  {first.tools.map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
-                </div>
-                <div className="axr-ch-feat__cta">
-                  {viaFor(mine, first.slug) ? (
-                    <LocaleLink href={`/challenges/${first.slug}/ver`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
-                      {c.market.enter}
-                    </LocaleLink>
-                  ) : ready ? (
-                    <ChallengeBuyButton
-                      offerKey={challengeOfferKey(first.slug)}
-                      label={`${c.market.buy} · ${single}`}
-                      sending={c.sending}
-                      errors={c.errors}
-          pay={c.pay}
-          theme="light"
-                      className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
-                    />
-                  ) : null}
-                  <LocaleLink href={`/challenges/${first.slug}`} className="axr-lp__btn axr-lp__btn--ghost axr-lp__btn--lg axr-ch-btn-ico">
-                    <ChIcon name="play" size={14} /> {c.cro.featuredPreview}
-                  </LocaleLink>
-                </div>
-                {!mine.pass && (
-                  <a href="#precio" className="axr-ch-feat__or">
-                    {c.cro.featuredOr} · {c.pricing.from} {pass}
-                    {c.pricing.passUnit}
-                  </a>
-                )}
-              </div>
-            </article>
-          </div>
-        </section>
-      )}
-
-      {/* ── La regla: resultado, plantilla, checklist ── */}
-      <section className="axr-ch-sec axr-ch-sec--tint">
-        <div className="axr-ch-sec__inner">
-          <span className="axr-ch-kicker">{c.rule.kicker}</span>
-          <h2>{c.rule.title}</h2>
-          <ol className="axr-ch-three">
-            {c.rule.items.map(([t, b], i) => (
-              <li key={t}>
-                <span className="axr-ch-ico axr-ch-ico--lg">
-                  <ChIcon name={(["result", "template", "checklist"] as const)[i]} size={24} />
-                </span>
-                <b>{t}</b>
-                <p>{b}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
 
       {/* ── Marketplace ── */}
       <section id="catalogo" className="axr-ch-sec axr-ch-sec--night">
@@ -341,7 +287,7 @@ export default async function ChallengesPage() {
               label: CATEGORIES[k].label,
               color: CATEGORIES[k].color,
             }))}
-            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles }}
+            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles, freeBadge: c.cro.freeBadge, freePrice: c.cro.freePrice }}
             buy={buy}
             price={single}
           />
@@ -416,7 +362,7 @@ export default async function ChallengesPage() {
             <h2>{c.cro.finalTitle}</h2>
             <p>{c.cro.finalBody}</p>
             <div className="axr-ch-hero__cta">
-              <LocaleLink href={`/challenges/${first.slug}`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg axr-ch-btn-ico">
+              <LocaleLink href={mine.signedIn ? `/challenges/${FREE_CHALLENGE}/ver` : `/login?mode=signup&redirect=/challenges/${FREE_CHALLENGE}/ver`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg axr-ch-btn-ico">
                 <ChIcon name="play" size={16} /> {c.cro.heroPrimary}
               </LocaleLink>
               <a href="#precio" className="axr-lp__btn axr-lp__btn--invert axr-lp__btn--lg">

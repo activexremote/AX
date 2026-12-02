@@ -7,8 +7,7 @@ import {
   PASS_PLUS_PRICE_CENTS,
   PASS_PRICE_CENTS,
   availableChallenges,
-  challengeOfferKey,
-} from "@/lib/challenges/catalog";
+  challengeOfferKey, isFreeChallenge } from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Catálogo comercial. Es la única fuente de verdad de qué se vende y a qué
@@ -194,7 +193,7 @@ export function challengePriceEnv(slug: string): string {
 
 export const CHALLENGE_OFFERS: Record<string, Offer> = {
   ...Object.fromEntries(
-    availableChallenges().map((c) => [
+    availableChallenges().filter((c) => !isFreeChallenge(c.slug)).map((c) => [
       challengeOfferKey(c.slug),
       {
         key: challengeOfferKey(c.slug) as OfferKey,

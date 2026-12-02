@@ -105,6 +105,7 @@ const es = {
   faq: {
     title: "Preguntas",
     items: [
+      ["¿Hay alguno gratis?", "Sí. «De una idea a un negocio: valida tu idea en 45 minutos» es gratis entero, con sus archivos. Sólo tienes que crear tu cuenta: sin tarjeta."],
       ["¿Son de verdad 45 minutos?", "El vídeo te enseña cada paso en unos minutos y se para en cada «Tu turno» para que lo hagas tú. Sumando lo que construyes, son unos 45 minutos de principio a fin."],
       ["¿Necesito pagar las herramientas?", "No. Todas las herramientas de cada challenge tienen plan gratuito suficiente para terminarlo."],
       ["¿Cómo funciona el pase?", "Pagas cada mes y tienes todos los challenges publicados mientras estés al corriente. Lo cancelas cuando quieras desde el correo de Stripe."],
@@ -230,7 +231,7 @@ const es = {
   cro: {
     heroTitle: ["Construye algo real", "en 45 minutos."],
     heroLead: "Learning by doing de verdad: el vídeo se para para que lo hagas tú a la vez. Al terminar tienes algo publicado, una plantilla para repetirlo y un checklist para comprobarlo.",
-    heroPrimary: "Ver el primer capítulo gratis",
+    heroPrimary: "Empieza gratis el primer challenge",
     eyebrow: "Learning by doing · 45 MIN CHALLENGES",
     heroSecondary: "Acceso a todos · desde {pass}/mes",
     card: { kicker: "45 MIN PASS", tier: "Acceso total", devices: "Ordenador + móvil", foot: "Los 20 challenges y los que vengan" },
@@ -248,6 +249,11 @@ const es = {
     createdBy: "Creado por",
     cardDetails: "Ver detalles",
     cardPreview: "Vista previa gratis",
+    freeBadge: "Gratis con tu cuenta",
+    freePrice: "Gratis",
+    freeCta: "Regístrate y empieza gratis",
+    freeStart: "Empezar gratis",
+    freeNote: "Sólo necesitas crear tu cuenta. Sin tarjeta.",
     cardTools: "Herramientas que aprenderás",
     cardFacts: "{min} min de vídeo · {n} pausas para hacerlo",
     cardFiles: "archivos",
@@ -362,6 +368,7 @@ const en: ChallengesCopy = {
   faq: {
     title: "Questions",
     items: [
+      ["Is any of them free?", "Yes. «From idea to business: validate your idea in 45 minutes» is completely free, files included. You only need to create an account: no card."],
       ["Is it really 45 minutes?", "The video shows each step in a few minutes and stops at every “Your turn” so you do it. Adding up what you build, it's about 45 minutes end to end."],
       ["Do I need to pay for the tools?", "No. Every tool in each challenge has a free plan good enough to finish it."],
       ["How does the pass work?", "You pay monthly and get every published challenge while you're up to date. Cancel any time from Stripe's email."],
@@ -487,7 +494,7 @@ const en: ChallengesCopy = {
   cro: {
     heroTitle: ["Build something real", "in 45 minutes."],
     heroLead: "Real learning by doing: the video pauses so you build along. When it ends you have something live, a template to repeat it and a checklist to check it.",
-    heroPrimary: "Watch the first chapter free",
+    heroPrimary: "Start the first challenge free",
     eyebrow: "Learning by doing · 45 MIN CHALLENGES",
     heroSecondary: "Access to all · from {pass}/month",
     card: { kicker: "45 MIN PASS", tier: "Full access", devices: "Computer + phone", foot: "All 20 challenges and the ones to come" },
@@ -505,6 +512,11 @@ const en: ChallengesCopy = {
     createdBy: "Created by",
     cardDetails: "See details",
     cardPreview: "Free preview",
+    freeBadge: "Free with your account",
+    freePrice: "Free",
+    freeCta: "Sign up and start free",
+    freeStart: "Start free",
+    freeNote: "You only need an account. No card.",
     cardTools: "Tools you will learn",
     cardFacts: "{min} min video · {n} build-along pauses",
     cardFiles: "files",

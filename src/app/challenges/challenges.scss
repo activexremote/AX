@@ -549,7 +549,6 @@
     font-size: 0.72rem;
     font-weight: 800;
     background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(6px);
     &.is-live { background: #19c08a; color: #06281c; }
   }
   &__who { font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); b { color: #fff; } }
@@ -572,7 +571,7 @@
     cursor: pointer;
     transition: background 0.2s ease;
     &:hover { background: #ece9ff; }
-    &.is-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(6px); &:hover { background: rgba(255, 255, 255, 0.18); } }
+    &.is-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); &:hover { background: rgba(255, 255, 255, 0.18); } }
   }
   // el botón de compra lleva su propio contenedor (mensajes de error)
   .axr-ch-buy, form { position: relative; z-index: 2; display: block; }
@@ -710,8 +709,8 @@ $ink: #07060d;
       radial-gradient(40% 35% at 72% 40%, rgba(91, 75, 245, 0.55), transparent 70%),
       radial-gradient(30% 30% at 20% 20%, rgba(227, 194, 122, 0.22), transparent 70%),
       radial-gradient(35% 30% at 85% 85%, rgba(228, 70, 47, 0.28), transparent 70%);
-    filter: blur(30px);
     animation: axr-chx-aurora 18s ease-in-out infinite alternate;
+    will-change: transform;
   }
   &__grid {
     position: absolute;
@@ -870,7 +869,6 @@ $ink: #07060d;
       position: absolute;
       transform: translate(-8%, -14%) rotate(-8deg);
       opacity: 0.55;
-      filter: blur(0.5px);
       animation: axr-chx-float-back 9s ease-in-out infinite;
       .axr-chx__card-k { position: absolute; right: 1.4rem; top: 1.3rem; }
     }
@@ -1077,3 +1075,5 @@ $ink: #07060d;
   b { display: block; margin-bottom: 0.25rem; }
   p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--lp-body, #514d69); }
 }
+
+.axr-ch-detail__free { display: block; margin-top: 0.2rem; color: var(--lp-body, #514d69); font-size: 0.85rem; }

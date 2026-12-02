@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LocaleLink } from "@/components/locale-link";
-import { ChallengeArt } from "@/components/challenges/illustrations";
-import { ToolBadge } from "@/components/challenges/tool-badge";
 import { ChIcon } from "@/components/challenges/icons";
 import "./jewel.scss";
 
@@ -31,6 +29,11 @@ export type GridItem = {
   pauses: number;
   fileCount: number;
   fileTypes: string[];
+  /** El gratuito (sólo con cuenta). */
+  free: boolean;
+  /** Ilustración y logos ya pintados en el servidor: no viajan en el JS. */
+  art: ReactNode;
+  toolBadges: { name: string; icon: ReactNode }[];
 };
 
 export function CatalogGrid({
@@ -42,7 +45,7 @@ export function CatalogGrid({
 }: {
   items: GridItem[];
   categories: { key: string; label: string; color: string }[];
-  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; by: string; preview: string; toolsLabel: string; facts: string; files: string };
+  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; by: string; preview: string; toolsLabel: string; facts: string; files: string; freeBadge: string; freePrice: string };
   /** Precio de un challenge suelto, ya formateado. */
   price?: string;
   /** Botón de compra por slug (sólo los disponibles que no son tuyos). */
@@ -140,12 +143,16 @@ export function CatalogGrid({
                 <span className="axr-jw__no">Nº {String(i.n).padStart(2, "0")}</span>
               </div>
               <div className="axr-jw__window">
-                <ChallengeArt slug={i.slug} color={i.color} className="axr-jw__art" />
+                {i.art}
                 <span className="axr-jw__cat">
                   <i />
                   {i.categoryLabel}
                 </span>
-                {i.owned && <span className="axr-jw__owned">{labels.owned}</span>}
+                {i.free ? (
+                  <span className="axr-jw__owned is-free">{labels.freeBadge}</span>
+                ) : (
+                  i.owned && <span className="axr-jw__owned">{labels.owned}</span>
+                )}
               </div>
               <h3>{i.title}</h3>
               <p className="axr-jw__out">{i.outcome}</p>
@@ -154,10 +161,10 @@ export function CatalogGrid({
               <div className="axr-jw__stack">
                 <small>{labels.toolsLabel}</small>
                 <span>
-                  {i.tools.slice(0, 5).map((t) => (
-                    <span key={t} className="axr-jw__tool">
-                      <ToolBadge name={t} size={20} />
-                      {t}
+                  {i.toolBadges.map((t) => (
+                    <span key={t.name} className="axr-jw__tool">
+                      {t.icon}
+                      {t.name}
                     </span>
                   ))}
                 </span>
@@ -196,11 +203,15 @@ export function CatalogGrid({
                   <small>{labels.by}</small>
                   <b>{i.teacher}</b>
                 </span>
-                {i.available && !i.owned && price && <span className="axr-jw__price">{price}</span>}
+                {i.free ? (
+                  <span className="axr-jw__price is-free">{labels.freePrice}</span>
+                ) : (
+                  i.available && !i.owned && price && <span className="axr-jw__price">{price}</span>
+                )}
               </div>
               <div className="axr-jw__actions">
                 {i.available ? (
-                  i.owned ? (
+                  i.owned && !i.free ? (
                     <LocaleLink href={`/challenges/${i.slug}/ver`} className="axr-jw__cta">
                       {labels.enter}
                     </LocaleLink>

@@ -50,7 +50,6 @@ $ink: #07060d;
     inset 0 0 0 1px rgba(255, 255, 255, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 40px 80px -40px rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(6px);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transform-style: preserve-3d;
   transition: transform 0.25s ease-out, box-shadow 0.3s ease;
@@ -110,7 +109,6 @@ $ink: #07060d;
     background-size: 300% 300%;
     background-position: var(--mx) var(--my);
     transition: opacity 0.3s ease;
-    animation: axr-gp-holo 8s linear infinite;
     pointer-events: none;
   }
   &__glare {
@@ -185,9 +183,7 @@ $ink: #07060d;
   }
 }
 
-@keyframes axr-gp-holo { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .axr-gp { transform: none !important; transition: none; }
-  .axr-gp__holo { animation: none; }
 }

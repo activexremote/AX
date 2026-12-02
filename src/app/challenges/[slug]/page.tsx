@@ -7,6 +7,7 @@ import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LocaleLink } from "@/components/locale-link";
 import { ChallengeBuyButton } from "@/components/challenges/buy-button";
+import { ArtGovernor } from "@/components/challenges/art-governor";
 import { ChallengePlayer } from "@/components/challenges/player/challenge-player";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
@@ -20,8 +21,7 @@ import {
   challengeOfferKey,
   challengeOutcome,
   challengeTitle,
-  isAvailable,
-} from "@/lib/challenges/catalog";
+  isAvailable, isFreeChallenge } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { proFor, videoFor } from "@/lib/challenges/videos";
 import { Downloads, ToolStack } from "@/components/challenges/pro";
@@ -72,7 +72,15 @@ export default async function ChallengePage({ params }: Params) {
   const pass = formatAmount(PASS_PRICE_CENTS, locale);
   const plus = formatAmount(PASS_PLUS_PRICE_CENTS, locale);
 
-  const buyButtons = (
+  const free = isFreeChallenge(ch.slug);
+  const buyButtons = free ? (
+    <div className="axr-ch-detail__buy">
+      <LocaleLink href={`/login?mode=signup&redirect=/challenges/${ch.slug}/ver`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
+        {c.cro.freeCta}
+      </LocaleLink>
+      <small className="axr-ch-detail__free">{c.cro.freeNote}</small>
+    </div>
+  ) : (
     <div className="axr-ch-detail__buy">
       {ready && live && (
         <ChallengeBuyButton
@@ -107,6 +115,7 @@ export default async function ChallengePage({ params }: Params) {
   return (
     <main className="axr-lp axr-ch axr-ch-detail" style={{ ["--c" as string]: cat.color }}>
       <LandingNav base="/bienvenida" ticker={false} />
+      <ArtGovernor />
 
       <section className="axr-ch-detail__hero">
         <div className="axr-ch-sec__inner">
@@ -142,7 +151,7 @@ export default async function ChallengePage({ params }: Params) {
               ) : (
                 <>
                   {buyButtons}
-                  {live && !mine.signedIn && (
+                  {live && !mine.signedIn && !free && (
                     <LocaleLink href={`/login?redirect=/challenges/${ch.slug}/ver`} className="axr-ch-detail__signin">
                       {d.signIn}
                     </LocaleLink>
