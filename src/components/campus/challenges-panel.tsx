@@ -4,7 +4,6 @@ import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ArtGovernor } from "@/components/challenges/art-governor";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { CATEGORIES, CHALLENGES, challengeTitle, isAvailable } from "@/lib/challenges/catalog";
-import { teacherFor } from "@/lib/challenges/teachers";
 import { videoMeta } from "@/lib/challenges/videos";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { getI18n } from "@/lib/i18n/server";
@@ -91,7 +90,7 @@ export async function ChallengesPanel() {
                   <ChallengeArt slug={ch.slug} color={cat.color} />
                 </span>
                 <span className="axr-home__ch-meta">
-                  <b>{locale === "en" ? cat.short_en : cat.short}</b> · {teacherFor(ch.category).name}
+                  <b>{locale === "en" ? cat.short_en : cat.short}</b>
                 </span>
                 <span className="axr-home__ch-title">{challengeTitle(ch, locale)}</span>
                 <span className="axr-home__ch-bar" aria-hidden>
