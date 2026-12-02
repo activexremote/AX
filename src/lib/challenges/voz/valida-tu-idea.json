@@ -1,0 +1,426 @@
+{
+  "voice": "Nh2zY9kknu6z4pZy6FhD",
+  "model": "eleven_v4",
+  "clips": {
+    "intro-0": {
+      "ms": 3788,
+      "h": "663174c209a06706"
+    },
+    "intro-1": {
+      "ms": 6844,
+      "h": "1c1abfa2472beb55"
+    },
+    "resultado-0": {
+      "ms": 6426,
+      "h": "619f8f5bd9ee95b8"
+    },
+    "resultado-1": {
+      "ms": 4519,
+      "h": "fbeed8551c0357e1"
+    },
+    "resultado-2": {
+      "ms": 2769,
+      "h": "c287ccf2234de6b8"
+    },
+    "resultado-3": {
+      "ms": 4598,
+      "h": "9ac3826eccd4a7fa"
+    },
+    "resultado-4": {
+      "ms": 5251,
+      "h": "7425089a4049912e"
+    },
+    "stack-0": {
+      "ms": 2847,
+      "h": "af046ea93c3f60f1"
+    },
+    "stack-1": {
+      "ms": 5146,
+      "h": "4ccc4326de8e0eb8"
+    },
+    "stack-2": {
+      "ms": 5564,
+      "h": "5bf41e6a13d71891"
+    },
+    "stack-3": {
+      "ms": 6766,
+      "h": "40f6b7a8864b8d85"
+    },
+    "stack-4": {
+      "ms": 1959,
+      "h": "4117f6d539e38906"
+    },
+    "comparativa-0": {
+      "ms": 5068,
+      "h": "2195b7cd801f678a"
+    },
+    "comparativa-1": {
+      "ms": 5564,
+      "h": "ed92c3ae060c9bb0"
+    },
+    "comparativa-2": {
+      "ms": 4519,
+      "h": "2e5480ad4f4e4d4e"
+    },
+    "comparativa-3": {
+      "ms": 7811,
+      "h": "0e325aeb450c2720"
+    },
+    "comparativa-4": {
+      "ms": 5251,
+      "h": "7850aa72473660de"
+    },
+    "cuentas-0": {
+      "ms": 3971,
+      "h": "6a2857ee7352f70e"
+    },
+    "cuentas-1": {
+      "ms": 4362,
+      "h": "03321e5453fdadd5"
+    },
+    "cuentas-2": {
+      "ms": 7079,
+      "h": "2c592805ac49d72f"
+    },
+    "cuentas-3": {
+      "ms": 5878,
+      "h": "5d500a2375340a38"
+    },
+    "cuentas-4": {
+      "ms": 4911,
+      "h": "eeb956a3695044ce"
+    },
+    "hipotesis-0": {
+      "ms": 5956,
+      "h": "ffca50ac9725ad0c"
+    },
+    "hipotesis-1": {
+      "ms": 7889,
+      "h": "e8aa9e784126080f"
+    },
+    "hipotesis-2": {
+      "ms": 5956,
+      "h": "1384c39c3116f679"
+    },
+    "hipotesis-3": {
+      "ms": 6766,
+      "h": "7ab4f6c3181f5077"
+    },
+    "hipotesis-4": {
+      "ms": 2351,
+      "h": "9616408c4593a695"
+    },
+    "chatgpt-proyecto-0": {
+      "ms": 6426,
+      "h": "872cd3a8b193ab54"
+    },
+    "chatgpt-proyecto-1": {
+      "ms": 5251,
+      "h": "411536640773367b"
+    },
+    "chatgpt-proyecto-2": {
+      "ms": 5329,
+      "h": "f085fe8e30a70b14"
+    },
+    "chatgpt-proyecto-3": {
+      "ms": 5564,
+      "h": "716dcdeddd0cdd5d"
+    },
+    "chatgpt-proyecto-4": {
+      "ms": 6922,
+      "h": "e24401a29ca8efd9"
+    },
+    "hoja-supuestos-0": {
+      "ms": 3082,
+      "h": "dacb41e0506f73de"
+    },
+    "hoja-supuestos-1": {
+      "ms": 6348,
+      "h": "f6f16541caf3afe2"
+    },
+    "hoja-supuestos-2": {
+      "ms": 6687,
+      "h": "974d80bf3af96467"
+    },
+    "hoja-supuestos-3": {
+      "ms": 6426,
+      "h": "115e537e7aa2799a"
+    },
+    "hoja-supuestos-4": {
+      "ms": 2847,
+      "h": "73df83a14142fb32"
+    },
+    "keyword-planner-0": {
+      "ms": 6348,
+      "h": "e385d46d0e2aa38b"
+    },
+    "keyword-planner-1": {
+      "ms": 6191,
+      "h": "ede1c0e930587ed1"
+    },
+    "keyword-planner-2": {
+      "ms": 5799,
+      "h": "8ea10c428af5802e"
+    },
+    "keyword-planner-3": {
+      "ms": 6034,
+      "h": "6e59b992b508935a"
+    },
+    "keyword-planner-4": {
+      "ms": 5564,
+      "h": "403c8772c15007bd"
+    },
+    "hoja-demanda-0": {
+      "ms": 6766,
+      "h": "b190ddbc1deabff7"
+    },
+    "hoja-demanda-1": {
+      "ms": 4989,
+      "h": "c20e475b617d856e"
+    },
+    "hoja-demanda-2": {
+      "ms": 7967,
+      "h": "3e384ac792ab5e75"
+    },
+    "hoja-demanda-3": {
+      "ms": 5721,
+      "h": "cfad3bcf71bd7f57"
+    },
+    "escucha-0": {
+      "ms": 4754,
+      "h": "dbcdda7a223ed244"
+    },
+    "escucha-1": {
+      "ms": 6034,
+      "h": "00413333d4f78a7f"
+    },
+    "escucha-2": {
+      "ms": 4676,
+      "h": "c64b1e62464aae5d"
+    },
+    "escucha-3": {
+      "ms": 6034,
+      "h": "29e16a23050dd7a7"
+    },
+    "escucha-4": {
+      "ms": 7079,
+      "h": "bbd1279b2481a753"
+    },
+    "entrevista-guion-0": {
+      "ms": 4676,
+      "h": "e6e98bcb101863a5"
+    },
+    "entrevista-guion-1": {
+      "ms": 5146,
+      "h": "db131a300fadf2c2"
+    },
+    "entrevista-guion-2": {
+      "ms": 5564,
+      "h": "bd7fa9382a69f9e6"
+    },
+    "entrevista-guion-3": {
+      "ms": 5721,
+      "h": "1e8ba77bb0bd950d"
+    },
+    "entrevista-guion-4": {
+      "ms": 6034,
+      "h": "ca1105f423e907c8"
+    },
+    "fathom-0": {
+      "ms": 6687,
+      "h": "14f5bfa9b8389585"
+    },
+    "fathom-1": {
+      "ms": 4441,
+      "h": "3bf07c61a141f6c2"
+    },
+    "fathom-2": {
+      "ms": 3474,
+      "h": "f7464092e4ce471a"
+    },
+    "fathom-3": {
+      "ms": 4911,
+      "h": "9b69f844b62dd748"
+    },
+    "fathom-4": {
+      "ms": 6348,
+      "h": "7433ad5a4e3f9b23"
+    },
+    "tally-encuesta-0": {
+      "ms": 7079,
+      "h": "a74dda492a65d479"
+    },
+    "tally-encuesta-1": {
+      "ms": 6766,
+      "h": "4b47438e219be89a"
+    },
+    "tally-encuesta-2": {
+      "ms": 6609,
+      "h": "ba47b9a56b1df66d"
+    },
+    "tally-encuesta-3": {
+      "ms": 5407,
+      "h": "8905ce1cf9cd4335"
+    },
+    "tally-encuesta-4": {
+      "ms": 3318,
+      "h": "a9245853c124e63b"
+    },
+    "tally-pago-0": {
+      "ms": 3866,
+      "h": "2892e0d3b2a06163"
+    },
+    "tally-pago-1": {
+      "ms": 6531,
+      "h": "de67191c46f76a74"
+    },
+    "tally-pago-2": {
+      "ms": 5642,
+      "h": "6a75c488a42fd377"
+    },
+    "tally-pago-3": {
+      "ms": 5721,
+      "h": "1586e58fd29b251a"
+    },
+    "tally-pago-4": {
+      "ms": 4206,
+      "h": "70a52b4c1454f361"
+    },
+    "landing-0": {
+      "ms": 4519,
+      "h": "b73813a944006f05"
+    },
+    "landing-1": {
+      "ms": 5251,
+      "h": "c111d4695764706f"
+    },
+    "landing-2": {
+      "ms": 5068,
+      "h": "a1547eea2fbc3fe4"
+    },
+    "landing-3": {
+      "ms": 5878,
+      "h": "9819dfa5c13cb3a5"
+    },
+    "landing-4": {
+      "ms": 3161,
+      "h": "c552634e01ddef74"
+    },
+    "difusion-0": {
+      "ms": 4519,
+      "h": "ddf8574e56043979"
+    },
+    "difusion-1": {
+      "ms": 7236,
+      "h": "7baf533dd75ed849"
+    },
+    "difusion-2": {
+      "ms": 3971,
+      "h": "66bbd9634f0e74db"
+    },
+    "difusion-3": {
+      "ms": 5329,
+      "h": "9bb1b3ab831465d6"
+    },
+    "difusion-4": {
+      "ms": 6922,
+      "h": "8f351858e9ee3da5"
+    },
+    "errores-0": {
+      "ms": 3082,
+      "h": "6813d730fd27bc21"
+    },
+    "errores-1": {
+      "ms": 5956,
+      "h": "6b02ae1629aa1ea4"
+    },
+    "errores-2": {
+      "ms": 7158,
+      "h": "3cb85a9a33d80f8d"
+    },
+    "errores-3": {
+      "ms": 6269,
+      "h": "00a937d682fab9a9"
+    },
+    "errores-4": {
+      "ms": 7158,
+      "h": "f45cb83b227b53be"
+    },
+    "senales-0": {
+      "ms": 2769,
+      "h": "c5cc3d13e405ac3a"
+    },
+    "senales-1": {
+      "ms": 4362,
+      "h": "ab8dfaad5016c950"
+    },
+    "senales-2": {
+      "ms": 5251,
+      "h": "86acd313af71983e"
+    },
+    "senales-3": {
+      "ms": 6269,
+      "h": "464cd8cdaa5b9462"
+    },
+    "senales-4": {
+      "ms": 5068,
+      "h": "b3ffc6baf59ffd73"
+    },
+    "dashboard-0": {
+      "ms": 6426,
+      "h": "bacafdda53a11c99"
+    },
+    "dashboard-1": {
+      "ms": 6191,
+      "h": "c70b7cae60958c9a"
+    },
+    "dashboard-2": {
+      "ms": 6531,
+      "h": "17e1bfede28b445d"
+    },
+    "dashboard-3": {
+      "ms": 4362,
+      "h": "b42b28e9b809e364"
+    },
+    "dashboard-4": {
+      "ms": 5564,
+      "h": "9c14d51d19e70754"
+    },
+    "veredicto-0": {
+      "ms": 2351,
+      "h": "4764f1c34250da74"
+    },
+    "veredicto-1": {
+      "ms": 9326,
+      "h": "c6a8bfd6c460de62"
+    },
+    "veredicto-2": {
+      "ms": 5564,
+      "h": "0376d11b7661cbbc"
+    },
+    "veredicto-3": {
+      "ms": 5146,
+      "h": "1024d6659b566cf4"
+    },
+    "veredicto-4": {
+      "ms": 4284,
+      "h": "d311736c9087dd64"
+    },
+    "cierre-0": {
+      "ms": 4441,
+      "h": "7852c415cac9081e"
+    },
+    "cierre-1": {
+      "ms": 5799,
+      "h": "63b7db712ac9af86"
+    },
+    "cierre-2": {
+      "ms": 4362,
+      "h": "f14a52594d4f1370"
+    },
+    "cierre-3": {
+      "ms": 4049,
+      "h": "35d77e1e893db8b9"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+// Generado por scripts/challenges/voz.mjs. No editar a mano.
+// Duración (ms) de cada clip de narración, por challenge.
+import V_VALIDA_TU_IDEA from "./valida-tu-idea.json";
+
+export type VozClip = { ms: number; h: string };
+export type Voz = { voice: string; model: string; clips: Record<string, VozClip> };
+
+export const VOZ: Record<string, Voz> = {
+  "valida-tu-idea": V_VALIDA_TU_IDEA,
+};

@@ -25,6 +25,7 @@
     "asistente:dry-run": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/asistente-dry-run.mjs",
     "fish:setup": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/fish-setup.mjs",
     "audio:generate": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/build-lesson-audio.mjs",
+    "challenges:voz": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/challenges/voz.mjs",
     "campus:import": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/campus-import.mjs"
   },
   "dependencies": {
