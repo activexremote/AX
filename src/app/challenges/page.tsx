@@ -7,7 +7,10 @@ import { LocaleLink } from "@/components/locale-link";
 import { ChallengeBuyButton } from "@/components/challenges/buy-button";
 import { CatalogGrid, type GridItem } from "@/components/challenges/catalog-grid";
 import { UpgradeButton } from "@/components/challenges/upgrade-button";
-import { ChIcon } from "@/components/challenges/icons";
+import { ChIcon, type IconName } from "@/components/challenges/icons";
+import { FormatTimeline } from "@/components/challenges/format-timeline";
+import { GradedPlans, type GradedPlan } from "@/components/challenges/graded-plans";
+import { proFor } from "@/lib/challenges/videos";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { teacherFor, teacherList } from "@/lib/challenges/teachers";
 import { challengesCopy } from "@/app/challenges/copy";
@@ -109,6 +112,73 @@ export default async function ChallengesPage() {
   const anchor = c.cro.anchor
     .replace("{total}", formatAmount(CHALLENGE_PRICE_CENTS * CHALLENGES.length, locale))
     .replace("{pass}", pass);
+
+  // ── Los planes, con todo lo que incluyen ──
+  const g = c.graded;
+  const totalFiles = CHALLENGES.reduce((n, ch) => n + (proFor(ch.slug)?.files.length ?? 0), 0);
+  const fill = (x: string) =>
+    x
+      .replace("{n}", String(CHALLENGES.length))
+      .replace("{files}", String(totalFiles))
+      .replace("{total}", formatAmount(CHALLENGE_PRICE_CENTS * CHALLENGES.length, locale))
+      .replace("{hours}", String(Math.round((CHALLENGES.length * 45) / 60)));
+  const passCta = (key: string, label: string) =>
+    mine.passPlan === "pc" && key === PASS_PLUS_OFFER ? (
+      <UpgradeButton labels={c.upgrade} className="axr-gp__btn" />
+    ) : mine.pass && (key === PASS_OFFER ? mine.passPlan !== "pc_movil" : mine.passPlan !== "pc") ? (
+      <span className="axr-ch-price__owned">
+        <ChIcon name="check" size={16} /> {c.market.owned}
+      </span>
+    ) : mine.pass ? null : ready ? (
+      <ChallengeBuyButton offerKey={key} label={label} sending={c.sending} errors={c.errors} pay={c.pay} theme="dark" className="axr-gp__btn" />
+    ) : null;
+  const plans: GradedPlan[] = [
+    {
+      key: "single",
+      serial: "Nº AXR-01",
+      grade: "1",
+      gradeLabel: g.single.grade,
+      name: c.pricing.single,
+      tagline: fill(g.single.tagline),
+      price: single,
+      unit: c.pricing.singleUnit,
+      tone: "silver",
+      points: g.single.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
+      cta: (
+        <a href="#catalogo" className="axr-gp__btn">
+          {c.pricing.singleCta}
+        </a>
+      ),
+    },
+    {
+      key: PASS_OFFER,
+      serial: "Nº AXR-20",
+      grade: String(CHALLENGES.length),
+      gradeLabel: g.pass.grade,
+      name: c.pricing.pass,
+      tagline: fill(g.pass.tagline),
+      price: pass,
+      unit: c.pricing.passUnit,
+      note: fill(g.pass.note),
+      badge: g.pass.badge,
+      tone: "gold",
+      points: g.pass.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
+      cta: passCta(PASS_OFFER, c.pricing.passCta),
+    },
+    {
+      key: PASS_PLUS_OFFER,
+      serial: "Nº AXR-20+",
+      grade: `${CHALLENGES.length}+`,
+      gradeLabel: g.plus.grade,
+      name: c.pricing.plus,
+      tagline: fill(g.plus.tagline),
+      price: plus,
+      unit: c.pricing.passUnit,
+      tone: "black",
+      points: g.plus.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
+      cta: passCta(PASS_PLUS_OFFER, c.pricing.plusCta),
+    },
+  ];
 
   const schema = {
     "@context": "https://schema.org",
@@ -279,22 +349,10 @@ export default async function ChallengesPage() {
         </div>
       </section>
 
-      {/* ── El formato ── */}
-      <section className="axr-ch-sec axr-ch-sec--tint">
+      {/* ── El formato, paso a paso ── */}
+      <section className="axr-ch-sec axr-ch-sec--night axr-ch-sec--format">
         <div className="axr-ch-sec__inner">
-          <span className="axr-ch-kicker">{c.format.kicker}</span>
-          <h2>{c.format.title}</h2>
-          <ol className="axr-ch-format">
-            {FORMAT.map((f) => (
-              <li key={f.key} style={{ flexGrow: f.to - f.from }}>
-                <span>
-                  {String(f.from).padStart(2, "0")}–{f.to} min
-                </span>
-                <b>{locale === "en" ? f.title_en : f.title}</b>
-                <small>{locale === "en" ? f.body_en : f.body}</small>
-              </li>
-            ))}
-          </ol>
+          <FormatTimeline locale={locale} />
         </div>
       </section>
 
@@ -303,62 +361,7 @@ export default async function ChallengesPage() {
         <div className="axr-ch-sec__inner">
           <span className="axr-ch-kicker">{c.pricing.kicker}</span>
           <h2>{c.pricing.title}</h2>
-          <div className="axr-ch-prices">
-            <div className="axr-ch-price">
-              <b>{c.pricing.single}</b>
-              <div className="axr-ch-price__n">
-                {single} <small>{c.pricing.singleUnit}</small>
-              </div>
-              <ul>
-                {c.pricing.singlePoints.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-              <a href="#catalogo" className="axr-lp__btn axr-lp__btn--invert">
-                {c.pricing.singleCta}
-              </a>
-            </div>
-            {(
-              [
-                { key: PASS_OFFER, title: c.pricing.pass, price: pass, points: c.pricing.passPoints, cta: c.pricing.passCta, badge: c.pricing.passBadge, devices: ["laptop"] as const },
-                { key: PASS_PLUS_OFFER, title: c.pricing.plus, price: plus, points: c.pricing.plusPoints, cta: c.pricing.plusCta, badge: null, devices: ["laptop", "phone"] as const },
-              ] as const
-            ).map((p) => (
-              <div key={p.key} className={`axr-ch-price is-pass${p.key === PASS_PLUS_OFFER ? " is-plus" : ""}`}>
-                {p.badge && <span className="axr-ch-price__badge">{p.badge}</span>}
-                <span className="axr-ch-price__dev" aria-hidden>
-                  {p.devices.map((d) => (
-                    <ChIcon key={d} name={d} size={22} />
-                  ))}
-                </span>
-                <b>{p.title}</b>
-                <div className="axr-ch-price__n">
-                  {p.price} <small>{c.pricing.passUnit}</small>
-                </div>
-                <ul>
-                  {p.points.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-                {/* Con el pase PC, la tarjeta del PC + móvil ofrece el cambio pagando la diferencia. */}
-                {mine.passPlan === "pc" && p.key === PASS_PLUS_OFFER ? (
-                  <UpgradeButton labels={c.upgrade} className="axr-lp__btn axr-lp__btn--solid" />
-                ) : mine.pass && (p.key === PASS_OFFER ? mine.passPlan !== "pc_movil" : mine.passPlan !== "pc") ? (
-                  <span className="axr-ch-price__owned"><ChIcon name="check" size={16} /> {c.market.owned}</span>
-                ) : mine.pass ? null : ready ? (
-                  <ChallengeBuyButton
-                    offerKey={p.key}
-                    label={p.cta}
-                    sending={c.sending}
-                    errors={c.errors}
-          pay={c.pay}
-          theme="dark"
-                    className="axr-lp__btn axr-lp__btn--solid"
-                  />
-                ) : null}
-              </div>
-            ))}
-          </div>
+          <GradedPlans plans={plans} />
           <p className="axr-ch-anchor">{anchor}</p>
           <p className="axr-ch-devnote">
             <ChIcon name="lock" size={16} /> {c.pricing.devicesNote}
