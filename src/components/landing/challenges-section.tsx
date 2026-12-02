@@ -54,12 +54,13 @@ const COPY = {
     preview: "Ver el primer capítulo gratis",
     formatTitle: "Así son los 45 minutos",
     passKicker: "45 MIN PASS",
-    passTitle: "Todos los challenges, según salen",
+    passTitle: "Los 20 challenges, y los que vengan",
     passFrom: "desde",
     passMonth: "/mes",
     passCta: "Ver los planes",
-    soonTitle: "Los próximos",
-    soon: "Próximamente",
+    soonTitle: "Elige tu próximo resultado",
+    soon: "Disponible",
+    soonLater: "Próximamente",
     launch: "Lanzamiento",
     all: "Ver los challenges",
     allSub: "temas de negocio, growth, IA y remote",
@@ -88,12 +89,13 @@ const COPY = {
     preview: "Watch the first chapter free",
     formatTitle: "How the 45 minutes go",
     passKicker: "45 MIN PASS",
-    passTitle: "Every challenge, as it comes out",
+    passTitle: "All 20 challenges, and the ones to come",
     passFrom: "from",
     passMonth: "/month",
     passCta: "See the plans",
-    soonTitle: "Coming next",
-    soon: "Coming soon",
+    soonTitle: "Pick your next result",
+    soon: "Available",
+    soonLater: "Coming soon",
     launch: "Launch",
     all: "See the challenges",
     allSub: "business, growth, AI and remote topics",
@@ -106,7 +108,8 @@ export function ChallengesSection({ locale }: { locale: Locale }) {
   const cc = challengesCopy[locale];
   const ready = stripeConfigured();
   const featured = CHALLENGES.find(isAvailable);
-  const next = CHALLENGES.filter((c) => !isAvailable(c) && c.launch).sort((a, b) => (a.launch ?? 99) - (b.launch ?? 99));
+  // El resto del catálogo, empezando por el orden de lanzamiento.
+  const next = CHALLENGES.filter((c) => c !== featured).sort((a, b) => (a.launch ?? 50 + a.n) - (b.launch ?? 50 + b.n));
   const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
   const pass = formatAmount(PASS_PRICE_CENTS, locale);
 
@@ -199,13 +202,13 @@ export function ChallengesSection({ locale }: { locale: Locale }) {
                 </div>
                 <span className="axr-hc__mini-meta">
                   <b>{locale === "en" ? cat.short_en : cat.short}</b>
-                  {t.launch} {String(ch.launch).padStart(2, "0")}
+                  {ch.tools.slice(0, 2).join(" · ")}
                 </span>
                 <h3>{challengeTitle(ch, locale)}</h3>
                 <span className="axr-hc__mini-who">
                   {t.createdBy} <b>{teacherFor(ch.category).name}</b>
                 </span>
-                <span className="axr-hc__mini-soon">{t.soon}</span>
+                <span className={`axr-hc__mini-soon${isAvailable(ch) ? " is-live" : ""}`}>{isAvailable(ch) ? `${t.soon} · ${single}` : t.soonLater}</span>
               </li>
             );
           })}
