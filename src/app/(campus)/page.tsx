@@ -8,6 +8,7 @@ import { leccionesCerradas } from "@/lib/actividades/avance";
 import { firstName, getCurrentProfile } from "@/lib/data/profile";
 import { CampusHeader } from "@/components/campus-header";
 import { FlashPanel } from "@/components/campus/flash-panel";
+import { ChallengesPanel } from "@/components/campus/challenges-panel";
 import { AvisoDryRun } from "@/components/campus/dry-run/aviso-dry-run";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { campusACopy } from "@/lib/i18n/campus-v2-a";
@@ -236,6 +237,9 @@ export default async function CampusHome() {
             con los módulos sueltos del programa largo hace que no se
             entienda dónde empieza y acaba cada cosa. */}
         <FlashPanel copy={t.unlocks} />
+
+        {/* Los 45 MIN CHALLENGES que tiene (comprados, pase o equipo). */}
+        <ChallengesPanel />
 
         {/* ── Catálogo, por camino ── */}
         {grupos.length ? (
