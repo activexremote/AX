@@ -10,7 +10,7 @@ import { UpgradeButton } from "@/components/challenges/upgrade-button";
 import { ChIcon, type IconName } from "@/components/challenges/icons";
 import { FormatTimeline } from "@/components/challenges/format-timeline";
 import { GradedPlans, type GradedPlan } from "@/components/challenges/graded-plans";
-import { proFor } from "@/lib/challenges/videos";
+import { proFor, videoFor, videoMeta } from "@/lib/challenges/videos";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { teacherFor, teacherList } from "@/lib/challenges/teachers";
 import { challengesCopy } from "@/app/challenges/copy";
@@ -58,6 +58,29 @@ export async function generateMetadata(): Promise<Metadata> {
 //  están se enseñan igual —con su número de lanzamiento—, porque lo que vende
 //  el pase es justamente lo que viene.
 // ══════════════════════════════════════════════════════════
+
+/**
+ * Lo que la tarjeta necesita para decidir la compra, sacado del propio
+ * challenge: el resultado, cuatro pasos que harás (repartidos por el
+ * vídeo, sin el de abrir cuentas), cuánto dura y qué archivos te llevas.
+ */
+function cardFacts(slug: string) {
+  const v = videoFor(slug);
+  const meta = videoMeta(slug);
+  const pro = proFor(slug);
+  const cps = v?.checkpoints ?? [];
+  const pool = cps.length > 4 ? cps.slice(1) : cps;
+  const steps = pool.length <= 4 ? pool : [0, 1, 2, 3].map((k) => pool[Math.round((k * (pool.length - 1)) / 3)]);
+  const files = pro?.files ?? [];
+  return {
+    steps: steps.map((c) => c.title),
+    minutes: meta ? Math.round(meta.durationMs / 60000) : 0,
+    pauses: cps.length,
+    fileCount: files.length,
+    fileTypes: [...new Set(files.map((f) => f.file.split(".").pop()!.toUpperCase()))],
+  };
+}
+
 export default async function ChallengesPage() {
   const locale = await getLocale();
   const c = challengesCopy[locale];
@@ -83,6 +106,7 @@ export default async function ChallengesPage() {
       launch: ch.launch,
       owned: isAvailable(ch) && viaFor(mine, ch.slug) !== null,
       teacher: t.name,
+      ...cardFacts(ch.slug),
     };
   });
 
@@ -317,7 +341,7 @@ export default async function ChallengesPage() {
               label: CATEGORIES[k].label,
               color: CATEGORIES[k].color,
             }))}
-            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy, preview: c.cro.cardPreview }}
+            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles }}
             buy={buy}
             price={single}
           />
