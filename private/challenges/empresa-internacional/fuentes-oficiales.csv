@@ -1,0 +1,19 @@
+pais,criterio,dato_a_comprobar,fuente_oficial,fecha_consulta,estado
+España,Fiscalidad,Residencia fiscal de la sociedad: sede de dirección efectiva (art. 8 LIS),https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328,2026-12-02,Verificado
+España,Fiscalidad,Tipo general del Impuesto sobre Sociedades y tipo de entidades de nueva creación,https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades.html,2026-12-02,Verificado
+España,Fiscalidad,"Convenios para evitar la doble imposición (España–México, España–EE. UU.)",https://www.hacienda.gob.es/es-ES/Normativa%20y%20doctrina/Normativa/CDI/Paginas/CDI_Alfa.aspx,2026-12-02,Verificado
+España,Costes,Aranceles de constitución telemática con estatutos tipo (RD 421/2015),https://www.boe.es/buscar/act.php?id=BOE-A-2015-6520,2026-12-02,Verificado
+España,Gestión en remoto,Mapa de trámites del PAE electrónico (CIRCE y DUE),https://paeelectronico.es/es-es/CreaEmpresaPorTiMismo/Paginas/MapaTramitesPae.aspx,,Pendiente
+España,Estructura,Certificado negativo de denominación social,https://www.rmc.es/Denominaciones.aspx,,Pendiente
+Estonia,Costes,Tasa estatal de registro (265 €) y persona de contacto (200–400 €/año),https://www.e-resident.gov.ee/start-a-company/,,Pendiente
+Estonia,Gestión en remoto,Solicitud de e-Residency (150 €),https://www.e-resident.gov.ee/become-an-e-resident/,,Pendiente
+Estonia,Fiscalidad,Impuesto sobre beneficio distribuido 22/78 y empresas de e-residents,https://emta.ee/en/business-client/registration-business/non-residents-e-residents/tax-liabilities-companies,,Pendiente
+Estonia,Estructura,Registro mercantil online (e-Business Register),https://ariregister.rik.ee/eng,,Pendiente
+Irlanda,Fiscalidad,Impuesto sobre Sociedades (Revenue),https://www.revenue.ie/en/companies-and-charities/corporation-tax-for-companies/index.aspx,,Pendiente
+Irlanda,Fiscalidad,Residencia fiscal de sociedades en Irlanda,https://www.revenue.ie/en/companies-and-charities/corporation-tax-for-companies/company-residence-in-ireland/index.aspx,,Pendiente
+Irlanda,Estructura,Registro de sociedades (CRO): constitución y director del EEE,https://www.cro.ie/,,Pendiente
+EE. UU.,Costes,"Impuesto anual de LLC en Delaware (400 USD, 1 de junio)",https://corp.delaware.gov/alt-entitytaxinstructions/,,Pendiente
+EE. UU.,Fiscalidad,Form 1065 (LLC con dos o más socios),https://www.irs.gov/forms-pubs/about-form-1065,,Pendiente
+EE. UU.,Fiscalidad,Form 5472 (LLC unipersonal de propiedad extranjera),https://www.irs.gov/forms-pubs/about-form-5472,,Pendiente
+EE. UU.,Costes,Stripe Atlas: 500 USD + 100 USD/año de agente desde el 2.º año,https://stripe.com/atlas,,Pendiente
+México,Fiscalidad,"Obligaciones de la persona socia residente en México (RFC, SAT)",https://www.sat.gob.mx/portal/public/tramites/inscripcion-al-rfc,,Pendiente

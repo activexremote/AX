@@ -116,12 +116,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "From idea to business: validate your idea in 45 minutes",
     outcome: "Identificar un problema, definir tu cliente y validar si alguien estaría dispuesto a pagar.",
     outcome_en: "Pin down a problem, define your customer and test whether anyone would pay.",
-    tools: ["ChatGPT", "Google Forms", "Reddit"],
+    tools: ["ChatGPT", "Google Ads Keyword Planner", "Fathom", "Tally", "Netlify Drop"],
 
     delivers: {
-      result: "Tu idea puesta a prueba: cliente definido, encuesta en marcha y criterios para decidir.",
-      template: "Idea en cinco líneas, tabla de frases reales y encuesta de 7 preguntas + los prompts.",
-      checklist: "Suposiciones, cliente, escucha en Reddit, encuesta, hoja de respuestas, criterios y difusión.",
+      result: "Tu sistema de validación en marcha: demanda medida, entrevistas agendadas, encuesta y preventa con pago publicadas.",
+      template: "Cuadro de mando .xlsx de 9 pestañas, guion de entrevista, lienzo y tarjetas de experimento, landing de preventa y prompts.",
+      checklist: "Matriz de riesgo, demanda y CPC, escucha, entrevistas, encuesta con campos ocultos, preventa, economía unitaria, criterios y RGPD.",
     },
   },
   {
@@ -130,11 +130,11 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Build your landing page in 45 minutes",
     outcome: "Crear una landing con IA, publicarla y conectarla con Analytics, píxeles y formularios.",
     outcome_en: "Create a landing page with AI, publish it and connect Analytics, pixels and forms.",
-    tools: ["Gemini", "Framer", "Google Analytics", "Meta Pixel"],
+    tools: ["Claude", "Framer", "Cal.com", "Google Tag Manager", "Google Analytics 4"],
     delivers: {
-      result: "Tu landing page publicada, con formulario y midiendo.",
-      template: "Estructura de landing de 7 bloques optimizada para conversión + los prompts.",
-      checklist: "Analytics, Meta Pixel, Google Ads, formularios, dominio y eventos de conversión.",
+      result: "Tu landing publicada en Framer, con formulario, reserva en Cal.com y cada paso medido con consentimiento.",
+      template: "Framework de copy de 7 bloques, 5 prompts para Claude, plantilla web, plan de medición y embudo en Excel.",
+      checklist: "36 comprobaciones: mensaje, formulario, GTM, GA4, Meta, Consent Mode v2, UTM, rendimiento y dominio.",
     },
   },
   {
@@ -143,12 +143,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Price your services like a pro",
     outcome: "Crear tres niveles de precios, calcular márgenes y definir tu oferta comercial.",
     outcome_en: "Build three price tiers, work out margins and shape your offer.",
-    tools: ["Google Sheets", "ChatGPT"],
+    tools: ["Google Sheets", "ChatGPT", "PandaDoc", "Stripe", "Netlify Drop"],
 
     delivers: {
-      result: "Tus tres niveles de precio con el margen calculado y tu oferta en una página.",
-      template: "Hoja de costes, coste por hora y márgenes por nivel + los prompts de oferta y objeciones.",
-      checklist: "Coste por hora, tres niveles, margen, colchón de revisiones, ancla, alcance, objeciones y envío.",
+      result: "Tu coste por hora, tres niveles con margen probado y una propuesta que se firma y se cobra online.",
+      template: "Modelo de precios en Excel (6 pestañas), propuesta en Word, guion de objeciones, prompts y página de precios.",
+      checklist: "Sueldo bruto, horas reales, coste por hora, tareas, margen, prueba de estrés, oferta, propuesta, señal y envío.",
     },
   },
   {
@@ -157,12 +157,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Create your first digital product in 45 minutes",
     outcome: "Diseñar un producto digital, estructurar su contenido y preparar su comercialización.",
     outcome_en: "Design a digital product, structure its content and get it ready to sell.",
-    tools: ["Notion", "Canva", "Gumroad"],
+    tools: ["Notion", "Canva", "Gumroad", "Kit"],
 
     delivers: {
-      result: "Tu producto digital en Notion, con portada y galería, a la venta en Gumroad.",
-      template: "Promesa en una frase + estructura de producto en 5 secciones + descripción de venta.",
-      checklist: "Promesa, contenido, plantilla duplicable, visuales, página de venta, cobros, entrega probada y móvil.",
+      result: "Tu plantilla de Notion con 4 bases relacionadas, a la venta en Gumroad con dos versiones y entrega automática.",
+      template: "Bases de Notion importables, hoja de precio y lanzamiento, ficha de producto, guía visual y emails.",
+      checklist: "Promesa, precio, relaciones, vistas, duplicado, visuales, página de venta, entrega, lista y compra de prueba.",
     },
   },
   {
@@ -171,12 +171,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Build your business plan with AI in 45 minutes",
     outcome: "Generar un plan de negocio con modelo de ingresos, costes, mercado y previsiones.",
     outcome_en: "Generate a business plan with revenue model, costs, market and forecasts.",
-    tools: ["Claude", "Google Sheets"],
+    tools: ["Claude", "Google Sheets", "Gamma", "INE"],
 
     delivers: {
-      result: "Tu plan de negocio de 8 secciones con previsión a 12 meses y tres escenarios.",
-      template: "Estructura del plan + hoja de supuestos y previsión con fórmulas + los prompts.",
-      checklist: "Supuestos marcados, SOM de abajo arriba, fórmulas, costes completos, escenarios y resumen.",
+      result: "Tu plan de 11 secciones con modelo financiero a 24 meses, tres escenarios, unit economics y one-pager.",
+      template: "Modelo .xlsx de 7 pestañas, plantilla .docx del plan, proyecto de Claude con 9 prompts y registro de hipótesis.",
+      checklist: "Fuentes, SOM de abajo arriba, cero números a mano, LTV/CAC, caja mínima, hipótesis y entrega.",
     },
   },
   // ── 2. Marketing, Sales & Growth ──
@@ -186,12 +186,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Get your first 100 leads with AI",
     outcome: "Construir un sistema para encontrar prospectos, enriquecer contactos y generar una base comercial.",
     outcome_en: "Build a system to find prospects, enrich contacts and grow a sales list.",
-    tools: ["Apollo", "Clay", "Google Sheets"],
+    tools: ["Apollo", "Clay", "ZeroBounce", "Google Sheets", "HubSpot"],
 
     delivers: {
-      result: "Tu base comercial con 100 leads verificados, enriquecidos y priorizados.",
-      template: "El sistema en 5 pasos (ICP, Apollo, Clay, Sheets, RGPD) + los prompts de Clay.",
-      checklist: "ICP, volumen, emails verificados, señal, puntuación, fuente y estado.",
+      result: "100 leads verificados, puntuados de 0 a 100 y en tu CRM, con su señal de compra.",
+      template: "Hoja de puntuación con dashboard, CSV para HubSpot, prompts de Clay, plantilla de interés legítimo y playbook.",
+      checklist: "Filtros, créditos, cascada, IA probada, 100 % valid, tiers, supresión, HubSpot y RGPD.",
     },
   },
   {
@@ -200,12 +200,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Create your first automated sales system",
     outcome: "Configurar un funnel desde la captación hasta el seguimiento comercial.",
     outcome_en: "Set up a funnel from capture to sales follow-up.",
-    tools: ["HubSpot", "Calendly", "Make"],
+    tools: ["HubSpot", "Cal.com", "Make", "Google Workspace"],
 
     delivers: {
-      result: "Tu embudo funcionando: formulario, CRM, email con reserva y seguimiento automático.",
-      template: "El sistema en 6 pasos (HubSpot, Calendly, dos escenarios de Make) + los dos emails.",
-      checklist: "Pipeline, formulario con consentimiento, Calendly, respuesta, seguimiento y prueba.",
+      result: "Tu embudo funcionando solo: formulario con scoring, CRM, email con reserva rellenada, etapa que se mueve sola y seguimiento.",
+      template: "Hoja del embudo y créditos, SOP módulo a módulo, emails y fórmulas de Make, CSV para HubSpot y landing con Cal.com.",
+      checklist: "Propiedades, pipeline, consentimiento, Cal.com y webhook, 3 escenarios, DNS y prueba completa.",
     },
   },
   {
@@ -214,12 +214,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Launch your first Meta Ads campaign",
     outcome: "Crear una campaña, configurar conversiones, instalar el píxel y publicar anuncios.",
     outcome_en: "Create a campaign, set up conversions, install the pixel and publish ads.",
-    tools: ["Meta Ads Manager", "Canva"],
+    tools: ["Biblioteca de anuncios de Meta", "Meta Ads Manager", "Administrador de eventos de Meta", "Stape", "Canva"],
 
     delivers: {
-      result: "Tu primera campaña publicada, con el píxel midiendo leads y un tope de gasto cerrado.",
-      template: "Plan de campaña de 5 líneas, estructura de campaña, fórmulas de texto y guía de lectura.",
-      checklist: "Tope de gasto, píxel, evento Lead, creatividades, texto, UTM, dominio y revisión.",
+      result: "Tu campaña de clientes potenciales publicada, con píxel con consentimiento, API de conversiones, tope de gasto y regla de freno.",
+      template: "Plan de medios en Excel, landing con píxel y RGPD, brief creativo con matriz de pruebas, playbook en PDF y prompts.",
+      checklist: "CPL objetivo, tope, consentimiento, API de conversiones, deduplicación, dominio, creatividades, UTM, DSA y freno.",
     },
   },
   {
@@ -228,12 +228,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "LinkedIn B2B: land your first 20 prospects",
     outcome: "Optimizar tu perfil, identificar decisores y preparar una secuencia de prospección.",
     outcome_en: "Optimise your profile, find decision-makers and prepare an outreach sequence.",
-    tools: ["LinkedIn", "Sales Navigator", "ChatGPT"],
+    tools: ["LinkedIn Sales Navigator", "ChatGPT", "HubSpot CRM", "Google Sheets"],
 
     delivers: {
-      result: "Tu perfil optimizado, 20 decisores con su motivo y tus primeras invitaciones enviadas.",
-      template: "Posicionamiento, perfil, búsqueda, secuencia de 4 toques y tabla de seguimiento + los prompts.",
-      checklist: "Titular, Acerca de, URL, lista de 20, secuencia, primeras 5 y seguimiento.",
+      result: "Perfil optimizado, 20 decisores puntuados en tu CRM y tus primeras 5 invitaciones enviadas a mano.",
+      template: "Hoja de prospección con puntuación y embudo, playbook, prompts de proyecto, CSV para HubSpot, calendario de contenido y portada.",
+      checklist: "Titular, perfil, proyecto de IA, búsquedas guardadas, lista de 20, secuencia, primeras 5, CRM y rutina.",
     },
   },
   {
@@ -242,12 +242,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Create a professional newsletter from scratch",
     outcome: "Configurar una plataforma, crear una plantilla y preparar tu primera campaña de email marketing.",
     outcome_en: "Set up a platform, design a template and prepare your first email campaign.",
-    tools: ["Beehiiv", "Canva"],
+    tools: ["Beehiiv", "Canva", "Netlify Drop", "mail-tester"],
 
     delivers: {
-      result: "Tu newsletter en Beehiiv, con captación legal y el primer número programado.",
-      template: "Promesa en 5 líneas, plantilla de cada número y email de bienvenida.",
-      checklist: "Promesa, remitente, consentimiento, bienvenida, cabecera, plantilla, prueba y envío.",
+      result: "Tu newsletter en Beehiiv con doble confirmación, página de suscripción propia y el primer número programado con nota de entrega ≥ 9/10.",
+      template: "Modelo de crecimiento en Excel, playbook en Word, página de suscripción en ZIP, calendario editorial en CSV y prompt del editor.",
+      checklist: "Promesa, remitente, doble confirmación, texto legal, página, bienvenida, plantilla, prueba de entrega, programación y métricas.",
     },
   },
   // ── 3. AI & Automation ──
@@ -257,12 +257,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Build your first AI agent for your business",
     outcome: "Crear un agente que realice una tarea concreta utilizando tus propios documentos e instrucciones.",
     outcome_en: "Create an agent that does one concrete task using your own documents and instructions.",
-    tools: ["Claude", "Google Drive"],
+    tools: ["Claude", "Google Drive", "Google Sheets", "Claude Console"],
 
     delivers: {
-      result: "Tu agente de IA funcionando con tus documentos, probado con casos reales.",
-      template: "Plantilla de tarea, estructura de documentos, instrucciones del agente y batería de pruebas.",
-      checklist: "Tarea única, documentos limpios, instrucciones, conocimiento, pruebas, revisión humana y versiones.",
+      result: "Tu agente de presupuestos en Claude, con fuentes en Drive y una skill que calcula, probado con 20 casos.",
+      template: "Hoja de tarifas con calculadora, base de conocimiento, instrucciones XML, skill en ZIP, batería de pruebas y CSV para la Console.",
+      checklist: "Tarea, código activado, fuentes versionadas, calculadora, instrucciones, Drive, skill, batería ≥ 90 %, versiones y revisión humana.",
     },
   },
   {
@@ -271,12 +271,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Automate your business with Make and ChatGPT",
     outcome: "Crear un flujo que conecte formularios, emails, bases de datos y herramientas de IA.",
     outcome_en: "Build a flow that connects forms, email, databases and AI tools.",
-    tools: ["Make", "ChatGPT", "Airtable", "Gmail"],
+    tools: ["Make", "OpenAI API", "Airtable", "Tally", "Gmail"],
 
     delivers: {
-      result: "Tu flujo en Make funcionando: formulario → ChatGPT → Airtable → borrador en Gmail.",
-      template: "Mapa del flujo en 5 líneas, estructura de la base y el prompt de clasificación y respuesta.",
-      checklist: "Conexiones, mapeo de campos, revisión humana, clave y datos, consumo y prueba de punta a punta.",
+      result: "Tu flujo en producción: Tally → OpenAI con JSON Schema → Airtable → borrador en Gmail y aviso de leads calientes.",
+      template: "Blueprint importable de Make, prompt de sistema con rúbrica, esquema JSON, tabla de Airtable, banco de pruebas, calculadora y SOP.",
+      checklist: "Límites de gasto, webhook, map(), salida estricta, router con filtros, gestor de errores, pruebas, RGPD y activación.",
     },
   },
   {
@@ -285,12 +285,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Create a professional website with AI, no code",
     outcome: "Construir, personalizar y publicar una web funcional utilizando herramientas no-code.",
     outcome_en: "Build, customise and publish a working site with no-code tools.",
-    tools: ["Lovable", "Supabase"],
+    tools: ["Lovable", "Supabase", "Cloudflare", "Umami"],
 
     delivers: {
-      result: "Tu web de cuatro secciones publicada, con un formulario que guarda las solicitudes en Supabase.",
-      template: "Brief de web, estructura de cuatro secciones y los prompts de construcción, iteración y conexión.",
-      checklist: "Secciones, formulario, tabla, RLS y claves, privacidad, contenido real y prueba en el móvil.",
+      result: "Tu web de seis páginas en tu dominio, con formulario a una base de datos segura y medición sin cookies.",
+      template: "Planificador .xlsx, plantilla web .zip, SQL con RLS, prompts de Lovable en orden y SOP de publicación.",
+      checklist: "Dominio y DNS, RLS y claves, formulario, SEO técnico, Umami, Security scan, móvil y PageSpeed.",
     },
   },
   {
@@ -299,12 +299,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Your AI marketing department in 45 minutes",
     outcome: "Crear un sistema que genere ideas, copies, publicaciones y calendarios de contenido.",
     outcome_en: "Create a system that generates ideas, copy, posts and content calendars.",
-    tools: ["ChatGPT", "Notion", "Canva"],
+    tools: ["Claude", "Notion", "Canva", "Buffer"],
 
     delivers: {
-      result: "Tu sistema de contenido: ideas, textos, diseños y cuatro semanas planificadas en Notion.",
-      template: "Brief de marca y voz, estructura del calendario en Notion y rutina semanal + los prompts.",
-      checklist: "Voz, pilares, revisión humana, privacidad, Notion, plantilla de Canva, enlaces y cadencia.",
+      result: "Un mes de contenido escrito con tu voz, diseñado, programado en Buffer y medido por pilar.",
+      template: "Guía de voz, instrucciones del proyecto de IA, CSV de Notion y Canva y hoja con UTM, métricas y dashboard.",
+      checklist: "Voz, proyecto, mezcla, ICE, revisión, Notion, plantilla, UTM, cola programada y cumplimiento.",
     },
   },
   {
@@ -313,12 +313,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Automate your admin: invoices, email and documents",
     outcome: "Construir un flujo para organizar documentos, procesar información y automatizar tareas administrativas.",
     outcome_en: "Build a flow to organise documents, process data and automate admin tasks.",
-    tools: ["Make", "Google Drive", "Gmail"],
+    tools: ["Gmail", "Make", "Gemini API", "Google Drive", "Google Sheets"],
 
     delivers: {
-      result: "Tus facturas guardándose, nombrándose y apuntándose solas, con un resumen semanal para tu gestoría.",
-      template: "Estructura de carpetas, filtro de Gmail y los dos escenarios de Make, módulo a módulo.",
-      checklist: "Drive, filtro, guardado, registro, sin duplicados, resumen, programación y privacidad.",
+      result: "Tus facturas de proveedor leídas por IA, archivadas por trimestre y apuntadas en un registro que se comprueba solo, con un borrador semanal para tu gestoría.",
+      template: "Registro .xlsx con control y resumen trimestral, 5 facturas de prueba, prompt + esquema JSON, SOP de los dos escenarios de Make y kit de emails para la gestoría.",
+      checklist: "Cuentas, Drive por trimestres, registro, filtro, prompt validado, router, nombres, duplicados, programación y resumen semanal.",
     },
   },
   // ── 4. Remote Business & Global Operations ──
@@ -328,12 +328,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "What a remote team really costs",
     outcome: "Crear una calculadora de costes laborales por país, incluyendo salarios, contratación y costes operativos.",
     outcome_en: "Build a per-country labour cost calculator: salaries, hiring and running costs.",
-    tools: ["Deel", "Google Sheets"],
+    tools: ["Calculadora de costes de Deel", "Google Sheets", "Wise Business"],
 
     delivers: {
-      result: "Tu calculadora de costes por persona y país, con el total del equipo al mes y al año.",
-      template: "Columnas, fórmulas y lista de costes operativos listas para copiar en Google Sheets.",
-      checklist: "Coste empleador, operativos, divisa, modalidad, cuota del proveedor y confirmación.",
+      result: "Tu modelo de coste real del equipo remoto, por persona y país, con escenarios, flujo de caja y % del presupuesto.",
+      template: "Excel de seis pestañas con fórmulas, roles en CSV, matriz contractor o empleo, solicitud de presupuesto de EOR y prompt de auditoría.",
+      checklist: "Supuestos con fuente, cargas, fórmulas, operativos, divisa, modalidad, cuota real, escenarios, presupuesto y confirmación.",
     },
   },
   {
@@ -342,12 +342,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Hire international talent without opening an office",
     outcome: "Entender las opciones de contratación internacional y configurar un proceso de incorporación utilizando Deel.",
     outcome_en: "Understand international hiring options and set up onboarding with Deel.",
-    tools: ["Deel"],
+    tools: ["Deel", "Google Sheets", "Notion"],
 
     delivers: {
-      result: "Tu contratación internacional preparada en Deel, con la modalidad elegida y un plan de incorporación.",
-      template: "Ficha del puesto, las tres preguntas para elegir modalidad, pasos en Deel, plan de 30 días y bienvenida.",
-      checklist: "Ficha, modalidad confirmada, cuenta, contrato, invitación, plan de 30 días y bienvenida.",
+      result: "Dos contrataciones internacionales listas para firmar: modalidad decidida, coste real calculado y plan de 30 días en Notion.",
+      template: "Calculadora de coste con fórmulas, test de clasificación y matriz de modalidad, contrato orientativo con SOW, plan importable y fichas de país.",
+      checklist: "Ficha, test, coste contrastado, organización, contratos de contractor y EOR, invitaciones, Notion, fiscalidad en España y bienvenida.",
     },
   },
   {
@@ -356,12 +356,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Build your first remote team: roles, pay and structure",
     outcome: "Diseñar un organigrama inicial, definir responsabilidades y establecer bandas salariales.",
     outcome_en: "Design a first org chart, define responsibilities and set salary bands.",
-    tools: ["Whimsical", "Google Sheets"],
+    tools: ["Miro", "Calculadora salarial Hays", "Google Sheets", "Deel"],
 
     delivers: {
-      result: "El organigrama de tu primer equipo remoto, con fichas de rol y bandas salariales.",
-      template: "Inventario de tareas, ficha de rol, fórmulas de bandas por zona y orden de contratación.",
-      checklist: "Inventario, organigrama por roles, fichas, bandas, zonas, fases y masa salarial.",
+      result: "Tu primer equipo remoto diseñado: organigrama por roles, bandas por zona, coste real y plan de 12 meses.",
+      template: "Modelo en Excel de 8 pestañas, inventario y organigrama en CSV, fichas de rol, política retributiva con anuncio y prompts.",
+      checklist: "Inventario, organigrama, fichas, benchmark, bandas, compa-ratio, coste, plan, escenarios y oferta transparente.",
     },
   },
   {
@@ -370,12 +370,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Open your international company: choose the right country",
     outcome: "Comparar jurisdicciones según fiscalidad, costes, estructura societaria y necesidades operativas.",
     outcome_en: "Compare jurisdictions by tax, cost, corporate structure and operating needs.",
-    tools: ["Google Sheets", "ChatGPT"],
+    tools: ["ChatGPT", "Google Sheets", "Wise Business", "PAE electrónico (CIRCE)"],
 
     delivers: {
-      result: "Tu matriz de decisión de país, con fuentes verificadas y las preguntas para tu asesoría.",
-      template: "Perfil, seis criterios con peso, fórmulas de la matriz y los tres prompts para ChatGPT.",
-      checklist: "Perfil, pesos, fuentes, verificación, matriz, sensibilidad, preguntas y resumen.",
+      result: "Tu país elegido con una matriz ponderada, el coste a 3 años, tres escenarios y cada dato con su fuente oficial.",
+      template: "Hoja con fórmulas, prompts de investigación, 18 fuentes oficiales, rutas de constitución en 4 países y guion para la asesoría.",
+      checklist: "Tres capas, pesos, fuentes con fecha, presupuestos reales, doble cumplimiento, coste, matriz, escenarios, banca y reunión.",
     },
   },
   {
@@ -384,12 +384,12 @@ export const CHALLENGES: readonly Challenge[] = [
     title_en: "Create your remote company operating system",
     outcome: "Configurar un workspace con tareas, responsables, documentación, reuniones y seguimiento de objetivos.",
     outcome_en: "Set up a workspace with tasks, owners, docs, meetings and goal tracking.",
-    tools: ["Notion", "Slack"],
+    tools: ["Notion", "Slack", "Loom", "Zapier", "Google Sheets"],
 
     delivers: {
-      result: "Tu workspace en Notion y Slack con tareas, responsables, documentación, reuniones y objetivos.",
-      template: "Mapa de cinco piezas, propiedades de las bases de datos, manual, plantilla de reuniones y ritual de Slack.",
-      checklist: "Mapa, tareas, manual, reuniones, objetivos, canales, ritual semanal y semana de prueba.",
+      result: "El sistema operativo de tu empresa remota funcionando: Notion con tareas, OKR, reuniones y decisiones; Slack con rituales; avisos automáticos.",
+      template: "Espacio de Notion importable, hoja de solape y coste de reuniones, tracker de OKR con fórmulas, manual del equipo, SOP de rituales y prompts.",
+      checklist: "Solape, importación, tareas con dueño, OKR, manual, decisiones, canales, rituales, automatizaciones y coste de reuniones.",
     },
   },
 ];

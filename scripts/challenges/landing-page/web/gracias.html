@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Página de gracias. Es donde se MIDE el lead: en GTM, el activador
+  «Page Path es igual a /gracias» dispara generate_lead (GA4) y Lead (Meta).
+  Añádele <meta name="robots" content="noindex"> para que Google no la indexe
+  (si no, cualquiera que llegue desde el buscador contaría como lead).
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Recibido · Órbita</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+  </script>
+  <!-- CAMBIA: el mismo GTM-XXXXXXX que en index.html -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+</head>
+<body>
+  <main class="thanks">
+    <p class="kicker">Paso 2 de 2</p>
+    <h1>Recibido. Ahora elige hora para tu diagnóstico.</h1>
+    <p class="lead">Son 20 minutos por videollamada. Si no ves una hora que te encaje, responde al email que te acabamos de enviar.</p>
+    <!-- CAMBIA: tu enlace de Cal.com. En Cal.com: Tipos de evento → tu evento → Insertar → Inline.
+         Truco: en Avanzado → «Redirigir al reservar» pon /reserva-confirmada para medir la reserva. -->
+    <iframe class="booking" title="Calendario de reservas" loading="lazy"
+      src="https://cal.com/tu-usuario/diagnostico-20-min?embed=true&amp;theme=light"></iframe>
+    <p class="micro"><a href="index.html">← Volver a la página</a></p>
+  </main>
+  <script src="script.js" defer></script>
+</body>
+</html>

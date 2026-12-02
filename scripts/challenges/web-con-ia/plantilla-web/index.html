@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    PLANTILLA · Web profesional de servicios (45 MIN CHALLENGE · ActiveXRemote)
+    Caso de EJEMPLO ficticio: «Pausa», fisioterapia y ergonomía online.
+    Busca «CAMBIA:» en este archivo: cada comentario dice qué tocar.
+    Se publica tal cual en Netlify Drop (app.netlify.com/drop) arrastrando la carpeta.
+  -->
+
+  <!-- CAMBIA: title (30-60 caracteres) y description (120-155). Usa la hoja «Sitemap-SEO» del planificador. -->
+  <title>Fisioterapia online para teletrabajo | Pausa</title>
+  <meta name="description" content="Valoración por videollamada y un plan de ejercicios de 10 minutos al día para trabajar desde casa sin dolor de espalda ni de cuello.">
+  <link rel="canonical" href="https://pausa-fisio.com/">
+
+  <!-- CAMBIA: Open Graph (la vista previa al compartir en WhatsApp o LinkedIn). Imagen 1200x630 px. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Trabaja sin dolor de espalda desde casa | Pausa">
+  <meta property="og:description" content="Valoración online y plan de ejercicios para quien teletrabaja.">
+  <meta property="og:url" content="https://pausa-fisio.com/">
+  <meta property="og:image" content="https://pausa-fisio.com/og-pausa.png">
+  <meta name="theme-color" content="#d9774a">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- CAMBIA: analítica sin cookies. Pega aquí el código de seguimiento de Umami Cloud
+       (Settings > Websites > Edit > Tracking code). Con Umami no hace falta banner de cookies.
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="TU-WEBSITE-ID"></script>
+  -->
+
+  <!-- Datos estructurados: ayudan a Google a entender el negocio. CAMBIA nombre, url y servicios. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalBusiness",
+    "name": "Pausa · Fisioterapia y ergonomía online",
+    "url": "https://pausa-fisio.com/",
+    "areaServed": "ES",
+    "availableService": [
+      { "@type": "MedicalTherapy", "name": "Valoración online (30 min)" },
+      { "@type": "MedicalTherapy", "name": "Plan de ejercicios de 4 semanas" },
+      { "@type": "MedicalTherapy", "name": "Revisión ergonómica del puesto (20 min)" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="nav" role="banner">
+    <a class="brand" href="#inicio" aria-label="Pausa, inicio">
+      <svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3" height="12" rx="1.5"/><rect x="11" y="3" width="3" height="12" rx="1.5"/></svg>
+      Pausa
+    </a>
+    <button class="nav__toggle" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav id="menu" class="nav__menu" aria-label="Principal">
+      <a href="#servicios">Servicios</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#faq">Preguntas</a>
+      <a class="btn btn--sm" href="#contacto">Pide tu cita</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 1 · INICIO. CAMBIA: titular = el resultado de tu cliente, menos de 10 palabras. -->
+    <section id="inicio" class="hero">
+      <div class="wrap hero__grid">
+        <div>
+          <p class="kicker">Para quien trabaja desde casa</p>
+          <h1>Trabaja sin dolor de espalda desde casa</h1>
+          <p class="lead">Valoración por videollamada y un plan de ejercicios de 10 minutos que cabe en tu jornada.</p>
+          <div class="hero__cta">
+            <a class="btn" href="#contacto" data-umami-event="cta_hero">Pide tu primera valoración</a>
+            <a class="link" href="#servicios">Ver servicios y precios</a>
+          </div>
+          <!-- CAMBIA: sólo datos reales y verificables. Si no tienes, borra esta lista. -->
+          <ul class="facts" aria-label="Datos clave">
+            <li><b>30 min</b> primera valoración</li>
+            <li><b>100 % online</b> desde tu casa</li>
+            <li><b>24 h</b> para responderte</li>
+          </ul>
+        </div>
+        <figure class="hero__art" aria-hidden="true">
+          <svg viewBox="0 0 200 170"><circle cx="110" cy="80" r="70" class="soft"/><rect x="30" y="118" width="150" height="8" rx="4" fill="#cdbfb6"/><rect x="120" y="86" width="46" height="32" rx="4" fill="#3d3330"/><circle cx="84" cy="48" r="13" fill="#3d3330"/><path d="M84 62v40M84 102l-14 26M84 102l16 26" stroke="#3d3330" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M84 70 L66 44 M84 70 L102 44" class="arms" stroke-width="6" stroke-linecap="round"/></svg>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2 · SERVICIOS. CAMBIA: nombre, para quién, duración y precio (con IVA si vendes a particulares). -->
+    <section id="servicios" class="wrap section">
+      <h2>Servicios</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Valoración online</h3>
+          <p>Si te duele y no sabes por qué. Exploración guiada por videollamada.</p>
+          <p class="meta"><span>30 min</span><b>45 €</b></p>
+        </article>
+        <article class="card card--hl">
+          <h3>Plan de ejercicios</h3>
+          <p>Cuatro semanas de rutina de 10 minutos, con revisión a mitad.</p>
+          <p class="meta"><span>4 semanas</span><b>120 €</b></p>
+        </article>
+        <article class="card">
+          <h3>Revisión de tu puesto</h3>
+          <p>Silla, pantalla, teclado y luz: ajustes concretos con lo que ya tienes.</p>
+          <p class="meta"><span>20 min</span><b>35 €</b></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3 · CÓMO FUNCIONA. Tres pasos, siempre los mismos. -->
+    <section id="como" class="band">
+      <div class="wrap section">
+        <h2>Cómo funciona</h2>
+        <ol class="steps">
+          <li><b>Pides cita</b> con el formulario. Te respondemos en 24 h laborables.</li>
+          <li><b>Videollamada</b> de valoración: te observamos moverte y trabajar.</li>
+          <li><b>Tu plan</b> por escrito, con vídeos cortos y revisión.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4 · SOBRE. CAMBIA: formación REAL (número de colegiado si aplica) y método. Nada inventado. -->
+    <section id="sobre" class="wrap section two">
+      <div>
+        <h2>Sobre Pausa</h2>
+        <p>[PENDIENTE: quién está detrás, formación y número de colegiado].</p>
+        <p>Trabajamos por videollamada: primero entendemos tu jornada y tu puesto, después te damos pocos ejercicios y bien explicados.</p>
+      </div>
+      <aside class="note">
+        <b>Importante</b>
+        <p>La valoración online no sustituye a una consulta presencial cuando hay síntomas de alarma. Te lo diremos si es tu caso.</p>
+      </aside>
+    </section>
+
+    <!-- 5 · PREGUNTAS. Las dudas que frenan la reserva. <details> es accesible sin JavaScript. -->
+    <section id="faq" class="wrap section">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>¿Funciona de verdad online?</summary><p>Para dolor postural y ergonomía, sí: lo importante es ver cómo te mueves y cómo trabajas. Si necesitas tratamiento manual, te lo diremos.</p></details>
+      <details><summary>¿Qué necesito para la videollamada?</summary><p>Un portátil o móvil con cámara, ropa cómoda y dos metros libres.</p></details>
+      <details><summary>¿Cómo se paga?</summary><p>Te enviamos el enlace de pago al confirmar la cita. CAMBIA: tu método real.</p></details>
+    </section>
+
+    <!-- 6 · CONTACTO. El formulario guarda cada solicitud en Supabase (script.js). -->
+    <section id="contacto" class="band">
+      <div class="wrap section">
+        <h2>Pide tu cita</h2>
+        <p class="lead">Te respondemos en 24 horas laborables.</p>
+        <form id="form-cita" class="form" novalidate>
+          <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" autocomplete="name" required minlength="2" maxlength="80"></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+          <div class="field"><label for="telefono">Teléfono <small>(opcional)</small></label><input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="20"></div>
+          <div class="field">
+            <label for="servicio">Servicio</label>
+            <select id="servicio" name="servicio" required>
+              <option value="valoracion">Valoración online</option>
+              <option value="plan">Plan de ejercicios</option>
+              <option value="puesto">Revisión de tu puesto</option>
+            </select>
+          </div>
+          <div class="field field--wide"><label for="motivo">Motivo de la consulta</label><textarea id="motivo" name="motivo" rows="3" maxlength="1000"></textarea></div>
+          <fieldset class="field field--wide">
+            <legend>Preferencia horaria</legend>
+            <label class="inline"><input type="radio" name="preferencia" value="mananas" checked> Mañanas</label>
+            <label class="inline"><input type="radio" name="preferencia" value="tardes"> Tardes</label>
+            <label class="inline"><input type="radio" name="preferencia" value="indiferente"> Me da igual</label>
+          </fieldset>
+          <!-- Campo trampa anti-spam: invisible para personas, los bots lo rellenan. No lo quites. -->
+          <div class="hp" aria-hidden="true"><label for="web">Web</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
+          <label class="inline field--wide consent">
+            <input type="checkbox" id="consentimiento" name="consentimiento" required>
+            He leído y acepto la <a href="privacidad.html">política de privacidad</a>.
+          </label>
+          <p class="info field--wide"><small>Responsable: [PENDIENTE: titular]. Finalidad: responder a tu solicitud de cita. Más información en la <a href="privacidad.html">política de privacidad</a>.</small></p>
+          <button class="btn field--wide" type="submit">Enviar solicitud</button>
+          <p id="form-estado" class="estado field--wide" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>© Pausa · Ejemplo del 45 MIN CHALLENGE</span>
+    <nav aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a></nav>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

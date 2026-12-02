@@ -70,9 +70,9 @@ export function chapterStarts(v: VideoScript): { key: FormatKey; start: number; 
   }
   return out;
 }
-
-/** Plantilla (copiar / descargar) y checklist de la página del vídeo. */
 export type Deliverables = {
+  /** Título de la plantilla en la página del vídeo. */
+  title?: string;
   template: string;
   filename: string;
   checklist: readonly { key: string; label: string; detail: string }[];
@@ -80,3 +80,52 @@ export type Deliverables = {
 
 /** Los tres entregables en una línea cada uno, para la ficha del catálogo. */
 export type DeliversLine = { result: string; template: string; checklist: string };
+
+
+// ── La versión «pro» de cada challenge ────────────────────
+// Lo que convierte el vídeo en algo que se aplica el mismo día: qué
+// herramienta usar (y dos alternativas), dónde darse de alta exactamente, los
+// archivos de verdad que se descargan y los trucos que no salen en los
+// tutoriales. Todo lo que es un dato externo (URL, precio, descuento) lleva la
+// fecha en que se comprobó, porque caduca.
+
+/** Una herramienta, con el enlace exacto donde se crea la cuenta. */
+export type ToolOption = {
+  name: string;
+  /** Enlace profundo: la página de registro o la pantalla exacta, no la home. */
+  signup: string;
+  /** En qué es la mejor, en una línea. */
+  why: string;
+  /** Plan que hace falta y su precio, tal como lo publica la herramienta. */
+  plan: string;
+  /** Descuento o programa REAL y comprobado, con su fuente. Sin él, se omite. */
+  deal?: { text: string; url: string };
+};
+
+/** Un trabajo del challenge y la herramienta elegida para hacerlo. */
+export type ToolPick = {
+  /** El trabajo: «Construir y publicar la web». */
+  job: string;
+  /** La que se usa en el vídeo. */
+  pick: ToolOption;
+  /** Por qué gana a las otras dos, para este caso. */
+  reason: string;
+  alternatives: readonly [ToolOption, ToolOption];
+};
+
+/** Un archivo descargable. Vive en private/challenges/<slug>/<file>. */
+export type DownloadFile = {
+  file: string;
+  label: string;
+  description: string;
+};
+
+export type Trick = { title: string; body: string };
+
+export type Pro = {
+  /** AAAA-MM-DD: cuándo se comprobaron enlaces, precios y descuentos. */
+  verifiedAt: string;
+  tools: readonly ToolPick[];
+  files: readonly DownloadFile[];
+  tricks: readonly Trick[];
+};

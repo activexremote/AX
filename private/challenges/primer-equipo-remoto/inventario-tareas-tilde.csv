@@ -1,0 +1,24 @@
+﻿tarea,frecuencia,horas_semana,quien_lo_hace_hoy,area_propuesta
+Presupuestar encargos entrantes,Diaria,5,Fundadora,Operaciones
+Asignar traductores a cada encargo,Diaria,4,Fundadora,Operaciones
+Controlar plazos y avisar de retrasos,Diaria,3,Fundadora,Operaciones
+"Preparar archivos en el TMS (memorias, glosarios)",Diaria,3,Fundadora,Operaciones
+Facturar y perseguir cobros,Semanal,3,Fundadora,Operaciones
+Pagar a freelancers,Mensual,1,Fundadora,Operaciones
+Revisar calidad (LQA) de entregas grandes,Diaria,6,Fundadora,Traducción y calidad
+Mantener glosarios y guías de estilo por cliente,Semanal,2,Fundadora,Traducción y calidad
+Seleccionar y probar traductores nuevos,Mensual,1.5,Fundadora,Traducción y calidad
+Traducir encargos urgentes ES-EN,Semanal,8,Fundadora,Traducción y calidad
+Formar a freelancers en el TMS,Mensual,1,Fundadora,Traducción y calidad
+"Prospectar clientes nuevos (SaaS, e-commerce)",Semanal,4,Fundadora,Ventas
+Llamadas de descubrimiento y propuestas,Semanal,4,Fundadora,Ventas
+Renovar y ampliar cuentas clave,Mensual,2,Fundadora,Ventas
+Mantener el CRM al día,Semanal,1.5,Fundadora,Ventas
+Responder dudas y cambios de clientes,Diaria,6.5,Fundadora,Atención
+Gestionar reclamaciones y reentregas,Semanal,1.5,Fundadora,Atención
+Encuesta de satisfacción tras entrega,Mensual,0.5,Nadie,Atención
+Publicar en LinkedIn,Semanal,2,Fundadora,Marketing
+Newsletter mensual para clientes,Mensual,1,Nadie,Marketing
+Casos de éxito y web,Mensual,1,Nadie,Marketing
+Contabilidad con la gestoría,Mensual,1,Fundadora,Dirección
+"Estrategia, precios y alianzas",Semanal,2,Fundadora,Dirección
