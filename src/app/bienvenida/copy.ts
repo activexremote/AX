@@ -41,6 +41,7 @@ export const landingCopy = {
         ],
       },
       links: [
+        { href: "/challenges", label: "Challenges", badge: "Nuevo" },
         { href: "#metodo", label: "Método" },
         { href: "/blog", label: "Blog" },
         { href: "#faq", label: "FAQ" },
@@ -485,7 +486,7 @@ export const landingCopy = {
       tagline: "The Remote Business School · formación en trabajo remoto global",
       access: "El campus virtual es de acceso restringido a alumnos matriculados",
       cols: [
-        { title: "Cursos", links: [{ href: "/cursos/remote-professional", label: "Remote Professional" }, { href: "/cursos/remote-founder", label: "Remote Founder" }, { href: "#modulos", label: "Programa" }] },
+        { title: "Cursos", links: [{ href: "/cursos/remote-professional", label: "Remote Professional" }, { href: "/cursos/remote-founder", label: "Remote Founder" }, { href: "/challenges", label: "45 MIN CHALLENGES" }, { href: "#modulos", label: "Programa" }] },
         { title: "Escuela", links: [{ href: "#metodo", label: "Método" }, { href: "#faq", label: "FAQ" }, { href: "#solicitar", label: "Solicita información" }] },
         {
           title: "Recursos",
@@ -545,6 +546,7 @@ export const landingCopy = {
         ],
       },
       links: [
+        { href: "/challenges", label: "Challenges", badge: "New" },
         { href: "#metodo", label: "Method" },
         { href: "/blog", label: "Blog" },
         { href: "#faq", label: "FAQ" },
@@ -952,7 +954,7 @@ export const landingCopy = {
       tagline: "The Remote Business School · global remote work training",
       access: "The virtual campus is restricted to enrolled students",
       cols: [
-        { title: "Courses", links: [{ href: "/cursos/remote-professional", label: "Remote Professional" }, { href: "/cursos/remote-founder", label: "Remote Founder" }, { href: "#modulos", label: "Program" }] },
+        { title: "Courses", links: [{ href: "/cursos/remote-professional", label: "Remote Professional" }, { href: "/cursos/remote-founder", label: "Remote Founder" }, { href: "/challenges", label: "45 MIN CHALLENGES" }, { href: "#modulos", label: "Program" }] },
         { title: "School", links: [{ href: "#metodo", label: "Method" }, { href: "#faq", label: "FAQ" }, { href: "#solicitar", label: "Request information" }] },
         {
           title: "Resources",

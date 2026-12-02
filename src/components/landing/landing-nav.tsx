@@ -9,6 +9,10 @@ import { landingCopy } from "@/app/bienvenida/copy";
 import { COHORT_START } from "@/app/bienvenida/cohort";
 import { getLocale } from "@/lib/i18n/server";
 
+// El enlace con `badge` (Challenges) lleva una píldora «Nuevo» por CSS.
+const badge = (l: { badge?: string }) =>
+  l.badge ? { className: "axr-lp__nav-new", "data-badge": l.badge } : {};
+
 // Nav compartido por la landing y las páginas de curso. Los enlaces con "#"
 // apuntan a secciones que existen en todas ellas (#metodo, #faq, #solicitar).
 // Por debajo de 981px los enlaces se pliegan en <LandingMenu>.
@@ -64,7 +68,7 @@ export async function LandingNav({
                 {l.label}
               </a>
             ) : (
-              <LocaleLink key={l.href} href={l.href}>
+              <LocaleLink key={l.href} href={l.href} {...badge(l)}>
                 {l.label}
               </LocaleLink>
             ),

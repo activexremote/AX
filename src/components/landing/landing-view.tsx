@@ -16,6 +16,7 @@ import { GlossarySection } from "@/components/landing/glossary-section";
 import { BlogSection } from "@/components/landing/blog-section";
 import { HeroBackdrop } from "@/components/landing/hero-backdrop";
 import { FacultySection } from "@/components/landing/faculty-section";
+import { ChallengesSection } from "@/components/landing/challenges-section";
 import { getLocale } from "@/lib/i18n/server";
 import { landingCopy, type LandingCopy } from "@/app/bienvenida/copy";
 import { PROTOTYPE_ALUMNI, SHOW_FLASH_COURSES } from "@/app/bienvenida/flags";
@@ -211,6 +212,11 @@ export async function LandingView() {
           ))}
         </div>
       </section>
+
+      {/* ── 45 MIN CHALLENGES ────────────────────────── */}
+      {/* Justo después de los dos cursos: la puerta pequeña para quien aún no
+          está para 8 o 13 semanas. Se puede comprar aquí mismo. */}
+      <ChallengesSection locale={locale} />
 
       {/* ── Cursos relámpago ────────────────────────── */}
       {/* Una banda, no una sección: dos líneas de texto y una tira con el
