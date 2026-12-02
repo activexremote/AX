@@ -7,6 +7,7 @@ import { H, W } from "@/components/challenges/player/anim";
 import { SCENES } from "@/components/challenges/videos/registry";
 import { FORMAT } from "@/lib/challenges/catalog";
 import { videoFor } from "@/lib/challenges/videos";
+import { VOZ } from "@/lib/challenges/voz";
 import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
 
 /** Narración con speechSynthesis. Apagada: suena robótica. */
@@ -42,6 +43,15 @@ type Props = {
 };
 
 const RATES = [1, 1.25, 1.5, 2];
+/** Respiro tras cada frase narrada antes de pasar a la siguiente. */
+const RESPIRO = 350;
+
+/**
+ * Un tramo de subtítulo con su clip de voz. Si la voz dura más que el tramo,
+ * el tramo se estira: el tiempo del guion avanza a `factor` (< 1) mientras
+ * suena, y la animación va un poco más despacio en vez de cortar la frase.
+ */
+type Tramo = { start: number; end: number; key: string; ms: number; factor: number };
 const PING_EVERY = 15_000;
 
 function fmt(ms: number) {
@@ -62,7 +72,8 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const [started, setStarted] = useState(startAtMs > 0);
   const [rate, setRate] = useState(1);
   const [cc, setCc] = useState(true);
-  const [voice, setVoice] = useState(false);
+  const voz = VOZ[slug];
+  const [voice, setVoice] = useState(Boolean(voz));
   const [checkpoint, setCheckpoint] = useState<Checkpoint | null>(null);
   const [atLimit, setAtLimit] = useState(false);
   const [ended, setEnded] = useState(false);
@@ -86,7 +97,28 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const lastPing = useRef(0);
   const previewLogged = useRef(false);
   const lastCaption = useRef("");
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const audioKey = useRef("");
+  const [sync, setSync] = useState(0);
   timeRef.current = time;
+
+  // ── Los tramos narrados ──
+  const tramos = useMemo<Tramo[]>(() => {
+    if (!voz) return [];
+    return tl.flatMap((sc) =>
+      sc.captions.flatMap(([at], i) => {
+        const key = `${sc.id}-${i}`;
+        const clip = voz.clips[key];
+        if (!clip) return [];
+        const start = sc.start + at;
+        const end = sc.start + (i + 1 < sc.captions.length ? sc.captions[i + 1][0] : sc.ms);
+        const slot = Math.max(1, end - start);
+        return [{ start, end, key, ms: clip.ms, factor: slot / Math.max(slot, clip.ms + RESPIRO) }];
+      }),
+    );
+  }, [tl, voz]);
+  const conVoz = voice && tramos.length > 0;
+  const tramoEn = useCallback((t: number) => tramos.find((x) => t >= x.start && t < x.end), [tramos]);
 
   // ── Escala: el escenario mide 1280 × 720 y se ajusta al hueco ──
   useEffect(() => {
@@ -133,9 +165,10 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     let raf = 0;
     let last = performance.now();
     const step = (now: number) => {
-      const dt = (now - last) * rate;
-      last = now;
       const cur = timeRef.current;
+      const factor = conVoz ? tramoEn(cur)?.factor ?? 1 : 1;
+      const dt = (now - last) * rate * factor;
+      last = now;
       let next = cur + dt;
 
       // ¿Cruza el final de una escena con «tu turno» pendiente?
@@ -179,7 +212,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [playing, rate, limit, mode, tl, script, slug, flush]);
+  }, [playing, rate, limit, mode, tl, script, slug, flush, conVoz, tramoEn]);
 
   // ── La escena y el subtítulo de este instante ──
   const idx = Math.max(0, tl.findIndex((s) => time >= s.start && time < s.end));
@@ -194,7 +227,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   // —las voces cambian mucho de un sistema a otro— y va al ritmo elegido.
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (!voice || !playing) {
+    if (!VOZ_NAVEGADOR || voz || !voice || !playing) {
       window.speechSynthesis.cancel();
       lastCaption.current = "";
       return;
@@ -207,7 +240,42 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       u.rate = Math.min(2, 1.05 * rate);
       window.speechSynthesis.speak(u);
     }
-  }, [caption, voice, playing, rate]);
+  }, [caption, voice, playing, rate, voz]);
+
+  // Voz grabada (ElevenLabs): un clip por subtítulo, sincronizado con el
+  // tramo. Al buscar o reanudar, entra por el punto que toca.
+  const tramo = conVoz ? tramoEn(time) : undefined;
+  const tramoKey = tramo?.key ?? "";
+  useEffect(() => {
+    if (!conVoz) {
+      audio.current?.pause();
+      return;
+    }
+    const a = (audio.current ??= new Audio());
+    a.playbackRate = rate;
+    if (!playing || !tramo) {
+      a.pause();
+      if (!tramo) audioKey.current = "";
+      return;
+    }
+    const offset = (timeRef.current - tramo.start) / tramo.factor / 1000;
+    if (audioKey.current !== tramo.key) {
+      audioKey.current = tramo.key;
+      if (offset * 1000 >= tramo.ms) return;
+      a.src = `/challenges/${slug}/voz/${tramo.key}.mp3`;
+      a.currentTime = offset > 0.25 ? offset : 0;
+    } else if (a.ended || offset * 1000 >= tramo.ms) return;
+    void a.play().catch(() => {});
+    // El siguiente clip, ya pedido.
+    const i = tramos.indexOf(tramo);
+    if (tramos[i + 1]) {
+      const pre = new Audio();
+      pre.preload = "auto";
+      pre.src = `/challenges/${slug}/voz/${tramos[i + 1].key}.mp3`;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- el tramo cambia con su clave
+  }, [conVoz, playing, tramoKey, rate, sync, slug]);
+  useEffect(() => () => audio.current?.pause(), []);
 
   // Cuenta atrás opcional de «tu turno», en tiempo real.
   useEffect(() => {
@@ -239,6 +307,9 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     (ms: number) => {
       const to = Math.max(0, Math.min(ms, mode === "preview" ? limit - 1 : total));
       setTime(to);
+      timeRef.current = to;
+      audioKey.current = "";
+      setSync((x) => x + 1);
       setEnded(false);
       setAtLimit(false);
       setCheckpoint(null);
@@ -474,14 +545,14 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             {/* La voz del navegador sonaba a robot (feedback del equipo, 1 dic.
                 2026): el botón vuelve cuando haya narración grabada con una voz
                 natural. Mientras, subtítulos. */}
-            {VOZ_NAVEGADOR && (
+            {(voz || VOZ_NAVEGADOR) && (
               <button
                 type="button"
                 className={`axr-vid__icon is-text${voice ? " is-on" : ""}`}
                 onClick={() => setVoice(!voice)}
                 aria-pressed={voice}
                 aria-label="Narración por voz"
-                title="Narración con la voz del navegador"
+                title={voz ? "Narración" : "Narración con la voz del navegador"}
               >
                 Voz
               </button>
