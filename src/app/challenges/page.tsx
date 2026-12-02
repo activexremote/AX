@@ -90,15 +90,15 @@ export default async function ChallengesPage() {
         <ChallengeBuyButton
           key={ch.slug}
           offerKey={challengeOfferKey(ch.slug)}
-          label={`${c.market.buy} · ${single}`}
+          label={c.market.buy}
           sending={c.sending}
           errors={c.errors}
           pay={c.pay}
           theme="dark"
-          className="axr-ch-pcard__cta"
+          className="axr-jw__cta"
         />
       ) : (
-        <LocaleLink key={ch.slug} href={`/challenges/${ch.slug}`} className="axr-ch-pcard__cta">
+        <LocaleLink key={ch.slug} href={`/challenges/${ch.slug}`} className="axr-jw__cta">
           {c.market.see}
         </LocaleLink>
       ),
@@ -247,8 +247,9 @@ export default async function ChallengesPage() {
               label: CATEGORIES[k].label,
               color: CATEGORIES[k].color,
             }))}
-            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy }}
+            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, by: c.cro.createdBy, preview: c.cro.cardPreview }}
             buy={buy}
+            price={single}
           />
         </div>
       </section>
