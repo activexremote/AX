@@ -33,6 +33,9 @@ const PUBLIC_PATHS = [
   // pública: quien aterriza aquí todavía no tiene sesión, justo por eso viene.
   "/auth/sesion",
   "/auth/sign-out",
+  // Los correos de ventas: el clic (/v/<id>) y la baja (/baja) van sin sesión.
+  "/v/",
+  "/baja",
 ];
 
 /** Segundo paso del registro: el SMS que confirma el teléfono. */

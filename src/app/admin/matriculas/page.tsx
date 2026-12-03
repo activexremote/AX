@@ -10,7 +10,7 @@ import { withLocale } from "@/lib/i18n/routing";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { createClient } from "@/lib/supabase/server";
 import type { Order } from "@/lib/supabase/types";
-import { cobrado, esCobrado, paraRecuperar, porCobrar } from "./cifras";
+import { cobrado, cuotasDe, esCobrado, paraRecuperar, porCobrar } from "./cifras";
 
 // ══════════════════════════════════════════════════════════
 //  Matrículas y pagos

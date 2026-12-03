@@ -1,8 +1,11 @@
-import { INSTALMENTS } from "@/lib/stripe/catalog";
+import { cobrado as cobradoPedido, cuotasDe, esCobrado as esCobradoPedido, type PedidoMin } from "@/app/admin/matriculas/cifras";
 import type {
   AdsData,
   AdsRaw,
   CallRow,
+  ChallengeOrderRow,
+  ChallengesData,
+  ChallengesRaw,
   CallsData,
   CountBy,
   CrmData,
@@ -16,7 +19,7 @@ import type {
   VentasData,
 } from "@/lib/kpis/types";
 import { inLastDays, pct1, per, round2, shiftDay } from "@/lib/kpis/util";
-import { isChallengeOffer } from "@/lib/challenges/catalog";
+import { PASSES, isChallengeOffer, isPassOffer, slugFromOffer } from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Las fórmulas del panel de KPIs
@@ -148,19 +151,19 @@ export function callsData(calls: CallRow[], duplicates: number, leads: LeadRow[]
 
 // ───────────── Matrículas ─────────────
 
-// La base también guarda «suscrito» (y «cancelado») aunque el tipo de la
-// fuente no los liste todavía: se comparan como texto.
+// «suscrito» es del pase de challenges, que no llega aquí (se filtra antes).
 const COBRADO = new Set<string>(["pagado", "en_plazos", "completado", "suscrito"]);
 const ABANDONO = new Set<string>(["iniciado", "expirado"]);
-const esCobrado = (o: OrderRow) => COBRADO.has(o.status as string);
-const esAbandono = (o: OrderRow) => ABANDONO.has(o.status as string);
-/** Como en /admin/matriculas: en plazos, `amount` es lo de cada plazo y son 3. */
-const PLAZOS = INSTALMENTS;
-
+const esCobrado = (o: OrderRow) => COBRADO.has(o.status);
+const esAbandono = (o: OrderRow) => ABANDONO.has(o.status);
+/**
+ * Como en /admin/matriculas: en plazos, `amount` es lo de cada plazo, y
+ * cuántos plazos son depende de la oferta (las antiguas, 3; las de ahora, 5).
+ */
 const cobrado = (o: OrderRow) => (!esCobrado(o) ? 0 : o.plan === "plazos" ? o.amount * Math.max(1, o.instalmentsPaid) : o.amount);
-const porCobrar = (o: OrderRow) => (o.plan === "plazos" && o.status === "en_plazos" ? o.amount * Math.max(0, PLAZOS - o.instalmentsPaid) : 0);
-/** Lo que vale la matrícula entera: en plazos, los 3. */
-const valor = (o: OrderRow) => (o.plan === "plazos" ? o.amount * PLAZOS : o.amount);
+const porCobrar = (o: OrderRow) => (o.plan === "plazos" && o.status === "en_plazos" ? o.amount * Math.max(0, cuotasDe(o.offer) - o.instalmentsPaid) : 0);
+/** Lo que vale la matrícula entera: en plazos, todas sus cuotas. */
+const valor = (o: OrderRow) => (o.plan === "plazos" ? o.amount * cuotasDe(o.offer) : o.amount);
 
 /**
  * Las ventas del PROGRAMA. Los 45 MIN CHALLENGES (sueltos de 29,99 € y el
@@ -196,6 +199,111 @@ export function ventasData(allOrders: OrderRow[], today: string): VentasData {
       matriculas: paid.filter((o) => o.day === day).length,
       abandonos: lost.filter((o) => o.day === day).length,
     })),
+  };
+}
+
+// ───────────── 45 MIN CHALLENGES ─────────────
+
+/** El pedido en la forma de /admin/matriculas/cifras, para usar sus cuentas. */
+const pedido = (o: OrderRow): PedidoMin => ({ status: o.status, email: null, offer: o.offer, plan: o.plan, amount_total: o.amount, instalments_paid: o.instalmentsPaid });
+
+/** Suma meses a un día YYYY-MM-DD; si el mes no tiene ese día, el último. */
+function addMonths(day: string, months: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + months, 1, 12));
+  const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0, 12)).getUTCDate();
+  t.setUTCDate(Math.min(d, last));
+  return t.toISOString().slice(0, 10);
+}
+
+/**
+ * Los días en que se cobró cada cuota de un pase: la primera, el día del
+ * pedido, y luego una al mes. Es una estimación (el pedido no guarda la
+ * fecha de cada cuota), pero sitúa en la ventana las renovaciones de pases
+ * antiguos, que es donde de verdad entra el dinero del pase.
+ */
+const cuotasPase = (o: ChallengeOrderRow) => Array.from({ length: Math.max(0, o.instalmentsPaid) }, (_, k) => addMonths(o.day, k));
+
+/**
+ * Los 45 MIN CHALLENGES, aparte del programa. Ventana: los mismos 30 días.
+ * Conversión y venta cruzada son de todos los tiempos.
+ */
+export function challengesData(raw: ChallengesRaw, today: string): ChallengesData {
+  const inWin = (day: string) => inLastDays(day, today, 30);
+  const paid = (o: ChallengeOrderRow) => esCobradoPedido(pedido(o));
+  const pases = raw.orders.filter((o) => isPassOffer(o.offer));
+  const sueltos = raw.orders.filter((o) => !isPassOffer(o.offer) && o.status === "pagado");
+
+  // Sueltos: se cobran el día del pedido.
+  const sueltosWin = sueltos.filter((o) => inWin(o.day));
+  const ingresosSueltos30 = sueltosWin.reduce((s, o) => s + cobradoPedido(pedido(o)), 0);
+
+  // Pases: cada cuota pagada que cae en la ventana.
+  let ingresosPase30 = 0;
+  let cuotas30 = 0;
+  for (const o of pases.filter(paid)) {
+    const n = cuotasPase(o).filter(inWin).length;
+    cuotas30 += n;
+    ingresosPase30 += n * (PASSES[o.offer]?.priceCents ?? 0);
+  }
+
+  const top = new Map<string, { n: number; cobrado: number }>();
+  for (const o of sueltosWin) {
+    const slug = slugFromOffer(o.offer) ?? o.offer;
+    const v = top.get(slug) ?? { n: 0, cobrado: 0 };
+    v.n++;
+    v.cobrado += cobradoPedido(pedido(o));
+    top.set(slug, v);
+  }
+
+  const activos = pases.filter((o) => o.status === "suscrito");
+  const pc = activos.filter((o) => PASSES[o.offer]?.plan === "pc").length;
+  const bajas30 = pases.filter((o) => o.status === "cancelado" && o.instalmentsPaid > 0 && inWin(o.updatedDay)).length;
+
+  const win = raw.orders.filter((o) => inWin(o.day));
+  const completados = win.filter(paid).length;
+  const abandonados = win.filter((o) => ABANDONO.has(o.status)).length;
+
+  // Gratis → pago: vio el gratuito y DESPUÉS tiene un pedido de challenges cobrado.
+  const compras = new Map<string, number[]>();
+  for (const o of raw.orders.filter(paid)) {
+    if (!o.userId) continue;
+    compras.set(o.userId, [...(compras.get(o.userId) ?? []), Date.parse(o.createdAt)]);
+  }
+  const vio = new Map<string, number>();
+  for (const v of raw.freeViews) {
+    const t = Date.parse(v.startedAt);
+    vio.set(v.userId, Math.min(vio.get(v.userId) ?? Infinity, Number.isFinite(t) ? t : Infinity));
+  }
+  let pagaron = 0;
+  for (const [user, t] of vio) if ((compras.get(user) ?? []).some((c) => !Number.isFinite(t) || c >= t)) pagaron++;
+
+  // Venta cruzada: programa activo y, además, pase o algún challenge.
+  const conChallenges = new Set([...raw.challengeUsers, ...raw.orders.filter(paid).map((o) => o.userId).filter((u): u is string => Boolean(u))]);
+  const crossSell = raw.programUsers.filter((u) => conChallenges.has(u)).length;
+
+  const ingresos30 = ingresosSueltos30 + ingresosPase30;
+  const cobros30 = sueltosWin.length + cuotas30;
+  return {
+    ingresos30,
+    ingresosSueltos30,
+    ingresosPase30,
+    cobros30,
+    ticketMedio: cobros30 ? Math.round(ingresos30 / cobros30) : null,
+    sueltos30: sueltosWin.length,
+    top: [...top].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.n - a.n || b.cobrado - a.cobrado).slice(0, 5),
+    pases: {
+      activos: activos.length,
+      pc,
+      pcMovil: activos.length - pc,
+      mrr: activos.reduce((s, o) => s + (PASSES[o.offer]?.priceCents ?? 0), 0),
+      altas30: pases.filter((o) => paid(o) && inWin(o.day)).length,
+      bajas30,
+      churnPct: pct1(bajas30, activos.length + bajas30),
+    },
+    checkouts: { completados, abandonados, pct: pct1(completados, completados + abandonados) },
+    conversion: { vieron: vio.size, pagaron, pct: pct1(pagaron, vio.size) },
+    crossSell,
   };
 }
 

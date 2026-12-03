@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
-import { adsData, callsData, crmData, crossKpi, funnel, ga4Data, ventasData } from "@/lib/kpis/calculos";
-import { campusMissing, loadOrders } from "@/lib/kpis/fuentes/campus";
+import { adsData, callsData, challengesData, crmData, crossKpi, funnel, ga4Data, ventasData } from "@/lib/kpis/calculos";
+import { campusMissing, loadChallenges, loadOrders } from "@/lib/kpis/fuentes/campus";
 import { ga4Missing, loadGa4 } from "@/lib/kpis/fuentes/ga4";
 import { googleAdsMissing, loadGoogleAds } from "@/lib/kpis/fuentes/google-ads";
 import { loadMeta, metaMissing } from "@/lib/kpis/fuentes/meta";
@@ -34,15 +34,16 @@ async function load<T>(label: string, missing: string[], fn: () => Promise<T>): 
 }
 
 async function loadRaw(range: DateRange): Promise<RawData> {
-  const [crm, calls, ventas, meta, googleAds, ga4] = await Promise.all([
+  const [crm, calls, ventas, challenges, meta, googleAds, ga4] = await Promise.all([
     load("Zoho CRM", zohoMissing(), loadCrm),
     load("Llamadas (Aircall en Zoho)", zohoMissing(), () => loadCalls(range)),
     load("Matrículas", campusMissing(), loadOrders),
+    load("45 MIN Challenges", campusMissing(), loadChallenges),
     load("Meta Ads", metaMissing(), () => loadMeta(range)),
     load("Google Ads", googleAdsMissing(), () => loadGoogleAds(range)),
     load("Google Analytics 4", ga4Missing(), () => loadGa4(range)),
   ]);
-  return { crm, calls, ventas, meta, googleAds, ga4 };
+  return { crm, calls, ventas, challenges, meta, googleAds, ga4 };
 }
 
 const map = <A, B>(s: Section<A>, fn: (a: A) => B): Section<B> => (s.status === "ok" ? { status: "ok", data: fn(s.data) } : s);
@@ -54,6 +55,7 @@ export function buildDashboard(raw: RawData, today: string, generatedAt = new Da
   const crm = map(raw.crm, (c) => crmData(c, today));
   const calls = map(raw.calls, (c) => callsData(c.calls, c.duplicates, crmRaw?.leads ?? [], today));
   const ventas = map(raw.ventas, (o) => ventasData(o, today));
+  const challenges = map(raw.challenges, (c) => challengesData(c, today));
   const meta = map(raw.meta, (m) => adsData(m, today));
   const googleAds = map(raw.googleAds, (g) => adsData(g, today));
   const ga4 = map(raw.ga4, ga4Data);
@@ -65,6 +67,7 @@ export function buildDashboard(raw: RawData, today: string, generatedAt = new Da
     crm,
     calls,
     ventas,
+    challenges,
     meta,
     googleAds,
     ga4,
@@ -79,4 +82,4 @@ async function getDashboardData(): Promise<DashboardData> {
 }
 
 /** Los datos del panel, de la caché si tienen menos de 15 minutos. */
-export const getDashboardDataCached = unstable_cache(getDashboardData, [KPIS_TAG, "v1"], { revalidate: 900, tags: [KPIS_TAG] });
+export const getDashboardDataCached = unstable_cache(getDashboardData, [KPIS_TAG, "v2"], { revalidate: 900, tags: [KPIS_TAG] });

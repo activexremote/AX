@@ -75,6 +75,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             items: [
               { href: "/admin/matriculas", label: a.navOrdersShort, icon: "tarjeta" },
               { href: "/admin/challenges", label: adminChallengesCopy[locale].nav, icon: "reloj" },
+              { href: "/admin/ventas-automaticas", label: locale === "en" ? "Automated sales" : "Ventas automáticas", icon: "correo" },
               { href: "/admin/usuarios", label: a.navUsers, icon: "usuarios" },
               { href: "/admin/dry-run", label: drCopy[locale].nav, icon: "play" },
             ],
