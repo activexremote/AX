@@ -1,11 +1,16 @@
 import Link from "next/link";
 
+import { paraRecuperar, type PedidoMin } from "@/app/admin/matriculas/cifras";
 import { Icono, type NombreIcono } from "@/components/admin/publicaciones/iconos";
+import { isPassOffer } from "@/lib/challenges/catalog";
+import { getChallengesDashboard } from "@/lib/challenges/dashboard";
 import { firstName, getCurrentProfile } from "@/lib/data/profile";
 import { adminACopy } from "@/lib/i18n/admin-v2-a";
+import { adminChallengesCopy, fmt } from "@/lib/i18n/admin-challenges";
 import { fill } from "@/lib/i18n/publicaciones";
 import { getI18n } from "@/lib/i18n/server";
 import { contarPendientes } from "@/lib/social/panel";
+import { formatAmount } from "@/lib/stripe/catalog";
 import { createClient } from "@/lib/supabase/server";
 import "@/app/admin/resumen.scss";
 
@@ -31,6 +36,7 @@ const CURSOS = ["core", "remote-professional", "remote-founder", "web-abc"] as c
 export default async function AdminHome() {
   const [profile, { locale }] = await Promise.all([getCurrentProfile(), getI18n()]);
   const c = adminACopy[locale];
+  const cc = adminChallengesCopy[locale];
   const admin = profile?.role === "administrador";
   const supabase = await createClient();
   const hoy = new Date().toISOString().slice(0, 10);
@@ -46,8 +52,10 @@ export default async function AdminHome() {
     { count: preguntas },
     { count: cuentas },
     { data: matriculas },
-    { count: recuperar },
+    { data: pedidos },
+    { data: compras },
     social,
+    challenges,
   ] = await Promise.all([
     supabase.from("modules").select("id, course, available"),
     supabase.from("lessons").select("module_id"),
@@ -62,11 +70,21 @@ export default async function AdminHome() {
     supabase.from("assistant_questions").select("id", { count: "exact", head: true }).eq("answered", false).eq("reviewed", false),
     admin ? supabase.from("profiles").select("id", { count: "exact", head: true }) : Promise.resolve(vacio),
     admin ? supabase.from("enrollments").select("user_id").eq("active", true) : Promise.resolve(vacio),
+    // Los pedidos enteros (sólo las columnas de las cuentas): «para
+    // recuperar» se deduplica igual que en /admin/matriculas (cifras.ts), y
+    // de aquí salen también los cobros del pase que han fallado.
     admin
-      ? supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["iniciado", "expirado"])
+      ? supabase.from("orders").select("status, email, offer, plan, amount_total, instalments_paid").order("created_at", { ascending: false })
       : Promise.resolve(vacio),
+    // Quien sólo ha comprado challenges sueltos también es alumno con acceso.
+    admin ? supabase.from("challenge_access").select("user_id").limit(20000) : Promise.resolve(vacio),
     admin ? contarPendientes() : Promise.resolve(null),
+    // Si las tablas de challenges no están, el Resumen sigue sin el bloque.
+    admin ? getChallengesDashboard(30).catch(() => null) : Promise.resolve(null),
   ]);
+  const ordenes = (pedidos ?? []) as PedidoMin[];
+  const recuperar = paraRecuperar(ordenes).length;
+  const paseFallido = ordenes.filter((o) => isPassOffer(o.offer) && o.status === "fallido").length;
 
   const mods = (modulos ?? []) as { id: string; course: string; available: boolean }[];
   const ocultos = mods.filter((m) => !m.available).length;
@@ -77,7 +95,7 @@ export default async function AdminHome() {
     leccionesPorCurso.set(k, (leccionesPorCurso.get(k) ?? 0) + 1);
   }
   const totalLecciones = (lecciones ?? []).length;
-  const alumnos = new Set(((matriculas ?? []) as { user_id: string }[]).map((e) => e.user_id)).size;
+  const alumnos = new Set([...((matriculas ?? []) as { user_id: string }[]), ...((compras ?? []) as { user_id: string }[])].map((e) => e.user_id)).size;
   const pctAprobados = intentos ? Math.round(((aprobados ?? 0) / intentos) * 100) : null;
 
   // Lo que espera, de lo más urgente (rojo) a lo informativo (azul).
@@ -90,6 +108,9 @@ export default async function AdminHome() {
   }
   if (vencidas) {
     pendientes.push({ key: "venc", icon: "reloj", tono: "bad", titulo: fill(c.todoOverdue, vencidas), detalle: c.todoOverdueHint, href: "/admin/tareas", boton: c.todoOverdueBtn });
+  }
+  if (paseFallido) {
+    pendientes.push({ key: "pase", icon: "tarjeta", tono: "bad", titulo: fill(cc.rTodoPassFailed, paseFallido), detalle: cc.rTodoPassFailedHint, href: "/admin/matriculas", boton: cc.rTodoPassFailedBtn });
   }
   if (recuperar) {
     pendientes.push({ key: "ord", icon: "tarjeta", tono: "warn", titulo: fill(c.todoOrders, recuperar), detalle: c.todoOrdersHint, href: "/admin/matriculas", boton: c.todoOrdersBtn });
@@ -150,6 +171,22 @@ export default async function AdminHome() {
             </span>
             <span className="axr-adm-stat__value">{alumnos}</span>
             <span className="axr-adm-stat__hint">{fill(c.statStudentsHint, cuentas ?? 0)}</span>
+          </Link>
+        ) : null}
+        {admin && challenges ? (
+          <Link href="/admin/challenges" className="axr-adm-stat">
+            <span className="axr-adm-stat__label">
+              <Icono n="reloj" /> {cc.rStat}
+            </span>
+            <span className="axr-adm-stat__value">{challenges.kpis.activePasses}</span>
+            <span className="axr-adm-stat__hint">
+              {fmt(cc.rStatHint, {
+                mrr: formatAmount(challenges.kpis.mrr, locale),
+                s: challenges.kpis.singles30,
+                e: formatAmount(challenges.kpis.singles30Revenue, locale),
+                g: challenges.kpis.freeAccounts,
+              })}
+            </span>
           </Link>
         ) : null}
         <div className="axr-adm-stat">

@@ -7,6 +7,7 @@ import {
   isPassOffer,
   challengeBySlug,
   isAvailable,
+  isFreeChallenge,
   slugFromOffer,
 } from "@/lib/challenges/catalog";
 import { videoFor, videoMeta } from "@/lib/challenges/videos";
@@ -35,6 +36,7 @@ type OrderRow = {
   offer: string;
   amount_total: number | null;
   instalments_paid: number;
+  user_id: string | null;
 };
 
 type ViewRow = {
@@ -72,7 +74,7 @@ export async function getChallengesDashboard(days = 30) {
   const [o, v, e, dv] = await Promise.all([
     admin
       .from("orders")
-      .select("id, created_at, email, first_name, last_name, status, offer, amount_total, instalments_paid")
+      .select("id, created_at, email, first_name, last_name, status, offer, amount_total, instalments_paid, user_id")
       .like("offer", "challenge%")
       .order("created_at", { ascending: false })
       .limit(5000),
@@ -89,7 +91,10 @@ export async function getChallengesDashboard(days = 30) {
   // panel lo dice en vez de enseñar ceros que parecen datos.
   const missing = [v.error, e.error].some((x) => x && /does not exist|schema cache|relation/i.test(x.message));
   const orders = (o.data ?? []) as OrderRow[];
-  const views = (v.data ?? []) as ViewRow[];
+  const allViews = (v.data ?? []) as ViewRow[];
+  // El equipo prueba los vídeos con sus cuentas: eso no es consumo. Fuera de
+  // todas las cifras de alumnos, minutos, finalización y alcance.
+  const views = allViews.filter((x) => x.via !== "equipo");
   const events = (e.data ?? []) as (EventRow & { user_id?: string | null })[];
   const devices = (dv.data ?? []) as {
     user_id: string;
@@ -140,12 +145,13 @@ export async function getChallengesDashboard(days = 30) {
   const paid30 = winOrders.filter((x) => PAID_SINGLE.has(x.status) || (isPassOffer(x.offer) && PASS_EVER.has(x.status) && x.instalments_paid > 0)).length;
   const abandoned30 = winOrders.filter((x) => x.status === "expirado" || x.status === "iniciado").length;
   const count = (k: string) => events.filter((x) => x.kind === k).length;
+  // Las etiquetas las pone la página (admin-challenges.ts), por la clave.
   const funnel = [
-    { key: "preview_play", label: "Ven la vista previa", value: count("preview_play") },
-    { key: "preview_end", label: "La terminan", value: count("preview_end") },
-    { key: "checkout", label: "Abren el pago", value: started },
-    { key: "paid", label: "Pagan", value: paid30 },
-  ];
+    { key: "preview_play", value: count("preview_play") },
+    { key: "preview_end", value: count("preview_end") },
+    { key: "checkout", value: started },
+    { key: "paid", value: paid30 },
+  ] as const;
 
   // ── Consumo ──
   const learners = new Set(views.map((x) => x.user_id)).size;
@@ -153,9 +159,11 @@ export async function getChallengesDashboard(days = 30) {
   const completed = views.filter((x) => x.completed_at).length;
   const avgReach = views.length ? views.reduce((a, x) => a + (x.duration_ms ? x.max_position_ms / x.duration_ms : 0), 0) / views.length : 0;
   const active7 = views.filter((x) => Date.now() - new Date(x.last_seen_at).getTime() < 7 * DAY).length;
+  // Cuentas que entraron por el challenge gratuito: la puerta de registro.
+  const freeAccounts = new Set(views.filter((x) => isFreeChallenge(x.challenge)).map((x) => x.user_id)).size;
 
   // ── Por challenge ──
-  const rows = CHALLENGES.filter((c) => isAvailable(c) || singles.some((x) => slugFromOffer(x.offer) === c.slug) || views.some((x) => x.challenge === c.slug)).map((c) => {
+  const rows = CHALLENGES.filter((c) => isAvailable(c) || singles.some((x) => slugFromOffer(x.offer) === c.slug) || allViews.some((x) => x.challenge === c.slug)).map((c) => {
     const vs = views.filter((x) => x.challenge === c.slug);
     const sold = paidSingles.filter((x) => slugFromOffer(x.offer) === c.slug);
     const meta = videoMeta(c.slug);
@@ -164,6 +172,7 @@ export async function getChallengesDashboard(days = 30) {
     const chapters = (meta?.chapters ?? []).map((ch) => ({
       key: ch.key,
       label: FORMAT.find((f) => f.key === ch.key)?.title ?? ch.key,
+      label_en: FORMAT.find((f) => f.key === ch.key)?.title_en ?? ch.key,
       reached: vs.filter((x) => x.max_position_ms >= ch.start).length,
     }));
     const checkpoints = (script?.checkpoints ?? []).map((cp) => ({
@@ -175,7 +184,9 @@ export async function getChallengesDashboard(days = 30) {
       slug: c.slug,
       n: c.n,
       title: c.title,
+      title_en: c.title_en,
       available: isAvailable(c),
+      free: isFreeChallenge(c.slug),
       sales: sold.length,
       revenue: sold.reduce((a, x) => a + (x.amount_total ?? 0), 0),
       learners: vs.length,
@@ -204,7 +215,7 @@ export async function getChallengesDashboard(days = 30) {
         email: p?.email ?? id,
         name: p?.full_name ?? null,
         blocked: blocked.filter((x) => x.user_id === id).length,
-        active: mine.filter((d) => !d.released_at).map((d) => `${d.kind === "pc" ? "💻" : "📱"} ${d.last_ip ?? "—"}`),
+        active: mine.filter((d) => !d.released_at).map((d) => ({ kind: d.kind === "movil" ? ("movil" as const) : ("pc" as const), ip: d.last_ip })),
         changes: mine.filter((d) => d.released_by === "alumno").length,
         ips: ips.size,
       };
@@ -217,7 +228,11 @@ export async function getChallengesDashboard(days = 30) {
     created_at: x.created_at,
     who: [x.first_name, x.last_name].filter(Boolean).join(" ") || x.email || "—",
     email: x.email,
-    product: isPassOffer(x.offer) ? (PASSES[x.offer].plan === "pc_movil" ? "Pase · PC + móvil" : "Pase · PC") : challengeBySlug(slugFromOffer(x.offer) ?? "")?.title ?? x.offer,
+    userId: x.user_id,
+    offer: x.offer,
+    /** Plan del pase, o null si es un suelto. La página pone el nombre. */
+    passPlan: isPassOffer(x.offer) ? PASSES[x.offer].plan : null,
+    challenge: challengeBySlug(slugFromOffer(x.offer) ?? "") ?? null,
     isPass: isPassOffer(x.offer),
     status: x.status,
     amount: isPassOffer(x.offer) ? price(x.offer) : (x.amount_total ?? 0),
@@ -246,6 +261,7 @@ export async function getChallengesDashboard(days = 30) {
       completion: views.length ? Math.round((completed / views.length) * 100) : null,
       avgReach: Math.round(avgReach * 100),
       active7,
+      freeAccounts,
     },
     days: dayKeys,
     series: { singles: dSingles, pass: dPass, starts: dStarts },

@@ -20,7 +20,7 @@ Convenciones de este documento:
   - «Respuestas» → `/admin/respuestas` (no se documenta en esta parte)
   - «Guía docente» → `/admin/guia-profesores`
   - «Asistente» → `/admin/asistente`
-- Grupos «Alumnos y ventas», «Comercial», «Marketing» y «Ajustes»: **sólo administrador** (un profesor no los ve en el menú).
+- Grupos «Alumnos y ventas» («Matrículas y pagos», «45 MIN Challenges», «Usuarios», «Dry run»), «Comercial», «Marketing» y «Ajustes»: **sólo administrador** (un profesor no los ve en el menú).
 - Pie del menú: avatar con iniciales, nombre y rol («Profesor», «Administrador»), el selector de idioma (ES/EN) y el enlace «Ver el campus» (lleva a `/`).
 - En móvil el menú es un cajón: se abre con el botón de hamburguesa de la barra superior («Abrir el menú»), se cierra con la X («Cerrar el menú»), con Escape, tocando fuera o al navegar.
 
@@ -557,7 +557,7 @@ Papelera → «¿Seguro?». Desaparece también de «Mis tareas» del alumno. No
 - «Eliminar» → «Sí, eliminar»: borra la fuente y sus fragmentos. Los errores salen en rojo junto a los botones.
 
 ### Cómo responde el chat a los alumnos (por detrás)
-- **Con DeepSeek configurado** (clave de DeepSeek en los ajustes de Publicaciones, `/admin/publicaciones/ajustes`, sólo admin, o `DEEPSEEK_API_KEY` en el servidor): el chat usa IA (DeepSeek) que **sólo** puede contestar con: las FAQs activas que ve el alumno (todas las generales + las de sus cursos, hasta ~60.000 caracteres), los fragmentos de documentos que encuentra el buscador, el temario y el texto de los módulos/lecciones a los que tiene acceso, las herramientas y el claustro de la web pública, y los datos de su dry run. Entiende el contexto de los últimos 6 turnos. Si la respuesta no está ahí, debe decirlo y la pregunta cuenta como «sin respuesta». **Cada pregunta es una llamada de pago a DeepSeek** (barata; parte del contexto va en caché).
+- **Con DeepSeek configurado** (clave de DeepSeek en los ajustes de Publicaciones, `/admin/publicaciones/ajustes`, sólo admin, o `DEEPSEEK_API_KEY` en el servidor): el chat usa IA (DeepSeek) que **sólo** puede contestar con: las FAQs activas que ve el alumno (todas las generales + las de sus cursos, hasta ~60.000 caracteres), los fragmentos de documentos que encuentra el buscador, el temario y el texto de los módulos/lecciones a los que tiene acceso, las herramientas y el claustro de la web pública, **sus tareas pendientes y su progreso** (lo mismo que ve en «Mis tareas» y «Mi progreso»), **los 45 MIN Challenges** y, solo si tiene un dry run **por celebrar**, los datos de esa sesión (un dry run ya celebrado no se usa; sin dry run próximo, el chat no habla de dry runs). Entiende el contexto de los últimos 6 turnos. Si la respuesta no está ahí, debe decirlo y la pregunta cuenta como «sin respuesta». **Cada pregunta es una llamada de pago a DeepSeek** (barata; parte del contexto va en caché).
 - **Sin DeepSeek**: contesta un buscador de texto en Postgres (sin IA, sin coste), devolviendo la FAQ o el fragmento que mejor encaja tal cual; si no cubre al menos la mitad de las palabras de la pregunta, cuenta como «sin respuesta» y ofrece hasta 3 FAQs relacionadas. Si DeepSeek falla, el alumno ve «Perdona, ahora mismo no he podido pensar bien la respuesta…» con sugerencias, y la pregunta cuenta como sin respuesta.
 - La indexación de FAQs y documentos **no usa IA ni cuesta nada** (troceado + índice de texto en español sin tildes). Las respuestas del chat de los alumnos sí usan IA: DeepSeek, con la clave de Publicaciones → Ajustes.
 - **Registro**: cada pregunta (de alumnos y del equipo, incluida la caja «Probar el asistente») se guarda con la respuesta mostrada y si se respondió. Las no respondidas alimentan la bandeja y el aviso del Resumen.
@@ -565,6 +565,8 @@ Papelera → «¿Seguro?». Desaparece también de «Mis tareas» del alumno. No
 - **Visibilidad del chat en el campus**: el botón del asistente sólo aparece en el campus si existe **al menos una FAQ o documento activo**. Si desactivas todo, el chat desaparece para los alumnos.
 - El equipo, al probar, busca en el material de todos los cursos (no reproduce exactamente lo que ve un alumno concreto con menos cursos).
 - Los alumnos no pueden leer la base de conocimiento directamente: sólo reciben respuestas del chat.
+- **Los 45 MIN Challenges**: el chat los conoce todos sin que haya que subir nada. Ese conocimiento se genera solo a partir de los archivos de cada challenge (`src/lib/challenges/conocimiento.ts`): el catálogo, los precios, las preguntas frecuentes y, de cada challenge, el guion, las pausas «Tu turno» con sus pasos, los prompts, los archivos, las herramientas con sus alternativas, los trucos y el checklist. Va resumido el catálogo entero y en detalle el challenge en el que está la persona y los que nombra en la pregunta. Al publicar un challenge nuevo, el chat ya lo sabe. Dentro de un challenge el chat se llama «Ayuda · 45 MIN CHALLENGES». Las FAQs y documentos de esta página no hacen falta para los challenges.
+- **Tareas y progreso**: el chat ve las tareas pendientes de quien pregunta (tareas asignadas, actividades obligatorias y sus challenges) y su progreso, y puede enlazar a «Mis tareas», «Mi progreso» o «Mis challenges».
 
 ### Dónde encuentro…
 - Qué preguntaron los alumnos y no supo contestar → «Bandeja: preguntas sin respuesta».
@@ -585,5 +587,6 @@ Papelera → «¿Seguro?». Desaparece también de «Mis tareas» del alumno. No
 ### Relación con otras secciones
 - Resumen: aviso «preguntas del asistente sin respuesta».
 - Módulos y lecciones: el chat (con DeepSeek) lee títulos y texto de las lecciones; mejorar el contenido mejora las respuestas.
-- Dry run (admin): el chat usa los datos del dry run del alumno.
+- Dry run (admin): el chat usa los datos del dry run del alumno solo mientras esa sesión está por celebrar (el del Módulo 1, del 21/11/2026, ya se celebró y no se usa).
+- 45 MIN Challenges (admin): el chat sabe de todos los challenges a partir de sus propios archivos.
 - Publicaciones → ajustes (admin): ahí vive la clave de DeepSeek que usa el chat.

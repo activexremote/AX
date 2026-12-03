@@ -6,6 +6,8 @@ import { KbRowActions } from "@/components/admin/kb-source-editor";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import type { AdminCCopy } from "@/lib/i18n/admin-v2-c";
 import type { KbSource } from "@/lib/supabase/types";
+import { COURSE_LABELS } from "@/lib/asistente/courses";
+import { useI18n } from "@/lib/i18n/provider";
 
 // La lista de FAQs con buscador y filtro. Se filtra en el navegador: son
 // decenas, no miles, y así responde al teclear sin ir al servidor.
@@ -16,6 +18,7 @@ type Filtro = "todas" | "activas" | "inactivas";
 const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export function FaqLista({ faqs, copy, allCourses, empty }: { faqs: KbSource[]; copy: AdminCCopy["asistente"]; allCourses: string; empty: string }) {
+  const { locale } = useI18n();
   const [q, setQ] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todas");
 
@@ -61,7 +64,7 @@ export function FaqLista({ faqs, copy, allCourses, empty }: { faqs: KbSource[]; 
                 <p>{f.body.length > 220 ? `${f.body.slice(0, 220)}…` : f.body}</p>
                 <div className="axr-kb-list__meta">
                   <span className={`axr-adm-pill${f.active ? " axr-adm-pill--ok" : ""}`}>{f.active ? copy.active : copy.inactive}</span>
-                  <span className="axr-adm-pill">{f.course ?? allCourses}</span>
+                  <span className="axr-adm-pill">{f.course ? (COURSE_LABELS[f.course]?.[locale === "en" ? "en" : "es"] ?? f.course) : allCourses}</span>
                 </div>
               </div>
               <KbRowActions source={f} />

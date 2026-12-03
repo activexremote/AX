@@ -167,7 +167,7 @@ export function motivoParaNoEnviar(kind: TipoCorreo, run: DryRun, guest: DryRunG
   const t = Date.now();
   const empieza = new Date(run.starts_at).getTime();
   // Los avisos de antes de la clase no tienen sentido una vez empezada.
-  if (["invitacion_recordatorio", "enlace_clase", "enlace_clase_invitados", "tour", "preparacion", "checklist", "manana", "una_hora"].includes(kind) && t > empieza) {
+  if (["invitacion", "invitacion_recordatorio", "enlace_clase", "enlace_clase_invitados", "tour", "preparacion", "checklist", "manana", "una_hora"].includes(kind) && t > empieza) {
     return "la clase ya ha empezado";
   }
   // Uno que llega con más de medio día de retraso (la cola estuvo parada)
@@ -175,6 +175,8 @@ export function motivoParaNoEnviar(kind: TipoCorreo, run: DryRun, guest: DryRunG
   if (["tour", "preparacion", "checklist", "manana"].includes(kind) && t - enviarA.getTime() > 12 * 3600_000) {
     return "llegó tarde";
   }
+  // Lo de después de la clase caduca: pasados tres días de la hora prevista ya no se manda.
+  if (["gracias", "feedback"].includes(kind) && t - enviarA.getTime() > 72 * 3600_000) return "llegó tarde";
   if ((kind === "gracias" || kind === "feedback" || kind === "encuesta") && guest.status === "no_asistio") return "no vino a la clase";
   if (kind === "feedback" && guest.feedback_at) return "ya dejó su opinión";
   if (kind === "encuesta" && guest.survey_at) return "ya ha respondido la encuesta";

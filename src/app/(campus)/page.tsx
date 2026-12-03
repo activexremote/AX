@@ -10,7 +10,7 @@ import { firstName, getCurrentProfile } from "@/lib/data/profile";
 import { CampusHeader } from "@/components/campus-header";
 import { FlashPanel } from "@/components/campus/flash-panel";
 import { ChallengesPanel } from "@/components/campus/challenges-panel";
-import { AvisoDryRun } from "@/components/campus/dry-run/aviso-dry-run";
+import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { campusACopy } from "@/lib/i18n/campus-v2-a";
 import { fmt } from "@/lib/i18n/dictionaries";
@@ -165,7 +165,6 @@ export default async function CampusHome() {
         </section>
 
         {/* Quien tiene plaza en un dry run: cuándo es y su preparación. */}
-        <AvisoDryRun />
 
         {/* Sin matrícula activa la base de datos no devuelve ni un módulo
             (política has_course_access). El layout ya enseña la pantalla de
@@ -244,6 +243,9 @@ export default async function CampusHome() {
 
         {/* Los 45 MIN CHALLENGES que tiene (comprados, pase o equipo). */}
         <ChallengesPanel />
+
+        {/* A quien no tiene el pase: los challenges, con el primero gratis. */}
+        <CrossSell donde="programa" />
 
         {/* ── Catálogo, por camino ── */}
         {grupos.length ? (

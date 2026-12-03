@@ -40,8 +40,13 @@ export default async function CampusLayout({ children }: { children: React.React
   if (matriculas && matriculas.length === 0 && !(await tieneModulosSueltos(profile.id))) {
     // Quien sólo tiene 45 MIN CHALLENGES (comprados o empezados) tiene su
     // campus en «Mis challenges», no la pantalla de matrícula pendiente.
-    if (await soloChallenges(profile.id)) redirect("/mis-challenges");
-    return <PendingAccess profile={profile} />;
+    // Sin programa no hay pantalla de «acceso pendiente»: toda cuenta tiene el
+    // challenge gratuito, así que entra al campus y la portada le lleva a «Mis
+    // challenges», donde además ve los programas. Mis tareas y Mi progreso le
+    // enseñan sus challenges. Sólo quien no ha empezado nada y no tiene
+    // ningún challenge comprado ve la pantalla de matrícula (con el acceso
+    // a los challenges incluido).
+    if (!(await soloChallenges(profile.id))) return <PendingAccess profile={profile} />;
   }
 
   return (

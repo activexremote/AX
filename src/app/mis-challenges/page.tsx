@@ -9,6 +9,7 @@ import { ChallengeBuyButton } from "@/components/challenges/buy-button";
 import { UpgradeButton } from "@/components/challenges/upgrade-button";
 import { ChallengeAyuda, PreguntasAyuda } from "@/components/challenges/panel/ayuda";
 import { FiltroCategorias } from "@/components/challenges/panel/filtro";
+import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
   CATEGORIES,
@@ -40,7 +41,10 @@ import "@/app/(campus)/campus.scss";
 import "@/components/challenges/panel/panel.scss";
 import "@/app/mis-challenges/mis-challenges.scss";
 
-export const metadata: Metadata = { title: "Mis challenges · ActiveXRemote", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getI18n();
+  return { title: `${locale === "en" ? "My challenges" : "Mis challenges"} · ActiveXRemote`, robots: { index: false, follow: false } };
+}
 
 // ══════════════════════════════════════════════════════════
 //  Mis challenges, dentro del campus
@@ -332,6 +336,11 @@ export default async function MisChallenges() {
             </div>
           </section>
         ) : null}
+
+        {/* ── Del challenge al programa ── */}
+        <div className="axr-chp-wrap">
+          <CrossSell donde="challenges" />
+        </div>
 
         {/* ── Ayuda ── */}
         <section className="axr-chp-sec is-tint">

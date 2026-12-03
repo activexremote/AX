@@ -66,7 +66,7 @@ export function FinChallenge({ t, siguiente, mineHref, checklist }: { t: PanelCo
         <div className="axr-chp-end__next" style={{ ["--c" as string]: siguiente.color }}>
           <small className="axr-chp-end__up">{t.endUp}</small>
           <Link href={siguiente.href} className="axr-chp-end__card" onClick={() => setS(null)}>
-            <MiniPreview slug={siguiente.slug} className="axr-chp-end__mini" />
+            <MiniPreview slug={siguiente.slug} className="axr-chp-end__mini" label={t.player.miniPreview} />
             <span className="axr-chp-end__meta">
               <b>Challenge {String(siguiente.n).padStart(2, "0")}</b>
               <strong>{siguiente.title}</strong>

@@ -24,9 +24,17 @@ export type FilaPedido = {
   status: OrderStatus;
   /** Sin nombre ni email: el avatar lleva un «?». */
   anonimo: boolean;
+  /** Pedido de 45 MIN CHALLENGES (suelto o pase): el correo de recuperación es otro. */
+  challenge: boolean;
+  /** Pase de 45 MIN CHALLENGES. */
+  pase: boolean;
+  /** Cuenta del campus, si la hay: lleva a la ficha del alumno. */
+  userId: string | null;
+  /** Enlace para retomar la compra (sólo challenges). */
+  enlace: string | null;
 };
 
-type FiltroPedido = "todos" | "cobrados" | "abandonados" | "problemas";
+type FiltroPedido = "todos" | "cobrados" | "cancelados" | "abandonados" | "problemas";
 
 const GRUPO: Record<OrderStatus, Exclude<FiltroPedido, "todos">> = {
   pagado: "cobrados",
@@ -36,10 +44,10 @@ const GRUPO: Record<OrderStatus, Exclude<FiltroPedido, "todos">> = {
   expirado: "abandonados",
   fallido: "problemas",
   reembolsado: "problemas",
-  // Pase de 45 MIN CHALLENGES: cobrado mientras está vivo; la baja no es un
-  // problema que haya que atender, pero tampoco algo cobrado este mes.
+  // Pase de 45 MIN CHALLENGES: cobrado mientras está vivo. La baja tiene su
+  // propio grupo: cobró cuotas (no es un abandono) pero ya no está activo.
   suscrito: "cobrados",
-  cancelado: "abandonados",
+  cancelado: "cancelados",
 };
 
 const TONO: Record<OrderStatus, string> = {
@@ -80,8 +88,14 @@ export function ListaMatriculas({
   }, [pedidos, filtro, q]);
   const cuenta = (f: FiltroPedido) => (f === "todos" ? pedidos.length : pedidos.filter((p) => GRUPO[p.status] === f).length);
 
-  const mailto = (p: FilaPedido) =>
-    `mailto:${p.email}?subject=${encodeURIComponent(copy.mMailSubject)}&body=${encodeURIComponent(fill(copy.mMailBody, p.nombre.split(" ")[0] || ""))}`;
+  const mailto = (p: FilaPedido) => {
+    const nombre = p.nombre.split(" ")[0] || "";
+    const asunto = p.challenge ? copy.mMailSubjectChallenge : copy.mMailSubject;
+    const cuerpo = p.challenge
+      ? copy.mMailBodyChallenge.replace("{n}", nombre).replace("{c}", p.oferta).replace("{u}", p.enlace ?? "")
+      : fill(copy.mMailBody, nombre);
+    return `mailto:${p.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  };
 
   return (
     <>
@@ -146,7 +160,9 @@ export function ListaMatriculas({
               label={copy.mStates}
               valor={filtro}
               onChange={setFiltro}
-              opciones={(["todos", "cobrados", "abandonados", "problemas"] as FiltroPedido[]).map((k) => ({ key: k, label: filtros[k], n: cuenta(k) }))}
+              opciones={(["todos", "cobrados", "cancelados", "abandonados", "problemas"] as FiltroPedido[])
+                .filter((k) => k !== "cancelados" || cuenta(k) > 0)
+                .map((k) => ({ key: k, label: filtros[k], n: cuenta(k) }))}
             />
           </div>
           <ul className="axr-al-list">
@@ -166,7 +182,7 @@ export function ListaMatriculas({
                     {p.anonimo ? "?" : iniciales(p.nombre, p.email)}
                   </span>
                   <span>
-                    <strong>{p.nombre}</strong>
+                    <strong>{p.userId ? <a href={`/admin/respuestas/alumnos/${p.userId}`}>{p.nombre}</a> : p.nombre}</strong>
                     <small>{p.email ?? "—"}</small>
                   </span>
                 </div>

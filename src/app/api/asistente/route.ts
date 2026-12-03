@@ -4,6 +4,7 @@ import { coursesFor } from "@/lib/asistente/chat";
 import { replyIA, type Turno } from "@/lib/asistente/ia";
 import { getMyChallenges } from "@/lib/challenges/access";
 import { challengeBySlug } from "@/lib/challenges/catalog";
+import { getLocale } from "@/lib/i18n/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,6 +28,7 @@ export async function POST(request: NextRequest) {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (!profile) return NextResponse.json({ error: "no-auth" }, { status: 401 });
 
+  const en = (await getLocale()) === "en";
   const body = (await request.json().catch(() => null)) as { question?: unknown; history?: unknown; challenge?: unknown } | null;
   // El challenge que tiene abierto (lo manda el chat del panel del challenge).
   const challenge = typeof body?.challenge === "string" && challengeBySlug(body.challenge) ? body.challenge : null;
@@ -37,7 +39,7 @@ export async function POST(request: NextRequest) {
         Boolean(t) && (t.role === "user" || t.role === "assistant") && typeof t.content === "string" && t.content.trim() !== "",
     )
     .slice(-6);
-  if (!question) return NextResponse.json({ error: "Falta la pregunta." }, { status: 400 });
+  if (!question) return NextResponse.json({ error: en ? "The question is missing." : "Falta la pregunta." }, { status: 400 });
 
   const admin = createAdminClient();
   const esEquipo = profile.role === "administrador" || profile.role === "profesor";
@@ -51,7 +53,7 @@ export async function POST(request: NextRequest) {
       .gte("created_at", haceUnaHora);
     if ((count ?? 0) >= LIMITE_HORA) {
       return NextResponse.json(
-        { error: "Has hecho muchas preguntas seguidas. Prueba de nuevo dentro de un rato." },
+        { error: en ? "You've asked a lot of questions in a row. Please try again in a while." : "Has hecho muchas preguntas seguidas. Prueba de nuevo dentro de un rato." },
         { status: 429 },
       );
     }
@@ -73,6 +75,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     console.error(`[asistente] no se pudo responder: ${err}`);
-    return NextResponse.json({ error: "El asistente no está disponible ahora mismo." }, { status: 500 });
+    return NextResponse.json({ error: en ? "The assistant isn't available right now." : "El asistente no está disponible ahora mismo." }, { status: 500 });
   }
 }

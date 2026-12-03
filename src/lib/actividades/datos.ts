@@ -41,7 +41,8 @@ export type Plazos = { antesClase: string | null; semana: string | null; origen:
  */
 export const plazosDelModulo = cache(async (moduleId: string): Promise<Plazos> => {
   const dry = await getMiDryRun();
-  if (dry && dry.run.module_id === moduleId) {
+  // Los plazos del dry run sólo valen mientras no ha terminado; después, los de siempre.
+  if (dry && dry.run.module_id === moduleId && Date.now() < new Date(dry.run.ends_at).getTime()) {
     const p = partesMadrid(new Date(dry.run.starts_at));
     // Día de la semana en Madrid (0 = domingo) para llegar al viernes siguiente.
     const dow = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();

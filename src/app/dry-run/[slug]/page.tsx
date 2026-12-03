@@ -114,7 +114,7 @@ export default async function DryRunLanding({ params, searchParams }: { params: 
     .toLocaleString("es-ES");
 
   const reserva = (id: string) =>
-    yaTienePlaza ? (
+    yaTienePlaza && !terminado ? (
       <>
         <p className="axr-dr__ok">✓ Ya tienes tu plaza.</p>
         <Link href="/preparacion" className="axr-dr__cta" prefetch={false}>

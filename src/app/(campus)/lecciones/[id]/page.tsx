@@ -217,7 +217,7 @@ export default async function LessonPage({
       <VisitTracker lessonId={lesson.id} />
 
       <div className="axr-lsn">
-        <nav className="axr-lsn__crumbs" aria-label="Breadcrumb">
+        <nav className="axr-lsn__crumbs" aria-label={locale === "en" ? "Breadcrumb" : "Migas de pan"}>
           <Link href="/">{t.nav.home}</Link>
           <span aria-hidden>/</span>
           <Link href={moduleHref}>{module.title}</Link>

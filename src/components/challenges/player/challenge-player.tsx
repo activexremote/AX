@@ -10,6 +10,8 @@ import { videoFor } from "@/lib/challenges/videos";
 import { VOZ } from "@/lib/challenges/voz";
 import { recursosDe } from "@/lib/challenges/recursos";
 import { abrirAyuda } from "@/components/challenges/panel/abrir-ayuda";
+import { panelCopy } from "@/lib/challenges/panel-copy";
+import { useI18n } from "@/lib/i18n/provider";
 import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
 
 /** Narración con speechSynthesis. Apagada: suena robótica. */
@@ -74,6 +76,10 @@ function fmt(ms: number) {
 }
 
 export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [], locked, finished, showChapters, ayuda = false }: Props) {
+  const { locale } = useI18n();
+  const en = locale === "en";
+  const P = panelCopy[en ? "en" : "es"].player;
+  const r = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w)\}/g, (_, k) => String(v[k] ?? ""));
   const script = videoFor(slug);
   const scenes = SCENES[slug];
   const tl = useMemo(() => (script ? timeline(script) : []), [script]);
@@ -403,10 +409,11 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const dragging = useRef(false);
 
   if (!script || !scenes) {
-    return <div className="axr-vid axr-vid--missing">Vídeo en producción.</div>;
+    return <div className="axr-vid axr-vid--missing">{P.missing}</div>;
   }
 
   const fmtTitle = (key: string) => FORMAT.find((f) => f.key === key);
+  const tituloCap = (key: string) => (en ? fmtTitle(key)?.title_en : fmtTitle(key)?.title) ?? "";
   const fade = scene && local < 260 && sceneIdx > 0 ? 1 - local / 260 : 0;
   const hoverChapter = hover !== null ? chapters.find((c) => hover >= c.start && hover < c.end) : null;
 
@@ -419,7 +426,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
         tabIndex={0}
         onKeyDown={onKey}
         role="region"
-        aria-label="Reproductor del challenge"
+        aria-label={P.region}
       >
         <div
           className="axr-vid__stage"
@@ -444,11 +451,11 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
         )}
 
         {!started && (
-          <button type="button" className="axr-vid__big-play" onClick={play} aria-label="Reproducir">
+          <button type="button" className="axr-vid__big-play" onClick={play} aria-label={P.play}>
             <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden>
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
             </svg>
-            <span>{mode === "preview" ? `Ver el primer capítulo gratis · ${fmt(limit)}` : "Empezar el challenge"}</span>
+            <span>{mode === "preview" ? r(P.previewBig, { t: fmt(limit) }) : P.startBig}</span>
           </button>
         )}
 
@@ -456,7 +463,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
           <div className="axr-vid__over axr-vid__turn">
             <div className="axr-vid__turn-card">
               <span className="axr-vid__turn-kicker">
-                Tu turno · {checkpoint.minutes} min
+                {r(P.turn, { m: checkpoint.minutes })}
               </span>
               <h3>{checkpoint.title}</h3>
               <ol>
@@ -466,7 +473,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
               </ol>
               {recursos && (recursos.files.length > 0 || recursos.links.length > 0 || recursos.plantilla) ? (
                 <div className="axr-vid__need">
-                  <b className="axr-vid__need-h">Lo que necesitas para este paso</b>
+                  <b className="axr-vid__need-h">{P.need}</b>
                   <ul>
                     {recursos.files.map((f) => (
                       <li key={f.file}>
@@ -476,7 +483,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                             <strong>{f.label}</strong>
                             <small>{f.file}</small>
                           </span>
-                          <em>Descargar ↓</em>
+                          <em>{P.download}</em>
                         </a>
                       </li>
                     ))}
@@ -485,10 +492,10 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                         <a className="axr-vid__res is-file" href="#entregables" onClick={() => document.fullscreenElement && void document.exitFullscreen()}>
                           <i>{extDe(recursos.plantilla)}</i>
                           <span>
-                            <strong>La plantilla del challenge</strong>
+                            <strong>{P.template}</strong>
                             <small>{recursos.plantilla}</small>
                           </span>
-                          <em>Ir a la plantilla ↓</em>
+                          <em>{P.templateGo}</em>
                         </a>
                       </li>
                     ) : null}
@@ -497,15 +504,15 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                         <a className="axr-vid__res is-link" href={l.url} target="_blank" rel="noopener noreferrer">
                           <i aria-hidden>↗</i>
                           <span>
-                            <strong>Abrir {l.label}</strong>
+                            <strong>{r(P.openTool, { l: l.label })}</strong>
                             <small>{l.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</small>
                           </span>
-                          <em>Abrir ↗</em>
+                          <em>{P.open}</em>
                         </a>
                       </li>
                     ))}
                   </ul>
-                  <small className="axr-vid__need-note">Los enlaces se abren en otra pestaña: el vídeo te espera aquí, parado.</small>
+                  <small className="axr-vid__need-note">{P.linksNote}</small>
                 </div>
               ) : null}
               <div className="axr-vid__turn-actions">
@@ -519,7 +526,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                       setTimeout(() => setCopied(false), 1800);
                     }}
                   >
-                    {copied ? "✓ Copiado" : `⧉ ${checkpoint.copy.label}`}
+                    {copied ? P.copied : `⧉ ${checkpoint.copy.label}`}
                   </button>
                 )}
                 <button
@@ -527,26 +534,26 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   className="axr-vid__btn"
                   onClick={() => setTimer(timer === null ? checkpoint.minutes * 60 : null)}
                 >
-                  {timer === null ? `Cuenta atrás de ${checkpoint.minutes} min` : timer > 0 ? fmt(timer * 1000) : "¡Tiempo!"}
+                  {timer === null ? r(P.countdown, { m: checkpoint.minutes }) : timer > 0 ? fmt(timer * 1000) : P.timeUp}
                 </button>
               </div>
               {ayuda ? (
                 <p className="axr-vid__help">
                   <span aria-hidden>?</span>
                   <span>
-                    ¿Te atascas o no te sale igual que en el vídeo? Desde <b>Ayuda</b> puedes resolver cualquier duda: conoce este challenge paso a paso.{" "}
-                    <button type="button" onClick={() => abrirAyuda({ borrador: `Estoy en el paso «${checkpoint.title}» y tengo una duda: ` })}>
-                      Preguntar en Ayuda
+                    {P.help}{" "}
+                    <button type="button" onClick={() => abrirAyuda({ borrador: r(P.helpDraft, { t: checkpoint.title }) })}>
+                      {P.helpBtn}
                     </button>
                   </span>
                 </p>
               ) : null}
               <div className="axr-vid__turn-go">
                 <button type="button" className="axr-vid__btn is-ghost" onClick={replayStep}>
-                  ↺ Ver otra vez el paso
+                  {P.replay}
                 </button>
                 <button type="button" className="axr-vid__btn is-solid" onClick={continueAfter} autoFocus>
-                  Hecho, sigo →
+                  {P.done}
                 </button>
               </div>
             </div>
@@ -573,7 +580,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             onPointerUp={() => (dragging.current = false)}
             onPointerLeave={() => setHover(null)}
             role="slider"
-            aria-label="Posición"
+            aria-label={P.position}
             aria-valuemin={0}
             aria-valuemax={Math.round(total / 1000)}
             aria-valuenow={Math.round(time / 1000)}
@@ -596,18 +603,18 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   key={s.id}
                   className={`axr-vid__cp${done.current.has(s.checkpoint!) ? " is-done" : ""}`}
                   style={{ left: `${(s.end / total) * 100}%` }}
-                  title={`Tu turno: ${script.checkpoints.find((c) => c.id === s.checkpoint)?.title ?? ""}`}
+                  title={r(P.turnTip, { t: script.checkpoints.find((c) => c.id === s.checkpoint)?.title ?? "" })}
                 />
               ))}
             <span className="axr-vid__knob" style={{ left: `${(time / total) * 100}%` }} />
             {hover !== null && (
               <span className="axr-vid__tip" style={{ left: `${(hover / total) * 100}%` }}>
-                {hoverChapter ? fmtTitle(hoverChapter.key)?.title : ""} · {fmt(hover)}
+                {hoverChapter ? tituloCap(hoverChapter.key) : ""} · {fmt(hover)}
               </span>
             )}
           </div>
           <div className="axr-vid__row">
-            <button type="button" className="axr-vid__icon" onClick={() => (playing ? pause() : play())} aria-label={playing ? "Pausa" : "Reproducir"}>
+            <button type="button" className="axr-vid__icon" onClick={() => (playing ? pause() : play())} aria-label={playing ? P.pause : P.play}>
               {playing ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                   <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
@@ -621,17 +628,17 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             <span className="axr-vid__time">
               {fmt(time)} / {fmt(total)}
             </span>
-            <span className="axr-vid__chap">{chapterIdx >= 0 ? `${fmtTitle(chapters[chapterIdx].key)?.title}` : ""}</span>
+            <span className="axr-vid__chap">{chapterIdx >= 0 ? tituloCap(chapters[chapterIdx].key) : ""}</span>
             <span className="axr-vid__spacer" />
             <button
               type="button"
               className="axr-vid__icon is-text"
               onClick={() => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length])}
-              aria-label="Velocidad"
+              aria-label={P.speed}
             >
-              {String(rate).replace(".", ",")}×
+              {en ? String(rate) : String(rate).replace(".", ",")}×
             </button>
-            <button type="button" className={`axr-vid__icon is-text${cc ? " is-on" : ""}`} onClick={() => setCc(!cc)} aria-pressed={cc} aria-label="Subtítulos">
+            <button type="button" className={`axr-vid__icon is-text${cc ? " is-on" : ""}`} onClick={() => setCc(!cc)} aria-pressed={cc} aria-label={P.cc}>
               CC
             </button>
             {/* La voz del navegador sonaba a robot (feedback del equipo, 1 dic.
@@ -640,16 +647,16 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             {(voz || VOZ_NAVEGADOR) && (
               <button
                 type="button"
-                className={`axr-vid__icon is-text${voice ? " is-on" : ""}`}
+                className={`axr-vid__icon is-text is-voice${voice ? " is-on" : ""}`}
                 onClick={() => setVoice(!voice)}
                 aria-pressed={voice}
-                aria-label="Narración por voz"
-                title={voz ? "Narración" : "Narración con la voz del navegador"}
+                aria-label={P.voice}
+                title={P.voiceTip}
               >
-                Voz
+                {P.voiceBtn}
               </button>
             )}
-            <button type="button" className="axr-vid__icon" onClick={toggleFull} aria-label="Pantalla completa">
+            <button type="button" className="axr-vid__icon" onClick={toggleFull} aria-label={P.fullscreen}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                 <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" strokeWidth="2" />
               </svg>
@@ -670,8 +677,8 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   <span className="axr-vid-chapters__min">
                     {String(f?.from ?? 0).padStart(2, "0")}–{f?.to}
                   </span>
-                  <b>{f?.title}</b>
-                  <small>{lockedCh ? "Con el challenge" : f?.body}</small>
+                  <b>{en ? f?.title_en : f?.title}</b>
+                  <small>{lockedCh ? P.lockedChapter : en ? f?.body_en : f?.body}</small>
                   <em>{fmt(c.start)}</em>
                 </button>
               </li>

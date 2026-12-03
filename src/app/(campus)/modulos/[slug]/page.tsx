@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CampusHeader } from "@/components/campus-header";
+import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
 import { ModuleIcon } from "@/components/module-icon";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { getModuleBySlug } from "@/lib/data/modules";
@@ -49,7 +50,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
       <CampusHeader />
 
       <div className="axr-c-wrap axr-mod">
-        <nav className="axr-c-head__crumbs" aria-label="breadcrumb">
+        <nav className="axr-c-head__crumbs" aria-label={locale === "en" ? "Breadcrumb" : "Migas de pan"}>
           <Link href="/">{c.crumbHome}</Link>
           <span aria-hidden>/</span>
           <span>{c.course[module.course] ?? module.course}</span>
@@ -169,6 +170,8 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
             </ol>
           )}
         </section>
+
+        <CrossSell donde="programa" />
       </div>
     </>
   );

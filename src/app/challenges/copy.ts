@@ -147,7 +147,7 @@ const es = {
     switchCta: "Usar este dispositivo",
     switching: "Cambiando…",
     tooSoon: "Ya cambiaste de dispositivo hace poco. Podrás volver a hacerlo a partir del {fecha}; si lo necesitas antes, escríbenos.",
-    upgrade: "¿Necesitas otro cambio? Escríbenos a hola@activexremote.com.",
+    upgrade: "¿Necesitas otro cambio? Escríbenos a admin@activexremote.com.",
   },
   upgrade: {
     cta: "Añadir el móvil a mi pase",
@@ -223,6 +223,7 @@ const es = {
     title: "Pago seguro",
     email: "Tu email",
     emailHint: "Aquí te enviamos el acceso.",
+    emailPlaceholder: "tu@email.com",
     cta: "Pagar {total}",
     processing: "Procesando…",
     cancel: "Cancelar",
@@ -412,7 +413,7 @@ const en: ChallengesCopy = {
     switchCta: "Use this device",
     switching: "Switching…",
     tooSoon: "You switched devices recently. You can do it again from {fecha}; if you need it sooner, write to us.",
-    upgrade: "Need another change? Write to hola@activexremote.com.",
+    upgrade: "Need another change? Write to admin@activexremote.com.",
   },
   upgrade: {
     cta: "Add my phone to my pass",
@@ -488,6 +489,7 @@ const en: ChallengesCopy = {
     title: "Secure payment",
     email: "Your email",
     emailHint: "We'll send your access here.",
+    emailPlaceholder: "you@email.com",
     cta: "Pay {total}",
     processing: "Processing…",
     cancel: "Cancel",

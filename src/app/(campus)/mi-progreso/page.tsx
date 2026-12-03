@@ -9,7 +9,38 @@ import { getCurrentProfile, userInitials } from "@/lib/data/profile";
 import { getI18n } from "@/lib/i18n/server";
 import { campusV2CCopy } from "@/lib/i18n/campus-v2-c";
 import { fmt, type Dictionary } from "@/lib/i18n/dictionaries";
+import { misChallenges } from "@/lib/challenges/progreso";
+import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
 import "@/app/(campus)/mi-progreso/progress.scss";
+
+const CH = {
+  es: {
+    title: "Tus 45 MIN CHALLENGES",
+    lead: "Lo que llevas de cada challenge: el vídeo visto y las pausas «Tu turno» hechas.",
+    pauses: "{a}/{b} pausas",
+    done: "Completado",
+    notStarted: "Sin empezar",
+    all: "Ir a Mis challenges",
+    empty: "Aún no has empezado ninguno. El primero es gratis con tu cuenta.",
+    kpi: "Challenges",
+    kpiHint: "{a} completados de {b}",
+    continueK: "Sigue con tu challenge",
+    continueCta: "Seguir",
+  },
+  en: {
+    title: "Your 45 MIN CHALLENGES",
+    lead: "How far you've got in each challenge: video watched and «Your turn» pauses done.",
+    pauses: "{a}/{b} pauses",
+    done: "Completed",
+    notStarted: "Not started",
+    all: "Go to My challenges",
+    empty: "You haven't started any yet. The first one is free with your account.",
+    kpi: "Challenges",
+    kpiHint: "{a} completed of {b}",
+    continueK: "Continue your challenge",
+    continueCta: "Continue",
+  },
+} as const;
 
 // ══════════════════════════════════════════════════════════
 //  Mi progreso
@@ -21,6 +52,10 @@ import "@/app/(campus)/mi-progreso/progress.scss";
 
 export default async function MyProgressPage() {
   const [profile, data, { t, locale }] = await Promise.all([getCurrentProfile(), getAggregatedProgress(), getI18n()]);
+  const { lista: challenges } = await misChallenges(locale);
+  const chc = CH[locale === "en" ? "en" : "es"];
+  const misCh = challenges.filter((x) => x.cuenta);
+  const chEnCurso = misCh.find((x) => x.empezado && !x.completado) ?? null;
   const copy = campusV2CCopy[locale];
   const completedPct = data.totalLessons ? Math.round((data.completed / data.totalLessons) * 100) : 0;
   const startedModules = data.perModule.filter((m) => m.started).length;
@@ -41,7 +76,16 @@ export default async function MyProgressPage() {
         {/* ── Seguir ── */}
         <section className="axr-mp__hero">
           <div className="axr-mp__continue">
-            {data.continuar ? (
+            {!data.continuar && chEnCurso ? (
+              <>
+                <span className="axr-mp__eyebrow">{chc.continueK}</span>
+                <strong>{chEnCurso.title}</strong>
+                <span className="axr-mp__module">{chc.pauses.replace("{a}", String(chEnCurso.pausas.hechas)).replace("{b}", String(chEnCurso.pausas.total))} · {chEnCurso.pct}%</span>
+                <Link href={chEnCurso.href} className="axr-btn">
+                  {chc.continueCta} <Icono n="flecha" size={14} />
+                </Link>
+              </>
+            ) : data.continuar ? (
               <>
                 <span className="axr-mp__eyebrow">{copy.pContinueTitle}</span>
                 <strong>{data.continuar.lesson_title}</strong>
@@ -208,6 +252,38 @@ export default async function MyProgressPage() {
             <p className="axr-mp__muted axr-mp__pad">{t.progress.detailEmpty}</p>
           )}
         </section>
+
+        {/* ── Los challenges ── */}
+        <section className="axr-c-card axr-mp__ch">
+          <div className="axr-mp__ch-head">
+            <div>
+              <h2 className="axr-c-card__title">{chc.title}</h2>
+              <p className="axr-mp__muted">{misCh.length ? chc.lead : chc.empty}</p>
+            </div>
+            <Link href="/mis-challenges" className="axr-btn axr-btn--ghost axr-btn--small">
+              {chc.all} <Icono n="flecha" size={14} />
+            </Link>
+          </div>
+          {misCh.length ? (
+            <ul className="axr-mp__ch-list">
+              {misCh.map((x) => (
+                <li key={x.slug}>
+                  <Link href={x.href}>
+                    <span className="axr-mp__ch-title">{x.title}</span>
+                    <span className="axr-mp__ch-bar" aria-hidden>
+                      <i style={{ width: `${x.pct}%` }} />
+                    </span>
+                    <small>
+                      {x.completado ? chc.done : x.empezado ? `${x.pct}% · ${chc.pauses.replace("{a}", String(x.pausas.hechas)).replace("{b}", String(x.pausas.total))}` : chc.notStarted}
+                    </small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+
+        <CrossSell donde="auto" empezados={Boolean(chEnCurso)} />
 
         {/* ── La cuenta y los datos ── */}
         <div className="axr-mp__grid axr-mp__grid--even">

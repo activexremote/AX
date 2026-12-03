@@ -12,7 +12,7 @@ import {
   setSourceActive,
   updateSource,
 } from "@/app/admin/asistente/actions";
-import { ALL_COURSES } from "@/lib/asistente/courses";
+import { ALL_COURSES, COURSE_LABELS } from "@/lib/asistente/courses";
 import { useI18n } from "@/lib/i18n/provider";
 import type { KbKind, KbSource } from "@/lib/supabase/types";
 
@@ -43,7 +43,7 @@ export function KbSourceButton({
   /** Botón pequeño, para las filas de una lista. */
   small?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -144,7 +144,7 @@ export function KbSourceButton({
                 <select id="kb-course" name="course" defaultValue={source?.course ?? ""}>
                   <option value="">{t.kb.allCourses}</option>
                   {ALL_COURSES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>{COURSE_LABELS[c][locale]}</option>
                   ))}
                 </select>
               </div>
