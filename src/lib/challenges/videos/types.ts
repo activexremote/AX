@@ -37,6 +37,12 @@ export type Checkpoint = {
   steps: string[];
   /** Texto para copiar de un clic: el prompt, la plantilla del brief… */
   copy?: { label: string; text: string };
+  /**
+   * Archivos (de PRO.files) y enlaces que este paso necesita y que los pasos
+   * no nombran. Lo que sí nombran lo encuentra lib/challenges/recursos.ts.
+   */
+  files?: readonly string[];
+  links?: readonly { label: string; url: string }[];
 };
 
 export type VideoScript = {

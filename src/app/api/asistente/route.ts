@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { coursesFor } from "@/lib/asistente/chat";
 import { replyIA, type Turno } from "@/lib/asistente/ia";
+import { getMyChallenges } from "@/lib/challenges/access";
+import { challengeBySlug } from "@/lib/challenges/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +27,9 @@ export async function POST(request: NextRequest) {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (!profile) return NextResponse.json({ error: "no-auth" }, { status: 401 });
 
-  const body = (await request.json().catch(() => null)) as { question?: unknown; history?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { question?: unknown; history?: unknown; challenge?: unknown } | null;
+  // El challenge que tiene abierto (lo manda el chat del panel del challenge).
+  const challenge = typeof body?.challenge === "string" && challengeBySlug(body.challenge) ? body.challenge : null;
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, 2000) : "";
   const history: Turno[] = (Array.isArray(body?.history) ? body.history : [])
     .filter(
@@ -54,7 +58,8 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const result = await replyIA(question, history, await coursesFor(user.id, profile.role), { userId: user.id, esEquipo });
+    const [cursos, mine] = await Promise.all([coursesFor(user.id, profile.role), getMyChallenges().catch(() => null)]);
+    const result = await replyIA(question, history, cursos, { userId: user.id, esEquipo, challenge, mine });
 
     const { error } = await admin.from("assistant_questions").insert({
       user_id: user.id,

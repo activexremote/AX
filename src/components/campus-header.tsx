@@ -12,8 +12,8 @@ import { getI18n } from "@/lib/i18n/server";
 // ══════════════════════════════════════════════════════════
 //  La cabecera del campus (v2)
 //
-//  Tres sitios y nada más: Inicio, Mis tareas (con el número de las que
-//  esperan) y Mi progreso. El equipo tiene además el acceso al panel. En el
+//  Cuatro sitios y nada más: Inicio, Mis tareas (con el número de las que
+//  esperan), Mi progreso y Challenges (los 45 MIN CHALLENGES). El equipo tiene además el acceso al panel. En el
 //  móvil la navegación baja a una barra fija abajo, al alcance del pulgar,
 //  como en cualquier aplicación.
 // ══════════════════════════════════════════════════════════
@@ -21,7 +21,7 @@ import { getI18n } from "@/lib/i18n/server";
 export async function CampusHeader({
   active,
 }: {
-  active?: "home" | "progress" | "admin" | "tasks";
+  active?: "home" | "progress" | "admin" | "tasks" | "challenges";
 }) {
   const [profile, { t }, asignadas, actividades] = await Promise.all([getCurrentProfile(), getI18n(), contarMisTareasAbiertas(), contarActividadesAbiertas()]);
   // Las tareas que asigna el profesor y las actividades obligatorias que faltan.
@@ -33,6 +33,7 @@ export async function CampusHeader({
     { key: "home", href: "/", label: t.nav.home, icon: "inicio" as const },
     { key: "tasks", href: "/mis-tareas", label: t.nav.myTasks, icon: "tareas" as const, badge: abiertas },
     { key: "progress", href: "/mi-progreso", label: t.nav.myProgress, icon: "calendario" as const },
+    { key: "challenges", href: "/mis-challenges", label: t.nav.challenges, icon: "play" as const },
   ];
 
   return (

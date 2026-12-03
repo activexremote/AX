@@ -7,7 +7,18 @@ import { hasKnowledge } from "@/lib/asistente/knowledge";
 import { getMyEnrollments } from "@/lib/data/enrollment";
 import { PendingAccess } from "@/components/campus/pending-access";
 import { tieneModulosSueltos } from "@/lib/dry-run/datos";
+import { createAdminClient } from "@/lib/supabase/admin";
 import "./campus.scss";
+
+/** ¿Ha comprado o empezado algún challenge? (El gratuito cuenta en cuanto lo abre.) */
+async function soloChallenges(userId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const [{ count: compras }, { count: vistas }] = await Promise.all([
+    admin.from("challenge_access").select("challenge", { count: "exact", head: true }).eq("user_id", userId),
+    admin.from("challenge_views").select("challenge", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  return (compras ?? 0) + (vistas ?? 0) > 0;
+}
 
 export default async function CampusLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();
@@ -27,6 +38,9 @@ export default async function CampusLayout({ children }: { children: React.React
   // qué le falta en vez de enseñarle módulos vacíos. El equipo entra siempre.
   // Un módulo suelto (la plaza de un dry run) también es campus.
   if (matriculas && matriculas.length === 0 && !(await tieneModulosSueltos(profile.id))) {
+    // Quien sólo tiene 45 MIN CHALLENGES (comprados o empezados) tiene su
+    // campus en «Mis challenges», no la pantalla de matrícula pendiente.
+    if (await soloChallenges(profile.id)) redirect("/mis-challenges");
     return <PendingAccess profile={profile} />;
   }
 

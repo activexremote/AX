@@ -1,0 +1,352 @@
+// ══════════════════════════════════════════════════════════
+//  El panel de un challenge (/challenges/<slug>/ver) y «Mis challenges»
+//  Claro, como el campus. El color de la categoría llega en --c.
+// ══════════════════════════════════════════════════════════
+
+$ink: #161326;
+$body: #514d69;
+$muted: #8a86a0;
+$line: #e7e4f5;
+$soft: #f6f5fc;
+$violet: #5b4bf5;
+$ok: #0f9d8a;
+$gold: #c9a35a;
+
+.axr-chp {
+  --c: #{$violet};
+  min-height: 100vh;
+  // La cabecera del campus es fija: 60 px (56 en el móvil).
+  padding-top: 60px;
+  background: #fff;
+  color: $ink;
+  h2 { margin: 0 0 0.5rem; font-size: clamp(1.25rem, 2.6vw, 1.7rem); letter-spacing: -0.03em; }
+  @media (max-width: 760px) { padding-top: 56px; padding-bottom: 72px; }
+}
+.axr-chp-wrap { width: min(1200px, 100%); margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
+.axr-chp-lead { margin: 0 0 1.2rem; max-width: 70ch; color: $body; line-height: 1.55; }
+
+// ── Botones ───────────────────────────────────────────────
+.axr-chp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid $line;
+  background: #fff;
+  color: $ink;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  &:hover { border-color: $violet; text-decoration: none; transform: translateY(-1px); }
+  &:disabled { opacity: 0.6; cursor: default; transform: none; }
+  &.is-solid { background: $ink; border-color: $ink; color: #fff; box-shadow: 0 12px 26px -14px rgba(22, 19, 38, 0.7); &:hover { background: #26213f; } }
+  &.is-ghost { background: transparent; }
+  &.is-wide { width: 100%; }
+}
+
+// ── Cabecera ──────────────────────────────────────────────
+.axr-chp-head {
+  padding: 1.4rem 0 1.2rem;
+  background:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--c) 14%, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, #faf9ff 0%, #fff 100%);
+  border-bottom: 1px solid $line;
+  h1 { margin: 0.5rem 0 0.4rem; font-size: clamp(1.5rem, 3.6vw, 2.4rem); line-height: 1.08; letter-spacing: -0.04em; max-width: 24ch; }
+  &__grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 2rem; align-items: center; @media (max-width: 760px) { grid-template-columns: 1fr; } }
+  &__art { aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--c) 10%, #fff); svg { width: 100%; height: 100%; } @media (max-width: 760px) { display: none; } }
+  &__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  &__out { margin: 0; max-width: 62ch; color: $body; line-height: 1.5; }
+  &__facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: $body;
+    li { display: inline-flex; align-items: center; gap: 0.4rem; }
+    li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  }
+  &__go { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+}
+.axr-chp-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: $muted;
+  a { color: $body; font-weight: 600; text-decoration: none; &:hover { color: $violet; } }
+}
+.axr-chp-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  &.is-cat { background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 80%, #000); }
+  &.is-via { background: #e8f7f4; color: #0b6f62; }
+  &.is-preview { background: #fff4e0; color: #8a5a00; }
+}
+
+// ── Vídeo + lateral ───────────────────────────────────────
+.axr-chp-main {
+  padding: 1.4rem 0 2rem;
+  &__grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.2rem; align-items: start; @media (max-width: 1000px) { grid-template-columns: 1fr; } }
+  &__video { min-width: 0; }
+  &__side { display: grid; gap: 0.8rem; position: sticky; top: 84px; @media (max-width: 1000px) { position: static; } }
+}
+.axr-chp-buy { display: grid; gap: 0.5rem; .axr-ch-buy { display: grid; } }
+.axr-chp-lock__plans { font-size: 0.82rem; font-weight: 600; color: rgba(255, 255, 255, 0.75); text-decoration: none; &:hover { color: #fff; } }
+
+// ── Progreso ──
+.axr-chp-prog {
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem;
+  border-radius: 20px;
+  border: 1px solid $line;
+  background: #fff;
+  box-shadow: 0 18px 40px -30px rgba(22, 19, 38, 0.45);
+  @media (max-width: 1000px) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+  &__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+    svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    circle { fill: none; stroke-width: 7; }
+    .is-track { stroke: #efedf8; }
+    .is-run { stroke: var(--c); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+    b { font-size: 1.6rem; letter-spacing: -0.04em; line-height: 1; margin-top: -0.6rem; }
+    small { position: absolute; bottom: 30px; font-size: 0.62rem; color: $muted; text-align: center; max-width: 70px; line-height: 1.1; }
+  }
+  &__stats {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 0.5rem; }
+    dt { font-weight: 800; font-size: 1.05rem; }
+    dd { margin: 0; font-size: 0.8rem; color: $body; }
+    i { grid-column: 1 / -1; height: 6px; margin-top: 0.3rem; border-radius: 6px; background: #efedf8; overflow: hidden; }
+    em { display: block; height: 100%; border-radius: 6px; background: $ok; transition: width 0.4s ease; }
+  }
+  &__next {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    border-radius: 14px;
+    background: $soft;
+    small { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c); }
+    p { margin: 0; font-size: 0.88rem; line-height: 1.45; color: $ink; }
+    .axr-chp-btn { justify-self: start; }
+  }
+}
+
+// ── Tu ruta ──
+.axr-chp-route {
+  margin-top: 1.6rem;
+  header p { margin: 0 0 1rem; max-width: 72ch; color: $body; line-height: 1.5; }
+  > ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+}
+.axr-chp-step {
+  border-radius: 16px;
+  border: 1px solid $line;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  &.is-now { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+  &.is-open { box-shadow: 0 18px 40px -30px rgba(22, 19, 38, 0.5); }
+  &__head {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    &:disabled { cursor: default; }
+  }
+  &__n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: $soft; color: $body; font-weight: 800; font-size: 0.85rem; }
+  &.is-done &__n { background: $ok; color: #fff; }
+  &.is-now &__n { background: var(--c); color: #fff; }
+  &__t { display: grid; min-width: 0; strong { font-size: 0.95rem; line-height: 1.3; } small { font-size: 0.76rem; color: $muted; } }
+  &__s { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: $muted; }
+  &.is-done &__s { color: $ok; }
+  &.is-now &__s { color: var(--c); }
+  &.is-locked { opacity: 0.75; &::after { content: none; } }
+  &__body {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0 1rem 1rem 3.9rem;
+    @media (max-width: 560px) { padding-left: 1rem; }
+    > b { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: $muted; }
+    > ol { margin: 0 0 0.4rem; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.88rem; line-height: 1.5; color: #3d3a4d; }
+  }
+  &__res {
+    list-style: none;
+    margin: 0 0 0.4rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    a { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; border-radius: 999px; background: $soft; border: 1px solid $line; color: $ink; font-size: 0.8rem; font-weight: 700; text-decoration: none; &:hover { border-color: $violet; } }
+    small { color: $muted; font-weight: 500; }
+  }
+  &__go { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+}
+
+// ── Secciones ─────────────────────────────────────────────
+.axr-chp-sec {
+  padding: clamp(2rem, 5vw, 3.2rem) 0;
+  &.is-tint { background: $soft; }
+  // Los bloques que vienen de la página pública (descargas, herramientas…).
+  .axr-ch-sec__lead { margin-top: 0; }
+}
+.axr-chp-card {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  border-radius: 18px;
+  border: 1px solid $line;
+  background: #fff;
+  min-width: 0;
+  > b { font-size: 1rem; }
+  > small { color: $muted; font-size: 0.8rem; line-height: 1.4; }
+}
+.axr-chp-prep {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+  &__list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 12px; background: $soft; }
+    span { display: grid; min-width: 0; }
+    strong { font-size: 0.86rem; }
+    small { font-size: 0.72rem; color: $muted; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    a { flex: none; font-size: 0.78rem; font-weight: 800; color: $violet; text-decoration: none; white-space: nowrap; &:hover { text-decoration: underline; } }
+  }
+  &__tips { margin: 0.5rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; font-size: 0.86rem; line-height: 1.45; color: $body; }
+}
+
+// ── Ayuda ──
+.axr-chp-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border-radius: 24px;
+  background: linear-gradient(135deg, #161326, #2a2350);
+  color: #fff;
+  @media (max-width: 860px) { grid-template-columns: 1fr; }
+  h2 { color: #fff; }
+  .axr-chp-lead { color: rgba(255, 255, 255, 0.78); margin-bottom: 0.6rem; }
+  small { color: rgba(255, 255, 255, 0.55); font-size: 0.78rem; }
+  &__qs {
+    display: grid;
+    gap: 0.45rem;
+    button {
+      padding: 0.7rem 0.95rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font: inherit;
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      &:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); }
+      &.is-main { background: #fff; color: $ink; font-weight: 800; text-align: center; border-color: #fff; }
+    }
+  }
+}
+
+// ── Siguiente challenge ──
+.axr-chp-next {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.2rem;
+  border-radius: 24px;
+  border: 1px solid $line;
+  background: linear-gradient(135deg, #fff, color-mix(in srgb, var(--c) 6%, #fff));
+  @media (max-width: 760px) { grid-template-columns: 1fr; }
+  &__art { display: block; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--c) 10%, #fff); svg { width: 100%; height: 100%; } }
+  &__k { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c); }
+  h2 { margin-top: 0.3rem; }
+  p { margin: 0 0 0.5rem; color: $body; line-height: 1.5; }
+  &__note { font-size: 0.85rem; color: $muted !important; }
+  &__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+}
+
+// ── Final del vídeo (dentro del reproductor) ──────────────
+.axr-vid__end { align-items: center; }
+.axr-chp-end {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  width: min(860px, 100%);
+  color: #fff;
+  @media (max-width: 760px) { grid-template-columns: 1fr; }
+  &__done, &__next { display: grid; align-content: start; gap: 0.6rem; padding: clamp(0.9rem, 2.4vw, 1.3rem); border-radius: 18px; }
+  &__done { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+  &__next { background: #fff; color: $ink; }
+  &__kicker { justify-self: start; padding: 0.25rem 0.7rem; border-radius: 999px; background: $ok; color: #fff; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; }
+  h3 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.9rem); letter-spacing: -0.03em; }
+  &__done p { margin: 0; color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; line-height: 1.5; }
+  &__done .axr-chp-btn.is-solid { background: #fff; color: $ink; border-color: #fff; }
+  &__done .axr-chp-btn.is-ghost { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+  &__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  &__up { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c); }
+  &__card { display: grid; gap: 0.6rem; color: inherit; text-decoration: none; &:hover { text-decoration: none; } &:hover .axr-mini { transform: scale(1.01); } }
+  &__meta { display: grid; gap: 0.15rem; b { font-size: 0.7rem; color: $muted; letter-spacing: 0.06em; text-transform: uppercase; } strong { font-size: 0.98rem; line-height: 1.3; } span { font-size: 0.8rem; color: $body; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+  &__auto { position: relative; margin: 0; padding-top: 0.5rem; font-size: 0.78rem; font-weight: 700; color: $body; i { position: absolute; left: 0; top: 0; height: 3px; border-radius: 3px; background: var(--c); transition: width 1s linear; } }
+  &__price { margin: 0; font-size: 0.8rem; font-weight: 700; color: $body; }
+  @media (max-width: 760px) { &__mini { display: none; } }
+}
+
+// ── Mini vista previa ──
+.axr-mini {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: $ink;
+  transition: transform 0.2s ease;
+  &__stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; cursor: default; }
+  &__cc { position: absolute; left: 8%; right: 8%; bottom: 8%; padding: 0.25rem 0.5rem; border-radius: 6px; background: rgba(14, 11, 32, 0.78); color: #fff; font-size: 0.66rem; line-height: 1.3; text-align: center; }
+  &__badge { position: absolute; left: 8px; top: 8px; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(14, 11, 32, 0.7); color: #fff; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+}
+
+// El botón de Ayuda no tapa la barra del móvil.
+@media (max-width: 760px) {
+  .axr-chp-ayuda .axr-assistant-widget__launcher { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

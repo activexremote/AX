@@ -125,8 +125,12 @@ $coral: #e4462f;
   }
 
   // «Tu turno»
+  // Si la tarjeta no cabe, se lee entera con scroll dentro del vídeo (sin cortar por arriba).
+  &__turn { place-items: safe center; }
   &__turn-card {
     width: min(560px, 100%);
+    max-height: 100%;
+    overflow: auto;
     padding: clamp(1rem, 3vw, 1.6rem);
     border-radius: 18px;
     background: #fff;
@@ -146,6 +150,54 @@ $coral: #e4462f;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+  // Lo que necesitas: archivos y enlaces del paso
+  &__need {
+    margin: 0 0 1rem;
+    padding: 0.8rem;
+    border-radius: 14px;
+    background: #f7f6fd;
+    border: 1px solid #ebe8f8;
+    ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+  }
+  &__need-h { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6785; }
+  &__need-note { display: block; margin-top: 0.5rem; font-size: 0.72rem; color: #8a86a0; }
+  &__res {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.7rem 0.5rem 0.5rem;
+    border-radius: 11px;
+    background: #fff;
+    border: 1px solid #e4e1f3;
+    color: $ink;
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    &:hover { border-color: $violet; transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(91, 75, 245, 0.6); text-decoration: none; }
+    i { display: grid; place-items: center; height: 38px; border-radius: 9px; font-style: normal; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em; background: #efeafe; color: $violet; }
+    &.is-link i { background: #fff1ec; color: $coral; font-size: 1rem; }
+    span { display: grid; min-width: 0; }
+    strong { font-size: 0.86rem; line-height: 1.25; }
+    small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; color: #8a86a0; }
+    em { font-style: normal; font-size: 0.75rem; font-weight: 700; color: $violet; white-space: nowrap; }
+    &.is-link em { color: $coral; }
+  }
+  &__help {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: 0.9rem 0 0;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    background: #fffaf0;
+    border: 1px solid #f3e3bd;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #5a4a26;
+    > span:first-child { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e9c46a; color: #3b2d0b; font-weight: 800; font-size: 0.75rem; }
+    button { padding: 0; border: 0; background: none; color: $violet; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  }
+
   &__turn-actions, &__turn-go { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   &__turn-go { justify-content: space-between; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid #ececf3; }
 
@@ -859,5 +911,27 @@ $coral: #e4462f;
     .axr-orb__problems, .axr-orb__steps, .axr-orb__cta { padding: 18px 16px; }
     .axr-orb__steps ol { flex-direction: column; }
     .axr-orb__proof { flex-wrap: wrap; gap: 10px; }
+  }
+}
+
+// En pantallas estrechas «Tu turno» no cabe dentro del vídeo: sube como una
+// hoja desde abajo, con su propio scroll, y el vídeo se queda parado detrás.
+@media (max-width: 760px) {
+  .axr-vid:not(.is-full) .axr-vid__turn {
+    position: fixed;
+    inset: 0;
+    // Por encima de la barra del campus y del botón de Ayuda.
+    z-index: 1000;
+    align-items: end;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .axr-vid:not(.is-full) .axr-vid__turn-card {
+    width: 100%;
+    max-height: 88dvh;
+    overflow: auto;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 }

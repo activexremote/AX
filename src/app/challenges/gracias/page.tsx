@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 
 import { LandingNav } from "@/components/landing/landing-nav";
@@ -8,6 +9,7 @@ import { challengeBySlug, isPassOffer } from "@/lib/challenges/catalog";
 import { getOrderBySession } from "@/lib/data/orders";
 import { usuarioActual } from "@/lib/data/usuario";
 import { getLocale } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/routing";
 import "@/app/bienvenida/landing.scss";
 import "@/app/challenges/challenges.scss";
 
@@ -33,7 +35,8 @@ export default async function ChallengeThanks({
   const confirmed = order?.status === "pagado" || order?.status === "suscrito";
   const user = await usuarioActual();
   const ch = slug ? challengeBySlug(slug) : undefined;
-  const start = ch ? `/challenges/${ch.slug}/ver` : "/challenges";
+  // Todo vuelve al campus: el challenge comprado o, con el pase, «Mis challenges».
+  const start = ch ? withLocale(locale, `/challenges/${ch.slug}/ver`) : "/mis-challenges";
 
   return (
     <main className="axr-lp axr-ch">
@@ -47,17 +50,23 @@ export default async function ChallengeThanks({
           <p>{confirmed ? (isPass ? t.passBody : t.body) : t.pendingBody}</p>
           <div className="axr-ch-detail__buy">
             {user ? (
-              <LocaleLink href={start} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
+              <Link href={start} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
                 {t.start} →
-              </LocaleLink>
+              </Link>
             ) : (
               <LocaleLink href={`/login?redirect=${encodeURIComponent(start)}`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
                 {t.login} →
               </LocaleLink>
             )}
-            <LocaleLink href="/challenges" className="axr-lp__btn axr-lp__btn--ghost">
-              {t.back}
-            </LocaleLink>
+            {user ? (
+              <Link href="/mis-challenges" className="axr-lp__btn axr-lp__btn--ghost">
+                {t.mine}
+              </Link>
+            ) : (
+              <LocaleLink href="/challenges" className="axr-lp__btn axr-lp__btn--ghost">
+                {t.back}
+              </LocaleLink>
+            )}
           </div>
         </div>
       </section>

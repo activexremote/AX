@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { ModuleIcon } from "@/components/module-icon";
 import { getLearningPath, listModulesWithCounts } from "@/lib/data/modules";
@@ -90,6 +91,9 @@ export default async function CampusHome() {
     leccionesCerradas(),
   ]);
   const c = campusACopy[locale];
+
+  // Sin módulos (sólo tiene el pase de los challenges): su campus son los challenges.
+  if (profile.role === "alumno" && modules.length === 0) redirect("/mis-challenges");
 
   const hechas = new Set(progress.filter((p) => p.status === "completada").map((p) => p.lesson_id));
   const enCurso = new Set(progress.filter((p) => p.status === "en_curso").map((p) => p.lesson_id));

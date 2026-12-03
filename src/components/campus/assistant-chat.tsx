@@ -31,14 +31,20 @@ export type OpcionesChat = {
   extra?: () => Record<string, unknown>;
 };
 
+/** Una petición de fuera: un borrador para completar o una pregunta que se manda sola. */
+export type Entrada = { texto: string; enviar: boolean; n: number };
+
 export function AssistantChat({
   onClose,
   enfocar = true,
   endpoint = "/api/asistente",
   textos,
   extra,
+  entrada,
 }: {
   onClose?: () => void;
+  /** Lo que llega de fuera (el vídeo, el panel del challenge): se escribe o se manda. `n` cambia en cada petición. */
+  entrada?: Entrada | null;
   /** Al abrirse, el cursor al campo. No en el panel, donde el chat está dentro de la página: allí la hacía saltar hasta él. */
   enfocar?: boolean;
 } & OpcionesChat) {
@@ -58,6 +64,24 @@ export function AssistantChat({
   useEffect(() => {
     if (enfocar) inputRef.current?.focus();
   }, [enfocar]);
+
+  // Una pregunta o un borrador que llega de fuera (ver Entrada).
+  const ultima = useRef(0);
+  useEffect(() => {
+    if (!entrada || entrada.n === ultima.current) return;
+    ultima.current = entrada.n;
+    if (entrada.enviar) void send(entrada.texto);
+    else {
+      setInput(entrada.texto);
+      requestAnimationFrame(() => {
+        const el = inputRef.current;
+        if (!el) return;
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- send cambia en cada render; manda la entrada
+  }, [entrada]);
 
   async function send(text: string) {
     const question = text.trim();
@@ -224,12 +248,17 @@ export function AssistantWidget({ className, ...opciones }: { className?: string
   // Una vez abierto se queda montado: cerrar el panel no puede borrar la
   // conversación, ni cortar una respuesta que todavía está llegando.
   const [started, setStarted] = useState(false);
+  const [entrada, setEntrada] = useState<Entrada | null>(null);
 
-  // Otras partes del campus (la preparación del dry run) lo abren con un evento.
+  // Otras partes del campus (la preparación del dry run, el vídeo de un
+  // challenge) lo abren con un evento; pueden traer un borrador o una pregunta.
   useEffect(() => {
-    const abrir = () => {
+    const abrir = (e: Event) => {
+      const d = (e as CustomEvent<{ borrador?: string; pregunta?: string } | undefined>).detail;
       setStarted(true);
       setOpen(true);
+      if (d?.pregunta) setEntrada((x) => ({ texto: d.pregunta!, enviar: true, n: (x?.n ?? 0) + 1 }));
+      else if (d?.borrador) setEntrada((x) => ({ texto: d.borrador!, enviar: false, n: (x?.n ?? 0) + 1 }));
     };
     window.addEventListener("axr:abrir-asistente", abrir);
     return () => window.removeEventListener("axr:abrir-asistente", abrir);
@@ -246,7 +275,7 @@ export function AssistantWidget({ className, ...opciones }: { className?: string
     <div className={`axr-assistant-widget${className ? ` ${className}` : ""}`}>
       {started ? (
         <div className="axr-assistant-widget__panel" hidden={!open}>
-          <AssistantChat onClose={() => setOpen(false)} {...opciones} />
+          <AssistantChat onClose={() => setOpen(false)} entrada={entrada} {...opciones} />
         </div>
       ) : null}
       {!open ? (
