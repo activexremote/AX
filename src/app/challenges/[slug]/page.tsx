@@ -24,8 +24,9 @@ import {
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { proFor, videoFor } from "@/lib/challenges/videos";
 import { Downloads, ToolStack } from "@/components/challenges/pro";
-import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getLocale } from "@/lib/i18n/server";
 import { alternates } from "@/lib/seo";
 import "@/app/bienvenida/landing.scss";
@@ -57,6 +58,10 @@ export default async function ChallengePage({ params }: Params) {
   if (!ch) notFound();
 
   const locale = await getLocale();
+
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+
+  const P = await preciosVisita(locale);
   const c = challengesCopy[locale];
   const d = c.detail;
   const cat = CATEGORIES[ch.category];
@@ -66,9 +71,9 @@ export default async function ChallengePage({ params }: Params) {
   const ready = stripeConfigured();
   const mine = await getMyChallenges();
   const via = live ? viaFor(mine, ch.slug) : null;
-  const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
-  const pass = formatAmount(PASS_PRICE_CENTS, locale);
-  const plus = formatAmount(PASS_PLUS_PRICE_CENTS, locale);
+  const single = P.fmt(CHALLENGE_PRICE_CENTS);
+  const pass = P.fmt(PASS_PRICE_CENTS);
+  const plus = P.fmt(PASS_PLUS_PRICE_CENTS);
 
   const free = isFreeChallenge(ch.slug);
   const buyButtons = free ? (
@@ -107,6 +112,7 @@ export default async function ChallengePage({ params }: Params) {
           {c.pricing.pass} {pass} · {c.pricing.plus} {plus}
         </LocaleLink>
       )}
+      <NotaMoneda p={P} locale={locale} className="axr-moneda--izq" />
     </div>
   );
 

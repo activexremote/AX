@@ -48,7 +48,7 @@ const es = {
     singleCta: "Elegir challenge",
     vat: "IVA incluido. Pago seguro con Stripe.",
     devicesNote:
-      "El pase es personal y se usa en los dispositivos que registras: el de 79,99 € funciona sólo en tu ordenador; el de 99,99 €, en tu ordenador y en tu móvil. El primer dispositivo desde el que abres un vídeo queda registrado. Puedes cambiar de dispositivo una vez cada 30 días.",
+      "El pase es personal y se usa en los dispositivos que registras: el de {pass} funciona sólo en tu ordenador; el de {plus}, en tu ordenador y en tu móvil. El primer dispositivo desde el que abres un vídeo queda registrado. Puedes cambiar de dispositivo una vez cada 30 días.",
   },
   graded: {
     single: {
@@ -109,7 +109,7 @@ const es = {
       ["¿Son de verdad 45 minutos?", "El vídeo te enseña cada paso en unos minutos y se para en cada «Tu turno» para que lo hagas tú. Sumando lo que construyes, son unos 45 minutos de principio a fin."],
       ["¿Necesito pagar las herramientas?", "No. Todas las herramientas de cada challenge tienen plan gratuito suficiente para terminarlo."],
       ["¿Cómo funciona el pase?", "Pagas cada mes y tienes todos los challenges publicados mientras estés al corriente. Lo cancelas cuando quieras desde el correo de Stripe."],
-      ["¿En cuántos dispositivos puedo verlo?", "El pase de 79,99 €/mes, en un dispositivo: tu ordenador. El de 99,99 €/mes, en dos: tu ordenador y tu móvil. No se puede abrir a la vez desde otros equipos. Si cambias de ordenador, lo cambias tú mismo una vez cada 30 días; para algo distinto, escríbenos."],
+      ["¿En cuántos dispositivos puedo verlo?", "El pase de {pass}/mes, en un dispositivo: tu ordenador. El de {plus}/mes, en dos: tu ordenador y tu móvil. No se puede abrir a la vez desde otros equipos. Si cambias de ordenador, lo cambias tú mismo una vez cada 30 días; para algo distinto, escríbenos."],
       ["¿Y si compro uno y luego quiero el pase?", "Lo que compras suelto es tuyo para siempre, tengas el pase o no."],
       ["¿Hay certificado?", "Los challenges son prácticos y cortos. Si buscas un programa con diploma, mira Remote Founder y Remote Professional."],
     ],
@@ -314,7 +314,7 @@ const en: ChallengesCopy = {
     singleCta: "Pick a challenge",
     vat: "VAT included. Secure payment with Stripe.",
     devicesNote:
-      "The pass is personal and works on the devices you register: the €79.99 one only on your computer; the €99.99 one on your computer and your phone. The first device you open a video on is registered. You can switch devices once every 30 days.",
+      "The pass is personal and works on the devices you register: the {pass} one only on your computer; the {plus} one on your computer and your phone. The first device you open a video on is registered. You can switch devices once every 30 days.",
   },
   graded: {
     single: {
@@ -375,7 +375,7 @@ const en: ChallengesCopy = {
       ["Is it really 45 minutes?", "The video shows each step in a few minutes and stops at every “Your turn” so you do it. Adding up what you build, it's about 45 minutes end to end."],
       ["Do I need to pay for the tools?", "No. Every tool in each challenge has a free plan good enough to finish it."],
       ["How does the pass work?", "You pay monthly and get every published challenge while you're up to date. Cancel any time from Stripe's email."],
-      ["On how many devices can I watch?", "The €79.99/month pass, on one device: your computer. The €99.99/month one, on two: your computer and your phone. It can't be opened from other devices. If you change computer, you can switch it yourself once every 30 days; for anything else, write to us."],
+      ["On how many devices can I watch?", "The {pass}/month pass, on one device: your computer. The {plus}/month one, on two: your computer and your phone. It can't be opened from other devices. If you change computer, you can switch it yourself once every 30 days; for anything else, write to us."],
       ["What if I buy one and then want the pass?", "What you buy individually is yours forever, pass or not."],
       ["Is there a certificate?", "Challenges are short and practical. For a programme with a diploma, see Remote Founder and Remote Professional."],
     ],

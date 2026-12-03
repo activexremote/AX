@@ -34,8 +34,9 @@ import {
   type ChallengeCategory,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
-import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getLocale } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
 import { alternates, SITE_URL } from "@/lib/seo";
@@ -93,12 +94,17 @@ function cardFacts(slug: string) {
 
 export default async function ChallengesPage() {
   const locale = await getLocale();
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+  const P = await preciosVisita(locale);
   const c = challengesCopy[locale];
   const ready = stripeConfigured();
   const mine = await getMyChallenges();
-  const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
-  const pass = formatAmount(PASS_PRICE_CENTS, locale);
-  const plus = formatAmount(PASS_PLUS_PRICE_CENTS, locale);
+  const single = P.fmt(CHALLENGE_PRICE_CENTS);
+  const pass = P.fmt(PASS_PRICE_CENTS);
+  const plus = P.fmt(PASS_PLUS_PRICE_CENTS);
+  // Textos con el precio del pase dentro: en la página, en la moneda de la
+  // visita; en los datos para buscadores, en euros.
+  const conPase = (x: string, fmt = P.fmt) => x.replace(/\{pass\}/g, fmt(PASS_PRICE_CENTS)).replace(/\{plus\}/g, fmt(PASS_PLUS_PRICE_CENTS));
   const first = CHALLENGES.find(isAvailable);
 
   const items: GridItem[] = CHALLENGES.map((ch) => {
@@ -152,7 +158,7 @@ export default async function ChallengesPage() {
   );
 
   const anchor = c.cro.anchor
-    .replace("{total}", formatAmount(CHALLENGE_PRICE_CENTS * CHALLENGES.length, locale))
+    .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * CHALLENGES.length))
     .replace("{pass}", pass);
 
   // ── Los planes, con todo lo que incluyen ──
@@ -162,7 +168,7 @@ export default async function ChallengesPage() {
     x
       .replace("{n}", String(CHALLENGES.length))
       .replace("{files}", String(totalFiles))
-      .replace("{total}", formatAmount(CHALLENGE_PRICE_CENTS * CHALLENGES.length, locale))
+      .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * CHALLENGES.length))
       .replace("{hours}", String(Math.round((CHALLENGES.length * 45) / 60)));
   const passCta = (key: string, label: string) =>
     mine.passPlan === "pc" && key === PASS_PLUS_OFFER ? (
@@ -257,7 +263,7 @@ export default async function ChallengesPage() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: c.faq.items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    mainEntity: c.faq.items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: conPase(a, P.eur) } })),
   };
 
   return (
@@ -315,9 +321,10 @@ export default async function ChallengesPage() {
           <GradedPlans plans={plans} />
           <p className="axr-ch-anchor">{anchor}</p>
           <p className="axr-ch-devnote">
-            <ChIcon name="lock" size={16} /> {c.pricing.devicesNote}
+            <ChIcon name="lock" size={16} /> {conPase(c.pricing.devicesNote)}
           </p>
           <p className="axr-ch-vat">{c.pricing.vat}</p>
+          <NotaMoneda p={P} locale={locale} />
         </div>
       </section>
 
@@ -329,7 +336,7 @@ export default async function ChallengesPage() {
             {c.faq.items.map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
-                <p>{a}</p>
+                <p>{conPase(a)}</p>
               </details>
             ))}
           </div>

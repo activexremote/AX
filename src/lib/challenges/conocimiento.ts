@@ -41,7 +41,9 @@ const DETALLE_MAX = 60_000;
 /** Lo general: formato, precios, acceso y preguntas frecuentes. */
 function general(): string {
   const disponibles = CHALLENGES.filter(isAvailable);
-  const faq = challengesCopy.es.faq.items.map(([q, a]) => `- ${q} ${a}`).join("\n");
+  const faq = challengesCopy.es.faq.items
+    .map(([q, a]) => `- ${q} ${a.replace(/\{pass\}/g, formatAmount(PASS_PRICE_CENTS, "es")).replace(/\{plus\}/g, formatAmount(PASS_PLUS_PRICE_CENTS, "es"))}`)
+    .join("\n");
   return [
     `QUÉ SON: los 45 MIN CHALLENGES son ${disponibles.length} vídeos animados en los que construyes algo real mientras miras. Cada challenge dura ${MIN_POR_CHALLENGE} minutos contando lo que haces tú: el vídeo enseña cada paso y se para en cada «Tu turno» para que lo hagas en tu pantalla. Con el pase completo son ${minutosTotales()} minutos de contenido (${Math.round(minutosTotales() / 60)} h). Cada challenge deja tres entregables: un resultado (algo funcionando), una plantilla reutilizable y un checklist para comprobarlo.`,
     `LOS 5 BLOQUES DE CADA CHALLENGE: ${FORMAT.map((f) => `${f.from}–${f.to} min ${f.title} (${f.body})`).join("; ")}.`,

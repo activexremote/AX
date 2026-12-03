@@ -16,6 +16,8 @@ import { FLASH_COURSES, flashBySlug, flashStats } from "@/lib/relampago/catalog"
 import { lessonsOf } from "@/lib/relampago/types";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getLocale } from "@/lib/i18n/server";
 import { alternates, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { withLocale } from "@/lib/i18n/routing";
@@ -80,10 +82,14 @@ export default async function FlashCoursePage({
   if (!course) notFound();
 
   const [locale, sp] = await Promise.all([getLocale(), searchParams]);
+
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+
+  const P = await preciosVisita(locale);
   const c = flashCopy[locale];
   const cc = c.course;
   const s = flashStats(course);
-  const price = formatAmount(course.priceCents, locale);
+  const price = P.fmt(course.priceCents);
   const ready = stripeConfigured();
   const chk = checkoutCopy[locale];
   const video = course.lessons[0]?.video ?? course.demoVideo;
@@ -362,6 +368,7 @@ export default async function FlashCoursePage({
             <span className="axr-lp__eyebrow">{cc.priceTitle}</span>
             <p className="axr-flash__buy-price">{price}</p>
             <p className="axr-flash__buy-note">{cc.priceNote}</p>
+            <NotaMoneda p={P} locale={locale} className="axr-moneda--izq" />
             <ul className="axr-flash__includes">
               {cc.includes.map((x) => <li key={x}>{x}</li>)}
             </ul>

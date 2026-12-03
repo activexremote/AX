@@ -72,3 +72,27 @@ export function missingPriceEnvs(): string[] {
     .map((o) => o.priceEnv)
     .filter((name) => !process.env[name]);
 }
+
+/**
+ * Crea la sesión de pago con Adaptive Pricing: quien paga desde fuera de la
+ * zona euro ve el importe en su moneda (México en pesos, EE. UU. en dólares…)
+ * con el cambio de Stripe, garantizado 24 h, y lo paga en esa moneda. A
+ * nosotros nos llega en euros y la sesión (amount_total, currency) sigue en
+ * euros, así que el webhook y los KPIs no cambian.
+ *
+ * Si la cuenta no lo admite (país, moneda de liquidación), Stripe rechaza el
+ * parámetro: entonces se crea la sesión de siempre, en euros. Un pago nunca
+ * se cae por esto.
+ */
+export async function crearSesionCheckout(params: Stripe.Checkout.SessionCreateParams): Promise<Stripe.Checkout.Session> {
+  try {
+    return await stripe().checkout.sessions.create({ ...params, adaptive_pricing: { enabled: true } });
+  } catch (err) {
+    const e = err as { type?: string; param?: string; message?: string };
+    if (e?.type === "StripeInvalidRequestError" && /adaptive/i.test(`${e.param ?? ""} ${e.message ?? ""}`)) {
+      console.warn(`[stripe] Adaptive Pricing no disponible, sesión en euros: ${e.message}`);
+      return stripe().checkout.sessions.create(params);
+    }
+    throw err;
+  }
+}

@@ -34,8 +34,9 @@ import { proFor, videoFor, videoMeta } from "@/lib/challenges/videos";
 import { fmtP, panelCopy } from "@/lib/challenges/panel-copy";
 import { getCurrentProfile, firstName } from "@/lib/data/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getI18n } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
 import "@/app/(campus)/campus.scss";
@@ -141,6 +142,10 @@ export default async function MisChallenges() {
   if (!profile) redirect("/login?redirect=/mis-challenges");
 
   const { locale, t: dict } = await getI18n();
+
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+
+  const P = await preciosVisita(locale);
   const L = COPY[locale === "en" ? "en" : "es"];
   const t = panelCopy[locale === "en" ? "en" : "es"];
   const c = challengesCopy[locale];
@@ -176,7 +181,7 @@ export default async function MisChallenges() {
   const enCurso = destacado ? orden(destacado) === 0 : false;
   const pendiente = destacado ? videoFor(destacado.slug)?.checkpoints.find((cp) => !vistas.get(destacado.slug)?.done.includes(cp.id)) : null;
 
-  const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
+  const single = P.fmt(CHALLENGE_PRICE_CENTS);
   const href = (ch: Challenge) => withLocale(locale, `/challenges/${ch.slug}/ver`);
   const cats = (Object.keys(CATEGORIES) as ChallengeCategory[])
     .map((k) => ({ key: k, label: locale === "en" ? CATEGORIES[k].short_en : CATEGORIES[k].short, n: otros.filter((o) => o.category === k).length }))
@@ -283,19 +288,20 @@ export default async function MisChallenges() {
                 <span className="axr-mch__k">{L.passK}</span>
                 <h2>{fmtP(L.passTitle, { total: totalMin })}</h2>
                 <p>{mine.pass ? L.passHave : fmtP(L.passLead, { n: disponibles.length })}</p>
-                {!mine.pass ? <small>{fmtP(L.passSaving, { n: disponibles.length, t: formatAmount(CHALLENGE_PRICE_CENTS * disponibles.length, locale) })}</small> : null}
+                {!mine.pass ? <small>{fmtP(L.passSaving, { n: disponibles.length, t: P.fmt(CHALLENGE_PRICE_CENTS * disponibles.length) })}</small> : null}
               </div>
               <div className="axr-mch-pass__acts">
                 {!mine.pass && ready ? (
                   <>
-                    <ChallengeBuyButton offerKey={PASS_OFFER} label={fmtP(L.passPc, { p: formatAmount(PASS_PRICE_CENTS, locale) })} sending={c.sending} errors={c.errors} pay={c.pay} theme="dark" className="axr-chp-btn is-wide is-gold" />
-                    <ChallengeBuyButton offerKey={PASS_PLUS_OFFER} label={fmtP(L.passPlus, { p: formatAmount(PASS_PLUS_PRICE_CENTS, locale) })} sending={c.sending} errors={c.errors} pay={c.pay} theme="dark" className="axr-chp-btn is-wide" />
+                    <ChallengeBuyButton offerKey={PASS_OFFER} label={fmtP(L.passPc, { p: P.fmt(PASS_PRICE_CENTS) })} sending={c.sending} errors={c.errors} pay={c.pay} theme="dark" className="axr-chp-btn is-wide is-gold" />
+                    <ChallengeBuyButton offerKey={PASS_PLUS_OFFER} label={fmtP(L.passPlus, { p: P.fmt(PASS_PLUS_PRICE_CENTS) })} sending={c.sending} errors={c.errors} pay={c.pay} theme="dark" className="axr-chp-btn is-wide" />
                   </>
                 ) : null}
                 {mine.passPlan === "pc" ? <UpgradeButton labels={c.upgrade} className="axr-chp-btn is-wide" /> : null}
               </div>
             </div>
           </div>
+          {!mine.pass ? <NotaMoneda p={P} locale={locale} /> : null}
         </section>
 
         {/* ── Los que puede añadir ── */}

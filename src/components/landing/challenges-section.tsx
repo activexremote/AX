@@ -21,6 +21,8 @@ import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
 
 const MIN_TOTAL = minutosTotales();
+import type { ReactNode } from "react";
+
 import type { Locale } from "@/lib/i18n/config";
 // El botón de compra y su formulario de pago llevan los estilos de la página
 // de challenges; todo va bajo .axr-ch-*, así que no pisa nada de la home.
@@ -105,15 +107,16 @@ const COPY = {
   },
 } as const;
 
-export function ChallengesSection({ locale }: { locale: Locale }) {
+export function ChallengesSection({ locale, fmt, nota }: { locale: Locale; fmt?: (cents: number) => string; nota?: ReactNode }) {
   const t = COPY[locale === "en" ? "en" : "es"];
   const cc = challengesCopy[locale];
   const ready = stripeConfigured();
   const featured = CHALLENGES.find(isAvailable);
   // El resto del catálogo, empezando por el orden de lanzamiento.
   const next = CHALLENGES.filter((c) => c !== featured).sort((a, b) => (a.launch ?? 50 + a.n) - (b.launch ?? 50 + b.n));
-  const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
-  const pass = formatAmount(PASS_PRICE_CENTS, locale);
+  const precio = fmt ?? ((cents: number) => formatAmount(cents, locale));
+  const single = precio(CHALLENGE_PRICE_CENTS);
+  const pass = precio(PASS_PRICE_CENTS);
 
   return (
     <section id="challenges" className="axr-hc" aria-labelledby="axr-hc-title">
@@ -230,6 +233,7 @@ export function ChallengesSection({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ul>
+        {nota}
       </div>
     </section>
   );

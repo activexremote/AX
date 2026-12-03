@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 
 import { getLocale } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
-import { verifiedPriceId, stripe, stripeConfigured } from "@/lib/stripe/client";
+import { verifiedPriceId, stripe, stripeConfigured, crearSesionCheckout } from "@/lib/stripe/client";
 import {
   ALL_OFFERS,
   isCourseKey,
@@ -99,7 +99,7 @@ export async function startCheckout(formData: FormData): Promise<CheckoutResult>
   const back = (path: string) => `${origin}${withLocale(locale, path)}`;
 
   try {
-    const session = await stripe().checkout.sessions.create({
+    const session = await crearSesionCheckout({
       mode: offer.mode,
       line_items: [{ price: await verifiedPriceId(offer), quantity: 1 }],
       customer_email: email,
@@ -228,7 +228,7 @@ export async function startDirectCheckout(offerKey: string): Promise<CheckoutRes
   const back = (path: string) => `${origin}${withLocale(locale, path)}`;
 
   try {
-    const session = await stripe().checkout.sessions.create({
+    const session = await crearSesionCheckout({
       mode: offer.mode,
       line_items: [{ price: await verifiedPriceId(offer), quantity: 1 }],
       locale: locale === "en" ? "en" : "es",

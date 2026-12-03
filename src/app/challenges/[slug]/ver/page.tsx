@@ -35,8 +35,9 @@ import { timeline } from "@/lib/challenges/videos/types";
 import { fmtP, panelCopy } from "@/lib/challenges/panel-copy";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usuarioActual } from "@/lib/data/usuario";
-import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getI18n } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
 import "@/app/bienvenida/landing.scss";
@@ -77,6 +78,10 @@ export default async function WatchPage({ params }: Params) {
   if (!ch || !isAvailable(ch) || !meta || !script) notFound();
 
   const { locale, t: dict } = await getI18n();
+
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+
+  const P = await preciosVisita(locale);
   const user = await usuarioActual();
   if (!user) redirect(`/login?redirect=${encodeURIComponent(withLocale(locale, `/challenges/${slug}/ver`))}`);
   const mine = await getMyChallenges();
@@ -101,8 +106,8 @@ export default async function WatchPage({ params }: Params) {
   const title = challengeTitle(ch, locale);
   const tl = timeline(script);
   const ready = stripeConfigured();
-  const single = formatAmount(CHALLENGE_PRICE_CENTS, locale);
-  const pass = formatAmount(PASS_PRICE_CENTS, locale);
+  const single = P.fmt(CHALLENGE_PRICE_CENTS);
+  const pass = P.fmt(PASS_PRICE_CENTS);
   const chapterTitle = (key: string) => {
     const f = FORMAT.find((x) => x.key === key);
     return f ? (locale === "en" ? f.title_en : f.title) : key;
@@ -172,6 +177,7 @@ export default async function WatchPage({ params }: Params) {
         {ready ? buy(fmtP(t.lockBuy, { p: single }), challengeOfferKey(ch.slug), "axr-lp__btn axr-lp__btn--solid", "dark") : null}
         {ready && !mine.pass ? buy(fmtP(t.lockPass, { p: pass }), PASS_OFFER, "axr-lp__btn axr-lp__btn--invert", "dark") : null}
       </div>
+      <NotaMoneda p={P} locale={locale} className="axr-moneda--izq" />
       <Link href="/mis-challenges#pase" className="axr-chp-lock__plans">
         {t.lockPlans} →
       </Link>

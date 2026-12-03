@@ -31,6 +31,7 @@ export type FlashCardCopy = {
 
 export function FlashCard({
   course,
+  price: priceLabel,
   locale,
   copy,
   tone = "light",
@@ -39,6 +40,8 @@ export function FlashCard({
 }: {
   course: FlashCourse;
   locale: Locale;
+  /** El precio ya escrito en la moneda de la visita (lib/moneda). Si falta, en euros. */
+  price?: string;
   copy: FlashCardCopy;
   /** "dark" para cuando va sobre fondo de tinta. */
   tone?: "light" | "dark";
@@ -53,7 +56,7 @@ export function FlashCard({
   variant?: "full" | "strip";
 }) {
   const s = flashStats(course);
-  const price = formatAmount(course.priceCents, locale);
+  const price = priceLabel ?? formatAmount(course.priceCents, locale);
   const href = `/cursos-relampago/${course.slug}`;
 
   if (variant === "strip") {

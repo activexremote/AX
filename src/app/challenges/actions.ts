@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 
 import { getLocale } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
-import { stripe, stripeConfigured, verifiedPriceId } from "@/lib/stripe/client";
+import { stripe, stripeConfigured, verifiedPriceId, crearSesionCheckout } from "@/lib/stripe/client";
 import { ALL_OFFERS, isOfferAvailable, totalAmount } from "@/lib/stripe/catalog";
 import { attachSession, createPendingOrder } from "@/lib/data/orders";
 import { getCurrentProfile } from "@/lib/data/profile";
@@ -109,7 +109,7 @@ export async function startChallengeCheckout(offerKey: string, embedded = false)
           billing_address_collection: "required" as const,
           tax_id_collection: { enabled: true },
         };
-    const session = await stripe().checkout.sessions.create({
+    const session = await crearSesionCheckout({
       ...ui,
       mode: offer.mode,
       line_items: [{ price: await verifiedPriceId(offer), quantity: 1 }],

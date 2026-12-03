@@ -1,0 +1,64 @@
+// Nota de moneda junto a los precios. Hereda el color del bloque en que va
+// (claro u oscuro): sólo baja la opacidad.
+.axr-moneda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin: 16px auto 0;
+  max-width: 760px;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+
+  p {
+    margin: 0;
+    opacity: 0.72;
+  }
+
+  small {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &__sel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.85;
+
+    span {
+      font-weight: 600;
+    }
+
+    select {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid currentColor;
+      border-color: color-mix(in srgb, currentColor 30%, transparent);
+      border-radius: 8px;
+      padding: 4px 8px;
+      max-width: 230px;
+
+      option {
+        color: #161326;
+        background: #fff;
+      }
+    }
+  }
+}
+
+// Alineada a la izquierda, dentro de una columna de compra.
+.axr-moneda--izq {
+  justify-content: flex-start;
+  margin: 12px 0 0;
+  text-align: left;
+}
