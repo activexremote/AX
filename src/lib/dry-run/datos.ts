@@ -45,7 +45,14 @@ export const getSesionPublica = cache(async (slug: string): Promise<SesionPublic
   };
 });
 
-/** El dry run de quien está dentro: el próximo con plaza, o el último si ya pasaron todos. */
+/**
+ * Días que un dry run sigue «vivo» en el campus de sus invitados después de
+ * celebrarse: lo justo para pedir el feedback. Pasado esto, no queda rastro
+ * (ni aviso, ni preparación, ni plazos, ni contexto en el asistente).
+ */
+export const DIAS_TRAS_DRY_RUN = 7;
+
+/** El dry run de quien está dentro: el próximo con plaza, o el último si acabó hace menos de DIAS_TRAS_DRY_RUN. */
 export const getMiDryRun = cache(async (): Promise<{ guest: DryRunGuest; run: DryRun } | null> => {
   const user = await usuarioActual();
   if (!user) return null;
@@ -70,6 +77,7 @@ export const getMiDryRun = cache(async (): Promise<{ guest: DryRunGuest; run: Dr
   });
   const run = ordenados[0];
   if (!run) return null;
+  if (new Date(run.ends_at).getTime() + DIAS_TRAS_DRY_RUN * 86_400_000 < ahora) return null;
   return { run, guest: guests.find((g) => g.dry_run_id === run.id) as DryRunGuest };
 });
 

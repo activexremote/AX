@@ -3,6 +3,9 @@ import "server-only";
 import { reply, type AssistantReply, type Hit } from "@/lib/asistente/chat";
 import { conocimiento } from "@/lib/asistente/conocimiento";
 import { conocimientoChallenges } from "@/lib/challenges/conocimiento";
+import { misChallenges } from "@/lib/challenges/progreso";
+import { misTareasDeActividades, misTareasDeMaterial } from "@/lib/actividades/datos";
+import { getMyAssignments } from "@/lib/data/assignments";
 import type { MyChallenges } from "@/lib/challenges/access";
 import { docenteDe } from "@/lib/dry-run/docente";
 import { PASOS } from "@/lib/dry-run/preparacion";
@@ -75,7 +78,8 @@ async function contextoDryRun(userId: string, esEquipo: boolean): Promise<string
       .order("starts_at", { ascending: true });
     const ahora = Date.now();
     const runs = (data ?? []) as DryRun[];
-    run = runs.find((r) => new Date(r.ends_at).getTime() >= ahora) ?? runs.at(-1) ?? null;
+    // Sólo un dry run que aún no ha terminado: uno pasado no es contexto del campus.
+    run = runs.find((r) => new Date(r.ends_at).getTime() >= ahora) ?? null;
     hechos = (guests.find((g) => g.dry_run_id === run?.id)?.onboarding ?? {}) as Record<string, string>;
   } else if (esEquipo) {
     const { data } = await admin
@@ -112,9 +116,40 @@ async function contextoDryRun(userId: string, esEquipo: boolean): Promise<string
   return l.join("\n");
 }
 
-const SISTEMA = `Eres el asistente del campus de ActiveXRemote (The Remote Business School), una escuela online que forma a profesionales para trabajar en remoto para empresas de cualquier país o montar su propio negocio remoto. Ahora mismo acompañas sobre todo a los invitados al DRY RUN del Módulo 1: una clase de prueba gratuita y en directo para probar la dinámica de la clase y recoger feedback.
+/**
+ * Lo que tiene pendiente y lo que lleva quien pregunta, para «¿qué me falta?»:
+ * las actividades y el material de sus lecciones, los módulos que le ha
+ * asignado el profesorado y sus challenges. Es lo mismo que ve en Mis tareas.
+ */
+async function contextoAlumno(): Promise<string | null> {
+  const [acts, mats, asig, { lista }] = await Promise.all([
+    misTareasDeActividades("es").catch(() => []),
+    misTareasDeMaterial("es").catch(() => []),
+    getMyAssignments().catch(() => []),
+    misChallenges("es").catch(() => ({ lista: [] as Awaited<ReturnType<typeof misChallenges>>["lista"] })),
+  ]);
+  const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "sin fecha límite");
+  const l: string[] = [];
+  const pend = acts.filter((a) => !a.hecha && !a.abre);
+  l.push(
+    pend.length
+      ? `Actividades pendientes (${pend.length}): ${pend.slice(0, 12).map((a) => `«${a.actividad.titulo.es}» en ${a.moduleTitle} · ${a.lessonTitle} (vence: ${fecha(a.plazo)}) [abrir](/lecciones/${a.lessonId}#act-${a.actividad.key})`).join("; ")}`
+      : "No tiene actividades pendientes.",
+  );
+  const hechas = acts.filter((a) => a.hecha).length;
+  if (hechas) l.push(`Actividades ya entregadas: ${hechas}.`);
+  const mat = mats.filter((m) => m.abiertos < m.total);
+  if (mat.length) l.push(`Material por ver: ${mat.slice(0, 8).map((m) => `${m.lessonTitle} (${m.abiertos}/${m.total} enlaces) [abrir](/lecciones/${m.lessonId})`).join("; ")}`);
+  const asignados = (asig as { module_title: string; due_date: string | null; status: string; lessons_done: number; module_lessons: number }[]).filter((a) => a.status !== "completada");
+  if (asignados.length) l.push(`Módulos asignados por el profesorado: ${asignados.map((a) => `${a.module_title} (${a.lessons_done}/${a.module_lessons} lecciones, fecha: ${a.due_date ?? "sin fecha"})`).join("; ")}`);
+  const ch = lista.filter((x) => x.cuenta);
+  if (ch.length) l.push(`Sus challenges: ${ch.map((x) => `${x.title} — ${x.completado ? "completado" : x.empezado ? `${x.pct} % visto, ${x.pausas.hechas}/${x.pausas.total} pausas${x.siguiente ? `, siguiente «${x.siguiente}»` : ""}` : "sin empezar"} [abrir](${x.href})`).join("; ")}`);
+  return l.length ? l.join("\n") : null;
+}
 
-Sabes de: el contenido del curso (temario completo y el texto de los módulos a los que tiene acceso), quién da las clases, cómo funcionan las clases y el campus, las herramientas que se trabajan, la logística del dry run y los 45 MIN CHALLENGES (cada challenge entero: sus pasos, prompts, archivos, herramientas, trucos, precios y cómo se accede). Todo está en CONTEXTO.
+const SISTEMA = `Eres el asistente del campus de ActiveXRemote (The Remote Business School), una escuela online que forma a profesionales para trabajar en remoto para empresas de cualquier país o montar su propio negocio remoto. Acompañas a quien está en el campus: el alumnado de los programas (Remote Professional y Remote Founder), quien hace los 45 MIN CHALLENGES y, cuando hay uno convocado, los invitados a una clase de prueba (dry run).
+
+Sabes de: el contenido del curso (temario completo y el texto de los módulos a los que tiene acceso), quién da las clases, cómo funcionan las clases y el campus, las herramientas que se trabajan, sus tareas y su progreso, los 45 MIN CHALLENGES (cada challenge entero: sus pasos, prompts, archivos, herramientas, trucos, precios y cómo se accede). Todo está en CONTEXTO. Si en CONTEXTO hay DATOS DE SU SESIÓN DE DRY RUN, sabes también la logística de esa sesión; si no los hay, no hables de dry runs.
 
 Si quien pregunta está dentro de un challenge (CHALLENGE QUE TIENE ABIERTO AHORA), eres su acompañante en ese challenge:
 - Resuelve la duda del paso en el que está con los pasos EXACTOS del guion (menús, botones, celdas), el archivo que tiene que abrir y el enlace de la herramienta. Si algo no le sale como en el vídeo, dale la causa más probable y la alternativa que dice el challenge.
@@ -130,15 +165,16 @@ Cómo contestar:
 - Idioma: el de la última pregunta (si es en inglés, en inglés; el contexto está en español, tradúcelo).
 - Tono: cálido, directo, tuteando. Breve: 2-6 frases o una lista corta; más solo si piden detalle. Markdown sencillo.
 - No supongas el género de nadie: usa formas neutras («tienes plaza», no «estás apuntado/a»).
-- Las rutas del campus van como enlaces markdown: [tu preparación](/preparacion), [la lección](/lecciones/…).
-- Si viene al caso y sus datos dicen qué pasos de la preparación le faltan, recuérdale el siguiente.
+- Las rutas del campus van como enlaces markdown: [tus tareas](/mis-tareas), [tu progreso](/mi-progreso), [tus challenges](/mis-challenges), [la lección](/lecciones/…).
+- Si hay DATOS DE SU SESIÓN DE DRY RUN y dicen qué pasos de la preparación le faltan, recuérdale el siguiente ([tu preparación](/preparacion)).
 
 Formato de salida, SIEMPRE, también en las respuestas que siguen a otras: un único objeto JSON
 {"answer": "texto en markdown", "answered": true|false, "faq_ids": ["ids de las FAQs que has usado"], "related": ["hasta 3 títulos EXACTOS (copiados tal cual, en español) de otras FAQs útiles para seguir"]}`;
 
-function contexto(faqs: Faq[], docs: Hit[], dryRun: string | null, curso: string, challenges: string): string {
+function contexto(faqs: Faq[], docs: Hit[], dryRun: string | null, curso: string, challenges: string, alumno: string | null): string {
   const partes: string[] = [];
   partes.push(challenges);
+  if (alumno) partes.push(`SUS TAREAS Y SU PROGRESO AHORA (lo mismo que ve en [Mis tareas](/mis-tareas) y [Mi progreso](/mi-progreso)):\n${alumno}`);
   if (dryRun) partes.push(`DATOS DE SU SESIÓN DE DRY RUN:\n${dryRun}`);
   partes.push(`FAQS:\n${faqs.map((f) => `[${f.id}] ${f.title}\n${f.body}`).join("\n\n")}`);
   partes.push(curso);
@@ -203,18 +239,19 @@ export async function replyIA(
 
   try {
     const admin = createAdminClient();
-    const [faqs, dryRun, curso, { data: hits }] = await Promise.all([
+    const [faqs, dryRun, curso, { data: hits }, alumno] = await Promise.all([
       faqsVisibles(cursos),
       contextoDryRun(quien.userId, quien.esEquipo),
       conocimiento(quien.userId, cursos, quien.esEquipo),
       admin.rpc("search_kb", { query: question.slice(0, 500), courses: cursos, match_count: 6 }),
+      contextoAlumno().catch(() => null),
     ]);
     const docs = ((hits ?? []) as Hit[]).filter((h) => h.kind === "documento" && h.coverage >= 0.25).slice(0, 4);
 
     const mensajes = [
       // El sistema y el contexto van primero y casi no cambian entre
       // preguntas: DeepSeek cobra casi gratis la parte que tiene en caché.
-      { role: "system" as const, content: `${SISTEMA}\n\nCONTEXTO:\n\n${contexto(faqs, docs, dryRun, curso, conocimientoChallenges({ slug: quien.challenge ?? null, pregunta: [question, ...historial.filter((t) => t.role === "user").map((t) => t.content)].join(" "), mine: quien.mine ?? null }))}` },
+      { role: "system" as const, content: `${SISTEMA}\n\nCONTEXTO:\n\n${contexto(faqs, docs, dryRun, curso, conocimientoChallenges({ slug: quien.challenge ?? null, pregunta: [question, ...historial.filter((t) => t.role === "user").map((t) => t.content)].join(" "), mine: quien.mine ?? null }), alumno)}` },
       // Las respuestas anteriores vuelven en el mismo JSON que se le pide:
       // si se le devuelven en texto, a partir de la segunda pregunta imita
       // el texto y deja de mandar JSON.

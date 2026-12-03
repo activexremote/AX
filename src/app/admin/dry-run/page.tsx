@@ -5,7 +5,7 @@ import { FormSesion, type ValoresSesion } from "@/components/admin/dry-run/form-
 import { FormCorreo } from "@/components/admin/dry-run/piezas";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { correoListo, getMailSettings } from "@/lib/correo/envio";
-import { cuandoEs } from "@/lib/dry-run/tiempo";
+import { aCampoLocal, cuandoEs, diaRelativo, partesMadrid } from "@/lib/dry-run/tiempo";
 import { CON_PLAZA, type DryRun } from "@/lib/dry-run/tipos";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { drCopy, rellenar } from "@/lib/i18n/dry-run";
@@ -27,6 +27,24 @@ const AGENDA_M1 = [
   "13:00 | Hora 4 · Q&A abierto y puente al módulo 02",
   "14:00 | Cierre",
 ].join("\n");
+
+/** El próximo sábado (en Madrid), siempre en el futuro: la fecha de partida de un dry run nuevo. */
+function proximoSabado(): { inicio: string; fin: string } {
+  const hoy = new Date();
+  const p = partesMadrid(hoy);
+  const diaSemana = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  const dias = (6 - diaSemana + 7) % 7 || 7;
+  return {
+    inicio: aCampoLocal(diaRelativo(hoy, dias, 9, 30).toISOString()),
+    fin: aCampoLocal(diaRelativo(hoy, dias, 14, 0).toISOString()),
+  };
+}
+
+/** «21/11/2026», en hora de Madrid. */
+function fechaNumerica(iso: string): string {
+  const p = partesMadrid(new Date(iso));
+  return `${String(p.d).padStart(2, "0")}/${String(p.m).padStart(2, "0")}/${p.y}`;
+}
 
 export default async function DryRunsPage() {
   const profile = await getCurrentProfile();
@@ -51,13 +69,16 @@ export default async function DryRunsPage() {
 
   const opciones = (modulos ?? []).map((m) => ({ id: m.id, label: `${m.course} · ${m.order_index} · ${m.title}` }));
   const m1 = (modulos ?? []).find((m) => m.course === "core" && m.order_index === 1) ?? modulos?.[0];
+  // Un dry run nuevo es siempre uno futuro: el próximo sábado de 09:30 a 14:00,
+  // con el Módulo 1 y su agenda como punto de partida (se cambian en el formulario).
+  const sabado = proximoSabado();
   const nuevo: ValoresSesion = {
-    title: "Dry run · Módulo 1",
-    slug: lista.some((r) => r.slug === "modulo-1") ? "" : "modulo-1",
+    title: "Dry run",
+    slug: "",
     module_id: m1?.id ?? "",
-    starts_at: "2026-11-21T09:30",
-    ends_at: "2026-11-21T14:00",
-    teacher_name: "Isaac",
+    starts_at: sabado.inicio,
+    ends_at: sabado.fin,
+    teacher_name: "",
     classroom_url: "",
     classroom_code: "",
     meet_url: "",
@@ -70,6 +91,12 @@ export default async function DryRunsPage() {
 
   const listo = correoListo(ajustes);
   const ahora = Date.now();
+  // Si ya no queda ninguna sesión por celebrar, se dice cuál fue la última y
+  // que la sección queda como historial.
+  const terminadas = lista.filter((r) => new Date(r.ends_at).getTime() < ahora);
+  const ultima = lista.length && terminadas.length === lista.length
+    ? [...terminadas].sort((a, b) => new Date(b.ends_at).getTime() - new Date(a.ends_at).getTime())[0]
+    : null;
 
   return (
     <div className="axr-admin-page axr-dra">
@@ -84,6 +111,8 @@ export default async function DryRunsPage() {
           </span>
         </div>
       </div>
+
+      {ultima ? <p className="axr-adm-note">{rellenar(copy.pastNote, { titulo: ultima.title, fecha: fechaNumerica(ultima.starts_at) })}</p> : null}
 
       {lista.length ? (
         <div className="axr-dra-runs">

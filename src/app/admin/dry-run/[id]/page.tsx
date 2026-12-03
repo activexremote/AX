@@ -113,6 +113,13 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
       };
     });
 
+  // Una sesión que ya terminó queda como historial: se consulta, pero ya no se
+  // invita, no se crean enlaces ni se mandan correos (las acciones también lo
+  // rechazan). Las grabaciones, que se mandan después, tienen una semana.
+  const terminoHace = Date.now() - new Date(run.ends_at).getTime();
+  const historial = terminoHace > 0;
+  const grabacionesAbiertas = terminoHace <= 7 * 24 * 3600_000;
+
   const publica = `${LINK_URL}/dry-run/${run.slug}`;
   const listo = correoListo(ajustes);
   const opciones = (modulos ?? []).map((m) => ({ id: m.id, label: `${m.course} · ${m.order_index} · ${m.title}` }));
@@ -139,6 +146,12 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
         </div>
       </div>
 
+      {historial ? (
+        <p className="axr-adm-note">
+          <span className="axr-adm-pill axr-adm-pill--info">{copy.historyBanner}</span> {copy.historyLead}
+        </p>
+      ) : null}
+
       <div className="axr-adm-stats">
         {[
           { icono: "usuarios", label: copy.t.sum.total, v: guests.length, hint: run.capacity ? `${conPlaza.length} / ${run.capacity} ${copy.seats}` : `${conPlaza.length} ${copy.registered.toLowerCase()}` },
@@ -157,7 +170,7 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
         ))}
       </div>
 
-      {!listo ? (
+      {!listo && !historial ? (
         <p className="axr-adm-note axr-adm-note--warn">
           {copy.eNoMail} <Link href="/admin/dry-run">→</Link>
         </p>
@@ -216,7 +229,7 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
 
-          <EditorMensaje runId={run.id} plantilla={run.invite_message} datos={datosMensaje} ejemplo={filas[0] ?? null} t={copy.t} />
+          {historial ? null : <EditorMensaje runId={run.id} plantilla={run.invite_message} datos={datosMensaje} ejemplo={filas[0] ?? null} t={copy.t} />}
         </div>
         <TablaInvitados runId={run.id} filas={filas} datos={datosMensaje} plantilla={run.invite_message} pasos={PASOS.length} yo={yo} t={copy.t} />
       </section>
@@ -262,7 +275,7 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
                       <td>
                         <div className="axr-admin-table__actions">
                           <Copiar texto={url} copy={copy} />
-                          <BotonEnlace runId={run.id} linkId={l.id} active={l.active} copy={copy} />
+                          {historial ? null : <BotonEnlace runId={run.id} linkId={l.id} active={l.active} copy={copy} />}
                         </div>
                       </td>
                     </tr>
@@ -274,7 +287,7 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
         ) : (
           <p className="axr-dra-lead">{copy.lNone}</p>
         )}
-        <FormEnlace
+        {historial ? null : <FormEnlace
           runId={run.id}
           slug={run.slug}
           campana={run.slug.replace(/-/g, "_")}
@@ -291,15 +304,17 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
           ]}
           existentes={links.map((l) => ({ source: l.utm_source, medium: l.utm_medium, content: l.utm_content }))}
           copy={copy}
-        />
+        />}
       </section>
 
       {/* ── Invitar ── */}
-      <section className="axr-admin-card">
-        <h2>{copy.inviteTitle}</h2>
-        <p className="axr-dra-lead">{copy.inviteLead}</p>
-        <FormInvitar runId={run.id} enlaces={links.filter((l) => l.active).map((l) => ({ id: l.id, label: l.label }))} copy={copy} />
-      </section>
+      {historial ? null : (
+        <section className="axr-admin-card">
+          <h2>{copy.inviteTitle}</h2>
+          <p className="axr-dra-lead">{copy.inviteLead}</p>
+          <FormInvitar runId={run.id} enlaces={links.filter((l) => l.active).map((l) => ({ id: l.id, label: l.label }))} copy={copy} />
+        </section>
+      )}
 
       {/* ── Correos ── */}
       <section className="axr-admin-card">
@@ -308,7 +323,7 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
             <h2>{copy.emailsTitle}</h2>
             <p className="axr-dra-lead">{copy.emailsLead}</p>
           </div>
-          <BotonProcesar runId={run.id} copy={copy} />
+          {historial ? null : <BotonProcesar runId={run.id} copy={copy} />}
         </div>
         <div className="axr-admin-scroll">
           <table className="axr-admin-table">
@@ -342,7 +357,7 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
                         <a href={`/admin/dry-run/${run.id}/correo/${p.kind}`} target="_blank" rel="noreferrer" className="axr-btn axr-btn--ghost axr-btn--small">
                           {copy.ePreview}
                         </a>
-                        <BotonPrueba runId={run.id} kind={p.kind} copy={copy} />
+                        {historial ? null : <BotonPrueba runId={run.id} kind={p.kind} copy={copy} />}
                       </div>
                     </td>
                   </tr>
@@ -388,16 +403,16 @@ export default async function DryRunPage({ params }: { params: Promise<{ id: str
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : grabacionesAbiertas ? (
               <p className="axr-adm-note axr-adm-note--warn">Añade las grabaciones en «La sesión» (abajo), una por línea: «Primera parte | https://…».</p>
-            )}
-            <ProgramarGrabaciones
+            ) : null}
+            {grabacionesAbiertas ? <ProgramarGrabaciones
               runId={run.id}
               total={destinatarios - enviadosRec}
               porDefecto={aCampoLocal(proxima ?? new Date(Date.now() + 15 * 60000).toISOString())}
               pendientes={pendientesRec.length}
               hayGrabaciones={videos.length > 0}
-            />
+            /> : null}
           </section>
         );
       })()}

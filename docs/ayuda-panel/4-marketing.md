@@ -47,7 +47,7 @@ Herramientas disponibles:
 | `banners_campanas` | Lista campañas recientes con carpeta y variantes por estado | No |
 | `banners_campana` | Todas las variantes de una campaña con textos, composición, botón, carpeta y avisos | No |
 | `banners_ver_imagen` | Devuelve la imagen de hasta 6 variantes (reducidas a 540 px de ancho) | No |
-| `banners_crear_campana` | Crea una campaña y genera sus variantes (curso, objetivo, 1-8 variantes, 0-8 nativas, ángulos, plantilla, idioma, público, notas, qué ver, líneas visuales, carpeta, nombre, calidad). Tarda 1-3 min | **Sí, OpenAI** |
+| `banners_crear_campana` | Crea una campaña y genera sus variantes (qué se anuncia: un programa, `challenges` o `challenge:<slug>`; objetivo, 1-8 variantes, 0-8 nativas, ángulos, plantilla, idioma, público, notas, qué ver, líneas visuales, carpeta, nombre, calidad). Tarda 1-3 min | **Sí, OpenAI** |
 | `banners_anadir_variantes` | Añade variantes nuevas a una campaña | **Sí, OpenAI** |
 | `banners_mas_como_esta` | Variantes del mismo estilo que una | **Sí, OpenAI** |
 | `banners_estado` | Cambia estado (aprobado, borrador, descartado) de una o varias; lo que bloquea no se aprueba | No |
@@ -370,9 +370,14 @@ Tras guardar: «Guardado».
 ### Conceptos clave
 - **Campaña** (`ad_campaigns`): un brief (curso, objetivo, ángulos, plantilla, idioma, público, notas, referencias de imagen, carpeta). Tipo normal o **clon** (creada desde el Clonador).
 - **Variante** (`ad_banners`): una pieza de la campaña. Estados: **Por revisar** (`borrador`), **Aprobado**, **Descartado**.
-- **Cursos**: **La escuela** («Los dos caminos, marca general»), **Remote Professional**, **Remote Founder**. Cambian colores y fondo (mesh).
+- **Qué se anuncia** (el producto de la campaña), en dos grupos:
+  - «Programas»: **La escuela** («Los dos caminos, marca general»), **Remote Professional**, **Remote Founder**. Cambian colores y fondo (mesh).
+  - «45 MIN CHALLENGES»: **Todos los challenges** («La línea de 45 MIN CHALLENGES, el pase y el primero gratis») o **Un challenge concreto** («Su resultado, sus herramientas y sus archivos»); con este último sale la lista «¿Cuál?» con los challenges ya disponibles (número, título, categoría y herramientas). Los challenges van en negro y oro; uno concreto lleva además el color de su categoría. La IA recibe los datos del producto: la línea entera (cuántos challenges, qué deja cada uno, que el primero es gratis con cuenta) o los de ese challenge (resultado, plantillas, checklist, herramientas). En los banners no se ponen precios.
 - **Objetivos**: **Conseguir leads** («Llevar al formulario de información»), **Darnos a conocer** («Público frío…»), **Recuperar visitas** («Ya visitaron la web y no pidieron info»).
-- **Ángulos**: **Obstáculo**, **Aspiración**, **Método**, **En directo**, **Herramientas**, **Convocatoria**. Se reparten entre las variantes.
+- **Ángulos**: se reparten entre las variantes y dependen de lo que se anuncia.
+  - Programas: **Obstáculo**, **Aspiración**, **Método**, **En directo**, **Herramientas**, **Convocatoria**.
+  - Challenges: **Obstáculo** («No te falta otro curso de 40 horas…»), **45 minutos** (rapidez: «Una sesión con pausas, a tu ritmo»), **Resultado** («Lo que tienes al minuto 45»), **Entregables** («Plantillas y archivos de verdad»), **Herramientas** («Tres opciones por paso, la mejor») y **Gratis** («El primero, gratis con registro»). «En directo» y «Convocatoria» no existen en un challenge.
+  - **Gratis** solo aparece en la línea entera («Todos los challenges») y en el challenge gratuito («De una idea a un negocio: valida tu idea en 45 minutos»). En cualquier otro challenge no se puede decir «gratis»; y donde se dice, siempre con «con tu cuenta» o «con registro» al lado (si no, la revisión de normas avisa).
 - **Plantillas**: **Foto a sangre** (imagen de IA a pantalla completa), **Foto + tarjeta** (imagen con bloque blanco), **Marca (sin foto)** (mesh del curso; no gasta imagen).
 - **Composiciones** (dónde va cada cosa): Clásica, Centrada, Titular arriba, Panel partido, Foto enmarcada, Cinta diagonal, Titular gigante, Bocadillo, Portada. **Formatos nativos** (parecen una captura, no un anuncio; sin foto, sin coste de imagen): Chat (WhatsApp), Chat (Telegram), Correo, Tuit, Nota del móvil, Buscador, Invitación, Billete. Imitan el estilo, nunca el logo ni la marca de esas apps.
 - **Formatos de salida**:
@@ -402,9 +407,9 @@ Tras guardar: «Guardado».
 Si no hay clave de OpenAI o su última prueba falló: «Falta la clave de OpenAI (o ha caducado). Pégala en el panel → IA y vuelve.» con botón **Ir a IA**.
 
 Formulario («Cuanto más concreto el brief, mejores las variantes. Los datos del curso ya los conoce»):
-1. **¿Qué anunciamos?** — curso (por defecto Remote Professional).
+1. **¿Qué anunciamos?** — un programa, «Todos los challenges» o «Un challenge concreto» (y cuál) (por defecto Remote Professional).
 2. **¿Para qué?** — objetivo (por defecto Conseguir leads).
-3. **¿Desde qué ángulos?** — casillas (por defecto marcados Obstáculo, Aspiración, Método, En directo y Convocatoria; Herramientas no). «Meta trata como el mismo anuncio dos piezas casi iguales: cuanto más distintos los ángulos, mejor.»
+3. **¿Desde qué ángulos?** — casillas (por defecto marcados Obstáculo, Aspiración, Método, En directo y Convocatoria; Herramientas no). Al pasar de un programa a los challenges (o al revés) cambian los ángulos posibles y se marcan todos menos Herramientas (en los challenges: Obstáculo, 45 minutos, Resultado, Entregables y, si se admite, Gratis). «Meta trata como el mismo anuncio dos piezas casi iguales: cuanto más distintos los ángulos, mejor.»
    - **¿Cuántas variantes?** 3 a 8 (por defecto 5). Cada una sale con otra composición, otra imagen, otro botón y otro gancho.
    - **¿Cuántas en formato nativo?** 0 hasta el número de variantes (por defecto 2). No gastan imagen.
 4. **¿Cómo se ve?** — plantilla (por defecto Foto a sangre) e idioma: **Español**, **English** o **Ambos · ES + EN** («Cada variante sale en español y en inglés, con la misma imagen»; el principal es el español).
@@ -522,7 +527,7 @@ Formulario:
 1. **Indicaciones para el clon (opcional)** (máx. 1.500): p. ej. «que sea para Remote Founder · sin personas…».
 2. **¿Cuántos banners?** 1 a 5 (por defecto 3).
 - Recuadro **Lo que nunca se copia**: su texto literal, marca, logos y precios; sus personas; lo que rompe las normas.
-3. **¿Qué anunciamos?** (curso).
+3. **¿Qué anunciamos?**: el mismo selector que en «Nueva campaña» (un programa, todos los challenges o un challenge concreto).
 4. **¿Cómo se ve?**: **La que mejor encaje** (la IA elige según la composición; por defecto) o una de las tres plantillas; idioma Español / English / Ambos · ES + EN.
 - Desplegable **Calidad de imagen · Nombre de la campaña**: calidad, **Carpeta**, nombre (vacío → «Clon · [archivo] · fecha»).
 - Barra: coste estimado, tiempo (≈50 s con foto, ≈20 s sin), «Falta la imagen de referencia», botón **Clonar banners**.

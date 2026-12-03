@@ -3,14 +3,17 @@ import { notFound } from "next/navigation";
 
 import { asignarProfesor, quitarProfesor } from "@/app/admin/respuestas/actions";
 import { Avatar, Barra, coma, fechaHora, haceCuanto, TONO } from "@/app/admin/respuestas/ui";
+import { FichaChallenges } from "@/components/admin/challenges/ficha-challenges";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { alumnosVisibles, puedeVer } from "@/lib/actividades/acceso";
 import { actividad as buscar, calcular } from "@/lib/actividades/catalogo";
 import { actividadesDeLeccion, avanceDe, estadoLeccion, etiquetaCorta, extrasFicha, resumenDe, seguimiento } from "@/lib/actividades/seguimiento";
 import { tx, type Actividad, type FilaRespuesta } from "@/lib/actividades/tipos";
 import { actividadesCopy } from "@/lib/i18n/actividades";
+import { adminChallengesCopy } from "@/lib/i18n/admin-challenges";
 import { panelRespuestasCopy } from "@/lib/i18n/panel-respuestas";
 import { getI18n } from "@/lib/i18n/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import "@/app/admin/respuestas/respuestas.scss";
 
 // ══════════════════════════════════════════════════════════
@@ -38,8 +41,31 @@ export default async function FichaAlumnoPage({ params }: { params: Promise<{ id
   if (!puedeVer(visibles, id)) notFound();
   const [s, extra] = await Promise.all([seguimiento(), extrasFicha(id)]);
   const al = s.alumnos.find((a) => a.id === id);
-  if (!al) notFound();
   const k = panelRespuestasCopy[locale];
+  // Quien sólo tiene 45 MIN CHALLENGES no sale en el seguimiento del
+  // programa (no tiene matrícula ni actividad en los módulos): su ficha es
+  // la cabecera y la tarjeta de challenges.
+  if (!al) {
+    const { data: p } = await createAdminClient().from("profiles").select("id, full_name, email, role").eq("id", id).maybeSingle();
+    if (!p || ["profesor", "administrador", "comercial"].includes(p.role as string)) notFound();
+    const nombre = (p.full_name as string) || (p.email as string) || "—";
+    return (
+      <div className="axr-admin-page axr-resp">
+        <p className="axr-resp-back">
+          <Link href="/admin/respuestas">← {k.title}</Link>
+        </p>
+        <section className="axr-resp-card axr-resp-hero">
+          <Avatar nombre={nombre} id={id} size="lg" />
+          <div className="axr-resp-hero__who">
+            <h1>{nombre}</h1>
+            <p>{(p.email as string) ?? ""}</p>
+            <p className="axr-resp-muted">{adminChallengesCopy[locale].fNoProgram}</p>
+          </div>
+        </section>
+        <FichaChallenges userId={id} locale={locale} admin={visibles.admin} />
+      </div>
+    );
+  }
   const c = actividadesCopy[locale];
   const r = resumenDe(s, al);
   const av = avanceDe(s, al);
@@ -355,6 +381,9 @@ export default async function FichaAlumnoPage({ params }: { params: Promise<{ id
               <p className="axr-resp-allgood is-muted">{k.noHistory}</p>
             )}
           </section>
+
+          {/* ── 45 MIN CHALLENGES ── */}
+          <FichaChallenges userId={id} locale={locale} admin={visibles.admin} />
         </div>
       </div>
     </div>

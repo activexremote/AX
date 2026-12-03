@@ -23,7 +23,9 @@ type Labels = {
   upgrade: string;
 };
 
-const fecha = (iso: string) => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" }).format(new Date(iso));
+/** Fecha en el idioma de la página (el <html lang> lo pone el layout raíz). */
+const loc = () => (typeof document !== "undefined" && document.documentElement.lang.startsWith("en") ? "en-GB" : "es-ES");
+const fecha = (iso: string) => new Intl.DateTimeFormat(loc(), { day: "numeric", month: "long" }).format(new Date(iso));
 
 export function DeviceGate({ slug, labels, upgrade, children }: { slug: string; labels: Labels; upgrade: UpgradeLabels; children: ReactNode }) {
   const [gate, setGate] = useState<Gate | { ok: false; reason: "too_soon"; releaseFrom: string } | null>(null);

@@ -16,6 +16,30 @@
   &__intro { margin: 0; padding: 0 1.35rem 0.8rem; font-size: 0.8125rem; color: var(--adm-muted); max-width: 90ch; }
   &__reset { display: flex; gap: 0.5rem; padding: 0.9rem 1.35rem; border-top: 1px solid var(--adm-line); input { flex: 0 1 280px; padding: 0.45rem 0.7rem; border: 1px solid var(--adm-line); border-radius: 8px; font: inherit; font-size: 0.8125rem; } }
   &__mail { display: block; color: var(--adm-muted); font-size: 0.72rem; }
+  &__inline { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  &__reset {
+    .axr-chad__inline input { flex: 0 1 280px; padding: 0.45rem 0.7rem; border: 1px solid var(--adm-line); border-radius: 8px; font: inherit; font-size: 0.8125rem; }
+  }
+  &__msg { margin: 0.5rem 0 0; max-width: 60ch; }
+  td .axr-chad__msg { font-size: 0.75rem; padding: 0.4rem 0.6rem; }
+
+  // Dar o quitar un challenge a mano.
+  &__grant { padding: 0 1.35rem 1.2rem; }
+  &__grant-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    > label { display: grid; gap: 0.3rem; font-size: 0.8125rem; font-weight: 600; }
+    > label:first-child { flex: 1 1 220px; }
+    > label:nth-child(2) { flex: 2 1 320px; }
+    input[type="email"],
+    select { width: 100%; padding: 0.45rem 0.7rem; border: 1px solid var(--adm-line); border-radius: 8px; font: inherit; font-size: 0.8125rem; font-weight: 400; background: #fff; }
+    fieldset { display: flex; gap: 0.75rem; align-items: center; margin: 0; padding: 0; border: 0; font-size: 0.8125rem; }
+    legend { float: left; margin-right: 0.25rem; font-weight: 600; }
+  }
+  &__radio { display: inline-flex; gap: 0.3rem; align-items: center; font-weight: 400; }
+  &__free { margin-left: 0.35rem; }
 
   &__funnel {
     list-style: none;

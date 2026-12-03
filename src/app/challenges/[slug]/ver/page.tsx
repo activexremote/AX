@@ -11,6 +11,7 @@ import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ArtGovernor } from "@/components/challenges/art-governor";
 import { Downloads, ToolStack, Tricks } from "@/components/challenges/pro";
 import { ChallengeAyuda, PreguntasAyuda } from "@/components/challenges/panel/ayuda";
+import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
 import { FinChallenge, type Siguiente } from "@/components/challenges/panel/fin";
 import { ProgresoPanel, RutaPanel, SeguirBoton, type PasoRuta } from "@/components/challenges/panel/panel-vivo";
 import { challengesCopy } from "@/app/challenges/copy";
@@ -50,7 +51,8 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const ch = challengeBySlug(slug);
-  return { title: ch ? `${ch.title} · 45 MIN CHALLENGE` : "45 MIN CHALLENGE", robots: { index: false, follow: false } };
+  const { locale } = await getI18n();
+  return { title: ch ? `${challengeTitle(ch, locale)} · 45 MIN CHALLENGE` : "45 MIN CHALLENGE", robots: { index: false, follow: false } };
 }
 
 // ══════════════════════════════════════════════════════════
@@ -197,7 +199,7 @@ export default async function WatchPage({ params }: Params) {
         {/* ── Cabecera del panel ── */}
         <section className="axr-chp-head">
           <div className="axr-chp-wrap">
-            <nav className="axr-chp-crumbs" aria-label="Migas">
+            <nav className="axr-chp-crumbs" aria-label={locale === "en" ? "Breadcrumb" : "Migas de pan"}>
               <Link href="/">{t.crumbsCampus}</Link>
               <span aria-hidden>›</span>
               <Link href="/mis-challenges">{t.crumbsMine}</Link>
@@ -370,6 +372,11 @@ export default async function WatchPage({ params }: Params) {
             </div>
           </div>
         </section>
+
+        {/* ── Del challenge al programa (a quien no está matriculado) ── */}
+        <div className="axr-chp-wrap">
+          <CrossSell donde="challenges" />
+        </div>
 
         {/* ── Lo siguiente ── */}
         {siguiente && sig ? (

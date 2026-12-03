@@ -25,9 +25,11 @@ export type UpgradeLabels = {
   errors: Record<string, string>;
 };
 
+/** El idioma de la página (el <html lang> lo pone el layout raíz). */
+const loc = () => (typeof document !== "undefined" && document.documentElement.lang.startsWith("en") ? "en-GB" : "es-ES");
 const eur = (cents: number) =>
-  new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(cents / 100);
-const day = (iso: string) => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long" }).format(new Date(iso));
+  new Intl.NumberFormat(loc(), { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(cents / 100);
+const day = (iso: string) => new Intl.DateTimeFormat(loc(), { day: "numeric", month: "long" }).format(new Date(iso));
 
 export function UpgradeButton({ labels, className, onDone }: { labels: UpgradeLabels; className?: string; onDone?: () => void }) {
   const [quote, setQuote] = useState<UpgradeQuote | null>(null);

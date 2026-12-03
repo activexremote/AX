@@ -1,3 +1,4 @@
+import { INSTALMENTS } from "@/lib/stripe/catalog";
 import type {
   AdsData,
   AdsRaw,
@@ -15,6 +16,7 @@ import type {
   VentasData,
 } from "@/lib/kpis/types";
 import { inLastDays, pct1, per, round2, shiftDay } from "@/lib/kpis/util";
+import { isChallengeOffer } from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Las fórmulas del panel de KPIs
@@ -146,20 +148,31 @@ export function callsData(calls: CallRow[], duplicates: number, leads: LeadRow[]
 
 // ───────────── Matrículas ─────────────
 
-const COBRADO: OrderRow["status"][] = ["pagado", "en_plazos", "completado"];
-const ABANDONO: OrderRow["status"][] = ["iniciado", "expirado"];
+// La base también guarda «suscrito» (y «cancelado») aunque el tipo de la
+// fuente no los liste todavía: se comparan como texto.
+const COBRADO = new Set<string>(["pagado", "en_plazos", "completado", "suscrito"]);
+const ABANDONO = new Set<string>(["iniciado", "expirado"]);
+const esCobrado = (o: OrderRow) => COBRADO.has(o.status as string);
+const esAbandono = (o: OrderRow) => ABANDONO.has(o.status as string);
 /** Como en /admin/matriculas: en plazos, `amount` es lo de cada plazo y son 3. */
-const PLAZOS = 3;
+const PLAZOS = INSTALMENTS;
 
-const cobrado = (o: OrderRow) => (!COBRADO.includes(o.status) ? 0 : o.plan === "plazos" ? o.amount * Math.max(1, o.instalmentsPaid) : o.amount);
+const cobrado = (o: OrderRow) => (!esCobrado(o) ? 0 : o.plan === "plazos" ? o.amount * Math.max(1, o.instalmentsPaid) : o.amount);
 const porCobrar = (o: OrderRow) => (o.plan === "plazos" && o.status === "en_plazos" ? o.amount * Math.max(0, PLAZOS - o.instalmentsPaid) : 0);
 /** Lo que vale la matrícula entera: en plazos, los 3. */
 const valor = (o: OrderRow) => (o.plan === "plazos" ? o.amount * PLAZOS : o.amount);
 
-export function ventasData(orders: OrderRow[], today: string): VentasData {
+/**
+ * Las ventas del PROGRAMA. Los 45 MIN CHALLENGES (sueltos de 29,99 € y el
+ * pase mensual) quedan fuera: contarlos como «matrículas» inflaría las
+ * matrículas y hundiría el coste por alumno, y sus abandonos no son ventas
+ * perdidas del programa. Tienen su propio panel (/admin/challenges).
+ */
+export function ventasData(allOrders: OrderRow[], today: string): VentasData {
+  const orders = allOrders.filter((o) => !isChallengeOffer(o.offer));
   const win = orders.filter((o) => inLastDays(o.day, today, 30));
-  const paid = win.filter((o) => COBRADO.includes(o.status));
-  const lost = win.filter((o) => ABANDONO.includes(o.status));
+  const paid = win.filter(esCobrado);
+  const lost = win.filter(esAbandono);
 
   const ofertas = new Map<string, { n: number; cobrado: number }>();
   for (const o of paid) {
@@ -171,7 +184,7 @@ export function ventasData(orders: OrderRow[], today: string): VentasData {
 
   return {
     matriculas30: paid.length,
-    matriculasTotal: orders.filter((o) => COBRADO.includes(o.status)).length,
+    matriculasTotal: orders.filter(esCobrado).length,
     cobrado30: paid.reduce((s, o) => s + cobrado(o), 0),
     cobradoTotal: orders.reduce((s, o) => s + cobrado(o), 0),
     porCobrar: orders.reduce((s, o) => s + porCobrar(o), 0),

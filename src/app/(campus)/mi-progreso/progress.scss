@@ -293,3 +293,19 @@
     > div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
   }
 }
+
+// Los challenges dentro de Mi progreso
+.axr-mp__ch { margin-top: 1rem; }
+.axr-mp__ch-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.8rem; }
+.axr-mp__ch-list {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.6rem;
+  a { display: grid; gap: 0.35rem; padding: 0.8rem 0.9rem; border-radius: 12px; border: 1px solid #ececf0; color: inherit; text-decoration: none; transition: border-color 0.15s ease; &:hover { border-color: var(--cmp-accent); text-decoration: none; } }
+  small { color: var(--cmp-text, #3d3d44); opacity: 0.75; font-size: 0.78rem; }
+}
+.axr-mp__ch-title { font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+.axr-mp__ch-bar { display: block; height: 6px; border-radius: 6px; background: #ececf0; overflow: hidden; i { display: block; height: 100%; background: var(--cmp-accent); border-radius: 6px; } }

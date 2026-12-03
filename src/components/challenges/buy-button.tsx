@@ -33,6 +33,7 @@ export type PayLabels = {
   title: string;
   email: string;
   emailHint: string;
+  emailPlaceholder?: string;
   cta: string;
   processing: string;
   cancel: string;
@@ -166,7 +167,7 @@ function PayForm({ labels, needsEmail, onCancel }: { labels: PayLabels; needsEma
       {needsEmail && (
         <label className="axr-ch-pay__email">
           <span>{labels.email}</span>
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@email.com" />
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={labels.emailPlaceholder ?? "tu@email.com"} />
           <small>{labels.emailHint}</small>
         </label>
       )}

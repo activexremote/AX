@@ -38,6 +38,20 @@ function urlOpcional(v: string) {
   }
 }
 
+/**
+ * Una sesión que ya ha terminado queda como historial: no se invita, no se
+ * crean enlaces ni se mandan correos. Para otra, se crea un dry run nuevo.
+ */
+const YA_CELEBRADA = "Esta sesión ya se celebró y queda como historial: ya no se invita ni se mandan correos. Para otra sesión, crea un dry run nuevo.";
+const terminada = (run: { ends_at: string }) => new Date(run.ends_at).getTime() < Date.now();
+/** Las grabaciones se mandan después de la clase: hay una semana para hacerlo. */
+const VENTANA_GRABACIONES = 7 * 24 * 3600_000;
+
+async function runTerminado(runId: string): Promise<boolean> {
+  const { data } = await createAdminClient().from("dry_runs").select("ends_at").eq("id", runId).maybeSingle();
+  return Boolean(data && terminada(data));
+}
+
 /** Crear o editar la sesión. */
 export async function guardarSesion(id: string | null, formData: FormData): Promise<Resultado<{ id: string }>> {
   const yo = await assertAdmin();
@@ -58,6 +72,7 @@ export async function guardarSesion(id: string | null, formData: FormData): Prom
   if (!module_id) return { error: "Elige el módulo." };
   if (!inicio || !fin) return { error: "Revisa la fecha y la hora de inicio y de fin." };
   if (fin <= inicio) return { error: "La sesión tiene que terminar después de empezar." };
+  if (!id && fin.getTime() < Date.now()) return { error: "Un dry run nuevo tiene que ser en el futuro: revisa la fecha." };
   if (accesoTxt && !acceso) return { error: "Revisa la fecha de fin del acceso." };
   if (plazas !== null && (!Number.isInteger(plazas) || plazas < 1)) return { error: "Las plazas tienen que ser un número entero." };
   if (classroom_url === undefined || meet_url === undefined) return { error: "Los enlaces tienen que empezar por https://" };
@@ -120,8 +135,9 @@ export async function crearEnlace(runId: string, formData: FormData): Promise<Re
   if (!source || !medium) return { error: "utm_source y utm_medium son obligatorios." };
 
   const admin = createAdminClient();
-  const { data: run } = await admin.from("dry_runs").select("slug").eq("id", runId).maybeSingle();
+  const { data: run } = await admin.from("dry_runs").select("slug, ends_at").eq("id", runId).maybeSingle();
   if (!run) return { error: "No existe la sesión." };
+  if (terminada(run)) return { error: YA_CELEBRADA };
 
   const base = codigoDe(txt(formData, "code", 40)) || codigoDe(label) || "enlace";
   // Si el código ya existe (en esta u otra sesión), se le añade un número.
@@ -149,6 +165,7 @@ export async function crearEnlace(runId: string, formData: FormData): Promise<Re
 
 export async function activarEnlace(runId: string, linkId: string, active: boolean): Promise<Resultado> {
   await assertAdmin();
+  if (active && (await runTerminado(runId))) return { error: YA_CELEBRADA };
   const { error } = await createAdminClient().from("dry_run_links").update({ active }).eq("id", linkId).eq("dry_run_id", runId);
   if (error) return { error: error.message };
   revalidatePath(`/admin/dry-run/${runId}`);
@@ -179,6 +196,7 @@ export async function invitar(runId: string, formData: FormData): Promise<Result
   const admin = createAdminClient();
   const { data: run } = await admin.from("dry_runs").select("*").eq("id", runId).maybeSingle();
   if (!run) return { error: "No existe la sesión." };
+  if (terminada(run as DryRun)) return { error: YA_CELEBRADA };
   const linkId = txt(formData, "link_id", 40) || null;
 
   const { data: existentes } = await admin
@@ -230,6 +248,7 @@ export async function reenviarInvitacion(guestId: string): Promise<Resultado> {
   if (guest.status !== "invitado") return { error: "Ya tiene plaza." };
   const { data: run } = await admin.from("dry_runs").select("*").eq("id", guest.dry_run_id).maybeSingle();
   if (!run) return { error: "No existe la sesión." };
+  if (terminada(run as DryRun)) return { error: YA_CELEBRADA };
   await admin.from("dry_run_guests").update({ invited_at: new Date().toISOString(), unsubscribed_at: null }).eq("id", guestId);
   await encolar(guest as DryRunGuest, run as DryRun, "invitados", { reenviar: true });
   after(() => procesarCola({ guestIds: [guestId] }).catch((e) => console.error(`[dry-run] cola: ${e}`)));
@@ -264,7 +283,8 @@ export async function cambiarEstado(guestId: string, status: EstadoInvitado): Pr
     await admin
       .from("module_grants")
       .upsert({ user_id: guest.user_id, module_id: run.module_id, source: "dry-run", expires_at: run.access_until }, { onConflict: "user_id,module_id" });
-    await encolar({ ...(guest as DryRunGuest), status }, run as DryRun, "plaza");
+    // En una sesión ya celebrada no se vuelve a mandar nada.
+    if (!terminada(run as DryRun)) await encolar({ ...(guest as DryRunGuest), status }, run as DryRun, "plaza");
   }
 
   revalidatePath(`/admin/dry-run/${guest.dry_run_id}`);
@@ -298,6 +318,7 @@ const duplicado = (m: string) => (/duplicate|unique/i.test(m) ? "Ya hay otro inv
 
 export async function crearInvitado(runId: string, datos: Partial<Record<Campo, string>> & { tracking?: string }): Promise<Resultado<{ id: string }>> {
   await assertAdmin();
+  if (await runTerminado(runId)) return { error: YA_CELEBRADA };
   const fila: Record<string, unknown> = { dry_run_id: runId, status: "invitado" };
   for (const campo of Object.keys(CAMPOS) as Campo[]) {
     const r = limpiarCampo(campo, datos[campo] ?? "");
@@ -316,6 +337,7 @@ export async function crearInvitado(runId: string, datos: Partial<Record<Campo, 
 /** Pegar filas de una hoja de cálculo: nombre, correo, teléfono, país, invitador, estado, perfil, notas. */
 export async function importarInvitados(runId: string, texto: string): Promise<Resultado<{ nuevas: number; saltadas: number }>> {
   await assertAdmin();
+  if (await runTerminado(runId)) return { error: YA_CELEBRADA };
   const orden: (Campo | "tracking")[] = ["full_name", "email", "phone", "country", "inviter", "tracking", "profile", "notes"];
   const estados: Record<string, Seguimiento> = {
     pendiente: "pendiente", confirmado: "confirmado", rechazado: "rechazado", asistio: "asistio", "asistió": "asistio",
@@ -415,6 +437,7 @@ export async function eliminarInvitado(guestId: string): Promise<Resultado> {
 
 export async function guardarMensaje(runId: string, texto: string): Promise<Resultado> {
   await assertAdmin();
+  if (await runTerminado(runId)) return { error: YA_CELEBRADA };
   const limpio = texto.replace(/\r\n/g, "\n").trim().slice(0, 4000);
   const { error } = await createAdminClient().from("dry_runs").update({ invite_message: limpio || null }).eq("id", runId);
   if (error) return { error: error.message };
@@ -425,6 +448,7 @@ export async function guardarMensaje(runId: string, texto: string): Promise<Resu
 export async function enviarPrueba(runId: string, kind: string): Promise<Resultado<{ a: string }>> {
   const yo = await assertAdmin();
   if (!esTipoCorreo(kind)) return { error: "Correo desconocido." };
+  if (await runTerminado(runId)) return { error: YA_CELEBRADA };
   const correo = await vistaPrevia(runId, kind, { full_name: yo.full_name, email: yo.email });
   if (!correo) return { error: "No existe la sesión." };
   const r = await enviarCorreo({ to: yo.email, toName: yo.full_name, subject: `[Prueba] ${correo.asunto}`, html: correo.html, text: correo.texto });
@@ -433,6 +457,7 @@ export async function enviarPrueba(runId: string, kind: string): Promise<Resulta
 
 export async function procesarAhora(runId: string): Promise<Resultado<{ enviados: number; omitidos: number; errores: number }>> {
   await assertAdmin();
+  if (await runTerminado(runId)) return { error: YA_CELEBRADA };
   const r = await procesarCola({ limite: 100 });
   if (r.sinConfigurar) return { error: "El envío de correo no está configurado." };
   revalidatePath(`/admin/dry-run/${runId}`);
@@ -502,6 +527,7 @@ export async function programarGrabaciones(runId: string, cuando: string): Promi
   const admin = createAdminClient();
   const { data: run } = await admin.from("dry_runs").select("*").eq("id", runId).maybeSingle();
   if (!run) return { error: "La sesión ya no existe." };
+  if (Date.now() - new Date((run as DryRun).ends_at).getTime() > VENTANA_GRABACIONES) return { error: YA_CELEBRADA };
   if (!leerGrabaciones((run as DryRun).recordings).length) return { error: "Añade antes las grabaciones en «La sesión» (abajo) y guarda." };
 
   let at = cuando ? deCampoLocal(cuando) : new Date();

@@ -19,7 +19,7 @@ import { timeline } from "@/lib/challenges/videos/types";
 /** Hasta dónde se enseña: el primer capítulo, como mucho 40 s. */
 const MAX_MS = 40_000;
 
-export function MiniPreview({ slug, className }: { slug: string; className?: string }) {
+export function MiniPreview({ slug, className, label = "Vista previa" }: { slug: string; className?: string; label?: string }) {
   const script = videoFor(slug);
   const scenes = SCENES[slug];
   const tl = useMemo(() => (script ? timeline(script) : []), [script]);
@@ -80,7 +80,7 @@ export function MiniPreview({ slug, className }: { slug: string; className?: str
           {caption}
         </span>
       ) : null}
-      <span className="axr-mini__badge">Vista previa</span>
+      <span className="axr-mini__badge">{label}</span>
     </div>
   );
 }

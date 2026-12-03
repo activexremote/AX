@@ -1,4 +1,4 @@
-# Manual del panel · Parte 2: Respuestas, Matrículas, Usuarios y Dry run
+# Manual del panel · Parte 2: Respuestas, Matrículas, 45 MIN Challenges, Usuarios y Dry run
 
 Convenciones de este documento:
 - Las etiquetas entre comillas («…») son el texto exacto que se ve en pantalla en español.
@@ -8,7 +8,7 @@ Convenciones de este documento:
 
 Menú lateral (lo relevante para este documento):
 - Grupo «Formación» (lo ven administrador y profesor): … «Respuestas» …
-- Grupo «Alumnos y ventas» (solo administrador): «Matrículas y pagos», «Usuarios», «Dry run».
+- Grupo «Alumnos y ventas» (solo administrador): «Matrículas y pagos», «45 MIN Challenges», «Usuarios», «Dry run».
 
 ---
 
@@ -233,6 +233,14 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 - «Cobro fallido»: pago diferido rechazado, factura de plazo impagada o suscripción de plazos cancelada antes de pagar todos. Si después se pone al día, el acceso se reactiva solo.
 - «Reembolsado»: no he encontrado en el código dónde se asigna automáticamente este estado (no está en el webhook); no se puede afirmar cómo llega un pedido a él.
 
+**Pedidos de los 45 MIN Challenges** (un challenge suelto o el pase mensual; se ven también, con más detalle, en «45 MIN Challenges»):
+- Un challenge suelto es un pago único de 29,99 €: pasa por «Sin pagar» / «Abandonado» / «Pagado» como cualquier pago único.
+- El pase es una suscripción mensual: 79,99 €/mes (un dispositivo, el ordenador) o 99,99 €/mes (ordenador + móvil). Sus estados:
+  - «Pase activo» (estado interno `suscrito`): la suscripción está al día y la persona tiene todos los challenges.
+  - «Pase cancelado» (estado interno `cancelado`): la suscripción se ha cancelado y el acceso por el pase se cierra. La cancelación la hace la propia persona desde el enlace del correo de Stripe (o desde Stripe); el panel no cancela pases.
+  - «Cobro fallido»: Stripe no pudo cobrar una cuota y la está reintentando; si al final no entra, el pase se cancela y se pierde el acceso.
+- Cómo cuenta lo cobrado por el pase: cuota mensual × cuotas cobradas. Las renovaciones de cada mes suman en los ingresos acumulados y en el MRR de «45 MIN Challenges», no como una venta nueva por día.
+
 ### Tareas
 - Recuperar un abandono: «Para recuperar» → «Escribir» (o «Copiar email» y escribir desde otro sitio). La pantalla no registra que se haya escrito.
 - Buscar un pedido: buscador + filtro.
@@ -248,6 +256,97 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 ### Relación con otras secciones
 - «Usuarios»: el pago abre automáticamente el curso (matrícula activa); allí se abre o cierra a mano.
 - «Comercial» / KPIs: otras vistas de ventas (fuera de este documento).
+
+---
+
+## 45 MIN Challenges
+
+### Ruta y acceso
+- Ruta: `/admin/challenges`. Menú: grupo «Alumnos y ventas» → «45 MIN Challenges».
+- Solo **administrador** (lleva ingresos, igual que los KPIs de ventas): cualquier otro rol que entre vuelve a `/admin`.
+
+### Qué son los 45 MIN Challenges y cuánto cuestan
+- Cursos relámpago en vídeo de 45 minutos: cada uno resuelve una tarea concreta de negocio con pausas «Tu turno» para hacerlo a la vez. Cada vídeo tiene cinco capítulos: «El objetivo», «Preparación», «Workshop», «Optimización» y «Resultado final». Cada challenge deja un resultado construido, plantillas descargables y un checklist de implementación.
+- Precios (de `src/lib/challenges/catalog.ts`):
+  - Un challenge suelto: **29,99 €**, pago único. No tiene límite de dispositivos.
+  - **Pase** mensual con todos los challenges (también los nuevos mientras esté activo): **79,99 €/mes** con un dispositivo (el ordenador) o **99,99 €/mes** con dos (ordenador + móvil). Quien tiene el pase de solo ordenador puede pasar al de móvil pagando la diferencia.
+  - Gratis: el challenge «De una idea a un negocio: valida tu idea en 45 minutos» (`valida-tu-idea`) se ve entero gratis, pero solo con una cuenta (registrarse basta). De cualquier otro challenge, el **primer capítulo** se ve gratis como vista previa.
+- Cancelar el pase lo hace la propia persona desde el enlace del correo de Stripe (o desde Stripe). En el panel no hay botón para cancelar un pase.
+
+### Qué hay en pantalla (de arriba abajo)
+**Cabecera**: «Últimos 30 días · {desde} – {hasta}», título «45 MIN Challenges», la línea de precios y el botón «Ver el marketplace» (abre `/challenges` en otra pestaña). Si faltan las tablas de challenges en la base de datos sale un aviso con la migración que hay que aplicar; si no se pueden leer los pedidos, el error.
+
+**Las cifras de arriba**
+- «Ventas sueltas · 30 d»: lo cobrado en challenges sueltos en 30 días, con su gráfica diaria. Hint: «{n} challenges vendidos».
+- «Pases activos»: pases al día. Hint: «MRR {importe} · {n} con móvil · {n} cancelados». El MRR es la suma de las cuotas de los pases activos.
+- «Ingresos acumulados»: desde el principio. Hint: «Sueltos {importe} · pase {importe}». Lo del pase = cuota × cuotas cobradas.
+- «Conversión del pago»: pedidos pagados ÷ pagos abiertos en 30 días. Hint: «{n} pagos abiertos · {n} sin terminar».
+- «Minutos vistos»: minutos de vídeo vistos, con la gráfica de visionados empezados por día. Hint: «{n} alumnos · {n} activos en 7 d».
+- «Lo terminan»: % de visionados que llegan al final. Hint: «Llegan de media al {n} % del vídeo».
+- Según la versión del panel puede salir también una cifra de cuentas que han empezado el challenge gratis. Las cifras de consumo no cuentan los visionados del equipo.
+
+**«Ingresos por día»**: columnas por día, «Sueltos» (violeta) y «Altas de pase» (ámbar), con «Ver tabla». Nota: «Las renovaciones del pase cuentan en el acumulado y en el MRR, no por día.»
+
+**«Embudo · 30 días»**: «Ven la vista previa» → «La terminan» → «Abren el pago» → «Pagan», con el % de cada paso sobre el anterior. «Abren el pago» incluye a quien compra sin pasar por la vista previa.
+
+**«Por challenge»** (tabla): «Challenge» (número y título; «Próximamente» si aún no está disponible), «Vendidos», «Ingresos», «Vistas previas», «Alumnos», «Por el pase» (alumnos que lo ven gracias al pase), «Min. medios», «Lo terminan».
+
+**«Dónde lo dejan · {challenge}»**: una tarjeta por challenge con datos: barras con cuántos llegan a cada capítulo (la curva de abandono) y, debajo, «Pausas de «Tu turno» hechas».
+
+**«Dispositivos del pase · {n} registrados · {n} intentos bloqueados en 30 d»**
+- El pase se ata a dispositivos concretos (no a la cuenta): el de 79,99 € a un ordenador; el de 99,99 € a un ordenador y un móvil. Los sueltos, el gratuito y el equipo no tienen límite.
+- La tabla enseña quién ha intentado abrir el pase desde un dispositivo de más: «Alumno», «Bloqueos», «Dispositivos activos (IP)», «IP distintas», «Cambios propios» y el botón «Liberar dispositivos». Muchos bloqueos o muchas IP distintas en una cuenta suelen indicar una cuenta compartida. Sin bloqueos: «Sin intentos bloqueados».
+- Debajo, un campo «email del alumno» con «Liberar dispositivos de este alumno», para liberar los de cualquiera aunque no salga en la tabla.
+- «Liberar» deja que el alumno vuelva a registrar sus equipos. El propio alumno puede cambiar de dispositivo él solo una vez cada 30 días («Usar este dispositivo»); para un segundo cambio antes de ese plazo, se lo libera el equipo desde aquí.
+
+**«Dar o quitar un challenge»** (formulario: email de la cuenta + challenge + dar o quitar)
+- Para quien paga fuera de Stripe, una beca o un cobro que falló. Dar abre ese challenge suelto a la cuenta, sin pedido asociado; quitar cierra ese acceso suelto (no toca el pase). La cuenta tiene que existir ya.
+- El pase no se da aquí: se abre y se cierra a mano en «Usuarios» con el interruptor «Pase 45 MIN».
+
+**«Últimos pedidos»**: los 15 más recientes de challenges: «Fecha», «Quién», «Producto» (el challenge, o el pase de PC o de PC + móvil), «Importe» (en el pase, «/mes» y los meses cobrados) y «Estado»: «En el pago», «Pagado», «Pase activo», «Cancelado», «Cobro fallido», «Abandonado», «Reembolsado». Enlace «Todos los pedidos →» a «Matrículas y pagos».
+
+### Los challenges en otras partes del panel
+- **Resumen** (`/admin`): un bloque de 45 MIN Challenges con los pases activos, el MRR, los sueltos de 30 días y las cuentas que han entrado por el gratuito, y un aviso cuando hay cobros del pase fallidos.
+- **Ficha del alumno** (`/admin/respuestas/alumnos/<id>`): una tarjeta «45 MIN Challenges» con su pase (o «Sin pase»), cada challenge que tiene o ha empezado, cómo lo tiene (compra, dado a mano, pase, gratis o equipo), cuánto ha visto y si lo ha terminado, sus dispositivos del pase y sus pedidos de challenges.
+- **Usuarios**: los interruptores de acceso incluyen «Pase 45 MIN».
+- **Matrículas y pagos**: los pedidos de challenges salen con el resto.
+
+### Lo que ve el alumno en el campus
+- **Menú del campus**: «Inicio», «Mis tareas», «Mi progreso» y «Challenges» (lleva a `/mis-challenges`; sale siempre).
+- **Quien solo tiene challenges** (sin matrícula en un programa) no ve la pantalla de acceso pendiente: al entrar se le lleva a `/mis-challenges`. Quien no tiene nada ve la pantalla de acceso pendiente, que le invita a empezar gratis un challenge en Mis challenges.
+- **`/mis-challenges`** («Mis challenges»), en orden:
+  1. Cabecera con cuántos son suyos, cuántos ha completado y los minutos de contenido.
+  2. Seguir: «Sigue donde lo dejaste» o «Empieza por aquí», con el siguiente paso y «▶ Seguir» / «▶ Empezar».
+  3. «Tus challenges»: cada uno con su barra de progreso («Sin empezar», «{p} % visto» o «Completado») y «Abrir →».
+  4. «El pase»: sin pase, lo que se ahorra frente a comprarlos sueltos y los dos botones de compra (ordenador, u ordenador + móvil); con el de solo ordenador, «Añadir el móvil a mi pase».
+  5. «Añade más challenges»: filtro por categorías; cada tarjeta con «▶ Ver el primer capítulo gratis» (vista previa) y «Añadir · {precio}» (compra). El gratuito no tiene botón de compra.
+  6. Banner de los programas y la Ayuda («¿No sabes cuál te sirve?», «Abrir Ayuda»).
+- **El panel de un challenge** (`/challenges/<slug>/ver`), en orden: el vídeo; «Tu progreso» (vídeo visto, pausas hechas, checklist) y «Tu siguiente paso»; «Tu ruta» (cada paso con sus pasos, lo que necesitas, prompts para copiar e «Ir a este paso en el vídeo»); «Antes de empezar» (cuentas que vas a usar, archivos de trabajo, cómo sacarle partido); «Tus entregables» (la plantilla y el «Checklist de implementación»); «Descargables»; «Las herramientas, y por qué estas»; «Trucos que no salen en los tutoriales»; la Ayuda (chat «Ayuda · 45 MIN CHALLENGES»); el banner de programas, y «Tu siguiente challenge».
+  - Quién lo ve entero: el equipo, quien lo ha comprado (o se le ha dado a mano), quien tiene el pase activo, y cualquiera con cuenta en el gratuito. Los demás ven la vista previa: solo el primer capítulo y los títulos de la ruta, con «Hasta aquí la vista previa» y los botones para comprarlo o coger el pase.
+- **Mis tareas** y **Mi progreso** incluyen los challenges que tiene comprados, empezados o el gratuito (con el pase, los que no ha empezado no cuentan): en Mis tareas cada challenge es una tarea con su avance («{a} de {b} pausas «Tu turno» · {p} % del vídeo · Siguiente: …») y «Empezar» / «Seguir» / «Repasar»; en Mi progreso, la tarjeta «Tus 45 MIN CHALLENGES». En «Inicio» sale el bloque «Tus challenges» si tiene alguno.
+- **Banners cruzados**: en las páginas del programa se anuncian los challenges a quien no tiene el pase («Aplica lo que aprendes en 45 minutos»); en las de challenges se anuncian Remote Founder y Remote Professional a quien no está matriculado («¿Quieres ir más allá de un challenge?»). Quien ya lo tiene todo no ve ninguno.
+- **Dispositivos del pase**: si el pase está en otro dispositivo, el alumno ve «Tu pase ya está en otro dispositivo» y puede pasarlo al actual con «Usar este dispositivo» (una vez cada 30 días). Con el pase de solo ordenador, desde el móvil ve «Tu pase es sólo para el ordenador» y puede añadir el móvil pagando la diferencia.
+- **El asistente (Ayuda)** conoce todos los challenges: ver «Asistente» en el manual de docencia.
+
+### Tareas paso a paso
+- **Ver las ventas** → cifras de arriba, «Ingresos por día» y «Por challenge»; el detalle de cada pedido, en «Últimos pedidos» o en «Matrículas y pagos».
+- **Dar un challenge a mano** (pago por transferencia, beca, cobro fallido) → «Dar o quitar un challenge»: escribe el email de la cuenta, elige el challenge, elige dar y aplica. Para quitarlo, lo mismo eligiendo quitar.
+- **Dar el pase a mano** → «Usuarios» → interruptor «Pase 45 MIN» del alumno.
+- **Un alumno con pase no puede abrirlo en su equipo** → «Dispositivos del pase» → «Liberar dispositivos» (en su fila o con su email abajo). Que vuelva a entrar desde el dispositivo que quiera usar.
+- **Cancelar un pase** → lo cancela la persona desde el correo de Stripe o desde Stripe; el panel no lo hace.
+
+### Dónde encuentro…
+- El MRR y los pases activos → cifra «Pases activos».
+- Lo vendido de cada challenge → tabla «Por challenge».
+- En qué capítulo abandonan → «Dónde lo dejan · …».
+- Cuentas compartidas → «Dispositivos del pase».
+- Los challenges de un alumno → su ficha en «Respuestas» (tarjeta «45 MIN Challenges»).
+
+### Relación con otras secciones
+- «Matrículas y pagos»: todos los pedidos, también los de challenges y del pase.
+- «Usuarios»: el interruptor «Pase 45 MIN».
+- «Respuestas»: la tarjeta de challenges en la ficha del alumno.
+- «Banners»: campañas para los 45 MIN Challenges en general o para un challenge concreto.
 
 ---
 
@@ -271,7 +370,7 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 - Lista, columnas «Nombre», «Rol», «Acceso» (tooltip «Pulsa un curso para abrirlo o cerrarlo.») y fecha de alta:
   - Nombre (o parte del email antes de @), email, y la píldora violeta «Tú» en tu propia fila.
   - «Rol»: desplegable «Alumno / Profesor / Comercial / Administrador». En tu propia fila está desactivado.
-  - «Acceso»: para alumnos, tres interruptores: «Remote Professional», «Remote Founder», «Web ABC» (encendido = matrícula activa). Para el equipo: «Acceso total (equipo)».
+  - «Acceso»: para alumnos, los interruptores de los cursos: «Remote Professional», «Remote Founder», «Web ABC» (encendido = matrícula activa), y el del pase de los challenges, «Pase 45 MIN» (encendido = pase activo dado a mano, con todos los challenges). Para el equipo: «Acceso total (equipo)».
   - «Alta {fecha}».
 - Vacíos: «Todavía no hay usuarios.»; sin coincidencias: «Nada coincide con los filtros.»
 
@@ -286,6 +385,8 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 
 **Cambiar el rol**: elige otro en el desplegable de su fila; se guarda al momento. Si falla, vuelve al rol anterior y muestra el error. No puedes quitarte a ti mismo el rol de administrador («No puedes quitarte a ti mismo el rol de administrador.»). Efectos: un profesor/administrador ve el panel; un comercial solo su gestor comercial; un alumno no entra al panel y pasa a contar como alumno en «Respuestas».
 
+**Dar o quitar el pase de los 45 MIN Challenges a mano**: pulsa el interruptor «Pase 45 MIN» de su fila. Un challenge suelto no se da aquí, sino en «45 MIN Challenges» → «Dar o quitar un challenge». Un pase pagado por Stripe lo cancela la persona desde el correo de Stripe.
+
 **Abrir o cerrar un curso a un alumno** (por ejemplo, pago por transferencia o beca): pulsa el interruptor del curso. Encender crea o reactiva la matrícula; apagar la deja inactiva (no la borra, y el pedido que la abrió sigue enlazado). Error: «No se pudo cambiar el acceso.» El curso «Núcleo» no se puede abrir desde aquí («lo abre cualquier camino»).
 
 ### Dónde encuentro…
@@ -296,11 +397,12 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 
 ### Problemas frecuentes
 - **El nuevo usuario dice que no le ha llegado nada**: es normal; no se envía invitación. Debe ir a la página de acceso y pedir su enlace con ese email.
-- **Un alumno ve la pantalla de acceso pendiente**: no tiene ningún curso abierto; enciende el interruptor del curso correspondiente.
+- **Un alumno ve la pantalla de acceso pendiente**: no tiene ningún curso abierto ni ha comprado o empezado ningún challenge; enciende el interruptor del curso correspondiente. Quien solo tiene challenges (comprados, por el pase o el gratuito) no ve esa pantalla: entra directamente a `/mis-challenges`, aunque cuente en «Sin acceso».
 - **No puedo cambiar mi propio rol**: está bloqueado a propósito.
 
 ### Relación con otras secciones
 - «Matrículas y pagos»: los pagos abren cursos automáticamente.
+- «45 MIN Challenges»: los challenges sueltos se dan o quitan allí; el pase, aquí.
 - «Respuestas»: solo los usuarios con rol alumno aparecen como alumnos; los profesores asignables salen de los roles profesor/administrador.
 - «Dry run»: los invitados se crean solos al reservar plaza con Google (rol alumno, con acceso solo al módulo del dry run).
 
@@ -317,11 +419,14 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 ### Para qué sirve
 «Sesiones de prueba con invitados: enlaces con UTM para apuntarse gratis, acceso a un solo módulo, correos de invitación, preparación y seguimiento, y el feedback al terminar.»
 
+**Estado actual**: el dry run del Módulo 1 (sábado 21/11/2026, 09:30–14:00) ya se celebró y está revisado. La sección queda como **historial** de esa sesión (invitados, enlaces, encuesta, CSV) y para **montar los próximos dry runs**. Las sesiones ya celebradas son de solo lectura: no se invita, no se crean enlaces ni se mandan correos desde ellas. Para otra sesión, se crea un dry run nuevo.
+
 ### Lista de sesiones `/admin/dry-run`
 - Cabecera con la píldora «Cuenta de envío: Configurado» (verde) o «Cuenta de envío: Sin configurar» (ámbar). «Configurado» exige: envío activado + usuario + contraseña guardada.
-- Tarjetas de sesión (de la más reciente a la más antigua por fecha de inicio): píldora «Celebrado» (azul, ya terminó), «Abierto» (verde, inscripción abierta) o «Cerrado» (ámbar, inscripción cerrada); nombre; fecha y horario; «{a} de {b} plazas» o «{n} con plaza» si no hay límite; «Visitas: N» (suma de visitas de sus enlaces públicos); «Feedback: N».
-- Sin sesiones: «Todavía no hay ninguna sesión. Crea la primera: viene rellena con la del Módulo 1.»
-- «+ Nuevo dry run» (desplegable; abierto si no hay ninguna): el formulario de la sesión precargado: Nombre «Dry run · Módulo 1», Dirección «modulo-1» (vacía si ya existe), Módulo = core · 1, 21/11/2026 09:30–14:00, Docente «Isaac», agenda del Módulo 1 (09:30 Bienvenida y hora 1 · … 13:00 Hora 4 · … 14:00 Cierre), inscripción abierta. Botón «Crear dry run» → te lleva a la página de la sesión.
+- Si todas las sesiones ya terminaron, una nota arriba: «‹nombre de la última› (dd/mm/aaaa) ya se celebró y está revisado: queda abajo como historial. Para montar otro, crea uno nuevo.»
+- Tarjetas de sesión (de la más reciente a la más antigua por fecha de inicio): píldora «Celebrado · revisado» (azul, ya terminó), «Abierto» (verde, inscripción abierta) o «Cerrado» (ámbar, inscripción cerrada); nombre; fecha y horario; «{a} de {b} plazas» o «{n} con plaza» si no hay límite; «Visitas: N» (suma de visitas de sus enlaces públicos); «Feedback: N».
+- Sin sesiones: «Todavía no hay ninguna sesión. Crea la primera con «+ Nuevo dry run».»
+- «+ Nuevo dry run» (desplegable; abierto si no hay ninguna): el formulario de la sesión precargado como punto de partida: Nombre «Dry run», Dirección vacía, Módulo = core · 1, el **próximo sábado** de 09:30 a 14:00 (siempre una fecha futura), Docente vacío, la agenda del Módulo 1 como plantilla (09:30 Bienvenida y hora 1 · … 13:00 Hora 4 · … 14:00 Cierre), inscripción abierta. Cambia lo que haga falta y pulsa «Crear dry run» → te lleva a la página de la sesión. Un dry run nuevo tiene que terminar en el futuro («Un dry run nuevo tiene que ser en el futuro: revisa la fecha.»).
 - «Cuenta de envío» (ver más abajo).
 
 ### Formulario de la sesión («La sesión», al final de la página de la sesión; o «+ Nuevo dry run»)
@@ -329,7 +434,7 @@ Campos:
 - «Nombre» (obligatorio, máx. 140).
 - «Dirección»: el slug; ayuda «activexremote.com/dry-run/<dirección>. Minúsculas, números y guiones.» No puede ser «baja».
 - «Módulo»: desplegable «curso · nº · título». Es el único módulo al que tendrán acceso los invitados.
-- «Docente» (por defecto «Isaac»). Si coincide con una ficha de profesorado, la página pública muestra su foto y biografía; si no, solo el nombre.
+- «Docente». Si coincide con una ficha de profesorado, la página pública muestra su foto y biografía; si no, solo el nombre.
 - «Empieza (hora de Madrid)» y «Termina (hora de Madrid)».
 - «Enlace de Google Classroom» y «Código de la clase».
 - «Enlace de la videollamada» — «Meet, Zoom… Sale en los correos de la víspera y de una hora antes, y en la preparación.»
@@ -345,6 +450,8 @@ No hay botón para borrar una sesión en el panel.
 ### Página de una sesión `/admin/dry-run/<id>` — de arriba abajo
 
 **Cabecera**: «← Todos los dry run»; nombre; fecha · docente. Botones «Página pública» (abre `/dry-run/<dirección>` en otra pestaña) y «Exportar CSV».
+
+**Sesión ya celebrada** (la hora de fin ya pasó, como el dry run del Módulo 1 del 21/11/2026): sale arriba «Sesión celebrada · solo historial» con la explicación. Se siguen viendo las cifras, la tabla de invitados, los enlaces con sus visitas, los recuentos de correos y sus vistas previas, la encuesta con su análisis y el CSV, y se puede seguir editando «La sesión». Desaparecen el editor del mensaje de invitación, «Nuevo enlace» y «Activar/Desactivar», «Invitar por correo», «Enviar lo pendiente ahora» y «Enviarme una prueba». Las acciones también lo rechazan en el servidor (invitar, reenviar, añadir o importar invitados, crear o reactivar enlaces, guardar el mensaje, mandar pruebas o procesar la cola): «Esta sesión ya se celebró y queda como historial: ya no se invita ni se mandan correos. Para otra sesión, crea un dry run nuevo.» Las grabaciones se pueden programar hasta una semana después del fin; después, ese bloque también queda de solo lectura. Y ningún aviso de antes de la clase (incluida la invitación) sale una vez empezada la clase.
 
 **Cinco cifras** (basadas en la columna «Estado» de la tabla de invitados, que lleva el equipo):
 - «Total invitados» — hint «{con plaza} / {plazas} plazas» o «{n} con plaza».
@@ -544,6 +651,7 @@ Texto: «Los correos salen por SMTP de Google Workspace. Usa admin@activexremote
 ### Problemas frecuentes
 - **La fila dice «Sin enviar»**: nadie ha pulsado «Copiar invitación», WhatsApp, correo ni «Copiar solo el enlace», no se ha invitado por correo y la persona no ha visitado su enlace. Las filas añadidas a mano o importadas empiezan así. Cuando la invitación (o su recordatorio) sale por correo desde la cola, la fila pasa sola a «Enviada por correo» con la hora real del envío, aunque la persona ya estuviera en la tabla. Solución: usa uno de los botones de la fila, o mete su correo en «Invitar por correo»; si la invitaste por correo hace un momento, recarga la página.
 - **Correos «en cola» que no salen**: (1) la cuenta de envío no está configurada o el interruptor «Envío activado» está apagado → configúrala y pulsa «Enviar lo pendiente ahora»; (2) todavía no es su hora (la columna «Sale» dice cuándo); (3) el cron pasa cada 5 minutos: espera o pulsa «Enviar lo pendiente ahora».
+- **No puedo invitar ni mandar correos en una sesión**: ya se celebró y queda como historial. Crea un dry run nuevo con «+ Nuevo dry run».
 - **Muchos «omitidos»**: es normal y deseable: son correos que ya no tocaban (ya tiene plaza, baja, clase empezada, no asistió, ya dejó opinión, llegó tarde, sin correo). Si son «llegó tarde», la cola estuvo parada más de 12 h (normalmente, sin cuenta de envío).
 - **Correos con «error»**: el servidor SMTP rechazó el envío tres veces. Revisa usuario y contraseña de aplicación con «Enviarme un correo de prueba». Los que quedaron en error no se reintentan solos.
 - **«Todavía no ha entrado al campus: tiene que reservar la plaza desde su enlace.»**: no se puede dar plaza a mano; la persona debe reservar con Google desde su enlace.

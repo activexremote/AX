@@ -72,8 +72,12 @@ export async function inviteUser(formData: FormData) {
   return { ok: true };
 }
 
-/** Cursos que se pueden abrir a mano. El núcleo no: lo abre cualquier camino. */
-const GRANTABLE = ["remote-professional", "remote-founder", "web-abc"] as const;
+/**
+ * Cursos que se pueden abrir a mano. El núcleo no: lo abre cualquier camino.
+ * `challenges` es el pase de 45 MIN CHALLENGES: abierto a mano, sin pedido
+ * «suscrito», funciona como el pase de un PC (ver lib/challenges/access.ts).
+ */
+const GRANTABLE = ["remote-professional", "remote-founder", "web-abc", "challenges"] as const;
 type GrantableCourse = (typeof GRANTABLE)[number];
 
 /**

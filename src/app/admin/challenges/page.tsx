@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 
 import { Barras, Columnas, Linea } from "@/components/admin/kpis/graficas";
 import { Icono } from "@/components/admin/publicaciones/iconos";
+import { ConcederChallenge, LiberarDispositivos } from "@/components/admin/challenges/formularios";
 import { getChallengesDashboard } from "@/lib/challenges/dashboard";
-import { CHALLENGE_PRICE_CENTS, PASS_PLUS_PRICE_CENTS, PASS_PRICE_CENTS } from "@/lib/challenges/catalog";
-import { liberarDispositivos } from "./acciones";
+import { CHALLENGES, CHALLENGE_PRICE_CENTS, FREE_CHALLENGE, PASS_PLUS_PRICE_CENTS, PASS_PRICE_CENTS, challengeBySlug, challengeTitle } from "@/lib/challenges/catalog";
 import { getCurrentProfile } from "@/lib/data/profile";
+import { adminChallengesCopy, fmt } from "@/lib/i18n/admin-challenges";
 import { getLocale } from "@/lib/i18n/server";
 import "@/app/admin/comercial/comercial.scss";
 import "@/app/admin/comercial/kpis/kpis.scss";
@@ -28,14 +29,14 @@ const C1 = "#5b4bf5";
 const C2 = "#f59e0b";
 const C3 = "#0f9d8a";
 
-const STATUS: Record<string, { label: string; tone: string }> = {
-  iniciado: { label: "En el pago", tone: "info" },
-  pagado: { label: "Pagado", tone: "ok" },
-  suscrito: { label: "Pase activo", tone: "accent" },
-  cancelado: { label: "Cancelado", tone: "" },
-  fallido: { label: "Cobro fallido", tone: "bad" },
-  expirado: { label: "Abandonado", tone: "warn" },
-  reembolsado: { label: "Reembolsado", tone: "" },
+const TONE: Record<string, string> = {
+  iniciado: "info",
+  pagado: "ok",
+  suscrito: "accent",
+  cancelado: "",
+  fallido: "bad",
+  expirado: "warn",
+  reembolsado: "",
 };
 
 export default async function ChallengesAdminPage() {
@@ -45,7 +46,9 @@ export default async function ChallengesAdminPage() {
   if (profile.role !== "administrador") redirect("/admin");
 
   const locale = await getLocale();
+  const c = adminChallengesCopy[locale];
   const d = await getChallengesDashboard(30);
+  const free = challengeBySlug(FREE_CHALLENGE);
   const tag = locale === "en" ? "en-IE" : "es-ES";
   const n = (v: number, max = 1) => new Intl.NumberFormat(tag, { maximumFractionDigits: max, useGrouping: "always" }).format(v);
   const eur = (cents: number) =>
@@ -61,16 +64,14 @@ export default async function ChallengesAdminPage() {
       <div className="axr-admin-page__header">
         <div>
           <span className="axr-kpi__range">
-            Últimos {d.range.days} días · {fecha(d.range.since)} – {fecha(d.range.until)}
+            {fmt(c.range, { d: d.range.days, a: fecha(d.range.since), b: fecha(d.range.until) })}
           </span>
-          <h1>45 MIN Challenges</h1>
-          <p>
-            Ventas y consumo de los cursos relámpago de 45 minutos: sueltos a {eur(CHALLENGE_PRICE_CENTS)}; pase a {eur(PASS_PRICE_CENTS)}/mes (PC) o {eur(PASS_PLUS_PRICE_CENTS)}/mes (PC + móvil).
-          </p>
+          <h1>{c.title}</h1>
+          <p>{fmt(c.lead, { s: eur(CHALLENGE_PRICE_CENTS), p: eur(PASS_PRICE_CENTS), pp: eur(PASS_PLUS_PRICE_CENTS) })}</p>
         </div>
         <div>
           <Link href="/challenges" className="axr-btn axr-btn--ghost" target="_blank">
-            <Icono n="enlace" size={14} /> Ver el marketplace
+            <Icono n="enlace" size={14} /> {c.viewMarketplace}
           </Link>
         </div>
       </div>
@@ -79,14 +80,14 @@ export default async function ChallengesAdminPage() {
         <div className="axr-adm-note">
           <Icono n="aviso" />
           <span>
-            Faltan las tablas de challenges: aplica la migración <code>supabase/migrations/0045_challenges.sql</code>. Hasta entonces el consumo sale a cero.
+            {c.missingA} <code>supabase/migrations/0045_challenges.sql</code>. {c.missingB}
           </span>
         </div>
       )}
       {d.error && (
         <div className="axr-adm-note">
           <Icono n="error" />
-          <span>No se pudieron leer los pedidos: {d.error}</span>
+          <span>{fmt(c.ordersError, { e: d.error })}</span>
         </div>
       )}
 
@@ -94,84 +95,86 @@ export default async function ChallengesAdminPage() {
       <div className="axr-adm-stats axr-kpi__stats">
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
-            <Icono n="tarjeta" /> Ventas sueltas · 30 d
+            <Icono n="tarjeta" /> {c.kSingles}
           </span>
           <span className="axr-adm-stat__value">{eur(k.singles30Revenue)}</span>
-          <Linea values={d.series.singles} label="Ventas sueltas por día" />
-          <span className="axr-adm-stat__hint">{n(k.singles30)} challenges vendidos</span>
+          <Linea values={d.series.singles} label={c.kSinglesLine} />
+          <span className="axr-adm-stat__hint">{fmt(c.kSinglesHint, { n: n(k.singles30) })}</span>
         </div>
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
-            <Icono n="usuarios" /> Pases activos
+            <Icono n="usuarios" /> {c.kPasses}
           </span>
           <span className="axr-adm-stat__value">{n(k.activePasses)}</span>
           <span className="axr-adm-stat__hint">
-            MRR <b>{eur(k.mrr)}</b> · {n(k.activePlus)} con móvil · {n(k.cancelled)} cancelados
+            {c.kPassesMrr} <b>{eur(k.mrr)}</b> · {fmt(c.kPassesHint, { plus: n(k.activePlus), c: n(k.cancelled) })}
           </span>
         </div>
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
-            <Icono n="euro" /> Ingresos acumulados
+            <Icono n="euro" /> {c.kTotal}
           </span>
           <span className="axr-adm-stat__value">{eur(k.totalRevenue)}</span>
-          <span className="axr-adm-stat__hint">
-            Sueltos {eur(k.singlesRevenue)} · pase {eur(k.passRevenue)}
-          </span>
+          <span className="axr-adm-stat__hint">{fmt(c.kTotalHint, { s: eur(k.singlesRevenue), p: eur(k.passRevenue) })}</span>
         </div>
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
-            <Icono n="grafica" /> Conversión del pago
+            <Icono n="grafica" /> {c.kConversion}
           </span>
           <span className="axr-adm-stat__value">{k.conversion === null ? "—" : `${k.conversion} %`}</span>
-          <span className="axr-adm-stat__hint">
-            {n(k.started)} pagos abiertos · {n(k.abandoned30)} sin terminar
-          </span>
+          <span className="axr-adm-stat__hint">{fmt(c.kConversionHint, { a: n(k.started), b: n(k.abandoned30) })}</span>
         </div>
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
-            <Icono n="play" /> Minutos vistos
+            <Icono n="play" /> {c.kMinutes}
           </span>
           <span className="axr-adm-stat__value">{n(k.watchedMin, 0)}</span>
-          <Linea values={d.series.starts} label="Visionados empezados por día" />
-          <span className="axr-adm-stat__hint">
-            {n(k.learners)} alumnos · {n(k.active7)} activos en 7 d
-          </span>
+          <Linea values={d.series.starts} label={c.kMinutesLine} />
+          <span className="axr-adm-stat__hint">{fmt(c.kMinutesHint, { a: n(k.learners), b: n(k.active7) })}</span>
         </div>
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
-            <Icono n="ok" /> Lo terminan
+            <Icono n="ok" /> {c.kFinish}
           </span>
           <span className="axr-adm-stat__value">{k.completion === null ? "—" : `${k.completion} %`}</span>
-          <span className="axr-adm-stat__hint">Llegan de media al {k.avgReach} % del vídeo</span>
+          <span className="axr-adm-stat__hint">{fmt(c.kFinishHint, { n: k.avgReach })}</span>
+        </div>
+        <div className="axr-adm-stat">
+          <span className="axr-adm-stat__label">
+            <Icono n="chispa" /> {c.kFree}
+          </span>
+          <span className="axr-adm-stat__value">{n(k.freeAccounts)}</span>
+          <span className="axr-adm-stat__hint">{free ? fmt(c.kFreeHint, { t: challengeTitle(free, locale) }) : ""}</span>
         </div>
       </div>
+      <p className="axr-chad__foot axr-chad__team">{c.teamExcluded}</p>
 
       <div className="axr-chad__two">
         <section className="axr-admin-card">
-          <h2>Ingresos por día</h2>
+          <h2>{c.revenueTitle}</h2>
           <Columnas
             days={d.days}
             series={[
-              { label: "Sueltos", color: C1, values: d.series.singles },
-              { label: "Altas de pase", color: C2, values: d.series.pass },
+              { label: c.seriesSingles, color: C1, values: d.series.singles },
+              { label: c.seriesPass, color: C2, values: d.series.pass },
             ]}
             fmt="eur"
             locale={locale}
-            label={`Ingresos por día: ${n(revenueDaily.reduce((a, b) => a + b, 0))} € en ${d.range.days} días`}
-            tablaLabel="Ver tabla"
-            diaLabel="Día"
+            label={fmt(c.revenueAria, { n: n(revenueDaily.reduce((a, b) => a + b, 0)), d: d.range.days })}
+            tablaLabel={c.seeTable}
+            diaLabel={c.day}
           />
-          <p className="axr-chad__foot">Las renovaciones del pase cuentan en el acumulado y en el MRR, no por día.</p>
+          <p className="axr-chad__foot">{c.revenueFoot}</p>
         </section>
 
         <section className="axr-admin-card">
-          <h2>Embudo · 30 días</h2>
+          <h2>{fmt(c.funnelTitle, { d: d.range.days })}</h2>
           <ol className="axr-chad__funnel">
             {d.funnel.map((f, i) => {
               const prev = i > 0 ? d.funnel[i - 1].value : null;
               return (
                 <li key={f.key}>
-                  <span className="axr-chad__funnel-label">{f.label}</span>
+                  <span className="axr-chad__funnel-label">{c.funnel[f.key] ?? f.key}</span>
                   <span className="axr-chad__funnel-track">
                     <i style={{ width: `${Math.max((f.value / funnelMax) * 100, f.value ? 3 : 0)}%` }} />
                   </span>
@@ -181,35 +184,36 @@ export default async function ChallengesAdminPage() {
               );
             })}
           </ol>
-          <p className="axr-chad__foot">«Abren el pago» incluye a quien compra sin pasar por la vista previa.</p>
+          <p className="axr-chad__foot">{c.funnelFoot}</p>
         </section>
       </div>
 
       {/* ── Cada challenge ── */}
       <section className="axr-admin-card axr-admin-card--flush">
         <div className="axr-chad__head">
-          <h2>Por challenge</h2>
+          <h2>{c.byChallenge}</h2>
         </div>
         <div className="axr-admin-scroll">
           <table className="axr-admin-table">
             <thead>
               <tr>
-                <th>Challenge</th>
-                <th>Vendidos</th>
-                <th>Ingresos</th>
-                <th>Vistas previas</th>
-                <th>Alumnos</th>
-                <th>Por el pase</th>
-                <th>Min. medios</th>
-                <th>Lo terminan</th>
+                <th>{c.colChallenge}</th>
+                <th>{c.colSold}</th>
+                <th>{c.colRevenue}</th>
+                <th>{c.colPreviews}</th>
+                <th>{c.colLearners}</th>
+                <th>{c.colViaPass}</th>
+                <th>{c.colAvgMin}</th>
+                <th>{c.colFinish}</th>
               </tr>
             </thead>
             <tbody>
               {d.rows.map((r) => (
                 <tr key={r.slug}>
                   <td>
-                    <b>{String(r.n).padStart(2, "0")}</b> {r.title}{" "}
-                    {!r.available && <span className="axr-adm-pill">Próximamente</span>}
+                    <b>{String(r.n).padStart(2, "0")}</b> {locale === "en" ? r.title_en : r.title}{" "}
+                    {r.free && <span className="axr-adm-pill axr-adm-pill--ok axr-chad__free">{c.free}</span>}
+                    {!r.available && <span className="axr-adm-pill">{c.soon}</span>}
                   </td>
                   <td>{n(r.sales)}</td>
                   <td>{eur(r.revenue)}</td>
@@ -230,10 +234,10 @@ export default async function ChallengesAdminPage() {
           .filter((r) => r.chapters.length)
           .map((r) => (
             <section key={r.slug} className="axr-admin-card">
-              <h2>Dónde lo dejan · {r.title}</h2>
-              <Barras rows={r.chapters.map((c) => ({ label: c.label, value: c.reached }))} color={C1} locale={locale} />
-              <h3 className="axr-chad__sub">Pausas de «Tu turno» hechas</h3>
-              <Barras rows={r.checkpoints.map((c) => ({ label: c.title, value: c.done }))} color={C3} locale={locale} />
+              <h2>{fmt(c.dropTitle, { t: locale === "en" ? r.title_en : r.title })}</h2>
+              <Barras rows={r.chapters.map((ch) => ({ label: locale === "en" ? ch.label_en : ch.label, value: ch.reached }))} color={C1} locale={locale} />
+              <h3 className="axr-chad__sub">{c.checkpointsTitle}</h3>
+              <Barras rows={r.checkpoints.map((cp) => ({ label: cp.title, value: cp.done }))} color={C3} locale={locale} />
             </section>
           ))}
       </div>
@@ -241,28 +245,24 @@ export default async function ChallengesAdminPage() {
       {/* ── Dispositivos ── */}
       <section className="axr-admin-card axr-admin-card--flush">
         <div className="axr-chad__head">
-          <h2>
-            Dispositivos del pase · {n(d.devices.active)} registrados · {n(d.devices.blocked30)} intentos bloqueados en 30 d
-          </h2>
+          <h2>{fmt(c.devicesTitle, { a: n(d.devices.active), b: n(d.devices.blocked30) })}</h2>
         </div>
-        <p className="axr-chad__intro">
-          Quien intenta abrir el pase desde un dispositivo de más. Muchos bloqueos o muchas IP distintas en la misma cuenta suelen ser una cuenta compartida. Liberar deja que el alumno registre de nuevo sus equipos.
-        </p>
+        <p className="axr-chad__intro">{c.devicesIntro}</p>
         {d.devices.watch.length === 0 ? (
           <div className="axr-adm-empty">
             <Icono n="escudo" size={28} />
-            <strong>Sin intentos bloqueados</strong>
+            <strong>{c.devicesNone}</strong>
           </div>
         ) : (
           <div className="axr-admin-scroll">
             <table className="axr-admin-table">
               <thead>
                 <tr>
-                  <th>Alumno</th>
-                  <th>Bloqueos</th>
-                  <th>Dispositivos activos (IP)</th>
-                  <th>IP distintas</th>
-                  <th>Cambios propios</th>
+                  <th>{c.colStudent}</th>
+                  <th>{c.colBlocked}</th>
+                  <th>{c.colActiveDevices}</th>
+                  <th>{c.colIps}</th>
+                  <th>{c.colChanges}</th>
                   <th />
                 </tr>
               </thead>
@@ -270,22 +270,17 @@ export default async function ChallengesAdminPage() {
                 {d.devices.watch.map((w) => (
                   <tr key={w.id}>
                     <td>
-                      {w.name ?? w.email}
+                      <Link href={`/admin/respuestas/alumnos/${w.id}`}>{w.name ?? w.email}</Link>
                       {w.name ? <small className="axr-chad__mail">{w.email}</small> : null}
                     </td>
                     <td>
                       <span className={`axr-adm-pill${w.blocked >= 5 ? " axr-adm-pill--bad" : " axr-adm-pill--warn"}`}>{n(w.blocked)}</span>
                     </td>
-                    <td>{w.active.join(" · ") || "—"}</td>
+                    <td>{w.active.map((a) => `${c.deviceKind[a.kind]} ${a.ip ?? "—"}`).join(" · ") || "—"}</td>
                     <td>{n(w.ips)}</td>
                     <td>{n(w.changes)}</td>
                     <td>
-                      <form action={liberarDispositivos}>
-                        <input type="hidden" name="email" value={w.email} />
-                        <button type="submit" className="axr-btn axr-btn--ghost">
-                          Liberar dispositivos
-                        </button>
-                      </form>
+                      <LiberarDispositivos email={w.email} label={c.release} working={c.working} />
                     </td>
                   </tr>
                 ))}
@@ -293,38 +288,55 @@ export default async function ChallengesAdminPage() {
             </table>
           </div>
         )}
-        <form action={liberarDispositivos} className="axr-chad__reset">
-          <input type="email" name="email" placeholder="email del alumno" required />
-          <button type="submit" className="axr-btn axr-btn--ghost">
-            Liberar dispositivos de este alumno
-          </button>
-        </form>
+        <LiberarDispositivos label={c.releaseOne} working={c.working} placeholder={c.emailPh} className="axr-chad__reset" />
+      </section>
+
+      {/* ── Dar o quitar a mano ── */}
+      <section className="axr-admin-card axr-admin-card--flush">
+        <div className="axr-chad__head">
+          <h2>{c.grantTitle}</h2>
+        </div>
+        <p className="axr-chad__intro">{c.grantIntro}</p>
+        <ConcederChallenge
+          challenges={CHALLENGES.map((ch) => ({ slug: ch.slug, label: `${String(ch.n).padStart(2, "0")} · ${challengeTitle(ch, locale)}` }))}
+          t={{
+            email: c.grantEmail,
+            challenge: c.grantChallenge,
+            choose: c.grantChoose,
+            action: c.grantAction,
+            give: c.grantGive,
+            remove: c.grantRemove,
+            submit: c.grantSubmit,
+            working: c.working,
+            emailPh: c.emailPh,
+          }}
+        />
       </section>
 
       {/* ── Últimos pedidos ── */}
       <section className="axr-admin-card axr-admin-card--flush">
         <div className="axr-chad__head">
-          <h2>Últimos pedidos</h2>
+          <h2>{c.recentTitle}</h2>
           <Link href="/admin/matriculas" className="axr-chad__more">
-            Todos los pedidos →
+            {c.allOrders}
           </Link>
         </div>
         {d.recent.length === 0 ? (
           <div className="axr-adm-empty">
             <Icono n="tarjeta" size={28} />
-            <strong>Todavía no hay pedidos de challenges</strong>
-            <span>Aparecerán aquí en cuanto alguien abra un pago desde /challenges.</span>
+            <strong>{c.recentEmpty}</strong>
+            <span>{c.recentEmptyHint}</span>
           </div>
         ) : (
           <div className="axr-admin-scroll">
             <table className="axr-admin-table">
               <thead>
                 <tr>
-                  <th>Fecha</th>
-                  <th>Quién</th>
-                  <th>Producto</th>
-                  <th>Importe</th>
-                  <th>Estado</th>
+                  <th>{c.colDate}</th>
+                  <th>{c.colWho}</th>
+                  <th>{c.colProduct}</th>
+                  <th>{c.colAmount}</th>
+                  <th>{c.colState}</th>
                 </tr>
               </thead>
               <tbody>
@@ -332,16 +344,16 @@ export default async function ChallengesAdminPage() {
                   <tr key={r.id}>
                     <td>{fecha(r.created_at, { hour: "2-digit", minute: "2-digit" })}</td>
                     <td>
-                      {r.who}
+                      {r.userId ? <Link href={`/admin/respuestas/alumnos/${r.userId}`} title={c.openFile}>{r.who}</Link> : r.who}
                       {r.email && r.who !== r.email ? <small className="axr-chad__mail">{r.email}</small> : null}
                     </td>
-                    <td>{r.product}</td>
+                    <td>{r.passPlan ? (r.passPlan === "pc_movil" ? c.passPlus : c.passPc) : r.challenge ? challengeTitle(r.challenge, locale) : r.offer}</td>
                     <td>
                       {eur(r.amount)}
-                      {r.isPass ? `/mes${r.months > 1 ? ` · ${r.months} meses` : ""}` : ""}
+                      {r.isPass ? `${c.perMonth}${r.months > 1 ? ` · ${fmt(c.months, { n: r.months })}` : ""}` : ""}
                     </td>
                     <td>
-                      <span className={`axr-adm-pill${STATUS[r.status]?.tone ? ` axr-adm-pill--${STATUS[r.status].tone}` : ""}`}>{STATUS[r.status]?.label ?? r.status}</span>
+                      <span className={`axr-adm-pill${TONE[r.status] ? ` axr-adm-pill--${TONE[r.status]}` : ""}`}>{c.status[r.status] ?? r.status}</span>
                     </td>
                   </tr>
                 ))}

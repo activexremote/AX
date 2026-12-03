@@ -12,6 +12,7 @@ import { banCopy } from "@/lib/i18n/banners";
 import { drCopy } from "@/lib/i18n/dry-run";
 import { comCopy } from "@/lib/i18n/comercial";
 import { kpisCopy } from "@/lib/i18n/kpis";
+import { adminChallengesCopy } from "@/lib/i18n/admin-challenges";
 import { PATH_HEADER } from "@/lib/i18n/routing";
 import { RUTA_COMERCIAL, rutaPermitida } from "@/lib/comercial/acceso";
 import { contarPendientes } from "@/lib/social/panel";
@@ -73,7 +74,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             label: a.navGroupStudents,
             items: [
               { href: "/admin/matriculas", label: a.navOrdersShort, icon: "tarjeta" },
-              { href: "/admin/challenges", label: "45 MIN Challenges", icon: "reloj" },
+              { href: "/admin/challenges", label: adminChallengesCopy[locale].nav, icon: "reloj" },
               { href: "/admin/usuarios", label: a.navUsers, icon: "usuarios" },
               { href: "/admin/dry-run", label: drCopy[locale].nav, icon: "play" },
             ],

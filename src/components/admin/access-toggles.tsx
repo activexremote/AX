@@ -4,19 +4,23 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { setCourseAccess } from "@/app/admin/usuarios/actions";
+import { adminChallengesCopy } from "@/lib/i18n/admin-challenges";
 import { useI18n } from "@/lib/i18n/provider";
 
+// `challenges` es el pase de 45 MIN CHALLENGES (la matrícula que abre los
+// veinte). Darlo a mano abre el pase básico, el de un PC.
 const COURSES = [
   { key: "remote-professional", label: "Remote Professional" },
   { key: "remote-founder", label: "Remote Founder" },
   { key: "web-abc", label: "Web ABC" },
+  { key: "challenges", label: null },
 ] as const;
 
 type CourseKey = (typeof COURSES)[number]["key"];
 
 /** Un interruptor por curso: encendido = matrícula activa. */
 export function AccessToggles({ userId, active }: { userId: string; active: string[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [on, setOn] = useState<Set<string>>(new Set(active));
   const [busy, setBusy] = useState<CourseKey | null>(null);
@@ -60,7 +64,7 @@ export function AccessToggles({ userId, active }: { userId: string; active: stri
               onClick={() => toggle(c.key)}
             >
               <span className="axr-access__dot" aria-hidden />
-              {c.label}
+              {c.label ?? adminChallengesCopy[locale].passToggle}
             </button>
           );
         })}

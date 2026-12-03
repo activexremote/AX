@@ -8,7 +8,32 @@ import { misTareasDeActividades, misTareasDeMaterial } from "@/lib/actividades/d
 import { tx } from "@/lib/actividades/tipos";
 import { actividadesCopy } from "@/lib/i18n/actividades";
 import { ZONA } from "@/lib/dry-run/tiempo";
+import { misChallenges } from "@/lib/challenges/progreso";
+import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
 import "@/app/(campus)/mis-tareas/tareas.scss";
+
+const CH = {
+  es: {
+    where: "45 MIN CHALLENGES",
+    level: "Challenge",
+    start: "Empezar",
+    resume: "Seguir",
+    see: "Repasar",
+    summary: "{a} de {b} pausas «Tu turno» · {p} % del vídeo",
+    next: "Siguiente: «{t}»",
+    done: "Completado",
+  },
+  en: {
+    where: "45 MIN CHALLENGES",
+    level: "Challenge",
+    start: "Start",
+    resume: "Continue",
+    see: "Review",
+    summary: "{a} of {b} «Your turn» pauses · {p} % of the video",
+    next: "Next: «{t}»",
+    done: "Completed",
+  },
+} as const;
 
 // ══════════════════════════════════════════════════════════
 //  Mis tareas
@@ -30,7 +55,13 @@ const ORDEN: Record<MiTarea["estado"], number> = { vencida: 0, pronto: 1, en_cur
 
 export default async function MisTareasPage() {
   const { t, locale } = await getI18n();
-  const [assignments, actividades, material] = await Promise.all([getMyAssignments(), misTareasDeActividades(locale), misTareasDeMaterial(locale)]);
+  const [assignments, actividades, material, { lista: challenges }] = await Promise.all([
+    getMyAssignments(),
+    misTareasDeActividades(locale),
+    misTareasDeMaterial(locale),
+    misChallenges(locale),
+  ]);
+  const chc = CH[locale === "en" ? "en" : "es"];
   const copy = campusV2CCopy[locale];
   const ac = actividadesCopy[locale];
   const hoy = hoyMadrid();
@@ -134,6 +165,39 @@ export default async function MisTareasPage() {
     };
   });
 
+  // Cada challenge suyo (comprado, empezado o el gratuito) es una tarea: se
+  // termina al acabar el vídeo con sus pausas «Tu turno».
+  const deChallenges: MiTarea[] = challenges
+    .filter((x) => x.cuenta)
+    .map((x) => {
+      const estado: MiTarea["estado"] = x.completado ? "completada" : x.empezado ? "en_curso" : "pendiente";
+      return {
+        id: `ch-${x.slug}`,
+        module_title: chc.where,
+        module_slug: "",
+        total: x.pausas.total,
+        done: x.pausas.hechas,
+        due_date: null,
+        completed_at: x.completadoEn,
+        dias: null,
+        note: null,
+        estado,
+        actividad: {
+          titulo: x.title,
+          donde: chc.where,
+          href: x.href,
+          vence: null,
+          etiqueta: x.completado ? chc.done : copy.tStatus[estado],
+          cta: x.completado ? chc.see : x.empezado ? chc.resume : chc.start,
+          nivel: chc.level,
+          resumen:
+            chc.summary.replace("{a}", String(x.pausas.hechas)).replace("{b}", String(x.pausas.total)).replace("{p}", String(x.pct)) +
+            (x.siguiente && !x.completado ? ` · ${chc.next.replace("{t}", x.siguiente)}` : ""),
+          abre: null,
+        },
+      };
+    });
+
   const tareas: MiTarea[] = assignments
     .map((a): MiTarea => {
       const dias = a.due_date ? diasEntre(hoy, a.due_date) : null;
@@ -160,7 +224,7 @@ export default async function MisTareasPage() {
         estado,
       };
     })
-    .concat(deMaterial, deActividades)
+    .concat(deMaterial, deActividades, deChallenges)
     .sort((x, y) => ORDEN[x.estado] - ORDEN[y.estado] || (x.dias ?? 9999) - (y.dias ?? 9999));
 
   const n = (e: MiTarea["estado"][]) => tareas.filter((x) => e.includes(x.estado)).length;
@@ -210,6 +274,8 @@ export default async function MisTareasPage() {
         ) : null}
 
         <ListaMisTareas tareas={tareas} copy={copy} locale={locale} />
+
+        <CrossSell donde="auto" empezados={challenges.some((x) => x.empezado && !x.completado)} />
       </div>
     </>
   );

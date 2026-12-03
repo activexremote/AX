@@ -24,6 +24,7 @@ Todo lo que sigue sale del código del campus. Cuando algo no se puede saber des
 | Formación | Guía docente | `/admin/guia-profesores` |
 | Formación | Asistente | `/admin/asistente` |
 | Alumnos y ventas | Matrículas y pagos | `/admin/matriculas` |
+| Alumnos y ventas | 45 MIN Challenges | `/admin/challenges` |
 | Alumnos y ventas | Usuarios | `/admin/usuarios` |
 | Alumnos y ventas | Dry run | `/admin/dry-run` |
 | Comercial | Perfilado de leads | `/admin/comercial/leads` |

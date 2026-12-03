@@ -68,7 +68,7 @@ export default async function UnlockPage({ params }: { params: Promise<{ key: st
       <CampusHeader />
 
       <div className="axr-unlock">
-        <nav className="axr-lsn__crumbs" aria-label="Breadcrumb">
+        <nav className="axr-lsn__crumbs" aria-label={locale === "en" ? "Breadcrumb" : "Migas de pan"}>
           <Link href="/">{t.nav.home}</Link>
           <span aria-hidden>/</span>
           <span>{t.unlocks.title}</span>
