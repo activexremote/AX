@@ -67,6 +67,8 @@ export type Pieza = {
   formato: FormatoId;
   /** URL de la foto (data: en el servidor, firmada en el navegador), o null. */
   imagen: string | null;
+  /** La animación del challenge que hace de foto (sólo la usa el vídeo: la pieza la recibe ya en `imagen`). */
+  arte?: string | null;
   elementos?: Elementos;
   /** Dónde va cada cosa (formatos.ts → COMPOSICIONES). Por defecto, la clásica. */
   composicion?: Composicion;

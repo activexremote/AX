@@ -27,6 +27,7 @@
 //  Sin nada de servidor: el editor revisa mientras se escribe.
 // ══════════════════════════════════════════════════════════
 
+import { frasesVerificadas } from "@/lib/banners/ganchos";
 import { admiteGratis } from "@/lib/banners/producto";
 import { ELEMENTOS_POR_DEFECTO, LIMITES, type BannerCopy, type Elemento, type Elementos } from "@/lib/banners/formatos";
 
@@ -196,10 +197,15 @@ export function revisar(c: BannerCopy, opts: { imagenIa?: boolean; elementos?: E
   // Sólo cuenta lo que se ve: un texto apagado no está en la pieza.
   const el = opts.elementos ?? ELEMENTOS_POR_DEFECTO;
   const visibles = PIEZA.filter((k) => el[k]);
+  // Los ganchos verificados (ganchos.ts) pasan tal cual: su cifra de ahorro
+  // o su «gratis» salen de un dato comprobado. Una palabra cambiada y ya no
+  // son el gancho: se revisan como cualquier otro texto.
+  const frases = opts.course ? [...frasesVerificadas(opts.course)].sort((a, b) => b.length - a.length) : [];
+  const sinGanchos = (s: string) => frases.reduce((acc, f) => (acc.includes(f) ? acc.split(f).join(" · ") : acc), s);
   const textos = {
     // El contenido de los formatos nativos también se ve en la pieza.
-    pieza: [...visibles.map((k) => c[k]), c.chat].join("\n"),
-    meta: META.map((k) => c[k]).join("\n"),
+    pieza: sinGanchos([...visibles.map((k) => c[k]), c.chat].join("\n")),
+    meta: sinGanchos(META.map((k) => c[k]).join("\n")),
   };
   const vistos = new Set<string>();
 

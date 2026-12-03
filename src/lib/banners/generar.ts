@@ -124,7 +124,7 @@ ${MARCA}
 
 DATOS VERIFICADOS (los ÚNICOS hechos que puedes usar; si una idea necesita un
 dato que no está aquí, escríbela sin él):
-${datosDe(b.course)}
+${datosDe(b.course, b.language)}
 
 ${REGLAS_PROMPT}
 
@@ -554,8 +554,9 @@ export async function traducirCopias(
 
 ${MARCA}
 
-DATOS VERIFICADOS (no añadas ninguno que no esté aquí):
-${datosDe(course)}
+DATOS VERIFICADOS (no añadas ninguno que no esté aquí; un gancho verificado se
+traduce copiando su versión en el idioma de destino):
+${datosDe(course, a)}
 
 ${REGLAS_PROMPT}
 

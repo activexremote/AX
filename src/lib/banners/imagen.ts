@@ -3,6 +3,8 @@ import "server-only";
 import OpenAI from "openai";
 
 import { resolveAi } from "@/lib/ai/settings";
+import { arteDe, encuadreDe, PREFIJO_ARTE } from "@/lib/banners/arte";
+import { imagenArte } from "@/lib/banners/arte-servidor";
 import { costeUsd, type Calidad } from "@/lib/banners/costes";
 import { lineaDe, type Ref } from "@/lib/banners/direcciones";
 import type { Gasto } from "@/lib/banners/generar";
@@ -97,8 +99,15 @@ export async function generarImagen(
   return { ok: false, error: `Esta clave no tiene acceso a ningún modelo de imagen (${MODELOS.join(", ")}). ${ultimo}`.trim() };
 }
 
-/** La imagen como data URL, para componer la pieza. null si no está. */
-export async function leerImagen(path: string): Promise<string | null> {
+/**
+ * La imagen como data URL, para componer la pieza. null si no está. Con la
+ * composición, la animación del challenge sale encuadrada donde no va el texto.
+ */
+export async function leerImagen(path: string, composicion?: string | null): Promise<string | null> {
+  // La animación del challenge no es un archivo: se pinta al momento.
+  const arte = arteDe(path);
+  if (arte) return imagenArte(arte, encuadreDe(composicion));
+  if (path.startsWith(PREFIJO_ARTE)) return null;
   const { data, error } = await createAdminClient().storage.from(BUCKET).download(path);
   if (error || !data) return null;
   const buf = Buffer.from(await data.arrayBuffer());
@@ -106,5 +115,5 @@ export async function leerImagen(path: string): Promise<string | null> {
 }
 
 export async function borrarImagen(path: string | null | undefined) {
-  if (path) await createAdminClient().storage.from(BUCKET).remove([path]);
+  if (path && !path.startsWith(PREFIJO_ARTE)) await createAdminClient().storage.from(BUCKET).remove([path]);
 }

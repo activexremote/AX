@@ -1,6 +1,7 @@
 "use server";
 
-import { cursoValido, nombreCorto } from "@/lib/banners/producto";
+import { arteDe, hayArte, rutaArte } from "@/lib/banners/arte";
+import { challengeDe, challengesAnunciables, cursoValido, esDeChallenges, nombreCorto } from "@/lib/banners/producto";
 import { revalidatePath } from "next/cache";
 
 import type { Calidad } from "@/lib/banners/costes";
@@ -220,6 +221,17 @@ async function crearVariantes(
   return guardarVariantes(supabase, userId, campaign, r.variantes, campaign.style, calidad);
 }
 
+/** ¿Las variantes nuevas de esta campaña llevan la animación del challenge en vez de foto? */
+const fondoArte = (c: Pick<AdCampaign, "course" | "background">) => c.background === "arte" && esDeChallenges(c.course);
+
+/** La animación de una variante: la de su challenge o, en la campaña general, una distinta por turno. */
+function arteParaVariante(course: string, posicion: number): string {
+  const ch = challengeDe(course);
+  if (ch && hayArte(ch.slug)) return ch.slug;
+  const todos = challengesAnunciables().filter((c) => hayArte(c.slug));
+  return todos[posicion % todos.length].slug;
+}
+
 /**
  * Guarda variantes ya escritas y les pinta la foto si la plantilla la lleva.
  * Con `igual`, todas con la composición, los elementos y el botón de una
@@ -266,13 +278,29 @@ async function guardarVariantes(
         // A la carpeta de la variante de la que salen («más como esta») o a la de la campaña.
         folder_id: (igual ? igual.folder_id : null) ?? campaign.folder_id ?? null,
         ...(igual ? { elements: igual.elements } : {}),
-        review: { flags: revisar(v.copy, { imagenIa: usaImagen(plantillas[i]), course: campaign.course }), checkedAt: new Date().toISOString() },
+        review: { flags: revisar(v.copy, { imagenIa: usaImagen(plantillas[i]) && !fondoArte(campaign), course: campaign.course }), checkedAt: new Date().toISOString() },
       })),
     )
     .select("id, campaign_id, image_path, image_prompt, visual_ref, template");
   if (error || !filas) return { error: `No se pudieron guardar las variantes: ${error?.message ?? ""}` };
 
   if (!conFoto) return {};
+
+  // Con la animación del challenge de fondo no se pinta nada: cada variante
+  // lleva la de su challenge (en la campaña general, una distinta cada vez).
+  if (fondoArte(campaign)) {
+    await Promise.all(
+      filas
+        .filter((f) => usaImagen(f.template))
+        .map((f, i) =>
+          supabase
+            .from("ad_banners")
+            .update({ image_path: rutaArte(arteParaVariante(campaign.course, desde + i)), image_source: "arte", updated_at: new Date().toISOString() })
+            .eq("id", f.id),
+        ),
+    );
+    return {};
+  }
 
   // Las fotos, a la vez: cada una tarda 20-40 s y no dependen entre sí.
   const errores = (
@@ -299,7 +327,8 @@ export async function crearCampana(formData: FormData): Promise<{ id?: string; e
   } catch {
     /* sin referencias: mezcla al azar */
   }
-  const imageBrief = usaImagen(style) ? String(formData.get("image_brief") ?? "").trim().slice(0, 1000) || null : null;
+  const background: AdCampaign["background"] = usaImagen(style) && esDeChallenges(course) && formData.get("background") === "arte" ? "arte" : "ia";
+  const imageBrief = usaImagen(style) && background === "ia" ? String(formData.get("image_brief") ?? "").trim().slice(0, 1000) || null : null;
   // Las variantes que se pidan (y, si se eligieron más imágenes, una por
   // imagen): los ángulos y las imágenes se reparten por turnos.
   const pedidas = Math.round(Number(formData.get("count") ?? 0)) || angulos.length;
@@ -327,8 +356,9 @@ export async function crearCampana(formData: FormData): Promise<{ id?: string; e
       angles: angulos,
       audience: String(formData.get("audience") ?? "").trim().slice(0, 1000) || null,
       notes: String(formData.get("notes") ?? "").trim().slice(0, 2000) || null,
-      visual_refs: visualRefs,
+      visual_refs: background === "arte" ? [] : visualRefs,
       image_brief: imageBrief,
+      background,
       folder_id: carpeta.id,
       created_by: userId,
     })
@@ -545,6 +575,35 @@ export async function subirFoto(id: string, formData: FormData): Promise<{ error
     })
     .eq("id", id);
   await borrarImagen(anterior);
+  revalidatePath(`/admin/banners/${x.campaign.id}`);
+  return {};
+}
+
+/**
+ * La animación del challenge como fondo de una variante: sin IA ni archivo.
+ * En la campaña general se elige de qué challenge; en la de uno, la suya.
+ */
+export async function usarArte(id: string, slug?: string): Promise<{ error?: string }> {
+  const { supabase } = await assertAdmin();
+  const x = await cargar(supabase, id);
+  if (!x) return { error: "La variante no existe." };
+  if (!esDeChallenges(x.campaign.course)) return { error: "La animación es de los challenges: esta campaña es de un programa." };
+  const propio = challengeDe(x.campaign.course)?.slug;
+  const elegido = propio ?? (slug && challengesAnunciables().some((c) => c.slug === slug) ? slug : arteParaVariante(x.campaign.course, x.banner.position));
+  if (!hayArte(elegido)) return { error: "Ese challenge no tiene animación." };
+  const anterior = x.banner.image_path;
+  const template = usaImagen(x.banner.template) ? x.banner.template : "foto";
+  await supabase
+    .from("ad_banners")
+    .update({
+      image_path: rutaArte(elegido),
+      image_source: "arte",
+      template,
+      review: { flags: flagsDe({ ...x.banner, image_source: "arte", template }, x.campaign), checkedAt: ahora() },
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (anterior && !arteDe(anterior)) await borrarImagen(anterior);
   revalidatePath(`/admin/banners/${x.campaign.id}`);
   return {};
 }

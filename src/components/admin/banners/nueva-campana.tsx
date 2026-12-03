@@ -90,12 +90,17 @@ export function NuevaCampana({
   const [imageBrief, setImageBrief] = useState("");
 
   const conFoto = usaImagen(style);
+  // En los challenges, el fondo puede ser la animación del challenge en vez de una foto de IA.
+  const [fondo, setFondo] = useState<"ia" | "arte">("arte");
+  const conArte = conFoto && esDeChallenges(course) && fondo === "arte";
+  /** ¿Se pintan fotos con IA? Con la animación, no: no cuestan nada ni hacen esperar. */
+  const pintaFotos = conFoto && !conArte;
   // Con referencias de imagen, una variante por referencia si hay más que ángulos.
-  const variantes = angles.length ? Math.min(MAX_VARIANTES, Math.max(cuantas, conFoto ? refs.length : 0)) : 0;
+  const variantes = angles.length ? Math.min(MAX_VARIANTES, Math.max(cuantas, pintaFotos ? refs.length : 0)) : 0;
   const enNativo = Math.min(nativos, variantes);
   // Los nativos no pagan imagen.
-  const coste = estimar(textModel, IMAGE_MODEL, variantes, false, calidad) + (conFoto ? estimar(textModel, IMAGE_MODEL, variantes - enNativo, true, calidad) - estimar(textModel, IMAGE_MODEL, variantes - enNativo, false, calidad) : 0);
-  const segundos = conFoto ? 45 + (calidad === "high" ? 30 : 0) : 15;
+  const coste = estimar(textModel, IMAGE_MODEL, variantes, false, calidad) + (pintaFotos ? estimar(textModel, IMAGE_MODEL, variantes - enNativo, true, calidad) - estimar(textModel, IMAGE_MODEL, variantes - enNativo, false, calidad) : 0);
+  const segundos = pintaFotos ? 45 + (calidad === "high" ? 30 : 0) : 15;
 
   const angulos = angulosDe(course);
   const alternar = (a: Angulo) =>
@@ -120,7 +125,7 @@ export function NuevaCampana({
 
   return (
     <form action={handle} className="axr-pubnew axr-bannew">
-      {pending ? <Espera copy={copy} conFoto={conFoto} /> : null}
+      {pending ? <Espera copy={copy} conFoto={pintaFotos} /> : null}
       {error ? <div className="axr-login__error">{error}</div> : null}
 
       <section className="axr-pubcard axr-pubnew__card">
@@ -216,6 +221,22 @@ export function NuevaCampana({
             <div className="axr-pubnew__q">
               <span className="axr-pubnew__n">5</span> {copy.qImage}
             </div>
+            {esDeChallenges(course) ? (
+              <div className="axr-ban-choices" role="radiogroup" aria-label={copy.bgLabel}>
+                <input type="hidden" name="background" value={conArte ? "arte" : "ia"} />
+                {(["arte", "ia"] as const).map((k) => (
+                  <label key={k} className={`axr-ban-choice${fondo === k ? " is-on" : ""}`}>
+                    <input type="radio" name="background-choice" value={k} checked={fondo === k} onChange={() => setFondo(k)} />
+                    <strong>{k === "arte" ? copy.bgArte : copy.bgIa}</strong>
+                    <small>{k === "arte" ? copy.bgArteHint : copy.bgIaHint}</small>
+                  </label>
+                ))}
+              </div>
+            ) : null}
+          </>
+        ) : null}
+        {conFoto && !conArte ? (
+          <>
             <small className="axr-pubnew__hint">{copy.qImageHint}</small>
             <input type="hidden" name="visual" value={JSON.stringify(refs)} />
             <SelectorVisual
@@ -252,7 +273,7 @@ export function NuevaCampana({
               <label htmlFor="notes">{copy.fNotes}</label>
               <textarea id="notes" name="notes" rows={3} maxLength={2000} placeholder={copy.fNotesPh} />
             </div>
-            {conFoto ? (
+            {pintaFotos ? (
               <div className="axr-form__row">
                 <label>{copy.fQuality}</label>
                 <div className="axr-pv-switch" role="group" aria-label={copy.fQuality}>

@@ -451,6 +451,8 @@ export interface AdCampaign {
   visual_refs: { dir: string; titulo?: string; idea?: string }[];
   /** Lo que se quiere ver en las imágenes (0025). */
   image_brief: string | null;
+  /** Con qué fondo nacen las variantes: foto de IA o la animación del challenge. */
+  background: "ia" | "arte";
   /** La carpeta en la que entran sus variantes nuevas (0028), o null. */
   folder_id: string | null;
   created_by: string | null;
@@ -483,7 +485,8 @@ export interface AdBanner {
   template: string;
   image_path: string | null;
   image_prompt: string | null;
-  image_source: "ia" | "subida" | "ninguna";
+  /** «arte»: la animación del challenge de fondo (image_path = "arte:<slug>", sin archivo). */
+  image_source: "ia" | "subida" | "ninguna" | "arte";
   /** La línea visual con la que se pintó (0025). */
   visual_ref: { dir: string; titulo?: string; idea?: string } | null;
   /** Dónde va cada cosa en la pieza (0026 · formatos.ts → COMPOSICIONES). */

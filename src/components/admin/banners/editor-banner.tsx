@@ -14,7 +14,9 @@ import {
   reescribirBanner,
   subirFoto,
   traducirBanner,
+  usarArte,
 } from "@/app/admin/banners/actions";
+import { FondoArte, GanchosBanner } from "@/components/admin/banners/ganchos-banner";
 import { Editable, Lienzo } from "@/components/admin/banners/lienzo";
 import { ElegirLinea } from "@/components/admin/banners/selector-visual";
 import { VideoBanner } from "@/components/admin/banners/video-banner";
@@ -48,6 +50,7 @@ import {
   type FormatoId,
   type Plantilla,
 } from "@/lib/banners/formatos";
+import { arteDe, encuadreDe, uriArte, urlArte } from "@/lib/banners/arte";
 import { lineaDe } from "@/lib/banners/direcciones";
 import { bloquea, revisarVariante } from "@/lib/banners/normas";
 import type { Animar, CampoTexto } from "@/lib/banners/pieza";
@@ -191,6 +194,9 @@ export function EditorBanner({
   const [zonas, setZonas] = useState(false);
   // Mientras se ve la animación del vídeo, el fotograma de cada instante.
   const [anim, setAnim] = useState<Animar>();
+  // Con la animación del challenge de fondo, el segundo del vídeo: el dibujo se mueve con él.
+  const [tArte, setTArte] = useState<number>();
+  const arte = arteDe(banner.image_path);
   const [escena, setEscena] = useState(banner.image_prompt ?? "");
   const [linea, setLinea] = useState(banner.visual_ref?.dir ?? "");
   const [instruccion, setInstruccion] = useState("");
@@ -428,7 +434,7 @@ export function EditorBanner({
               course={campaign.course}
               language={idioma}
               formato={formato}
-              imagen={conImagen ? imagenUrl : null}
+              imagen={conImagen ? (arte ? (tArte !== undefined ? uriArte(arte, tArte, encuadreDe(layout)) : urlArte(arte, layout)) : imagenUrl) : null}
               elementos={elementos}
               composicion={layout}
               boton={boton}
@@ -490,7 +496,10 @@ export function EditorBanner({
               composicion={layout}
               textos={c}
               // Es una función: pasada tal cual, React la tomaría por un actualizador.
-              onAnim={(a) => setAnim(() => a)}
+              onAnim={(a, t) => {
+                setAnim(() => a);
+                setTArte(a ? t : undefined);
+              }}
             />
             <a
               className="axr-btn axr-btn--ghost"
@@ -506,7 +515,7 @@ export function EditorBanner({
           <details className="axr-ban-feedwrap">
             <summary>{copy.previewFeed}</summary>
             <VistaFeed c={c} copy={copy}>
-              <Lienzo copy={c} template={template} course={campaign.course} language={idioma} formato="vertical" imagen={conImagen ? imagenUrl : null} elementos={elementos} composicion={layout} boton={boton} />
+              <Lienzo copy={c} template={template} course={campaign.course} language={idioma} formato="vertical" imagen={conImagen ? (arte ? urlArte(arte, layout) : imagenUrl) : null} elementos={elementos} composicion={layout} boton={boton} />
             </VistaFeed>
           </details>
         </div>
@@ -535,6 +544,28 @@ export function EditorBanner({
               </p>
             )}
           </section>
+
+          <GanchosBanner
+            course={campaign.course}
+            idioma={idioma}
+            copy={copy}
+            titular={c.headline}
+            onUsar={(tx) => {
+              setC((prev) => ({ ...prev, kicker: tx.kicker, headline: tx.headline, sub: tx.sub }));
+              // Lo que se ve tiene que estar encendido: si no, el gancho no sale en la pieza.
+              setElementos((e) => ({ ...e, headline: true, sub: true, kicker: true }));
+            }}
+          />
+
+          <FondoArte
+            course={campaign.course}
+            enUso={arte}
+            posicion={banner.position}
+            copy={copy}
+            idioma={locale === "en" ? "en" : "es"}
+            pending={pending}
+            onUsar={(slug) => correr(() => usarArte(banner.id, slug))}
+          />
 
           <section>
             <h3>{copy.elements}</h3>
