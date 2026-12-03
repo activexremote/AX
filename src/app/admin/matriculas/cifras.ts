@@ -1,4 +1,4 @@
-import { INSTALMENTS } from "@/lib/stripe/catalog";
+import { INSTALMENTS, orderOffer } from "@/lib/stripe/catalog";
 import { PASSES, isChallengeOffer, isPassOffer } from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
@@ -25,6 +25,8 @@ export type PedidoMin = {
 };
 
 export const PLAZOS = INSTALMENTS;
+/** Cuotas de ese pedido: las de su oferta (las antiguas eran 3; las de ahora, 5). */
+export const cuotasDe = (offer: string) => orderOffer(offer)?.charges ?? PLAZOS;
 const COBRADO_PROGRAMA = new Set(["pagado", "en_plazos", "completado"]);
 /** Estados de un pase que ya ha cobrado alguna cuota. */
 const PASE_COBRADO = new Set(["suscrito", "cancelado", "fallido"]);
@@ -47,7 +49,7 @@ export function cobrado(o: PedidoMin): number {
 /** Céntimos que faltan de un pago a plazos en curso. */
 export function porCobrar(o: PedidoMin): number {
   if (!o.amount_total || o.plan !== "plazos" || o.status !== "en_plazos") return 0;
-  return o.amount_total * Math.max(0, PLAZOS - o.instalments_paid);
+  return o.amount_total * Math.max(0, cuotasDe(o.offer) - o.instalments_paid);
 }
 
 const linea = (o: PedidoMin) => (isChallengeOffer(o.offer) ? "challenges" : "programa");

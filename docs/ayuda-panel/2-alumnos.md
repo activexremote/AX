@@ -1,4 +1,4 @@
-# Manual del panel · Parte 2: Respuestas, Matrículas, 45 MIN Challenges, Usuarios y Dry run
+# Manual del panel · Parte 2: Respuestas, Matrículas, 45 MIN Challenges, Ventas automáticas, Usuarios y Dry run
 
 Convenciones de este documento:
 - Las etiquetas entre comillas («…») son el texto exacto que se ve en pantalla en español.
@@ -8,7 +8,7 @@ Convenciones de este documento:
 
 Menú lateral (lo relevante para este documento):
 - Grupo «Formación» (lo ven administrador y profesor): … «Respuestas» …
-- Grupo «Alumnos y ventas» (solo administrador): «Matrículas y pagos», «45 MIN Challenges», «Usuarios», «Dry run».
+- Grupo «Alumnos y ventas» (solo administrador): «Matrículas y pagos», «45 MIN Challenges», «Ventas automáticas», «Usuarios», «Dry run».
 
 ---
 
@@ -349,6 +349,40 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 - «Banners»: campañas para los 45 MIN Challenges en general o para un challenge concreto.
 
 ---
+
+## Ventas automáticas
+
+Ruta: [Ventas automáticas](/admin/ventas-automaticas). Solo administración.
+
+Correos que salen solos según lo que hace cada persona, para que compre más y no se quede a medias. Los calcula una tarea que corre cada hora (minuto 17). Reglas que se cumplen siempre:
+- Como mucho **un correo por persona cada 20 horas** (si le tocan dos, sale el de más prioridad; el otro, en la siguiente vuelta).
+- Nunca al equipo (administración, profesorado, comercial) ni a quien se ha dado de baja. Cada correo lleva al pie «Darme de baja de estos correos» y la cabecera de baja de un clic de Gmail. La baja quita sólo los correos comerciales: los de la cuenta, las compras y las clases siguen llegando.
+- Cada paso de cada flujo sale una sola vez por persona. El paso 2 sólo sale si salió el 1.
+- Un paso que tocaba hace más de 3 días ya no sale: al encender un flujo no se escribe a nadie por cosas viejas.
+- Antes de mandar se vuelve a comprobar la situación: si ya compró o ya tiene lo que se le iba a ofrecer, no sale.
+- Sin descuentos ni urgencias inventadas: los precios de verdad y el siguiente paso.
+
+Arriba está el interruptor general «Envío automático» (empieza **Apagado**: no sale nada hasta encenderlo). Con el correo sin configurar tampoco sale nada; el aviso rojo lo dice.
+
+Cifras de los últimos 30 días: enviados, clics (y % sobre enviados), compras (y %), «ingresos atribuidos» y bajas. **Atribución**: una compra pagada cuenta para el último correo que recibió esa persona en los 14 días anteriores.
+
+Botón «¿Qué saldría ahora?»: calcula, sin mandar nada, cuántos correos saldrían en este momento y de qué flujos.
+
+Los flujos, en orden de prioridad (cada tarjeta tiene su interruptor, sus cifras y «Ver» / «Mandármelo» para revisar cada paso en español o inglés):
+1. **Compra de challenge a medias**: empezó a pagar un challenge o el pase y no terminó. 1 h, 1 día y 3 días.
+2. **Matrícula de programa a medias**: 2 h, 2 días y 5 días. Se para si se matricula, aunque haya comprado challenges (una compra de challenge no saca a nadie de la recuperación del programa).
+3. **Siguiente challenge al terminar uno**: 2 h y 4 días después de terminarlo; recomienda el siguiente que no ha empezado (si es suyo, a verlo; si no, su primer capítulo gratis y el precio).
+4. **Challenge a medias**: 3 y 10 días sin volver; dice por qué % va y su siguiente paso.
+5. **De sueltos al pase**: tras la segunda compra suelta, 1 día después.
+6. **Challenge gratis sin empezar**: 1 y 4 días después de crear la cuenta, si no ha empezado nada ni comprado.
+7. **De los challenges al programa**: 7 y 30 días después de su primera compra o su primer challenge terminado, si no está en un programa.
+8. **Pase de ordenador a ordenador + móvil**: a los 14 días del pase de un dispositivo.
+9. **Del programa a los challenges**: 7 y 30 días después de matricularse, si no tiene el pase.
+10. **Recuperar un pase cancelado**: 3 y 30 días después de cancelar.
+
+Abajo, «Últimos envíos»: cuándo, a quién, flujo y paso, asunto y si hubo clic, compra (con su importe) o error.
+
+Dentro del campus pasa lo mismo sin correo: quien tiene una compra a medias de los últimos 14 días ve arriba de Inicio, Mis tareas y Mis challenges el aviso «Compra a medias» con «Terminar mi compra».
 
 ## Usuarios
 

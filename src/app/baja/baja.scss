@@ -1,0 +1,13 @@
+.axr-baja {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: #f4f4f4;
+  color: #161616;
+  section { width: min(520px, 100%); display: grid; gap: 1rem; padding: 2rem; background: #fff; border: 1px solid #161616; box-shadow: 6px 6px 0 #161616; }
+  h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+  p { margin: 0; line-height: 1.55; color: #525252; }
+  button { padding: 0.8rem 1.2rem; border: 0; background: #038632; color: #fff; font: inherit; font-weight: 700; cursor: pointer; &.is-ghost { background: transparent; color: #161616; border: 1px solid #161616; } }
+  a { font-size: 0.9rem; color: #161616; }
+}

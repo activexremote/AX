@@ -192,7 +192,7 @@ Todo lo que sigue sale del código del campus. Cuando algo no se puede saber des
 - «Últimos 30 días · {fecha inicio} – {hoy}», título **KPIs de ventas** y la entradilla.
 
 #### Fila «Fuentes»
-Seis chips: **Zoho CRM**, **Aircall**, **Matrículas**, **Meta Ads**, **Google Ads**, **GA4**, cada uno con su estado:
+Siete chips: **Zoho CRM**, **Aircall**, **Matrículas**, **Challenges**, **Meta Ads**, **Google Ads**, **GA4**, cada uno con su estado:
 - **Conectada**: funciona.
 - **Sin conectar**: faltan sus claves en el servidor (Vercel). Al pasar el ratón se ve qué falta.
 - **Error**: tiene claves pero la API ha fallado. Al pasar el ratón se ve el mensaje.
@@ -214,7 +214,7 @@ Cada fuente va por su lado: si una falla o no está conectada, su bloque lo dice
 2. **Leads llamados**: % de los leads de los 30 días que tienen **al menos una llamada no perdida** vinculada (por el lead de la llamada en Zoho). Cuenta cualquier llamada entrante o saliente aunque la duración sea 0; las perdidas no cuentan. Barra de color: verde desde 70 %, ámbar desde 40 %, roja por debajo. Debajo: «{a} de {b} leads».
 3. **Hasta la 1.ª llamada**: media de horas desde que se crea el lead hasta su primera llamada no perdida (solo leads que tienen llamada). «Media desde que entra el lead».
 4. **Matrículas**: pedidos **cobrados** (estado pagado, en plazos o completado) creados en los 30 días. Debajo: «{n} en total» (todos los tiempos).
-5. **Cobrado**: euros cobrados de esas matrículas de 30 días. En pago único, el importe; a plazos, importe de cada plazo × plazos pagados (mínimo 1). Debajo: «{x} pendiente de plazos» = en todos los pedidos «en plazos», importe del plazo × (3 − plazos pagados). **Supone 3 plazos**, igual que Matrículas y pagos.
+5. **Cobrado**: euros cobrados de esas matrículas de 30 días. En pago único, el importe; a plazos, importe de cada plazo × plazos pagados (mínimo 1). Debajo: «{x} pendiente de plazos» = en todos los pedidos «en plazos», importe del plazo × (3 − plazos pagados). Los plazos de cada pedido son los de su oferta (las antiguas, 3; las de ahora, 5), igual que Matrículas y pagos.
 6. **Coste por lead real**: inversión (Meta + Google Ads, en euros) ÷ leads del CRM de los 30 días. «Inversión ÷ leads del CRM». Sin inversión: «—» y «Sin datos de anuncios».
 
 «—» en cualquier cifra = su fuente no está conectada o no hay base para calcularla.
@@ -254,6 +254,11 @@ Lista de avisos sacados de los datos (con su contador), ordenados: rojo, ámbar,
 - **Por oferta** (tabla Oferta · N.º · Cobrado), ordenada por cobrado: «Un curso · pago único», «Un curso · anticipada», «Un curso · a plazos», «Los dos cursos», «Curso relámpago». Si no hay: «Aún no hay matrículas en estos 30 días.»
 - **Pipeline en Zoho** (con **todos** los negocios de Zoho, no solo los de 30 días): **Abierto** (importe y «{n} negocios»), **Ganado** (etapa «Closed Won» o «Cierre ganado»), **Tasa de cierre** = ganados ÷ (ganados + perdidos; perdidos = etapas que empiezan por «Closed Lost» o «Cierre perdido»). Barras de importe por etapa (traducidas: Cualificación, Análisis de necesidades, Propuesta de valor, Quién decide, Propuesta / precio, Negociación, Ganado, Perdido, Perdido (competencia)). Sin negocios: «No hay negocios (Deals) en Zoho. Se crean al convertir un lead.»
 
+#### Bloque «45 MIN Challenges»
+- Los challenges van **aparte** del programa (no cuentan como matrículas ni en el coste por alumno). Chip de fuente **Challenges** (los mismos pedidos de `orders`, más `challenge_views`, `challenge_access` y `enrollments`). Últimos 30 días, salvo conversión y venta cruzada (desde el lanzamiento).
+- **Ingresos challenges** = sueltos pagados en los 30 días + cuotas de pase cobradas en los 30 días (cuota × precio del pase; cada cuota se sitúa un mes después de la anterior desde el día del pedido, porque el pedido no guarda la fecha de cada cuota). **Ingresos totales** = cobrado del programa + challenges; la cifra **Cobrado** de arriba sigue siendo solo del programa y añade debajo «{x} con los challenges». **Ticket medio** = ingresos ÷ cobros (cada suelto y cada cuota es un cobro). **Checkouts completados** = pedidos de challenges de los 30 días cobrados ÷ (cobrados + iniciados o caducados). **Del gratuito al pago** = cuentas que vieron «Valida tu idea» (sin el equipo) y después pagaron un challenge o el pase. **Programa + challenges** = cuentas con matrícula activa del programa y, además, pase o algún challenge.
+- **Pases**: activos (suscritos, PC y PC + móvil), **MRR** (cuota mensual de los activos), altas (pases nuevos con la primera cuota cobrada), bajas (cancelados en los 30 días, por la fecha de su última actualización) y **tasa de bajas** = bajas ÷ (activos + bajas). **Challenges sueltos**: vendidos, cobrado y los 5 más vendidos.
+
 #### Bloque «Anuncios»
 - Arriba: **Inversión** (Meta + Google, €), **Coste por lead real** (inversión ÷ leads del CRM), **Coste por alumno** («Inversión ÷ matrículas» cobradas de 30 días), **ROAS** («Cobrado ÷ inversión», en «×»).
 - **Inversión diaria** por fuente.
@@ -273,7 +278,7 @@ Lista de avisos sacados de los datos (con su contador), ordenados: rojo, ámbar,
 - Zoho y Aircall en «Error»: suele ser el token de Zoho o el límite de llamadas; espera y actualiza.
 - Google Ads con «la pestaña «resumen» está vacía. ¿Se ha ejecutado el script?»: el script de Google Ads no ha rellenado la hoja.
 - Zoho se lee hasta 5.000 registros por módulo; por encima, los números se quedan cortos (el panel no lo avisa en pantalla).
-- «Pendiente de plazos» supone 3 plazos por pedido.
+- «Pendiente de plazos» usa los plazos de la oferta de cada pedido (3 en las antiguas, 5 en las de ahora).
 - Las claves de estas fuentes **no se configuran en el panel**: se ponen en Vercel (tarea técnica).
 
 ### Relación con otras secciones

@@ -6,9 +6,10 @@ import { Icono, type NombreIcono } from "@/components/admin/publicaciones/iconos
 import { rellenar } from "@/lib/i18n/dry-run";
 import { kpisCopy, type KpisCopy } from "@/lib/i18n/kpis";
 import type { Locale } from "@/lib/i18n/config";
+import { FREE_CHALLENGE, challengeBySlug, challengeTitle } from "@/lib/challenges/catalog";
 import { SIN_VALOR } from "@/lib/kpis/calculos";
 import { getDashboardDataCached } from "@/lib/kpis/panel";
-import type { AdsData, DashboardData, FunnelStep, Section } from "@/lib/kpis/types";
+import type { AdsData, ChallengesData, DashboardData, FunnelStep, Section } from "@/lib/kpis/types";
 
 // ══════════════════════════════════════════════════════════
 //  KPIs de ventas
@@ -48,6 +49,8 @@ export async function PanelKpis({ locale }: { locale: Locale }) {
   const crm = d.crm.status === "ok" ? d.crm.data : null;
   const calls = d.calls.status === "ok" ? d.calls.data : null;
   const ventas = d.ventas.status === "ok" ? d.ventas.data : null;
+  // Los datos ya cacheados de antes de existir el bloque no traen `challenges`.
+  const challenges = d.challenges?.status === "ok" ? d.challenges.data : null;
   const meta = d.meta.status === "ok" ? d.meta.data : null;
   const gads = d.googleAds.status === "ok" ? d.googleAds.data : null;
   const ga4 = d.ga4.status === "ok" ? d.ga4.data : null;
@@ -57,6 +60,7 @@ export async function PanelKpis({ locale }: { locale: Locale }) {
     ["crm", d.crm],
     ["calls", d.calls],
     ["ventas", d.ventas],
+    ...(d.challenges ? ([["challenges", d.challenges]] as const) : []),
     ["meta", d.meta],
     ["googleAds", d.googleAds],
     ["ga4", d.ga4],
@@ -138,6 +142,7 @@ export async function PanelKpis({ locale }: { locale: Locale }) {
           </span>
           <span className="axr-adm-stat__value">{ventas ? cents(ventas.cobrado30) : c.none}</span>
           {ventas ? <span className="axr-adm-stat__hint">{rellenar(c.kCashedHint, { x: cents(ventas.porCobrar) })}</span> : null}
+          {ventas && challenges ? <span className="axr-adm-stat__hint">{rellenar(c.kCashedTotal, { x: cents(ventas.cobrado30 + challenges.ingresos30) })}</span> : null}
         </div>
         <div className="axr-adm-stat">
           <span className="axr-adm-stat__label">
@@ -321,6 +326,16 @@ export async function PanelKpis({ locale }: { locale: Locale }) {
         </Bloque>
       </div>
 
+      {/* ── 45 MIN Challenges ── */}
+      {d.challenges ? (
+        <>
+          <h2 className="axr-kpi__section">{c.sChallenges}</h2>
+          <Bloque s={d.challenges} name={c.src.challenges} c={c}>
+            {challenges ? <Challenges ch={challenges} programa={ventas?.cobrado30 ?? null} c={c} n={n} cents={cents} locale={locale} /> : null}
+          </Bloque>
+        </>
+      ) : null}
+
       {/* ── Anuncios ── */}
       <h2 className="axr-kpi__section">{c.sAds}</h2>
       <div className="axr-adm-stats axr-kpi__mini">
@@ -473,6 +488,106 @@ function Embudo({ pasos, c, n }: { pasos: FunnelStep[]; c: KpisCopy; n: (v: numb
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Los 45 MIN CHALLENGES, aparte del programa: ingresos (sueltos + cuotas de
+ * pase), pases, sueltos más vendidos, conversión del gratuito y venta cruzada.
+ */
+function Challenges({
+  ch,
+  programa,
+  c,
+  n,
+  cents,
+  locale,
+}: {
+  ch: ChallengesData;
+  programa: number | null;
+  c: KpisCopy;
+  n: (v: number) => string;
+  cents: (v: number) => string;
+  locale: Locale;
+}) {
+  const titulo = (slug: string) => {
+    const x = challengeBySlug(slug);
+    return x ? challengeTitle(x, locale) : slug;
+  };
+  const p = ch.pases;
+  return (
+    <>
+      <p className="axr-kpi__muted">{c.chLead}</p>
+      <div className="axr-adm-stats axr-kpi__mini">
+        <Mini label={c.chRevenue} value={cents(ch.ingresos30)} hint={rellenar(c.chRevenueHint, { a: cents(ch.ingresosSueltos30), b: cents(ch.ingresosPase30) })} />
+        {programa != null ? (
+          <Mini label={c.chTotal} value={cents(programa + ch.ingresos30)} hint={rellenar(c.chTotalHint, { a: cents(programa), b: cents(ch.ingresos30) })} />
+        ) : null}
+        <Mini label={c.chTicket} value={ch.ticketMedio != null ? cents(ch.ticketMedio) : c.none} hint={rellenar(c.chTicketHint, { n: n(ch.cobros30) })} />
+        <Mini
+          label={c.chCheckout}
+          value={ch.checkouts.pct != null ? `${n(ch.checkouts.pct)} %` : c.none}
+          hint={rellenar(c.chCheckoutHint, { a: n(ch.checkouts.completados), b: n(ch.checkouts.abandonados) })}
+        />
+        <Mini
+          label={c.chConv}
+          value={ch.conversion.pct != null ? `${n(ch.conversion.pct)} %` : c.none}
+          hint={rellenar(c.chConvHint, { a: n(ch.conversion.pagaron), b: n(ch.conversion.vieron), t: titulo(FREE_CHALLENGE) })}
+        />
+        <Mini label={c.chCross} value={n(ch.crossSell)} hint={c.chCrossHint} />
+      </div>
+      <div className="axr-kpi__grid">
+        <section className="axr-admin-card">
+          <h3>{c.chPasses}</h3>
+          <div className="axr-kpi__pipe">
+            <Mini label={c.chActive} value={n(p.activos)} hint={rellenar(c.chActiveHint, { a: n(p.pc), b: n(p.pcMovil) })} />
+            <Mini label={c.chMrr} value={cents(p.mrr)} hint={c.chMrrHint} />
+            <Mini label={c.chChurn} value={p.churnPct != null ? `${n(p.churnPct)} %` : c.none} hint={c.chChurnHint} />
+          </div>
+          <dl className="axr-kpi__dl">
+            <div>
+              <dt title={c.chNewHint}>{c.chNew}</dt>
+              <dd>{n(p.altas30)}</dd>
+            </div>
+            <div>
+              <dt title={c.chLostHint}>{c.chLost}</dt>
+              <dd>{n(p.bajas30)}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="axr-admin-card">
+          <h3>{c.chSingles}</h3>
+          <div className="axr-kpi__pipe">
+            <Mini label={c.chSold} value={n(ch.sueltos30)} hint={rellenar(c.chSoldHint, { x: cents(ch.ingresosSueltos30) })} />
+          </div>
+          <h3 className="axr-kpi__sub">{c.chTop}</h3>
+          {ch.top.length ? (
+            <div className="axr-admin-scroll">
+              <table className="axr-admin-table axr-kpi__table">
+                <thead>
+                  <tr>
+                    <th>{c.chChallenge}</th>
+                    <th>{c.count}</th>
+                    <th>{c.amount}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ch.top.map((t) => (
+                    <tr key={t.slug}>
+                      <td>{titulo(t.slug)}</td>
+                      <td>{n(t.n)}</td>
+                      <td>{cents(t.cobrado)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="axr-kpi__muted">{c.chNoSingles}</p>
+          )}
+        </section>
+      </div>
+    </>
   );
 }
 

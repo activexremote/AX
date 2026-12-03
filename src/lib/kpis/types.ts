@@ -60,12 +60,34 @@ export type CallsRaw = {
 
 export type OrderRow = {
   day: string;
-  status: "iniciado" | "pagado" | "en_plazos" | "completado" | "fallido" | "expirado" | "reembolsado";
+  /** «suscrito» y «cancelado» son del pase de 45 MIN CHALLENGES. */
+  status: "iniciado" | "pagado" | "en_plazos" | "completado" | "suscrito" | "cancelado" | "fallido" | "expirado" | "reembolsado";
   plan: string;
   offer: string;
   /** Céntimos de la sesión de Stripe (en plazos, lo de cada plazo). */
   amount: number;
   instalmentsPaid: number;
+};
+
+// ───────────────────────── 45 MIN CHALLENGES ─────────────────────────
+
+/** Un pedido de challenges: suelto («challenge-<slug>») o pase. */
+export type ChallengeOrderRow = OrderRow & {
+  /** Instante de creación (ISO), para saber si se pagó después de ver el gratuito. */
+  createdAt: string;
+  /** Día de Madrid de la última actualización: en un pase cancelado, la baja. */
+  updatedDay: string;
+  userId: string | null;
+};
+
+export type ChallengesRaw = {
+  orders: ChallengeOrderRow[];
+  /** Quién ha visto el challenge gratuito (sin el equipo) y cuándo empezó. */
+  freeViews: { userId: string; startedAt: string }[];
+  /** Cuentas con una matrícula activa del programa. */
+  programUsers: string[];
+  /** Cuentas con el pase (matrícula «challenges») o algún challenge suelto. */
+  challengeUsers: string[];
 };
 
 // ───────────────────────── Anuncios y web ─────────────────────────
@@ -101,6 +123,7 @@ export type RawData = {
   crm: Section<CrmRaw>;
   calls: Section<CallsRaw>;
   ventas: Section<OrderRow[]>;
+  challenges: Section<ChallengesRaw>;
   meta: Section<AdsRaw>;
   googleAds: Section<AdsRaw>;
   ga4: Section<Ga4Raw>;
@@ -163,6 +186,36 @@ export type VentasData = {
   daily: { day: string; matriculas: number; abandonos: number }[];
 };
 
+export type ChallengesData = {
+  /** Céntimos cobrados en los 30 días: sueltos + cuotas de pase. */
+  ingresos30: number;
+  ingresosSueltos30: number;
+  ingresosPase30: number;
+  /** Cobros de los 30 días: cada suelto y cada cuota de pase es uno. */
+  cobros30: number;
+  /** Ingresos ÷ cobros, en céntimos. */
+  ticketMedio: number | null;
+  sueltos30: number;
+  /** Los 5 challenges sueltos más vendidos en los 30 días. */
+  top: { slug: string; n: number; cobrado: number }[];
+  pases: {
+    activos: number;
+    pc: number;
+    pcMovil: number;
+    /** Céntimos al mes de los pases activos. */
+    mrr: number;
+    altas30: number;
+    bajas30: number;
+    /** Bajas ÷ (activos + bajas), en %. */
+    churnPct: number | null;
+  };
+  checkouts: { completados: number; abandonados: number; pct: number | null };
+  /** Del challenge gratuito a pagar (desde el lanzamiento). */
+  conversion: { vieron: number; pagaron: number; pct: number | null };
+  /** Cuentas con el programa y además challenges. */
+  crossSell: number;
+};
+
 export type AdsKpi = {
   spendEur: number;
   spendLocal: number;
@@ -220,6 +273,7 @@ export type DashboardData = {
   crm: Section<CrmData>;
   calls: Section<CallsData>;
   ventas: Section<VentasData>;
+  challenges: Section<ChallengesData>;
   meta: Section<AdsData>;
   googleAds: Section<AdsData>;
   ga4: Section<Ga4Data>;

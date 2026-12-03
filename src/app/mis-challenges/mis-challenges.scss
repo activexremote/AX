@@ -124,3 +124,4 @@ $gold: #e3c27a;
     .axr-chp-btn.is-gold { background: linear-gradient(135deg, #f6e2b0, #c9a35a); border-color: transparent; color: $ink; }
   }
 }
+.axr-mch__pend { padding-top: 1.2rem; &:empty { display: none; } }

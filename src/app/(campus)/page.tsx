@@ -11,6 +11,7 @@ import { CampusHeader } from "@/components/campus-header";
 import { FlashPanel } from "@/components/campus/flash-panel";
 import { ChallengesPanel } from "@/components/campus/challenges-panel";
 import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
+import { CompraPendiente } from "@/components/campus/cross-sell/compra-pendiente";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { campusACopy } from "@/lib/i18n/campus-v2-a";
 import { fmt } from "@/lib/i18n/dictionaries";
@@ -127,6 +128,8 @@ export default async function CampusHome() {
       <CampusHeader active="home" />
 
       <div className="axr-c-wrap axr-home">
+        <CompraPendiente />
+
         {/* ── Saludo y progreso ── */}
         <section className="axr-home__hero">
           <div className="axr-home__hello">

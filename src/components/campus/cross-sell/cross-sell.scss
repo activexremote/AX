@@ -61,3 +61,14 @@
     em { font-style: normal; font-size: 0.8rem; font-weight: 800; color: #5b4bf5; }
   }
 }
+
+// «Tienes una compra a medias»: arriba, en tono de aviso.
+.axr-xs--pend {
+  margin: 0 0 1.2rem;
+  background: #fff8ec;
+  border: 1px solid #f3d9a6;
+  color: #161326;
+  .axr-xs__k { color: #a15c00; }
+  p { color: #5a4a26; }
+  .axr-xs__cta { background: #161326; color: #fff; }
+}
