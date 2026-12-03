@@ -177,7 +177,7 @@ const es: FlashCopy = {
     finalTitle: "Cuatro horas y una cosa terminada.",
     finalLead:
       "Pagas, recibes el acceso al campus por correo y empiezas cuando quieras. El acceso no caduca.",
-    finalNote: "Pago único de 75 €. Sin suscripción, sin plazos y sin letra pequeña.",
+    finalNote: "Pago único de {price}. Sin suscripción, sin plazos y sin letra pequeña.",
     orSee: "o mira antes el temario completo",
   },
   listTitle: "Todos los cursos",
@@ -351,7 +351,7 @@ const en: FlashCopy = {
     finalTitle: "Four hours and one finished thing.",
     finalLead:
       "You pay, you get campus access by email and you start whenever you want. Access doesn't expire.",
-    finalNote: "One payment of €75. No subscription, no instalments, no small print.",
+    finalNote: "One payment of {price}. No subscription, no instalments, no small print.",
     orSee: "or look at the full syllabus first",
   },
   listTitle: "All courses",

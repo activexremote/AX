@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 // /pure: Stripe.js no se descarga al cargar la página, sólo al abrir el pago.
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Appearance, Stripe } from "@stripe/stripe-js";
-import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
+import { CheckoutElementsProvider, CurrencySelectorElement, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 
 import { startChallengeCheckout } from "@/app/challenges/actions";
 
@@ -92,7 +92,13 @@ export function ChallengeBuyButton({
       <span className={`axr-ch-buy is-open is-${theme}`} onClick={(e) => e.stopPropagation()}>
         <CheckoutElementsProvider
           stripe={getStripe()}
-          options={{ clientSecret: session.clientSecret, elementsOptions: { appearance: appearance(theme), loader: "auto" } }}
+          options={{
+            clientSecret: session.clientSecret,
+            elementsOptions: { appearance: appearance(theme), loader: "auto" },
+            // Pagar en la moneda local (Adaptive Pricing, ver crearSesionCheckout).
+            // El total de arriba y el del botón ya salen en la moneda elegida.
+            adaptivePricing: { allowed: true },
+          }}
         >
           <PayForm labels={pay} needsEmail={session.needsEmail} onCancel={() => setSession(null)} />
         </CheckoutElementsProvider>
@@ -171,6 +177,8 @@ function PayForm({ labels, needsEmail, onCancel }: { labels: PayLabels; needsEma
           <small>{labels.emailHint}</small>
         </label>
       )}
+      {/* Euros o la moneda local: Stripe sólo lo enseña cuando se puede elegir. */}
+      {checkout.currencyOptions?.length ? <CurrencySelectorElement /> : null}
       <PaymentElement options={{ layout: { type: "tabs" } }} />
       {error && (
         <small className="axr-ch-buy__error" role="alert">

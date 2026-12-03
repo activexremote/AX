@@ -6,10 +6,12 @@ import { CheckoutForm, type OfferView } from "@/components/landing/checkout-form
 import { LocaleLink } from "@/components/locale-link";
 import { CHECKOUT_OPEN } from "@/app/bienvenida/flags";
 import { checkoutCopy } from "@/app/matricula/copy";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getLocale } from "@/lib/i18n/server";
 import { alternates } from "@/lib/seo";
 import { stripeConfigured } from "@/lib/stripe/client";
-import { availableOffers, formatAmount, totalAmount } from "@/lib/stripe/catalog";
+import { availableOffers, totalAmount } from "@/lib/stripe/catalog";
 import "@/app/bienvenida/landing.scss";
 import "@/app/matricula/checkout.scss";
 
@@ -34,6 +36,8 @@ export default async function CheckoutPage({
 }) {
   const sp = await searchParams;
   const locale = await getLocale();
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+  const P = await preciosVisita(locale);
   const c = checkoutCopy[locale];
 
   // Sin claves de Stripe no se enseña un botón de pago que va a reventar.
@@ -45,8 +49,8 @@ export default async function CheckoutPage({
     key: o.key,
     courses: o.courses,
     course: o.course,
-    amount: formatAmount(o.unitAmount, locale),
-    total: formatAmount(totalAmount(o), locale),
+    amount: P.fmt(o.unitAmount),
+    total: P.fmt(totalAmount(o)),
     charges: o.charges,
     plan: o.plan,
   }));
@@ -100,6 +104,7 @@ export default async function CheckoutPage({
             <p>{c.unavailable.body}</p>
           </div>
         )}
+        {CHECKOUT_OPEN && ready ? <NotaMoneda p={P} locale={locale} /> : null}
       </div>
 
       <LandingFooter base="/bienvenida" />

@@ -1,4 +1,6 @@
 import { LocaleLink } from "@/components/locale-link";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
+import { preciosVisita } from "@/lib/moneda/servidor";
 
 import { BrandMark } from "@/components/brand-mark";
 import { SlackLogo } from "@/components/slack-logo";
@@ -89,6 +91,8 @@ function FeatureMockup({ index, copy }: { index: number; copy: LandingCopy["mock
 export async function LandingView() {
   const locale = await getLocale();
   const c = landingCopy[locale];
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+  const P = await preciosVisita(locale);
   // Sin claves de Stripe no se pinta un botón de compra que va a reventar.
   const puedeComprar = stripeConfigured();
 
@@ -216,7 +220,7 @@ export async function LandingView() {
       {/* ── 45 MIN CHALLENGES ────────────────────────── */}
       {/* Justo después de los dos cursos: la puerta pequeña para quien aún no
           está para 8 o 13 semanas. Se puede comprar aquí mismo. */}
-      <ChallengesSection locale={locale} />
+      <ChallengesSection locale={locale} fmt={P.fmt} nota={<NotaMoneda p={P} locale={locale} />} />
 
       {/* ── Cursos relámpago ────────────────────────── */}
       {/* Una banda, no una sección: dos líneas de texto y una tira con el
@@ -246,6 +250,7 @@ export async function LandingView() {
                 key={f.slug}
                 course={f}
                 locale={locale}
+                price={P.fmt(f.priceCents)}
                 copy={c.flash.card}
                 tone="dark"
                 variant="strip"

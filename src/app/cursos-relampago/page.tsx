@@ -11,8 +11,9 @@ import { GiftIcon, NinjaIcon } from "@/components/landing/flash-icons";
 import { LoopRing, ScaleBars } from "@/components/landing/flash-diagrams";
 import { flashCopy } from "@/app/cursos-relampago/copy";
 import { FLASH_COURSES, featuredFlash, flashStats } from "@/lib/relampago/catalog";
-import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { NotaMoneda } from "@/components/moneda/nota-moneda";
 import { getLocale } from "@/lib/i18n/server";
 import { alternates, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { withLocale } from "@/lib/i18n/routing";
@@ -34,6 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FlashIndexPage() {
   const locale = await getLocale();
+  // Los precios, en la moneda del país de la visita (lib/moneda).
+  const P = await preciosVisita(locale);
   const c = flashCopy[locale];
   const ready = stripeConfigured();
 
@@ -80,7 +83,7 @@ export default async function FlashIndexPage() {
             {ready && (
               <FlashBuyButton
                 offerKey={`relampago-${destacado.key}`}
-                label={`${c.cta.heroBuy} · ${formatAmount(destacado.priceCents, locale)}`}
+                label={`${c.cta.heroBuy} · ${P.fmt(destacado.priceCents)}`}
                 sending={c.card.sending}
                 errorLabel={c.card.buyError}
                 className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
@@ -147,7 +150,7 @@ export default async function FlashIndexPage() {
               {ready && (
                 <FlashBuyButton
                   offerKey={`relampago-${destacado.key}`}
-                  label={`${c.card.buy} · ${formatAmount(destacado.priceCents, locale)}`}
+                  label={`${c.card.buy} · ${P.fmt(destacado.priceCents)}`}
                   sending={c.card.sending}
                   errorLabel={c.card.buyError}
                   className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
@@ -214,7 +217,7 @@ export default async function FlashIndexPage() {
           {ready ? (
             <FlashBuyButton
               offerKey={`relampago-${destacado.key}`}
-              label={`${c.cta.afterLoop} · ${formatAmount(destacado.priceCents, locale)}`}
+              label={`${c.cta.afterLoop} · ${P.fmt(destacado.priceCents)}`}
               sending={c.card.sending}
               errorLabel={c.card.buyError}
               className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
@@ -258,7 +261,7 @@ export default async function FlashIndexPage() {
           {ready && (
             <FlashBuyButton
               offerKey={`relampago-${destacado.key}`}
-              label={`${c.cta.afterVs} · ${formatAmount(destacado.priceCents, locale)}`}
+              label={`${c.cta.afterVs} · ${P.fmt(destacado.priceCents)}`}
               sending={c.card.sending}
               errorLabel={c.card.buyError}
               className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
@@ -280,7 +283,7 @@ export default async function FlashIndexPage() {
             {ready ? (
               <FlashBuyButton
                 offerKey={`relampago-${destacado.key}`}
-                label={`${c.cta.heroBuy} · ${formatAmount(destacado.priceCents, locale)}`}
+                label={`${c.cta.heroBuy} · ${P.fmt(destacado.priceCents)}`}
                 sending={c.card.sending}
                 errorLabel={c.card.buyError}
                 className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg"
@@ -301,7 +304,8 @@ export default async function FlashIndexPage() {
             </LocaleLink>
           </div>
 
-          <p className="axr-flash__final-note">{c.cta.finalNote}</p>
+          <p className="axr-flash__final-note">{c.cta.finalNote.replace("{price}", P.fmt(destacado.priceCents))}</p>
+          <NotaMoneda p={P} locale={locale} />
         </div>
       </section>
 
