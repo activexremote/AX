@@ -207,6 +207,7 @@ const es = {
     pendingBody: "Tarda unos segundos. Recarga la página o revisa tu correo: el acceso llega en cuanto Stripe lo confirma.",
     start: "Empezar ahora",
     login: "Entrar al campus",
+    mine: "Ir a mis challenges",
     back: "Volver a los challenges",
   },
   errors: {
@@ -471,6 +472,7 @@ const en: ChallengesCopy = {
     pendingBody: "It takes a few seconds. Reload the page or check your email: access arrives as soon as Stripe confirms.",
     start: "Start now",
     login: "Sign in",
+    mine: "Go to my challenges",
     back: "Back to challenges",
   },
   errors: {

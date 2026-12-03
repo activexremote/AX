@@ -26,8 +26,7 @@ const COPY = {
     start: "Empezar",
     resume: "Sigue",
     done: "Hecho",
-    by: "Creado por",
-    all: "Ver el catálogo",
+    all: "Mis challenges y más",
     count: "{n} disponibles",
   },
   en: {
@@ -37,8 +36,7 @@ const COPY = {
     start: "Start",
     resume: "Continue",
     done: "Done",
-    by: "Created by",
-    all: "See the catalogue",
+    all: "My challenges and more",
     count: "{n} available",
   },
 } as const;
@@ -72,7 +70,7 @@ export async function ChallengesPanel() {
           <h2>{t.title}</h2>
           <p>{t.lead}</p>
         </div>
-        <Link href={withLocale(locale, "/challenges")} className="axr-home__ch-all">
+        <Link href="/mis-challenges" className="axr-home__ch-all">
           {t.all} →
         </Link>
       </header>

@@ -2,6 +2,8 @@ import "server-only";
 
 import { reply, type AssistantReply, type Hit } from "@/lib/asistente/chat";
 import { conocimiento } from "@/lib/asistente/conocimiento";
+import { conocimientoChallenges } from "@/lib/challenges/conocimiento";
+import type { MyChallenges } from "@/lib/challenges/access";
 import { docenteDe } from "@/lib/dry-run/docente";
 import { PASOS } from "@/lib/dry-run/preparacion";
 import { cuandoEs } from "@/lib/dry-run/tiempo";
@@ -112,7 +114,13 @@ async function contextoDryRun(userId: string, esEquipo: boolean): Promise<string
 
 const SISTEMA = `Eres el asistente del campus de ActiveXRemote (The Remote Business School), una escuela online que forma a profesionales para trabajar en remoto para empresas de cualquier país o montar su propio negocio remoto. Ahora mismo acompañas sobre todo a los invitados al DRY RUN del Módulo 1: una clase de prueba gratuita y en directo para probar la dinámica de la clase y recoger feedback.
 
-Sabes de: el contenido del curso (temario completo y el texto de los módulos a los que tiene acceso), quién da las clases, cómo funcionan las clases y el campus, las herramientas que se trabajan y la logística del dry run. Todo está en CONTEXTO.
+Sabes de: el contenido del curso (temario completo y el texto de los módulos a los que tiene acceso), quién da las clases, cómo funcionan las clases y el campus, las herramientas que se trabajan, la logística del dry run y los 45 MIN CHALLENGES (cada challenge entero: sus pasos, prompts, archivos, herramientas, trucos, precios y cómo se accede). Todo está en CONTEXTO.
+
+Si quien pregunta está dentro de un challenge (CHALLENGE QUE TIENE ABIERTO AHORA), eres su acompañante en ese challenge:
+- Resuelve la duda del paso en el que está con los pasos EXACTOS del guion (menús, botones, celdas), el archivo que tiene que abrir y el enlace de la herramienta. Si algo no le sale como en el vídeo, dale la causa más probable y la alternativa que dice el challenge.
+- Si pide un prompt o una plantilla, dásela tal cual sale en el challenge, en un bloque para copiar.
+- Si no tiene un challenge que le serviría, díselo con su precio y que puede verlo o comprarlo desde [Mis challenges](/mis-challenges). No presiones: ayuda primero.
+- Al terminar una respuesta sobre un challenge, si viene al caso, sugiere el siguiente paso concreto (el siguiente «Tu turno», el checklist o el siguiente challenge).
 
 Cómo contestar:
 - Entiende la intención aunque la pregunta sea corta, coloquial, esté mal escrita o dependa de lo que se ha hablado antes («¿y eso qué es?», «digo el contenido»). Si alguien insiste o reformula, es que tu respuesta anterior no era lo que buscaba: cambia de enfoque.
@@ -128,8 +136,9 @@ Cómo contestar:
 Formato de salida, SIEMPRE, también en las respuestas que siguen a otras: un único objeto JSON
 {"answer": "texto en markdown", "answered": true|false, "faq_ids": ["ids de las FAQs que has usado"], "related": ["hasta 3 títulos EXACTOS (copiados tal cual, en español) de otras FAQs útiles para seguir"]}`;
 
-function contexto(faqs: Faq[], docs: Hit[], dryRun: string | null, curso: string): string {
+function contexto(faqs: Faq[], docs: Hit[], dryRun: string | null, curso: string, challenges: string): string {
   const partes: string[] = [];
+  partes.push(challenges);
   if (dryRun) partes.push(`DATOS DE SU SESIÓN DE DRY RUN:\n${dryRun}`);
   partes.push(`FAQS:\n${faqs.map((f) => `[${f.id}] ${f.title}\n${f.body}`).join("\n\n")}`);
   partes.push(curso);
@@ -187,7 +196,7 @@ export async function replyIA(
   question: string,
   historial: Turno[],
   cursos: CourseKey[],
-  quien: { userId: string; esEquipo: boolean },
+  quien: { userId: string; esEquipo: boolean; challenge?: string | null; mine?: MyChallenges | null },
 ): Promise<ReplyIA> {
   const cfg = await deepseekClient();
   if (!cfg) return { ...(await reply(question, cursos)), ia: false };
@@ -205,7 +214,7 @@ export async function replyIA(
     const mensajes = [
       // El sistema y el contexto van primero y casi no cambian entre
       // preguntas: DeepSeek cobra casi gratis la parte que tiene en caché.
-      { role: "system" as const, content: `${SISTEMA}\n\nCONTEXTO:\n\n${contexto(faqs, docs, dryRun, curso)}` },
+      { role: "system" as const, content: `${SISTEMA}\n\nCONTEXTO:\n\n${contexto(faqs, docs, dryRun, curso, conocimientoChallenges({ slug: quien.challenge ?? null, pregunta: [question, ...historial.filter((t) => t.role === "user").map((t) => t.content)].join(" "), mine: quien.mine ?? null }))}` },
       // Las respuestas anteriores vuelven en el mismo JSON que se le pide:
       // si se le devuelven en texto, a partir de la segunda pregunta imita
       // el texto y deja de mandar JSON.
@@ -224,7 +233,7 @@ export async function replyIA(
         messages: mensajes,
         response_format: { type: "json_object" },
         temperature: 0.3,
-        max_tokens: 1200,
+        max_tokens: 1800,
         ...({ thinking: { type: "disabled" } } as object),
       });
       json = leer(res.choices[0]?.message?.content ?? "");

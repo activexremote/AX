@@ -8,6 +8,8 @@ import { SCENES } from "@/components/challenges/videos/registry";
 import { FORMAT } from "@/lib/challenges/catalog";
 import { videoFor } from "@/lib/challenges/videos";
 import { VOZ } from "@/lib/challenges/voz";
+import { recursosDe } from "@/lib/challenges/recursos";
+import { abrirAyuda } from "@/components/challenges/panel/abrir-ayuda";
 import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
 
 /** Narración con speechSynthesis. Apagada: suena robótica. */
@@ -40,7 +42,19 @@ type Props = {
   /** Lo que se enseña al terminar el vídeo completo. */
   finished?: ReactNode;
   showChapters?: boolean;
+  /**
+   * La página tiene el chat de Ayuda: «Tu turno» ofrece preguntar ahí.
+   * También dice que la página tiene #descargas y #entregables.
+   */
+  ayuda?: boolean;
 };
+
+/** Lo que el reproductor cuenta a la página (el panel del challenge lo escucha). */
+export type ProgresoVideo = { slug: string; time: number; total: number; done: string[]; playing: boolean; ended: boolean; turno: string | null };
+
+
+const EXT: Record<string, string> = { xlsx: "XLS", csv: "CSV", docx: "DOC", pdf: "PDF", md: "MD", zip: "ZIP", png: "IMG", sql: "SQL", json: "JSON" };
+const extDe = (f: string) => EXT[f.split(".").pop()?.toLowerCase() ?? ""] ?? "ARCH";
 
 const RATES = [1, 1.25, 1.5, 2];
 /** Respiro tras cada frase narrada antes de pasar a la siguiente. */
@@ -59,7 +73,7 @@ function fmt(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [], locked, finished, showChapters }: Props) {
+export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [], locked, finished, showChapters, ayuda = false }: Props) {
   const script = videoFor(slug);
   const scenes = SCENES[slug];
   const tl = useMemo(() => (script ? timeline(script) : []), [script]);
@@ -82,6 +96,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const [full, setFull] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timer, setTimer] = useState<number | null>(null);
+  const recursos = useMemo(() => (checkpoint ? recursosDe(slug, checkpoint) : null), [checkpoint, slug]);
   // El fotograma se pinta sólo en el navegador: las animaciones son decimales
   // largos y el servidor los redondea distinto, lo que daría avisos de
   // hidratación en cada carga.
@@ -277,6 +292,14 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   }, [conVoz, playing, tramoKey, rate, sync, slug]);
   useEffect(() => () => audio.current?.pause(), []);
 
+  // ── Lo que ve el panel del challenge ──
+  // Una vez por segundo (y en cada pausa o final), sin re-renderizar nada aquí.
+  const segundo = Math.floor(time / 1000);
+  useEffect(() => {
+    const detail: ProgresoVideo = { slug, time: timeRef.current, total, done: [...done.current], playing, ended, turno: checkpoint?.id ?? null };
+    window.dispatchEvent(new CustomEvent("axr:ch-progreso", { detail }));
+  }, [segundo, playing, ended, checkpoint, slug, total]);
+
   // Cuenta atrás opcional de «tu turno», en tiempo real.
   useEffect(() => {
     if (timer === null || timer <= 0) return;
@@ -317,6 +340,20 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     },
     [limit, mode, total],
   );
+
+  // El panel pide ir a un paso («Ir a este paso» en «Tu ruta»).
+  useEffect(() => {
+    const ir = (e: Event) => {
+      const d = (e as CustomEvent<{ slug: string; ms: number }>).detail;
+      if (!d || d.slug !== slug) return;
+      seek(d.ms);
+      setPlaying(true);
+      wrap.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      wrap.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("axr:ch-ir", ir);
+    return () => window.removeEventListener("axr:ch-ir", ir);
+  }, [seek, slug]);
 
   const continueAfter = useCallback(() => {
     if (!checkpoint) return;
@@ -427,6 +464,50 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   <li key={s}>{s}</li>
                 ))}
               </ol>
+              {recursos && (recursos.files.length > 0 || recursos.links.length > 0 || recursos.plantilla) ? (
+                <div className="axr-vid__need">
+                  <b className="axr-vid__need-h">Lo que necesitas para este paso</b>
+                  <ul>
+                    {recursos.files.map((f) => (
+                      <li key={f.file}>
+                        <a className="axr-vid__res is-file" href={`/challenges/${slug}/descargas/${encodeURIComponent(f.file)}`} download title={f.description}>
+                          <i>{extDe(f.file)}</i>
+                          <span>
+                            <strong>{f.label}</strong>
+                            <small>{f.file}</small>
+                          </span>
+                          <em>Descargar ↓</em>
+                        </a>
+                      </li>
+                    ))}
+                    {recursos.plantilla && ayuda ? (
+                      <li>
+                        <a className="axr-vid__res is-file" href="#entregables" onClick={() => document.fullscreenElement && void document.exitFullscreen()}>
+                          <i>{extDe(recursos.plantilla)}</i>
+                          <span>
+                            <strong>La plantilla del challenge</strong>
+                            <small>{recursos.plantilla}</small>
+                          </span>
+                          <em>Ir a la plantilla ↓</em>
+                        </a>
+                      </li>
+                    ) : null}
+                    {recursos.links.map((l) => (
+                      <li key={l.url}>
+                        <a className="axr-vid__res is-link" href={l.url} target="_blank" rel="noopener noreferrer">
+                          <i aria-hidden>↗</i>
+                          <span>
+                            <strong>Abrir {l.label}</strong>
+                            <small>{l.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</small>
+                          </span>
+                          <em>Abrir ↗</em>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <small className="axr-vid__need-note">Los enlaces se abren en otra pestaña: el vídeo te espera aquí, parado.</small>
+                </div>
+              ) : null}
               <div className="axr-vid__turn-actions">
                 {checkpoint.copy && (
                   <button
@@ -449,6 +530,17 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   {timer === null ? `Cuenta atrás de ${checkpoint.minutes} min` : timer > 0 ? fmt(timer * 1000) : "¡Tiempo!"}
                 </button>
               </div>
+              {ayuda ? (
+                <p className="axr-vid__help">
+                  <span aria-hidden>?</span>
+                  <span>
+                    ¿Te atascas o no te sale igual que en el vídeo? Desde <b>Ayuda</b> puedes resolver cualquier duda: conoce este challenge paso a paso.{" "}
+                    <button type="button" onClick={() => abrirAyuda({ borrador: `Estoy en el paso «${checkpoint.title}» y tengo una duda: ` })}>
+                      Preguntar en Ayuda
+                    </button>
+                  </span>
+                </p>
+              ) : null}
               <div className="axr-vid__turn-go">
                 <button type="button" className="axr-vid__btn is-ghost" onClick={replayStep}>
                   ↺ Ver otra vez el paso

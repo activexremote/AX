@@ -66,6 +66,16 @@ export async function PendingAccess({ profile }: { profile: Profile }) {
           </form>
         </div>
 
+        {/* Con cuenta ya tiene un challenge gratis: que no se vaya sin verlo. */}
+        <Link href="/mis-challenges" className="axr-pend__ch">
+          <Icono n="play" size={16} />
+          <span>
+            <strong>{locale === "en" ? "Meanwhile, start a 45 MIN CHALLENGE for free" : "Mientras, empieza gratis un 45 MIN CHALLENGE"}</strong>
+            <small>{locale === "en" ? "Your account already includes one in full. See it and the rest in My challenges." : "Tu cuenta ya incluye uno entero. Míralo, y los demás, en Mis challenges."}</small>
+          </span>
+          <Icono n="flecha" />
+        </Link>
+
         <div className="axr-c-note">
           <Icono n="info" />
           <span>

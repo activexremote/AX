@@ -80,6 +80,8 @@ export function Checklist({
     } catch {
       // modo privado: se marca igual, sólo que no se recuerda
     }
+    // El panel del challenge lleva la cuenta del checklist.
+    window.dispatchEvent(new CustomEvent("axr:ch-checklist", { detail: { key: storageKey, done: next.length, total: items.length } }));
   };
   const pct = Math.round((done.length / items.length) * 100);
   return (
