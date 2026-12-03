@@ -30,6 +30,7 @@ import {
   isAvailable,
   isFreeChallenge,
   FREE_CHALLENGE,
+  minutosTotales,
   type ChallengeCategory,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
@@ -67,6 +68,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * challenge: el resultado, cuatro pasos que harás (repartidos por el
  * vídeo, sin el de abrir cuentas), cuánto dura y qué archivos te llevas.
  */
+/** Rellena {n}, {total} y {h}: los challenges y los minutos que suman. */
+function fillMin(t: string): string {
+  const total = minutosTotales();
+  return t.replace("{n}", String(CHALLENGES.length)).replace("{total}", String(total)).replace("{h}", String(Math.round(total / 60)));
+}
+
 function cardFacts(slug: string) {
   const v = videoFor(slug);
   const meta = videoMeta(slug);
@@ -263,12 +270,14 @@ export default async function ChallengesPage() {
       {/* ── Cabecera ── */}
       <ChallengesHero
         eyebrow={c.cro.eyebrow}
-        title={c.cro.heroTitle as [string, string]}
+        title={c.cro.heroTitle.map(fillMin) as [string, string]}
         lead={c.cro.heroLead}
+        facts={c.cro.heroFacts.map((f) => ({ v: fillMin(f.v), l: fillMin(f.l) }))}
+        ringLabel={c.cro.ringLabel}
         primary={{ href: mine.signedIn ? `/challenges/${FREE_CHALLENGE}/ver` : `/login?mode=signup&redirect=/challenges/${FREE_CHALLENGE}/ver`, label: c.cro.heroPrimary }}
         secondary={{ href: "#precio", label: c.cro.heroSecondary.replace("{pass}", pass) }}
         trust={c.cro.trust}
-        card={c.cro.card}
+        card={{ ...c.cro.card, foot: fillMin(c.cro.card.foot) }}
         ticker={CHALLENGES.map((ch) => challengeTitle(ch, locale))}
       />
 
