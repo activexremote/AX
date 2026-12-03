@@ -49,7 +49,7 @@ export async function armarZip(
     const textos: Record<string, string[]> = Object.fromEntries(idiomas.map((l) => [l, [`${c.name} · ${l.toUpperCase()}\n${"=".repeat(c.name.length + 5)}\n`]]));
 
     for (const b of banners) {
-      const imagen = b.image_path ? await leerImagen(b.image_path) : null;
+      const imagen = b.image_path ? await leerImagen(b.image_path, b.layout) : null;
       const elementos = leerElementos(b.elements);
       const n = b.position + 1;
       for (const lang of idiomas) {

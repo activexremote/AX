@@ -246,11 +246,12 @@ export const ANGULOS = [
   "resultado",
   "entregables",
   "gratis",
+  "ahorro",
 ] as const;
 export type Angulo = (typeof ANGULOS)[number];
 
 const ANGULOS_PROGRAMA: readonly Angulo[] = ["obstaculo", "aspiracion", "metodo", "directo", "herramientas", "convocatoria"];
-const ANGULOS_CHALLENGES: readonly Angulo[] = ["obstaculo", "rapidez", "resultado", "entregables", "herramientas", "gratis"];
+const ANGULOS_CHALLENGES: readonly Angulo[] = ["ahorro", "rapidez", "resultado", "obstaculo", "entregables", "herramientas", "gratis"];
 
 /**
  * Los ángulos que tienen sentido para lo que se anuncia. «Directo» y

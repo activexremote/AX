@@ -490,6 +490,15 @@ La revisión es fija, sin IA (expresiones regulares), y solo mira lo que se ve e
 
 **Solo avisan (ámbar, se puede aprobar):** atributos personales en forma de «tu trabajo/tu sueldo» o preguntas «¿Estás…?/¿Eres…?»; sugerir que no cuesta nada; clickbait; nombrar una marca de Meta; parece un testimonio; categoría especial «Empleo»; titular de más de 10 palabras; más de 28 palabras en la imagen; titular todo en mayúsculas; exclamaciones dobles o emojis; falta el texto principal; texto principal > 125, titular > 40 o descripción > 30 caracteres; imagen de IA (con o sin etiqueta: si es realista, encender «Etiqueta «Imagen generada con IA»»; nunca presentarla como alumno real).
 
+### Challenges: ganchos verificados y fondo animado
+
+En las campañas de los 45 MIN CHALLENGES (todos o uno concreto) hay dos cosas más:
+
+- **Ganchos verificados** (en el editor de cada variante): frases de mucho clic con la cifra comprobada en la ficha del challenge. Son de cinco tipos: **Ahorro** («Ahorra 216 $ al año en tu plataforma de newsletter»), **Gratis** y **Plan gratuito** (las herramientas en su plan gratis, nunca el challenge salvo el primero), **Minutos** («Publica tu web en tu dominio en 7 minutos», sale de un paso del vídeo) y **Resultado**. «Usar» pone la etiqueta, el titular y la línea de apoyo en la pieza, sin gastar IA. «De dónde sale» explica el cálculo. Copiados tal cual pasan la revisión; si cambias una palabra, se revisan como cualquier texto (y una cifra de ahorro inventada bloquea).
+- **Ángulo «Ahorro»** al crear la campaña: la IA escribe con esos ganchos, palabra por palabra.
+- **Fondo animado**: la ilustración animada del challenge (la de su página) en vez de una foto de IA. Se elige al crear la campaña («Fondo de las piezas → Animación del challenge», la opción por defecto en los challenges) o en cada variante con «Usar la animación». No cuesta nada, no lleva etiqueta de IA y, en el MP4, el dibujo se mueve fotograma a fotograma. Se coloca donde no va el texto según la composición. Las cifras de ejemplo del dibujo (como «+38 %») se quitan en los anuncios.
+- Los precios caducan: antes de una campaña grande, `npx tsx scripts/comprobar-ganchos.mts` comprueba que cada gancho sigue cuadrando con la ficha PRO y el guion.
+
 ### Vídeo (MP4)
 En cada variante, botón **Vídeo**: «El banner en movimiento: los textos entran uno a uno y la foto se acerca despacio. MP4 sin sonido, listo para Meta, TikTok o LinkedIn.»
 - **Animación**: Sube, Desde el lado, Cae, Rápida (por defecto, una según la posición de la variante).

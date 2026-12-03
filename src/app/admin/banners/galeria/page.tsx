@@ -1,4 +1,5 @@
 import { Galeria, type ItemGaleria } from "@/components/admin/banners/galeria";
+import { arteDe, urlArte } from "@/lib/banners/arte";
 import { BUCKET } from "@/lib/banners/imagen";
 import { cargarCarpetas } from "@/lib/banners/panel";
 import { getLocale } from "@/lib/i18n/server";
@@ -24,9 +25,14 @@ export default async function GaleriaPage() {
   const banners = (filas ?? []) as AdBanner[];
   const porId = new Map(campanas.map((c) => [c.id, c]));
 
-  const rutas = banners.map((b) => b.image_path).filter((p): p is string => Boolean(p));
+  // La animación del challenge no está en el bucket: tiene su propia ruta.
+  const rutas = banners.map((b) => b.image_path).filter((p): p is string => Boolean(p) && !arteDe(p));
   const firmadas = rutas.length ? (await createAdminClient().storage.from(BUCKET).createSignedUrls(rutas, 3600)).data ?? [] : [];
-  const urlDe = new Map(firmadas.filter((x) => x.signedUrl && x.path).map((x) => [x.path as string, x.signedUrl]));
+  const urlDe = new Map<string, string>(firmadas.filter((x) => x.signedUrl && x.path).map((x) => [x.path as string, x.signedUrl as string]));
+  for (const b of banners) {
+    const arte = arteDe(b.image_path);
+    if (arte) urlDe.set(b.image_path!, urlArte(arte, b.layout));
+  }
 
   // Por campaña (la más reciente primero) y, dentro, en su orden.
   const orden = new Map(campanas.map((c, i) => [c.id, i]));

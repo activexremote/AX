@@ -30,7 +30,7 @@ const d = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
 
 type Draw = (c: string) => ReactNode;
 
-const ART: Record<string, Draw> = {
+export const ART: Record<string, Draw> = {
   // 01 · validar: la bombilla se enciende, el check se dibuja y las respuestas llegan
   "valida-tu-idea": (c) => (
     <>

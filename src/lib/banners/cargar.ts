@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { FORMATOS, PLANTILLAS, leerBoton, leerComposicion, leerCopy, leerElementos, otroIdioma, type FormatoId, type Plantilla } from "@/lib/banners/formatos";
+import { arteDe } from "@/lib/banners/arte";
 import { leerImagen } from "@/lib/banners/imagen";
 import type { Pieza } from "@/lib/banners/pieza";
 import { getCurrentProfile } from "@/lib/data/profile";
@@ -66,6 +67,7 @@ export async function piezaDeVariante(supabase: SupabaseClient, id: string, form
 
   const borrador = leerBorrador(sp.get("d"));
   const alt = sp.get("lang") === "alt" && Boolean(b.copy_alt);
+  const composicion = leerComposicion(borrador?.layout ?? b.layout);
   const template = (PLANTILLAS as string[]).includes(borrador?.template ?? "") ? (borrador!.template as Plantilla) : (b.template as Plantilla);
   return {
     banner: b,
@@ -77,9 +79,10 @@ export async function piezaDeVariante(supabase: SupabaseClient, id: string, form
       course: c.course,
       language: alt ? otroIdioma(c.language) : c.language,
       formato: f,
-      imagen: b.image_path ? await leerImagen(b.image_path) : null,
+      imagen: b.image_path ? await leerImagen(b.image_path, composicion) : null,
+      arte: arteDe(b.image_path),
       elementos: leerElementos(borrador?.elements ?? b.elements),
-      composicion: leerComposicion(borrador?.layout ?? b.layout),
+      composicion,
       boton: leerBoton(borrador?.boton ?? b.cta_style),
     },
   };

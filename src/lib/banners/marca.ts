@@ -16,6 +16,7 @@
 import { challengeDe, challengesAnunciables, esDeChallenges, PROGRAMAS } from "@/lib/banners/producto";
 import { CATEGORIES, FORMAT, FREE_CHALLENGE, challengeBySlug } from "@/lib/challenges/catalog";
 import { proFor } from "@/lib/challenges/videos";
+import { ganchosParaIa } from "@/lib/banners/ganchos";
 
 export const MARCA = `ActiveXRemote es The Remote Business School: una escuela online que forma a
 profesionales para trabajar en remoto para empresas de todo el mundo y para
@@ -112,22 +113,40 @@ ${ch.delivers ? `- Lo que te llevas:
 - Herramientas (en cada paso, tres opciones del mercado y se trabaja con la mejor):
 ${herramientas}
 ${archivos ? `- Archivos descargables:\n${archivos}` : ""}
-- ${gratis ? "Es GRATIS con tu cuenta: basta con registrarse para verlo entero. En esta campaña SÍ se puede decir «gratis», siempre con «con tu cuenta» o «con registro» al lado." : "Se compra suelto o dentro del pase mensual de los challenges. Este NO es gratis: no digas «gratis» en esta campaña."}
+- ${gratis ? "Es GRATIS con tu cuenta: basta con registrarse para verlo entero. En esta campaña SÍ se puede decir «gratis», siempre con «con tu cuenta» o «con registro» al lado." : "Se compra suelto o dentro del pase mensual de los challenges. Este NO es gratis: no digas que el challenge es gratis. «Gratis» sólo puede salir dentro de un GANCHO VERIFICADO copiado tal cual (habla de las herramientas, no del challenge)."}
 - Es uno de ${challengesAnunciables().length} challenges.`.replace(/\n{2,}/g, "\n");
 }
 
-/** Los únicos hechos que la IA puede usar para lo que anuncia la campaña. */
-export function datosDe(course: string): string {
-  if (course === "challenges") return datosChallenges();
-  const ch = challengeDe(course);
-  if (ch) return datosChallenge(ch.slug);
-  return DATOS[course as keyof typeof DATOS] ?? DATOS.escuela;
+/**
+ * Los únicos hechos que la IA puede usar para lo que anuncia la campaña. Con
+ * idioma, en los challenges, también los GANCHOS VERIFICADOS (ganchos.ts):
+ * las frases con cifra de ahorro, minutos o «gratis» que se pueden usar
+ * porque salen de un dato comprobado, y sólo tal cual.
+ */
+export function datosDe(course: string, lang?: "es" | "en"): string {
+  const base = course === "challenges" ? datosChallenges() : challengeDe(course) ? datosChallenge(challengeDe(course)!.slug) : (DATOS[course as keyof typeof DATOS] ?? DATOS.escuela);
+  const ganchos = lang && esDeChallenges(course) ? ganchosParaIa(course, lang) : "";
+  if (!ganchos) return base;
+  return `${base}
+
+GANCHOS VERIFICADOS (las frases que más clics traen y que se pueden usar
+porque cada cifra está comprobada; van en el idioma del anuncio):
+${ganchos}
+CÓMO SE USAN:
+- Cópialos TAL CUAL, palabra por palabra: "kicker", "headline" y "sub" del
+  mismo gancho, o sólo su "headline". Una cifra de ahorro, unos minutos o un
+  «gratis» que no salgan de aquí, copiados exactos, bloquean el anuncio.
+- En el "primaryText" puedes repetir el titular o la línea de apoyo de un
+  gancho tal cual y explicar el resto con los DATOS VERIFICADOS, sin otras
+  cifras de dinero.
+- Cada variante, con un gancho distinto.`;
 }
 
 /** Qué pide cada ángulo en un challenge (vídeo de 45 minutos). */
 const ANGULO_GUIA_CHALLENGES: Record<string, string> = {
+  ahorro: "Ahorro: el dinero que te ahorras o lo que haces en plan gratuito. Usa TAL CUAL un GANCHO VERIFICADO de tipo ahorro, gratis o stack. Es el ángulo de más clic: titular corto con la cifra delante.",
   obstaculo: "Obstáculo: no te falta otro curso de 40 horas; te falta hacerlo una vez, guiado. Contraste «no es X, es Y». Sin atribuir la barrera a quien lee.",
-  rapidez: "Rapidez: 45 minutos, con pausas para hacerlo a la vez. Lo que antes era un fin de semana de tutoriales, en una sesión.",
+  rapidez: "Rapidez: 45 minutos, con pausas para hacerlo a la vez. Mejor aún, un paso concreto en minutos: usa TAL CUAL un GANCHO VERIFICADO de tipo rapidez («Publica tu web en tu dominio en 7 minutos»).",
   resultado: "Resultado: lo que tienes construido al minuto 45 (publicado, en marcha, medido). Concreto y visual, sin prometer ventas ni clientes.",
   entregables: "Entregables: las plantillas y archivos que te llevas (hojas de cálculo, frameworks, prompts, checklist). Que se vea que son de verdad.",
   herramientas: "Herramientas: el stack que se usa, comparando tres opciones y quedándose con la mejor. Nombres en texto, sin logos.",

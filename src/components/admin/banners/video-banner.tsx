@@ -36,8 +36,8 @@ export function VideoBanner({
   copy: BanCopy;
   composicion: Composicion;
   textos: BannerCopy;
-  /** Cada fotograma de la animación, para la pieza del editor; `undefined` al parar. */
-  onAnim: (a: Animar | undefined) => void;
+  /** Cada fotograma de la animación (y su segundo), para la pieza del editor; `undefined` al parar. */
+  onAnim: (a: Animar | undefined, t?: number) => void;
 }) {
   const [estilo, setEstilo] = useState<EstiloVideo>(() => estiloDeVariante(posicion));
   const [segundos, setSegundos] = useState<DuracionVideo>(6);
@@ -59,7 +59,7 @@ export function VideoBanner({
         setJugando(false);
         return;
       }
-      aviso.current(animar(plan.current, t));
+      aviso.current(animar(plan.current, t), t);
       raf = requestAnimationFrame(paso);
     };
     raf = requestAnimationFrame(paso);

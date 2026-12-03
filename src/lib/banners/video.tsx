@@ -11,6 +11,8 @@ import type { ReactElement } from "react";
 import satori from "satori";
 import sharp from "sharp";
 
+import { encuadreDe } from "@/lib/banners/arte";
+import { videoArte } from "@/lib/banners/arte-servidor";
 import { animar, estiloDeVariante, FPS_VIDEO, huella, leerDuracionVideo, leerEstiloVideo, ordenEntrada, type EstiloVideo } from "@/lib/banners/animacion";
 import { slugArchivo, type PiezaCargada } from "@/lib/banners/cargar";
 import { FORMATOS } from "@/lib/banners/formatos";
@@ -37,7 +39,9 @@ import type { Animar, Parte } from "@/lib/banners/pieza";
 //     así una sombra de texto se funde bien con la foto en movimiento.
 //
 //  Cada fotograma: el fondo con la foto en su zoom, y encima cada capa con su
-//  opacidad y su desplazamiento del instante. Los fotogramas van crudos (RGB)
+//  opacidad y su desplazamiento del instante. Con la animación del challenge
+//  de fondo (lib/banners/arte.tsx), la «foto» es un dibujo distinto en cada
+//  fotograma, sin zoom: se pinta unos fotogramas por delante, a la vez. Los fotogramas van crudos (RGB)
 //  a ffmpeg y sale un MP4 H.264, el que aceptan Meta, TikTok y LinkedIn. Sin
 //  sonido: los anuncios se ven en silencio, y la música la pone cada red.
 //
@@ -111,6 +115,18 @@ export async function videoDePieza(pieza: PiezaFija, opts: OpcionesVideo): Promi
   ]);
   const foto = fondoB && fondoF ? separarFoto(fondoN, fondoB, fondoF, w, h) : null;
 
+  // Con la animación del challenge de fondo, la «foto» se mueve: cada
+  // fotograma trae su dibujo, del tamaño de la caja donde se ve.
+  const arte = foto && pieza.arte ? await videoArte(pieza.arte, foto.x1 - foto.x0 + 1, foto.y1 - foto.y0 + 1, encuadreDe(pieza.composicion)) : null;
+  // Un solo plano para todos los fotogramas: cada uno escribe su caja encima.
+  const plano = arte ? new Uint8Array(w * h * 3) : null;
+  const planoDe = (caja: Uint8Array): Uint8Array => {
+    const f = foto!;
+    const bw = f.x1 - f.x0 + 1;
+    for (let y = 0; y <= f.y1 - f.y0; y++) plano!.set(caja.subarray(y * bw * 3, (y + 1) * bw * 3), ((f.y0 + y) * w + f.x0) * 3);
+    return plano!;
+  };
+
   // ── Las capas, en el orden en que entran ──
   const capas: Capa[] = [];
   let prev: [Uint8Array, Uint8Array | null] = [fondoN, fondoB];
@@ -154,12 +170,27 @@ export async function videoDePieza(pieza: PiezaFija, opts: OpcionesVideo): Promi
     const total = Math.round(opts.segundos * FPS_VIDEO);
     let anterior = "";
     let frame: Uint8Array | null = null;
+    // Los dibujos de la animación, unos fotogramas por delante: se pintan a la vez.
+    const adelanto = 4;
+    const dibujos = new Map<number, Promise<Uint8Array>>();
+    const pedir = (k: number) => {
+      if (arte && k < total && !dibujos.has(k)) dibujos.set(k, arte.fotograma(k / FPS_VIDEO));
+    };
     for (let k = 0; k < total && proc.exitCode === null; k++) {
-      const anim = animar(plan, k / FPS_VIDEO);
-      const firma = huella(anim, conFoto);
-      if (firma !== anterior || !frame) {
-        frame = componer(fondoN, foto, capas, anim, w, h);
-        anterior = firma;
+      const quieta = animar(plan, k / FPS_VIDEO);
+      // La animación ya se mueve sola: sin el acercamiento de la foto.
+      const anim: Animar = arte ? (parte, i) => (parte === "foto" ? { o: 1 } : quieta(parte, i)) : quieta;
+      if (arte && foto) {
+        for (let j = k; j < k + adelanto; j++) pedir(j);
+        const dibujo = await dibujos.get(k)!;
+        dibujos.delete(k);
+        frame = componer(fondoN, { ...foto, plano: planoDe(dibujo) }, capas, anim, w, h);
+      } else {
+        const firma = huella(anim, conFoto);
+        if (firma !== anterior || !frame) {
+          frame = componer(fondoN, foto, capas, anim, w, h);
+          anterior = firma;
+        }
       }
       if (!proc.stdin.write(frame)) await Promise.race([once(proc.stdin, "drain"), termina]);
     }
@@ -272,40 +303,52 @@ function componer(fondo: Uint8Array, foto: Foto | null, capas: Capa[], anim: Ani
     const m = anim("foto");
     const z = m.zoom ?? 1;
     const { plano, t, x0, y0, x1, y1 } = foto;
-    const cols = ejes(x0, x1, (x0 + x1) / 2, z, m.x ?? 0);
-    const filas = ejes(y0, y1, (y0 + y1) / 2, z, m.y ?? 0);
-    const ca = cols.a;
-    const cb = cols.b;
-    const cp = cols.p;
-    for (let y = y0; y <= y1; y++) {
-      const j = y - y0;
-      const fa = filas.a[j] * w;
-      const fb = filas.b[j] * w;
-      const py = filas.p[j];
-      const qy = 256 - py;
-      let k = (y * w + x0) * 3;
-      for (let i = 0; i <= x1 - x0; i++, k += 3) {
-        const t0 = t[k];
-        const t1 = t[k + 1];
-        const t2 = t[k + 2];
-        if ((t0 | t1 | t2) === 0) continue;
-        const px = cp[i];
-        const qx = 256 - px;
-        const k00 = (fa + ca[i]) * 3;
-        const k01 = (fa + cb[i]) * 3;
-        const k10 = (fb + ca[i]) * 3;
-        const k11 = (fb + cb[i]) * 3;
-        // Bilineal en enteros: pesos de 0 a 256 en cada eje → 0 a 65536.
-        const v0 = ((plano[k00] * qx + plano[k01] * px) * qy + (plano[k10] * qx + plano[k11] * px) * py) >>> 16;
-        const v1 = ((plano[k00 + 1] * qx + plano[k01 + 1] * px) * qy + (plano[k10 + 1] * qx + plano[k11 + 1] * px) * py) >>> 16;
-        const v2 = ((plano[k00 + 2] * qx + plano[k01 + 2] * px) * qy + (plano[k10 + 2] * qx + plano[k11 + 2] * px) * py) >>> 16;
-        // v·t/255 sin dividir: ×257 y >>16. Uint8Array no satura: se recorta a mano.
-        const r0 = fondo[k] + ((v0 * t0 * 257 + 32896) >>> 16);
-        const r1 = fondo[k + 1] + ((v1 * t1 * 257 + 32896) >>> 16);
-        const r2 = fondo[k + 2] + ((v2 * t2 * 257 + 32896) >>> 16);
-        out[k] = r0 > 255 ? 255 : r0;
-        out[k + 1] = r1 > 255 ? 255 : r1;
-        out[k + 2] = r2 > 255 ? 255 : r2;
+    if (z === 1 && !m.x && !m.y) {
+      // Sin acercar (la animación del challenge): cada píxel, tal cual.
+      for (let y = y0; y <= y1; y++) {
+        for (let k = (y * w + x0) * 3, fin = (y * w + x1) * 3 + 3; k < fin; k++) {
+          const tt = t[k];
+          if (tt === 0) continue;
+          const r = fondo[k] + ((plano[k] * tt * 257 + 32896) >>> 16);
+          out[k] = r > 255 ? 255 : r;
+        }
+      }
+    } else {
+      const cols = ejes(x0, x1, (x0 + x1) / 2, z, m.x ?? 0);
+      const filas = ejes(y0, y1, (y0 + y1) / 2, z, m.y ?? 0);
+      const ca = cols.a;
+      const cb = cols.b;
+      const cp = cols.p;
+      for (let y = y0; y <= y1; y++) {
+        const j = y - y0;
+        const fa = filas.a[j] * w;
+        const fb = filas.b[j] * w;
+        const py = filas.p[j];
+        const qy = 256 - py;
+        let k = (y * w + x0) * 3;
+        for (let i = 0; i <= x1 - x0; i++, k += 3) {
+          const t0 = t[k];
+          const t1 = t[k + 1];
+          const t2 = t[k + 2];
+          if ((t0 | t1 | t2) === 0) continue;
+          const px = cp[i];
+          const qx = 256 - px;
+          const k00 = (fa + ca[i]) * 3;
+          const k01 = (fa + cb[i]) * 3;
+          const k10 = (fb + ca[i]) * 3;
+          const k11 = (fb + cb[i]) * 3;
+          // Bilineal en enteros: pesos de 0 a 256 en cada eje → 0 a 65536.
+          const v0 = ((plano[k00] * qx + plano[k01] * px) * qy + (plano[k10] * qx + plano[k11] * px) * py) >>> 16;
+          const v1 = ((plano[k00 + 1] * qx + plano[k01 + 1] * px) * qy + (plano[k10 + 1] * qx + plano[k11 + 1] * px) * py) >>> 16;
+          const v2 = ((plano[k00 + 2] * qx + plano[k01 + 2] * px) * qy + (plano[k10 + 2] * qx + plano[k11 + 2] * px) * py) >>> 16;
+          // v·t/255 sin dividir: ×257 y >>16. Uint8Array no satura: se recorta a mano.
+          const r0 = fondo[k] + ((v0 * t0 * 257 + 32896) >>> 16);
+          const r1 = fondo[k + 1] + ((v1 * t1 * 257 + 32896) >>> 16);
+          const r2 = fondo[k + 2] + ((v2 * t2 * 257 + 32896) >>> 16);
+          out[k] = r0 > 255 ? 255 : r0;
+          out[k + 1] = r1 > 255 ? 255 : r1;
+          out[k + 2] = r2 > 255 ? 255 : r2;
+        }
       }
     }
   }

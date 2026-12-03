@@ -1,3 +1,4 @@
+import { arteDe, urlArte } from "@/lib/banners/arte";
 import { nombreCurso } from "@/lib/banners/producto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -50,9 +51,14 @@ export default async function CampanaPage({
   // firmados de una hora. Las fotos las pinta el editor en el navegador.
   const bucket = createAdminClient().storage.from(BUCKET);
   const refUrl = c.reference_path ? (await bucket.createSignedUrl(c.reference_path, 3600)).data?.signedUrl ?? null : null;
-  const rutas = lista.map((b) => b.image_path).filter((p): p is string => Boolean(p));
+  // La animación del challenge no está en el bucket: tiene su propia ruta.
+  const rutas = lista.map((b) => b.image_path).filter((p): p is string => Boolean(p) && !arteDe(p));
   const firmadas = rutas.length ? (await bucket.createSignedUrls(rutas, 3600)).data ?? [] : [];
-  const urlDe = new Map(firmadas.filter((x) => x.signedUrl && x.path).map((x) => [x.path as string, x.signedUrl]));
+  const urlDe = new Map<string, string>(firmadas.filter((x) => x.signedUrl && x.path).map((x) => [x.path as string, x.signedUrl as string]));
+  for (const b of lista) {
+    const arte = arteDe(b.image_path);
+    if (arte) urlDe.set(b.image_path!, urlArte(arte, b.layout));
+  }
   const a = c.reference_analysis;
 
   return (
