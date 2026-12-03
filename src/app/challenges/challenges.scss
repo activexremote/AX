@@ -731,9 +731,9 @@ $ink: #07060d;
   &__title {
     margin: 0;
     display: grid;
-    font-size: clamp(2.6rem, 5.6vw, 4.7rem);
-    line-height: 1;
-    letter-spacing: -0.055em;
+    font-size: clamp(2.3rem, 5vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.05em;
     span { font-weight: 300; color: rgba(255, 255, 255, 0.92); }
     strong {
       font-weight: 800;
@@ -747,6 +747,17 @@ $ink: #07060d;
   }
   &__lead { margin: 0; max-width: 46ch; font-size: clamp(1rem, 1.6vw, 1.18rem); line-height: 1.6; color: rgba(255, 255, 255, 0.68); }
 
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    margin: 0.2rem 0 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid rgba(227, 194, 122, 0.22);
+    div { display: grid; gap: 0.15rem; }
+    dt { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 800; letter-spacing: -0.03em; color: $gold; }
+    dd { margin: 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); }
+  }
   &__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; margin-top: 0.4rem; }
   &__btn {
     display: inline-flex;
@@ -820,7 +831,8 @@ $ink: #07060d;
     transform: translateY(-50%);
     svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     circle { fill: none; stroke-width: 1.2; }
-    b { position: absolute; right: 8%; top: 6%; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; color: $gold; }
+    b { position: absolute; right: 8%; top: 6%; display: grid; justify-items: end; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; color: $gold; }
+    small { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
   }
   &__ring-track { stroke: rgba(255, 255, 255, 0.1); }
   &__ring-run { stroke: $gold; stroke-dasharray: 578; stroke-dashoffset: 578; stroke-linecap: round; animation: axr-chx-ring 45s linear infinite; }

@@ -14,6 +14,8 @@ type Props = {
   eyebrow: string;
   title: [string, string];
   lead: string;
+  facts: { v: string; l: string }[];
+  ringLabel: string;
   primary: { href: string; label: string } | null;
   secondary: { href: string; label: string };
   trust: string[];
@@ -21,7 +23,7 @@ type Props = {
   ticker: string[];
 };
 
-export function ChallengesHero({ eyebrow, title, lead, primary, secondary, trust, card, ticker }: Props) {
+export function ChallengesHero({ eyebrow, title, lead, facts, ringLabel, primary, secondary, trust, card, ticker }: Props) {
   return (
     <section className="axr-chx">
       <div className="axr-chx__bg" aria-hidden>
@@ -40,6 +42,14 @@ export function ChallengesHero({ eyebrow, title, lead, primary, secondary, trust
             <strong>{title[1]}</strong>
           </h1>
           <p className="axr-chx__lead">{lead}</p>
+          <dl className="axr-chx__facts">
+            {facts.map((f) => (
+              <div key={f.l}>
+                <dt>{f.v}</dt>
+                <dd>{f.l}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="axr-chx__cta">
             {primary && (
               <LocaleLink href={primary.href} className="axr-chx__btn">
@@ -68,7 +78,10 @@ export function ChallengesHero({ eyebrow, title, lead, primary, secondary, trust
               <circle cx="100" cy="100" r="92" className="axr-chx__ring-track" />
               <circle cx="100" cy="100" r="92" className="axr-chx__ring-run" />
             </svg>
-            <b>45:00</b>
+            <b>
+              45:00
+              <small>{ringLabel}</small>
+            </b>
           </div>
           <div className="axr-chx__card axr-chx__card--back">
             <span className="axr-chx__card-k">{card.kicker}</span>

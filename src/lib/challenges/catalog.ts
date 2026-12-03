@@ -51,6 +51,13 @@ export function isFreeChallenge(slug: string): boolean {
   return slug === FREE_CHALLENGE;
 }
 
+/** Lo que dura cada challenge, en minutos (el formato «45 MIN»). */
+export const MIN_POR_CHALLENGE = 45;
+/** Minutos de contenido de todos los challenges juntos: lo que trae el pase. */
+export function minutosTotales(): number {
+  return CHALLENGES.length * MIN_POR_CHALLENGE;
+}
+
 /** Precio de un challenge suelto, en céntimos. Igual para todos. */
 export const CHALLENGE_PRICE_CENTS = 2999;
 /** Cuota mensual del pase de UN dispositivo (el ordenador), en céntimos. */

@@ -7,6 +7,7 @@ import { challengesCopy } from "@/app/challenges/copy";
 import {
   CATEGORIES,
   CHALLENGES,
+  minutosTotales,
   CHALLENGE_PRICE_CENTS,
   FORMAT,
   PASS_PRICE_CENTS,
@@ -18,6 +19,8 @@ import {
 } from "@/lib/challenges/catalog";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
+
+const MIN_TOTAL = minutosTotales();
 import type { Locale } from "@/lib/i18n/config";
 // El botón de compra y su formulario de pago llevan los estilos de la página
 // de challenges; todo va bajo .axr-ch-*, así que no pisa nada de la home.
@@ -42,9 +45,9 @@ const COPY = {
     title: ["Aprende una habilidad.", "Sal con ella hecha."],
     lead: "Vídeos de 45 minutos en los que construyes algo real mientras miras: el vídeo se para y lo haces tú. Sin inscripción, sin calendario: empiezas hoy.",
     stats: [
-      { v: "45", l: "minutos, de principio a fin" },
+      { v: "45", l: "minutos dura cada challenge" },
       { v: "3", l: "entregables en cada challenge" },
-      { v: String(CHALLENGES.length), l: "challenges en el catálogo" },
+      { v: String(MIN_TOTAL), l: `minutos en total con el pase (los ${CHALLENGES.length})` },
     ],
     live: "Disponible ya",
     includes: "Te llevas",
@@ -54,7 +57,7 @@ const COPY = {
     preview: "Ver el primer capítulo gratis",
     formatTitle: "Así son los 45 minutos",
     passKicker: "45 MIN PASS",
-    passTitle: "Los 20 challenges, y los que vengan",
+    passTitle: `Los ${CHALLENGES.length} challenges: ${MIN_TOTAL} minutos, y los que vengan`,
     passFrom: "desde",
     passMonth: "/mes",
     passCta: "Ver los planes",
@@ -72,9 +75,9 @@ const COPY = {
     title: ["Learn a skill.", "Walk away with it done."],
     lead: "45-minute videos where you build something real as you watch: the video pauses and you do it. No enrolment, no calendar: you start today.",
     stats: [
-      { v: "45", l: "minutes, start to finish" },
+      { v: "45", l: "minutes per challenge" },
       { v: "3", l: "deliverables in every challenge" },
-      { v: String(CHALLENGES.length), l: "challenges in the catalogue" },
+      { v: String(MIN_TOTAL), l: `minutes in total with the pass (all ${CHALLENGES.length})` },
     ],
     live: "Available now",
     includes: "You get",
@@ -88,7 +91,7 @@ const COPY = {
     preview: "Watch the first chapter free",
     formatTitle: "How the 45 minutes go",
     passKicker: "45 MIN PASS",
-    passTitle: "All 20 challenges, and the ones to come",
+    passTitle: `All ${CHALLENGES.length} challenges: ${MIN_TOTAL} minutes, and more to come`,
     passFrom: "from",
     passMonth: "/month",
     passCta: "See the plans",
