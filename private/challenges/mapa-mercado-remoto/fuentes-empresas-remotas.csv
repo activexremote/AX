@@ -1,0 +1,13 @@
+﻿Fuente,Tipo,URL,Filtro o dato clave,Coste,Comprobado (4 dic. 2026)
+LinkedIn Empleos,Bolsa,https://www.linkedin.com/jobs/search/?f_WT=2&geoId=105646813,f_WT=2 (remoto) + geoId de tu país; alertas,Gratis,Sí
+Wellfound,Bolsa de startups,https://wellfound.com/jobs,Filtro Remote y ubicaciones; cada oferta enseña rango de sueldo y equity,Gratis para candidaturas,Sí
+Himalayas · Remote Jobs in Spain,Bolsa remota,https://himalayas.app/jobs/countries/spain,Ofertas cuyo requisito de ubicación incluye España,Gratis para buscar,Sí
+Remote In Tech (remoteintech.company),Directorio de empresas remote-friendly,https://github.com/remoteintech/remote-jobs,Directorio comunitario de empresas tecnológicas remotas; código abierto,Gratis,Sí
+GitLab Handbook · Employment Solutions,Página de «dónde contratamos» (ejemplo),https://handbook.gitlab.com/handbook/people-group/employment-solutions/,Países donde contrata y con qué modelo (entidad o PEO),Gratis,Sí
+Levels.fyi,Sueldos,https://www.levels.fyi/t/product-designer/locations/spain,Percentiles p25–p90 por rol y país; nº de salarios,Gratis,Sí
+Glassdoor,Sueldos y opiniones,https://www.glassdoor.es/Sueldos/index.htm,Sueldos por empresa; contrasta con Levels.fyi,Gratis (pide aportar un dato para ver más),Sí
+Indeed Salarios,Sueldos,https://es.indeed.com/career/salaries,Sueldo medio por puesto y ciudad a partir de ofertas,Gratis,Sí
+Google X-ray · Greenhouse,ATS,https://www.google.com/search?q=site%3Ajob-boards.greenhouse.io+%22product+designer%22+Spain+remote,site:job-boards.greenhouse.io (y boards.greenhouse.io),Gratis,Sí
+Google X-ray · Lever,ATS,https://www.google.com/search?q=site%3Ajobs.lever.co+%22product+designer%22+%22Remote+-+Spain%22,site:jobs.lever.co,Gratis,Sí
+Google X-ray · Ashby,ATS,https://www.google.com/search?q=site%3Ajobs.ashbyhq.com+%22product+designer%22+Spain+remote,site:jobs.ashbyhq.com,Gratis,Sí
+BCE · tipos de referencia EUR/USD,Tipo de cambio,https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html,Tipo oficial del día para pasar rangos a euros,Gratis,Sí

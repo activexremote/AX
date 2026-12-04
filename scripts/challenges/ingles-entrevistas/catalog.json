@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu pitch de 60 segundos, 15 respuestas listas y un entrevistador de voz con IA en una rutina de 14 días.",
+    "template": "Hoja de seguimiento de 14 días, documento de respuestas y frases, prompts de voz, 50 palabras, calendario .ics y chuleta.",
+    "checklist": "Punto de partida, pitch, 15 respuestas, frases de rescate, entrevistador de voz, pronunciación, rutina y chuleta."
+  },
+  "tools": ["ChatGPT", "ELSA Speak", "Speak", "YouGlish", "Google Sheets"]
+}

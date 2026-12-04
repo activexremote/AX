@@ -1,0 +1,33 @@
+﻿Tarea,Fase,Hito,Días respecto a la salida,Fecha (salida 01/02/2027),Responsable,Hecho
+Rellena Supuestos y pesos del comparador.,Decide,D-90,-90,03/11/2026,Tú,No
+Puntúa hasta 6 destinos y elige uno con su porqué.,Decide,D-90,-90,03/11/2026,Tú,No
+Apunta el viaje en la pestaña Días: más de 183 días en tu país de residencia.,Decide,D-88,-88,05/11/2026,Tú,No
+Comprueba en la web oficial si necesitas visado (pasaporte UE: libre circulación).,Decide,D-85,-85,08/11/2026,Tú,No
+Lee tu acuerdo de trabajo a distancia y la política de trabajo desde el extranjero.,Empresa,D-80,-80,13/11/2026,Tú,No
+Envía la propuesta por escrito a tu responsable.,Empresa,D-75,-75,18/11/2026,Tú,No
+Pide la adenda con lugar y fechas al acuerdo de trabajo a distancia.,Empresa,D-70,-70,23/11/2026,RR. HH.,No
+Pide que soliciten el certificado A1 a la TGSS (si te quedas en la UE).,Empresa,D-70,-70,23/11/2026,RR. HH.,No
+Si te mudas a largo plazo: pide que valoren un EOR o una entidad local.,Empresa,D-65,-65,28/11/2026,RR. HH.,No
+Consulta de 30 minutos con asesoría fiscal y laboral (prompt del kit).,Asesoría,D-60,-60,03/12/2026,Asesoría,No
+Pregunta por el convenio de doble imposición y el certificado de residencia fiscal.,Asesoría,D-55,-55,08/12/2026,Asesoría,No
+Pasaporte y DNI con más de 6 meses de validez tras la vuelta.,Papeles,D-50,-50,13/12/2026,Tú,No
+Tarjeta Sanitaria Europea en vigor (sede de la Seguridad Social).,Papeles,D-45,-45,18/12/2026,Tú,No
+Visado: cita en el consulado y lista de documentos (si lo necesitas).,Papeles,D-45,-45,18/12/2026,Tú,No
+"Copias de pasaporte, contrato, A1 y póliza en la nube y en el móvil.",Papeles,D-40,-40,23/12/2026,Tú,No
+Alquiler de temporada con contrato; evita que parezca vivienda habitual si no quieres residencia allí.,Vivienda,D-35,-35,28/12/2026,Tú,No
+Contrata el seguro con inicio el día de salida.,Seguro,D-30,-30,02/01/2027,Tú,No
+Guarda la póliza en PDF y el teléfono de asistencia en el móvil.,Seguro,D-30,-30,02/01/2027,Tú,No
+Tarjeta sin comisiones por cambio de divisa y una de respaldo.,Dinero,D-25,-25,07/01/2027,Tú,No
+Fondo de emergencia de 3 meses de gastos accesible desde fuera.,Dinero,D-20,-20,12/01/2027,Tú,No
+Avisa a tu banco de las fechas y activa las alertas de la app.,Dinero,D-15,-15,17/01/2027,Tú,No
+Comprueba que la VPN de la empresa funciona desde fuera.,Trabajo,D-14,-14,18/01/2027,IT,No
+Calendario con tu huso nuevo y franja de solape bloqueada.,Trabajo,D-10,-10,22/01/2027,Tú,No
+Horario y ubicación en tu perfil de Slack; avisa al equipo.,Trabajo,D-7,-7,25/01/2027,Tú,No
+Plan B de conexión: datos móviles con eSIM o tarjeta local.,Trabajo,D-7,-7,25/01/2027,Tú,No
+"Disco cifrado, copia de seguridad y contraseñas en un gestor.",Trabajo,D-3,-3,29/01/2027,Tú,No
+Viajas. Apunta la fecha real de entrada en la pestaña Días.,Salida,D0,0,01/02/2027,Tú,No
+Coworking o espacio de trabajo con buena conexión probado.,Asienta,D+7,7,08/02/2027,Tú,No
+Primer 1:1 desde fuera: revisa con tu responsable que todo funciona.,Asienta,D+14,14,15/02/2027,Tú,No
+Revisa el contador de días y el gasto real frente al presupuesto.,Asienta,D+30,30,03/03/2027,Tú,No
+Pasados 3 meses: registro de ciudadano UE en el país (si sigues allí).,Asienta,D+85,85,27/04/2027,Tú,No
+"Antes de volver: guarda pruebas de tus fechas (billetes, contrato de alquiler).",Vuelta,D+120,120,01/06/2027,Tú,No

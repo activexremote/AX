@@ -15,6 +15,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 // Las animaciones van con el componente: se usa en /challenges y en la home.
 import "./art.scss";
+import { ART_PRO } from "@/components/challenges/arte-pro";
 
 const W = "rgba(255,255,255,0.9)";
 const S = "rgba(255,255,255,0.32)";
@@ -468,6 +469,8 @@ export const ART: Record<string, Draw> = {
       </g>
     </>
   ),
+  // Professional (21–40): cada una en components/challenges/arte-pro.
+  ...ART_PRO,
 };
 
 export function ChallengeArt({ slug, color, className }: { slug: string; color: string; className?: string }) {

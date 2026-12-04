@@ -31,6 +31,7 @@ import {
   isFreeChallenge,
   FREE_CHALLENGE,
   minutosTotales,
+  TRACK_OF,
   type ChallengeCategory,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
@@ -111,6 +112,7 @@ export default async function ChallengesPage() {
     return {
       slug: ch.slug,
       n: ch.n,
+      track: TRACK_OF[ch.category],
       category: ch.category,
       categoryLabel: locale === "en" ? CATEGORIES[ch.category].short_en : CATEGORIES[ch.category].short,
       color: CATEGORIES[ch.category].color,
@@ -298,7 +300,9 @@ export default async function ChallengesPage() {
               key: k,
               label: CATEGORIES[k].label,
               color: CATEGORIES[k].color,
+              track: TRACK_OF[k],
             }))}
+            tracks={c.market.tracks}
             labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles, freeBadge: c.cro.freeBadge, freePrice: c.cro.freePrice }}
             buy={buy}
             price={single}

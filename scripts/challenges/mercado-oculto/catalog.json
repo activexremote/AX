@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu radar del mercado oculto: búsquedas X-ray en los ATS, alertas, feeds de bolsas remotas y 10 ofertas puntuadas.",
+    "template": "Buscador .xlsx que genera las X-ray y puntúa ofertas, chuleta de ATS, directorio de bolsas, feeds OPML y guía de lectura.",
+    "checklist": "Criterios, X-ray por ATS, filtro de fecha, alertas, empresas objetivo, bolsas, radar, registro, ubicación y rutina."
+  },
+  "tools": ["Google", "Himalayas", "We Work Remotely", "Wellfound", "Google Sheets"]
+}

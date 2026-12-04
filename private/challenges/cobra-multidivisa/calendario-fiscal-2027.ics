@@ -1,0 +1,320 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE cobra-multidivisa//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Impuestos 2027 (informativo)
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-00@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Domiciliación 4T 2026: 130 y 303 (orientativa)
+DESCRIPTION:Con domiciliación el plazo acaba unos días antes del fin de 
+ plazo: confirma el día exacto en la AEAT.\nA quién aplica: Si domicilias
+ .\nFicha oficial: https://sede.agenciatributaria.gob.es/Sede/procedimiento
+ ini/G414.shtml\nInformativo (45 MIN CHALLENGE · ActiveXRemote): comprueba
+  la fecha en el calendario del contribuyente de la AEAT y confírmalo con 
+ tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Domiciliación 4T 2026: 130 y 303 (orientativa)
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-01@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:4T 2026: modelo 130 (IRPF)
+DESCRIPTION:Pago fraccionado del IRPF del 4.º trimestre de 2026. Plazo 1
+ –30 de enero\; el 30 es sábado\, pasa al lunes 1 de febrero.\nA quién 
+ aplica: Autónomos en estimación directa sin retención en el 70 % de sus
+  ingresos.\nFicha oficial: https://sede.agenciatributaria.gob.es/Sede/proc
+ edimientoini/G601.shtml\nInformativo (45 MIN CHALLENGE · ActiveXRemote): 
+ comprueba la fecha en el calendario del contribuyente de la AEAT y confír
+ malo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G601.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:4T 2026: modelo 130 (IRPF)
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-02@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:4T 2026: modelo 303 (IVA)
+DESCRIPTION:IVA del 4.º trimestre de 2026 (incluye casillas 59 y 120 de o
+ peraciones sin IVA).\nA quién aplica: Autónomos sujetos a IVA.\nFicha of
+ icial: https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.sh
+ tml\nInformativo (45 MIN CHALLENGE · ActiveXRemote): comprueba la fecha e
+ n el calendario del contribuyente de la AEAT y confírmalo con tu gestorí
+ a.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:4T 2026: modelo 303 (IVA)
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-03@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:4T 2026: modelo 349
+DESCRIPTION:Declaración recapitulativa de operaciones intracomunitarias d
+ el 4.º trimestre.\nA quién aplica: Si facturas a empresas de otros país
+ es de la UE.\nFicha oficial: https://sede.agenciatributaria.gob.es/Sede/pr
+ ocedimientoini/GI28.shtml\nInformativo (45 MIN CHALLENGE · ActiveXRemote)
+ : comprueba la fecha en el calendario del contribuyente de la AEAT y conf
+ írmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/GI28.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:4T 2026: modelo 349
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-04@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Resumen anual de IVA 2026: modelo 390
+DESCRIPTION:Resumen anual del IVA de 2026.\nA quién aplica: Autónomos su
+ jetos a IVA (salvo exoneración).\nFicha oficial: https://sede.agenciatrib
+ utaria.gob.es/Sede/procedimientoini/G412.shtml\nInformativo (45 MIN CHALLE
+ NGE · ActiveXRemote): comprueba la fecha en el calendario del contribuyen
+ te de la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G412.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen anual de IVA 2026: modelo 390
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-05@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Modelo 720 (bienes en el extranjero)
+DESCRIPTION:Declaración informativa de cuentas y bienes en el extranjero 
+ de 2026\, plazo 1 enero–31 marzo.\nA quién aplica: Si tus cuentas fuera
+  de España superan 50.000 € en conjunto (o variaron más de 20.000 € 
+ desde la última).\nFicha oficial: https://sede.agenciatributaria.gob.es/S
+ ede/procedimientoini/GI34.shtml\nInformativo (45 MIN CHALLENGE · ActiveXR
+ emote): comprueba la fecha en el calendario del contribuyente de la AEAT y
+  confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/GI34.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Modelo 720 (bienes en el extranjero)
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-06@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:Domiciliación 1T 2027: 130 y 303
+DESCRIPTION:Último día para presentar con domiciliación.\nA quién apli
+ ca: Si domicilias.\nFicha oficial: https://sede.agenciatributaria.gob.es/S
+ ede/procedimientoini/G414.shtml\nInformativo (45 MIN CHALLENGE · ActiveXR
+ emote): comprueba la fecha en el calendario del contribuyente de la AEAT y
+  confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Domiciliación 1T 2027: 130 y 303
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-07@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:1T 2027: modelos 130\, 303 y 349
+DESCRIPTION:Pagos e IVA del 1.er trimestre de 2027.\nA quién aplica: Aut
+ ónomos (349 solo con clientes UE).\nFicha oficial: https://sede.agenciatr
+ ibutaria.gob.es/Sede/procedimientoini/G601.shtml\nInformativo (45 MIN CHAL
+ LENGE · ActiveXRemote): comprueba la fecha en el calendario del contribuy
+ ente de la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G601.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:1T 2027: modelos 130\, 303 y 349
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-08@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Renta 2026: fin de plazo (fecha habitual\, confírmala)
+DESCRIPTION:Declaración de la Renta de 2026. La campaña suele ir de abri
+ l al 30 de junio\; las fechas exactas salen en el calendario del contribuy
+ ente.\nA quién aplica: Todas las personas obligadas.\nFicha oficial: http
+ s://sede.agenciatributaria.gob.es/Sede/calendario-contribuyente.html\nInfo
+ rmativo (45 MIN CHALLENGE · ActiveXRemote): comprueba la fecha en el cale
+ ndario del contribuyente de la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/calendario-contribuyente.ht
+ ml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Renta 2026: fin de plazo (fecha habitual\, confírmala)
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-09@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270716
+SUMMARY:Domiciliación 2T 2027: 130 y 303
+DESCRIPTION:Último día para presentar con domiciliación.\nA quién apli
+ ca: Si domicilias.\nFicha oficial: https://sede.agenciatributaria.gob.es/S
+ ede/procedimientoini/G414.shtml\nInformativo (45 MIN CHALLENGE · ActiveXR
+ emote): comprueba la fecha en el calendario del contribuyente de la AEAT y
+  confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Domiciliación 2T 2027: 130 y 303
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270721
+SUMMARY:2T 2027: modelos 130\, 303 y 349
+DESCRIPTION:Pagos e IVA del 2.º trimestre de 2027.\nA quién aplica: Aut
+ ónomos (349 solo con clientes UE).\nFicha oficial: https://sede.agenciatr
+ ibutaria.gob.es/Sede/procedimientoini/G601.shtml\nInformativo (45 MIN CHAL
+ LENGE · ActiveXRemote): comprueba la fecha en el calendario del contribuy
+ ente de la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G601.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2T 2027: modelos 130\, 303 y 349
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-11@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271015
+DTEND;VALUE=DATE:20271016
+SUMMARY:Domiciliación 3T 2027: 130 y 303
+DESCRIPTION:Último día para presentar con domiciliación.\nA quién apli
+ ca: Si domicilias.\nFicha oficial: https://sede.agenciatributaria.gob.es/S
+ ede/procedimientoini/G414.shtml\nInformativo (45 MIN CHALLENGE · ActiveXR
+ emote): comprueba la fecha en el calendario del contribuyente de la AEAT y
+  confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Domiciliación 3T 2027: 130 y 303
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-12@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271020
+DTEND;VALUE=DATE:20271021
+SUMMARY:3T 2027: modelos 130\, 303 y 349
+DESCRIPTION:Pagos e IVA del 3.er trimestre de 2027.\nA quién aplica: Aut
+ ónomos (349 solo con clientes UE).\nFicha oficial: https://sede.agenciatr
+ ibutaria.gob.es/Sede/procedimientoini/G601.shtml\nInformativo (45 MIN CHAL
+ LENGE · ActiveXRemote): comprueba la fecha en el calendario del contribuy
+ ente de la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G601.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:3T 2027: modelos 130\, 303 y 349
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-13@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280125
+DTEND;VALUE=DATE:20280126
+SUMMARY:Domiciliación 4T 2027: 130 y 303
+DESCRIPTION:Último día para presentar con domiciliación.\nA quién apli
+ ca: Si domicilias.\nFicha oficial: https://sede.agenciatributaria.gob.es/S
+ ede/procedimientoini/G414.shtml\nInformativo (45 MIN CHALLENGE · ActiveXR
+ emote): comprueba la fecha en el calendario del contribuyente de la AEAT y
+  confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Domiciliación 4T 2027: 130 y 303
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-14@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:4T 2027: modelos 130\, 303\, 349 y 390
+DESCRIPTION:Plazo 1–30 de enero\; el 30 es domingo\, pasa al lunes 31.\n
+ A quién aplica: Autónomos.\nFicha oficial: https://sede.agenciatributari
+ a.gob.es/Sede/procedimientoini/G601.shtml\nInformativo (45 MIN CHALLENGE 
+ · ActiveXRemote): comprueba la fecha en el calendario del contribuyente d
+ e la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G601.shtml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:4T 2027: modelos 130\, 303\, 349 y 390
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cobra-multidivisa-2027-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Revisa el calendario oficial de 2027
+DESCRIPTION:La AEAT publica el calendario del contribuyente: comprueba est
+ as fechas y añade las de tu caso.\nA quién aplica: Todas.\nFicha oficial
+ : https://sede.agenciatributaria.gob.es/Sede/calendario-contribuyente.html
+ \nInformativo (45 MIN CHALLENGE · ActiveXRemote): comprueba la fecha en e
+ l calendario del contribuyente de la AEAT y confírmalo con tu gestoría.
+URL:https://sede.agenciatributaria.gob.es/Sede/calendario-contribuyente.ht
+ ml
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisa el calendario oficial de 2027
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

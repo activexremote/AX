@@ -1,0 +1,9 @@
+Nombre de la búsqueda,Consulta (pégala en Find Work › Search),Filtros,Nicho
+Dashboards Shopify (principal),"(""looker studio"" OR ""data studio"") AND (shopify OR ecommerce OR ""e-commerce"") NOT (tutor OR ""full time"")","Payment verified; Proposals: Less than 5, 5 to 10; Client history: 1 to 9 hires, 10+ hires; Hourly + Fixed-price",Dashboards Looker Studio
+GA4 e informes,"(""GA4"" OR ""google analytics 4"") AND (report OR dashboard) NOT (tutor OR course)","Payment verified; Proposals: Less than 5, 5 to 10; Fixed-price",Dashboards Looker Studio
+Arreglos urgentes,"(""looker studio"" OR ""data studio"") AND (fix OR broken OR error)",Payment verified; Proposals: Less than 5,Dashboards Looker Studio
+Marketing multi-canal,"(dashboard OR reporting) AND (""meta ads"" OR ""facebook ads"") AND (""google ads"")","Payment verified; Client history: 1 to 9 hires, 10+ hires; Hourly",Dashboards Looker Studio
+Copy B2B SaaS (otro nicho),"(""case study"" OR ""landing page"") AND (saas OR b2b) NOT (seo OR ""blog post"")","Payment verified; Proposals: Less than 5, 5 to 10; Fixed-price",Copywriting B2B
+Automatización (otro nicho),(make.com OR zapier OR n8n) AND (automation OR workflow) NOT (tutor),"Payment verified; Proposals: Less than 5, 5 to 10",Automatización
+Soporte de onboarding (otro nicho),"(onboarding OR ""customer success"") AND saas AND (contract OR freelance)",Payment verified; Hourly; Client history: 1 to 9 hires,Customer success
+Diseño de presentaciones (otro nicho),"(""pitch deck"" OR ""investor deck"") AND (figma OR keynote OR ""google slides"")",Payment verified; Fixed-price; Proposals: Less than 5,Diseño

@@ -1005,3 +1005,28 @@ $ink: #07060d;
   .axr-chx__aurora, .axr-chx__title strong, .axr-chx__card, .axr-chx__card--back { animation: none !important; }
   .axr-chx__grain { display: none; }
 }
+
+// ── Las dos líneas: Founder y Professional ──
+.axr-ch-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  button {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.75);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    b { font-size: 1rem; font-weight: 800; color: #fff; small { margin-left: 0.3rem; font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); font-weight: 700; } }
+    span { font-size: 0.78rem; }
+    &:hover { border-color: rgba(227, 194, 122, 0.6); }
+    &.is-on { border-color: #e3c27a; background: linear-gradient(135deg, rgba(227, 194, 122, 0.22), rgba(227, 194, 122, 0.06)); color: #fff; }
+  }
+}

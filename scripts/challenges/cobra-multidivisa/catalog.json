@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu ruta de cobro en dólares elegida con su coste real, tus datos ACH enviados al cliente y tu calendario fiscal de 2027 en la agenda.",
+    "template": "Calculadora de cobros con tarifas, rutas, registro y trimestres; calendario fiscal (.ics y .csv); plantilla de factura; guía y emails.",
+    "checklist": "Coste real, saldo en USD, datos ACH, retirada de Deel, ruta, conversión, factura, IVA, calendario y gestoría."
+  },
+  "tools": ["Wise", "Revolut", "Deel", "Google Sheets"]
+}

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu perfil con cargo estándar, palabras clave de 5 ofertas, Open to Work solo para reclutadores y tu línea base de apariciones en búsquedas.",
+    "template": "Hoja de palabras clave, titular, aptitudes y medición; guía de LinkedIn Recruiter, prompts, títulos estándar y portada con zonas seguras.",
+    "checklist": "Línea base, palabras clave, cargo, titular, aptitudes, Acerca de, Open to Work, señal de interés, portada, URL, inglés y medición."
+  },
+  "tools": ["LinkedIn", "Claude", "Canva", "Resume Worded"]
+}

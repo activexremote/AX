@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "12 historias STAR-L con resultado medible, una matriz sin huecos y las 30 preguntas habituales asignadas.",
+    "template": "Hoja con duración, diagnóstico, matriz de cobertura y preguntas; guía, prompts, 30 preguntas ES/EN, CSV para Notion y chuleta.",
+    "checklist": "Inventario, proyecto de IA, 12 historias, números, 2 minutos, matriz, preguntas, Notion y ensayo."
+  },
+  "tools": ["Claude", "Notion", "Yoodli"]
+}

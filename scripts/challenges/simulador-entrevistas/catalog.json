@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un entrevistador de IA por voz con tu oferta, tu primera entrevista grabada y puntuada y tus muletillas medidas.",
+    "template": "Hoja de oferta, rúbrica, sesiones y expresión; prompt del entrevistador, banco de 10 preguntas de remoto, guion de grabación, plan y rúbrica A4.",
+    "checklist": "Oferta, prompt, entrevista por voz, grabación, rúbrica, hoja, muletillas y ritmo, preguntas de remoto y plan."
+  },
+  "tools": ["ChatGPT", "Yoodli", "Google Interview Warmup", "PowerPoint Speaker Coach", "OBS Studio"]
+}

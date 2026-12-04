@@ -1,0 +1,245 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE skill gap//ES
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:skill-gap-dia-1-20261207@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261207T190000
+DTEND;TZID=Europe/Madrid:20261207T194500
+SUMMARY:Skill gap · Día 1 · GA4 / analítica web
+DESCRIPTION:Skillshop: crea tu perfil y empieza la ruta de Google Analytics. Y pide ya la ayuda económica del curso de Coursera del día 22.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-2-20261208@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261208T190000
+DTEND;TZID=Europe/Madrid:20261208T194500
+SUMMARY:Skill gap · Día 2 · GA4 / analítica web
+DESCRIPTION:Añade la cuenta de demostración de GA4 (Google Merchandise Store) y recorre Informes › Adquisición.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-3-20261209@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261209T190000
+DTEND;TZID=Europe/Madrid:20261209T194500
+SUMMARY:Skill gap · Día 3 · GA4 / analítica web
+DESCRIPTION:Skillshop: módulos de eventos y conversiones. En la demo\, localiza 3 eventos clave.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-4-20261210@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261210T190000
+DTEND;TZID=Europe/Madrid:20261210T194500
+SUMMARY:Skill gap · Día 4 · GA4 / analítica web
+DESCRIPTION:Demo de GA4: crea una exploración de embudo (vista › compra) y anota la mayor caída.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-5-20261211@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261211T190000
+DTEND;TZID=Europe/Madrid:20261211T194500
+SUMMARY:Skill gap · Día 5 · GA4 / analítica web
+DESCRIPTION:Skillshop: módulos de audiencias y atribución. Simulacro de preguntas.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-6-20261212@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261212T190000
+DTEND;TZID=Europe/Madrid:20261212T194500
+SUMMARY:Skill gap · Día 6 · GA4 / analítica web
+DESCRIPTION:Prueba de trabajo: informe de 1 página «3 hallazgos en la tienda demo y qué haría en CRM».
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-7-20261213@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261213T190000
+DTEND;TZID=Europe/Madrid:20261213T194500
+SUMMARY:Skill gap · Día 7 · GA4 / analítica web
+DESCRIPTION:Examen de la certificación de Google Analytics. Guarda el enlace del certificado.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-8-20261214@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261214T190000
+DTEND;TZID=Europe/Madrid:20261214T194500
+SUMMARY:Skill gap · Día 8 · SQL
+DESCRIPTION:Kaggle Learn · Intro to SQL: lección 1 (BigQuery y datasets públicos).
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-9-20261215@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261215T190000
+DTEND;TZID=Europe/Madrid:20261215T194500
+SUMMARY:Skill gap · Día 9 · SQL
+DESCRIPTION:Intro to SQL: SELECT\, FROM\, WHERE. Haz los ejercicios del cuaderno.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-10-20261216@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261216T190000
+DTEND;TZID=Europe/Madrid:20261216T194500
+SUMMARY:Skill gap · Día 10 · SQL
+DESCRIPTION:Intro to SQL: GROUP BY\, HAVING y COUNT.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-11-20261217@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261217T190000
+DTEND;TZID=Europe/Madrid:20261217T194500
+SUMMARY:Skill gap · Día 11 · SQL
+DESCRIPTION:Intro to SQL: ORDER BY y fechas. Termina el curso y descarga el certificado.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-12-20261218@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261218T190000
+DTEND;TZID=Europe/Madrid:20261218T194500
+SUMMARY:Skill gap · Día 12 · SQL
+DESCRIPTION:Practica con bigquery-public-data.ga4_obfuscated_sample_ecommerce: usuarios por país.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-13-20261219@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261219T190000
+DTEND;TZID=Europe/Madrid:20261219T194500
+SUMMARY:Skill gap · Día 13 · SQL
+DESCRIPTION:Prueba de trabajo: 5 consultas de retención (compradores que repiten) con comentarios.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-14-20261220@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261220T190000
+DTEND;TZID=Europe/Madrid:20261220T194500
+SUMMARY:Skill gap · Día 14 · SQL
+DESCRIPTION:Sube las consultas a un GitHub Gist o a un Google Doc público y enlázalo.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-15-20261221@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261221T190000
+DTEND;TZID=Europe/Madrid:20261221T194500
+SUMMARY:Skill gap · Día 15 · Dashboards (Looker Studio)
+DESCRIPTION:Cloud Skills Boost: inscríbete en Looker Studio Pro Essentials y haz el primer módulo.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-16-20261222@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261222T190000
+DTEND;TZID=Europe/Madrid:20261222T194500
+SUMMARY:Skill gap · Día 16 · Dashboards (Looker Studio)
+DESCRIPTION:Looker Studio: conecta la propiedad de demostración de GA4 como fuente de datos.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-17-20261223@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261223T190000
+DTEND;TZID=Europe/Madrid:20261223T194500
+SUMMARY:Skill gap · Día 17 · Dashboards (Looker Studio)
+DESCRIPTION:Crea la página 1 del panel: sesiones\, usuarios y conversiones por canal.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-18-20261224@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261224T190000
+DTEND;TZID=Europe/Madrid:20261224T194500
+SUMMARY:Skill gap · Día 18 · Dashboards (Looker Studio)
+DESCRIPTION:Página 2: cohortes de compradores y filtro por país.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-19-20261225@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261225T190000
+DTEND;TZID=Europe/Madrid:20261225T194500
+SUMMARY:Skill gap · Día 19 · Dashboards (Looker Studio)
+DESCRIPTION:Termina los módulos del curso y guarda la insignia.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-20-20261226@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261226T190000
+DTEND;TZID=Europe/Madrid:20261226T194500
+SUMMARY:Skill gap · Día 20 · Dashboards (Looker Studio)
+DESCRIPTION:Prueba de trabajo: panel «Lifecycle de la tienda demo» compartido con enlace de solo lectura.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-21-20261227@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261227T190000
+DTEND;TZID=Europe/Madrid:20261227T194500
+SUMMARY:Skill gap · Día 21 · Dashboards (Looker Studio)
+DESCRIPTION:Graba un Loom de 2 minutos explicando el panel (opcional\, muy útil en candidaturas).
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-22-20261228@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261228T190000
+DTEND;TZID=Europe/Madrid:20261228T194500
+SUMMARY:Skill gap · Día 22 · Experimentación / A/B testing
+DESCRIPTION:Coursera: elige un curso de A/B testing\; mira gratis el primer módulo. (La ayuda económica la pediste el día 1: tarda.)
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-23-20261229@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261229T190000
+DTEND;TZID=Europe/Madrid:20261229T194500
+SUMMARY:Skill gap · Día 23 · Experimentación / A/B testing
+DESCRIPTION:Curso: hipótesis\, métrica principal y métricas de control.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-24-20261230@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261230T190000
+DTEND;TZID=Europe/Madrid:20261230T194500
+SUMMARY:Skill gap · Día 24 · Experimentación / A/B testing
+DESCRIPTION:Curso: tamaño de muestra y potencia. Calcúlalo en la pestaña Gap › calculadora.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-25-20261231@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20261231T190000
+DTEND;TZID=Europe/Madrid:20261231T194500
+SUMMARY:Skill gap · Día 25 · Experimentación / A/B testing
+DESCRIPTION:Prueba de trabajo: brief de un test de email (asunto A vs B) con hipótesis\, muestra y criterio de parada.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-26-20270101@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20270101T190000
+DTEND;TZID=Europe/Madrid:20270101T194500
+SUMMARY:Skill gap · Día 26 · Experimentación / A/B testing
+DESCRIPTION:Analiza un resultado simulado: diferencia\, intervalo y decisión. Escríbelo en 5 líneas.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-27-20270102@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20270102T190000
+DTEND;TZID=Europe/Madrid:20270102T194500
+SUMMARY:Skill gap · Día 27 · Experimentación / A/B testing
+DESCRIPTION:Inglés: EF SET 50 (50 minutos). Descarga el certificado y añádelo a LinkedIn.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-28-20270103@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20270103T190000
+DTEND;TZID=Europe/Madrid:20270103T194500
+SUMMARY:Skill gap · Día 28 · Experimentación / A/B testing
+DESCRIPTION:Actualiza CV y LinkedIn con las 4 credenciales y las 4 pruebas de trabajo.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-29-20270104@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20270104T190000
+DTEND;TZID=Europe/Madrid:20270104T194500
+SUMMARY:Skill gap · Día 29 · Revisión
+DESCRIPTION:Recoge 10 ofertas nuevas\, pásalas por el prompt 1 y compara la matriz con la de hace 30 días.
+END:VEVENT
+BEGIN:VEVENT
+UID:skill-gap-dia-30-20270105@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;TZID=Europe/Madrid:20270105T190000
+DTEND;TZID=Europe/Madrid:20270105T194500
+SUMMARY:Skill gap · Día 30 · Revisión
+DESCRIPTION:Recalcula tu nivel en la hoja (pestaña Mi nivel) y elige el siguiente bloque de 30 días.
+END:VEVENT
+END:VCALENDAR

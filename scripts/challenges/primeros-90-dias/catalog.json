@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Plan 30-60-90 acordado con tu manager, mapa de stakeholders, primer update asíncrono enviado y un impact log en marcha.",
+    "template": "Hoja del plan con stakeholders, updates e impact log, plantilla de Notion con 2 bases de datos, manual de mí y guía de updates con prompts.",
+    "checklist": "1:1, plan, validación, mapa, escucha, manual, update, IA según política, demo en Loom e impact log."
+  },
+  "tools": ["Notion", "Claude", "Slack", "Loom"]
+}

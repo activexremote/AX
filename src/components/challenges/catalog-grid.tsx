@@ -13,6 +13,8 @@ import "./jewel.scss";
 export type GridItem = {
   slug: string;
   n: number;
+  /** Founder (negocio) o Professional (empleo remoto). */
+  track: "founder" | "professional";
   category: string;
   categoryLabel: string;
   color: string;
@@ -41,9 +43,12 @@ export function CatalogGrid({
   labels,
   buy,
   price,
+  tracks,
 }: {
   items: GridItem[];
-  categories: { key: string; label: string; color: string }[];
+  categories: { key: string; label: string; color: string; track: "founder" | "professional" }[];
+  /** Las dos líneas del catálogo, con su nombre y su subtítulo. */
+  tracks?: { key: "founder" | "professional"; label: string; sub: string }[];
   labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; preview: string; toolsLabel: string; facts: string; files: string; freeBadge: string; freePrice: string };
   /** Precio de un challenge suelto, ya formateado. */
   price?: string;
@@ -51,7 +56,10 @@ export function CatalogGrid({
   buy: Record<string, ReactNode>;
 }) {
   const [cat, setCat] = useState<string>("all");
-  const shown = items.filter((i) => cat === "all" || i.category === cat);
+  const [track, setTrack] = useState<"all" | "founder" | "professional">("all");
+  const enLinea = items.filter((i) => track === "all" || i.track === track);
+  const shown = enLinea.filter((i) => cat === "all" || i.category === cat);
+  const cats = categories.filter((c) => track === "all" || c.track === track);
   const [hover, setHover] = useState<string | null>(null);
   const [spot, setSpot] = useState(0);
   // Las ilustraciones arrancan todas para no quedarse en el fotograma vacío;
@@ -81,7 +89,7 @@ export function CatalogGrid({
     );
     el.querySelectorAll<HTMLElement>("[data-i]").forEach((n) => io.observe(n));
     return () => io.disconnect();
-  }, [cat]);
+  }, [cat, track]);
   useEffect(() => {
     if (hover !== null || !shown.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -95,8 +103,31 @@ export function CatalogGrid({
 
   return (
     <>
+      {tracks?.length ? (
+        <div className="axr-ch-tracks" role="tablist">
+          {[{ key: "all" as const, label: labels.all, sub: "" }, ...tracks].map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={track === t.key}
+              className={track === t.key ? "is-on" : undefined}
+              onClick={() => {
+                setTrack(t.key);
+                setCat("all");
+                setSpot(0);
+              }}
+            >
+              <b>
+                {t.label} <small>{t.key === "all" ? items.length : items.filter((x) => x.track === t.key).length}</small>
+              </b>
+              {t.sub ? <span>{t.sub}</span> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="axr-ch-filter" role="tablist">
-        {[{ key: "all", label: labels.all, color: "#161326" }, ...categories].map((c) => (
+        {[{ key: "all", label: labels.all, color: "#161326" }, ...cats].map((c) => (
           <button
             key={c.key}
             type="button"
@@ -111,7 +142,7 @@ export function CatalogGrid({
           >
             {c.key !== "all" && <i />}
             {c.label}
-            <small>{c.key === "all" ? items.length : items.filter((x) => x.category === c.key).length}</small>
+            <small>{c.key === "all" ? enLinea.length : items.filter((x) => x.category === c.key).length}</small>
           </button>
         ))}
       </div>

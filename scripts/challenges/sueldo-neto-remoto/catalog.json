@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu rango de mercado con ancla y mínimo, tu neto real como empleado vía EOR y como contractor, y la cifra exacta que vas a decir.",
+    "template": "Hoja con nómina, coste EOR, autónomo, comparativa, divisa y otro país; tablas fiscales con fuentes, guion de cifra, checklist y gráfico.",
+    "checklist": "Rango, tres cifras, brutos anuales, neto de empleado, coste EOR, neto de contractor, suelo y techo, divisa y tu frase."
+  },
+  "tools": ["Levels.fyi", "Glassdoor", "Deel", "Wise", "Google Sheets"]
+}
