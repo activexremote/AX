@@ -1,0 +1,910 @@
+{
+  "name": "SMS · Recordatorios, consentimiento y equipo (Clínica Brisa) · 45 MIN CHALLENGE",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9-21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "5398b853-e583-59ee-ac18-a9f6acc522af",
+      "name": "Cada hora de 9 a 21",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select ci.id, ci.codigo, ci.telefono, coalesce(ci.nombre, co.nombre, '') as nombre, sms_dia(ci.inicio) as dia,\n       to_char(ci.inicio at time zone 'Europe/Madrid', 'HH24:MI') as hora, ci.profesional as prof,\n       case ci.servicio when 'fisioterapia' then 'Fisioterapia' when 'osteopatia' then 'Osteopatia' else 'Valoracion' end as servicio\n  from sms_citas ci join sms_contactos co on co.telefono = ci.telefono\n where ci.estado = 'reservada' and ci.recordatorio_at is null\n   and ci.inicio between now() + interval '12 hours' and now() + interval '24 hours'\n   and co.consent_recordatorios and not co.opt_out\n   and extract(hour from now() at time zone 'Europe/Madrid') between 9 and 21\n order by ci.inicio limit 50;",
+        "options": {}
+      },
+      "id": "8ba22679-407c-5ba2-813d-bc7a5c5b5520",
+      "name": "Citas a recordar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const PLANTILLA = \"Clinica Brisa: recordatorio de tu cita el {dia} a las {hora} ({servicio} con {prof}). Responde SI para confirmar o CAMBIAR para moverla. BAJA: no mas SMS\";\nconst c = $json;\nconst texto = PLANTILLA.replace('{dia}', c.dia).replace('{hora}', c.hora).replace('{servicio}', c.servicio).replace('{prof}', c.prof);\nreturn { json: { telefono: c.telefono, texto, intencion: 'recordatorio', rol: 'sistema', cita_id: c.id } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "30b7548a-b09d-5dc0-ae23-c26831607a3f",
+      "name": "Texto del recordatorio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cada SMS se cobra por SEGMENTO. GSM-7: 160 caracteres (153 si va en varios). Basta UNA letra\n// fuera de GSM-7 (á, í, ó, ú, un emoji, unas comillas «») para que TODO el SMS pase a UCS-2:\n// 70 caracteres (67 si va en varios). En español eso es pagar el doble o más.\n// é, ñ, ü, ¿ y ¡ SÍ son GSM-7. MODO_GSM cambia solo lo que no lo es (á→a, «»→\"…).\nconst MODO_GSM = true;      // false = respetar todas las tildes (más legible, más caro)\nconst MAX_SEGMENTOS = 3;    // tope de coste por respuesta\n// USD por segmento saliente (Twilio, 04/12/2026). EE. UU.: 0,0083 + tasa de operador (supuesto 0,0045).\nconst PRECIO = { '+34': 0.0875, '+1': 0.0128, otro: 0.0875 };\nconst GSM = \"@£$¥èéùìòÇ\\nØø\\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\\\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà\";\nconst EXT = \"^{}\\\\[~]|€\\f\";\nconst MAPA = {\"á\": \"a\", \"í\": \"i\", \"ó\": \"o\", \"ú\": \"u\", \"Á\": \"A\", \"Í\": \"I\", \"Ó\": \"O\", \"Ú\": \"U\", \"ç\": \"c\", \"â\": \"a\", \"ê\": \"e\", \"ô\": \"o\", \"ï\": \"i\", \"Ï\": \"I\", \"È\": \"E\", \"À\": \"A\", \"«\": \"\\\"\", \"»\": \"\\\"\", \"“\": \"\\\"\", \"”\": \"\\\"\", \"‘\": \"'\", \"’\": \"'\", \"–\": \"-\", \"—\": \"-\", \"…\": \"...\", \" \": \" \", \"·\": \"-\", \"º\": \"o\", \"ª\": \"a\"};\nconst esGsm = (ch) => GSM.includes(ch) || EXT.includes(ch);\nconst normaliza = (t) => [...t].map((ch) => MAPA[ch] ?? ch).join('').split('').filter(esGsm).join('').replace(/ {2,}/g, ' ').trim();\nfunction cuenta(t) {\n  if ([...t].every(esGsm)) {\n    const u = [...t].reduce((n, ch) => n + (EXT.includes(ch) ? 2 : 1), 0);\n    return { codificacion: 'GSM-7', unidades: u, segmentos: u <= 160 ? 1 : Math.ceil(u / 153) };\n  }\n  const u = t.length; // unidades UTF-16: un emoji cuenta 2\n  return { codificacion: 'UCS-2', unidades: u, segmentos: u <= 70 ? 1 : Math.ceil(u / 67) };\n}\nlet texto = String($json.texto || '').trim();\nif (MODO_GSM) texto = normaliza(texto);\nlet c = cuenta(texto);\nwhile (c.segmentos > MAX_SEGMENTOS && texto.length > 20) {\n  texto = texto.slice(0, -12).replace(/\\s+\\S*$/, '') + '...';\n  c = cuenta(texto);\n}\nconst tel = String($json.telefono || '');\nconst precio = tel.startsWith('+34') ? PRECIO['+34'] : tel.startsWith('+1') ? PRECIO['+1'] : PRECIO.otro;\nreturn { json: { ...$json, texto, ...c, precio_segmento: precio, coste_sms_usd: Number((c.segmentos * precio).toFixed(5)) } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "7b52e8e7-7a16-5c77-b896-5b3c68e284ae",
+      "name": "SMS: segmentos y coste · recordatorio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC_TU_ACCOUNT_SID/Messages.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "To",
+              "value": "={{ $json.telefono }}"
+            },
+            {
+              "name": "MessagingServiceSid",
+              "value": "MG_TU_MESSAGING_SERVICE_SID"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $json.texto }}"
+            },
+            {
+              "name": "StatusCallback",
+              "value": "https://TU-INSTANCIA.app.n8n.cloud/webhook/sms-brisa-estado"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "d6f4ec14-2ed3-5f9a-86b7-6c3301a3a273",
+      "name": "Enviar SMS (Twilio) · recordatorio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into sms_mensajes (telefono, sid, rol, texto, codificacion, segmentos, coste_sms_usd, intencion, escalado,\n                          tokens_entrada, tokens_cache, tokens_salida, coste_ia_usd, estado_entrega, error_code)\nvalues ($1, nullif($2, ''), $3, $4, $5, $6::int, $7::numeric, nullif($8, ''), $9::boolean, $10::int, $11::int, $12::int, $13::numeric, nullif($14, ''), nullif($15, ''));\nupdate sms_citas set recordatorio_at = now() where id = $16::bigint;",
+        "options": {
+          "queryReplacement": "={{ $('SMS: segmentos y coste · recordatorio').item.json.telefono }},{{ $json.sid ?? '' }},{{ $('SMS: segmentos y coste · recordatorio').item.json.rol || 'asistente' }},{{ $('SMS: segmentos y coste · recordatorio').item.json.texto }},{{ $('SMS: segmentos y coste · recordatorio').item.json.codificacion }},{{ Number($json.num_segments) || $('SMS: segmentos y coste · recordatorio').item.json.segmentos }},{{ ((Number($json.num_segments) || $('SMS: segmentos y coste · recordatorio').item.json.segmentos) * $('SMS: segmentos y coste · recordatorio').item.json.precio_segmento).toFixed(5) }},{{ $('SMS: segmentos y coste · recordatorio').item.json.intencion || '' }},{{ Boolean($('SMS: segmentos y coste · recordatorio').item.json.escalado) }},{{ $('SMS: segmentos y coste · recordatorio').item.json.tokens_entrada || 0 }},{{ $('SMS: segmentos y coste · recordatorio').item.json.tokens_cache || 0 }},{{ $('SMS: segmentos y coste · recordatorio').item.json.tokens_salida || 0 }},{{ $('SMS: segmentos y coste · recordatorio').item.json.coste_ia_usd || 0 }},{{ $json.status ?? 'failed' }},{{ $json.error ? String($json.error.code ?? $json.error.message ?? 'error').slice(0, 60) : '' }},{{ $('SMS: segmentos y coste · recordatorio').item.json.cita_id }}"
+        }
+      },
+      "id": "e5024f4b-85fb-5470-a56e-254b43d62d73",
+      "name": "Guardar SMS enviado · recordatorio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-brisa-estado",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "277cd3db-b496-5116-841e-20951d12fc3f",
+      "name": "Estado de entrega (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "aa5a07a4-10cb-505c-9607-1db8aec7fa22"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Twilio firma cada petición: Base64(HMAC-SHA1(Auth Token, URL + parámetros POST ordenados)).\n// La URL tiene que ser EXACTAMENTE la que pusiste en Twilio (https, sin barra final). No la\n// reconstruyas con las cabeceras: detrás de un proxy cambia y la firma nunca coincide.\nconst URL_WEBHOOK = \"https://TU-INSTANCIA.app.n8n.cloud/webhook/sms-brisa-estado\";\nconst b = $json.body || {};\nconst cadena = URL_WEBHOOK + Object.keys(b).sort().map((k) => k + String(b[k] ?? '')).join('');\nreturn { json: { cadena_firma: cadena, firma_recibida: String($json.headers?.['x-twilio-signature'] || ''), body: b } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "b0df0410-e857-5b75-8923-4ad0210d5f10",
+      "name": "Cadena a firmar · Estado de entrega",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA1",
+        "value": "={{ $json.cadena_firma }}",
+        "dataPropertyName": "firma_calculada",
+        "encoding": "base64"
+      },
+      "id": "6103f486-7a8e-5bd9-a3d2-b21e81fc361c",
+      "name": "HMAC-SHA1 (Auth Token) · Estado de entrega",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "76571a01-89fc-5bc4-b8cf-3a1a1757a0ca",
+              "leftValue": "={{ $json.firma_recibida }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d6bbe5a5-7f92-583b-a8b6-03d9d0758ccc",
+              "leftValue": "={{ $json.firma_recibida }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "={{ $json.firma_calculada }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6a1db6a0-8c8e-5644-8358-4636a77f4a64",
+      "name": "¿Firma de Twilio válida? · Estado de entrega",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "OK",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7f0c2fcc-3a2e-5664-8e01-ca092e98986b",
+      "name": "Responder 200 · Estado de entrega",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Forbidden",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "cb524114-532c-5de4-b37f-00ea52f32445",
+      "name": "Rechazar 403 · Estado de entrega",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "update sms_mensajes set estado_entrega = $2, error_code = nullif($3, '') where sid = $1;\nupdate sms_contactos set opt_out = true, opt_out_at = now(), consent_recordatorios = false\n where $3 = '21610' and telefono = $4;",
+        "options": {
+          "queryReplacement": "={{ $json.body.MessageSid }},{{ $json.body.MessageStatus }},{{ $json.body.ErrorCode ?? '' }},{{ $json.body.To }}",
+          "queryBatching": "transaction"
+        }
+      },
+      "id": "a447622e-f06a-559a-9305-d2ebd57e9ad0",
+      "name": "Actualizar estado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1100,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-brisa-alta",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "d1db2374-31c6-56ba-bedc-6627d4fc4aaa",
+      "name": "Alta desde la web (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        800
+      ],
+      "webhookId": "2533a25c-24ea-599d-8233-441bd1d8df4b"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Alta desde tu web (formulario de cita). Solo +34 y +1, y solo si marcó la casilla.\n// Este webhook es una puerta para enviar SMS: sin límites, alguien podría usarlo para\n// mandar miles de SMS de pago a números de tarificación especial (SMS pumping).\nconst b = $json.body || {};\nconst tel = String(b.telefono || '').replace(/[\\s.-]/g, '');\nconst e164 = /^\\+(34[67]\\d{8}|1[2-9]\\d{9})$/;\nif (!e164.test(tel) || b.acepta_recordatorios !== true) return [];\nreturn {\n  json: {\n    telefono: tel,\n    nombre: String(b.nombre || '').slice(0, 60),\n    texto_mostrado: String(b.texto_legal || '').slice(0, 2000),\n    version: String(b.version_texto || 'sin-version'),\n    evidencia: { ip: $json.headers?.['x-forwarded-for'] || '', user_agent: $json.headers?.['user-agent'] || '', pagina: b.pagina || '' },\n  },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "dac940fe-f825-569c-958f-ba7af5f9dbc4",
+      "name": "Validar alta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with previa as (\n  select count(*) as n from sms_consentimientos\n   where telefono = $1 and accion = 'solicita' and creado_at > now() - interval '24 hours'\n), c as (\n  insert into sms_contactos (telefono, nombre, consent_pendiente) values ($1, nullif($2, ''), true)\n  on conflict (telefono) do update set nombre = coalesce(excluded.nombre, sms_contactos.nombre),\n         consent_pendiente = not sms_contactos.consent_recordatorios\n  returning telefono, opt_out, consent_recordatorios\n), log as (\n  insert into sms_consentimientos (telefono, finalidad, accion, canal, texto_mostrado, version_texto, evidencia)\n  values ($1, 'recordatorios', 'solicita', 'web', $3, $4, $5::jsonb)\n)\nselect c.telefono, (not c.opt_out and not c.consent_recordatorios and (select n from previa) = 0) as enviar from c;",
+        "options": {
+          "queryReplacement": "={{ $json.telefono }},{{ $json.nombre }},{{ $json.texto_mostrado }},{{ $json.version }},{{ JSON.stringify($json.evidencia) }}"
+        }
+      },
+      "id": "4cd94fea-6bf8-5c4c-ace9-2d1994b17f1d",
+      "name": "Registrar solicitud",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a54f04a-1794-5398-b778-1cc6c825588c",
+              "leftValue": "={{ $json.enviar }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "64279dfd-cd73-5b56-ad54-4ece47ec1c7e",
+      "name": "¿Enviar doble opt-in?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Texto fijo (GSM-7, 1 segmento: lo comprueba build.py).\nreturn { json: { telefono: $json.telefono, texto: \"Clinica Brisa: para recibir por SMS los recordatorios de tus citas responde SI. Si no lo has pedido tu, ignora este SMS. BAJA: no mas SMS\", intencion: \"doble_optin\", rol: 'sistema' } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "1195b538-3cb1-545b-bb90-2b26d4219998",
+      "name": "Texto: doble opt-in",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cada SMS se cobra por SEGMENTO. GSM-7: 160 caracteres (153 si va en varios). Basta UNA letra\n// fuera de GSM-7 (á, í, ó, ú, un emoji, unas comillas «») para que TODO el SMS pase a UCS-2:\n// 70 caracteres (67 si va en varios). En español eso es pagar el doble o más.\n// é, ñ, ü, ¿ y ¡ SÍ son GSM-7. MODO_GSM cambia solo lo que no lo es (á→a, «»→\"…).\nconst MODO_GSM = true;      // false = respetar todas las tildes (más legible, más caro)\nconst MAX_SEGMENTOS = 3;    // tope de coste por respuesta\n// USD por segmento saliente (Twilio, 04/12/2026). EE. UU.: 0,0083 + tasa de operador (supuesto 0,0045).\nconst PRECIO = { '+34': 0.0875, '+1': 0.0128, otro: 0.0875 };\nconst GSM = \"@£$¥èéùìòÇ\\nØø\\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\\\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà\";\nconst EXT = \"^{}\\\\[~]|€\\f\";\nconst MAPA = {\"á\": \"a\", \"í\": \"i\", \"ó\": \"o\", \"ú\": \"u\", \"Á\": \"A\", \"Í\": \"I\", \"Ó\": \"O\", \"Ú\": \"U\", \"ç\": \"c\", \"â\": \"a\", \"ê\": \"e\", \"ô\": \"o\", \"ï\": \"i\", \"Ï\": \"I\", \"È\": \"E\", \"À\": \"A\", \"«\": \"\\\"\", \"»\": \"\\\"\", \"“\": \"\\\"\", \"”\": \"\\\"\", \"‘\": \"'\", \"’\": \"'\", \"–\": \"-\", \"—\": \"-\", \"…\": \"...\", \" \": \" \", \"·\": \"-\", \"º\": \"o\", \"ª\": \"a\"};\nconst esGsm = (ch) => GSM.includes(ch) || EXT.includes(ch);\nconst normaliza = (t) => [...t].map((ch) => MAPA[ch] ?? ch).join('').split('').filter(esGsm).join('').replace(/ {2,}/g, ' ').trim();\nfunction cuenta(t) {\n  if ([...t].every(esGsm)) {\n    const u = [...t].reduce((n, ch) => n + (EXT.includes(ch) ? 2 : 1), 0);\n    return { codificacion: 'GSM-7', unidades: u, segmentos: u <= 160 ? 1 : Math.ceil(u / 153) };\n  }\n  const u = t.length; // unidades UTF-16: un emoji cuenta 2\n  return { codificacion: 'UCS-2', unidades: u, segmentos: u <= 70 ? 1 : Math.ceil(u / 67) };\n}\nlet texto = String($json.texto || '').trim();\nif (MODO_GSM) texto = normaliza(texto);\nlet c = cuenta(texto);\nwhile (c.segmentos > MAX_SEGMENTOS && texto.length > 20) {\n  texto = texto.slice(0, -12).replace(/\\s+\\S*$/, '') + '...';\n  c = cuenta(texto);\n}\nconst tel = String($json.telefono || '');\nconst precio = tel.startsWith('+34') ? PRECIO['+34'] : tel.startsWith('+1') ? PRECIO['+1'] : PRECIO.otro;\nreturn { json: { ...$json, texto, ...c, precio_segmento: precio, coste_sms_usd: Number((c.segmentos * precio).toFixed(5)) } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "3697990f-1c45-56fd-af26-23bb864e3e9e",
+      "name": "SMS: segmentos y coste · alta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC_TU_ACCOUNT_SID/Messages.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "To",
+              "value": "={{ $json.telefono }}"
+            },
+            {
+              "name": "MessagingServiceSid",
+              "value": "MG_TU_MESSAGING_SERVICE_SID"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a2a24707-22c2-557f-9cf6-02ac4169e282",
+      "name": "Enviar SMS (Twilio) · alta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        740
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into sms_mensajes (telefono, sid, rol, texto, codificacion, segmentos, coste_sms_usd, intencion, escalado,\n                          tokens_entrada, tokens_cache, tokens_salida, coste_ia_usd, estado_entrega, error_code)\nvalues ($1, nullif($2, ''), $3, $4, $5, $6::int, $7::numeric, nullif($8, ''), $9::boolean, $10::int, $11::int, $12::int, $13::numeric, nullif($14, ''), nullif($15, ''));",
+        "options": {
+          "queryReplacement": "={{ $('SMS: segmentos y coste · alta').item.json.telefono }},{{ $json.sid ?? '' }},{{ $('SMS: segmentos y coste · alta').item.json.rol || 'asistente' }},{{ $('SMS: segmentos y coste · alta').item.json.texto }},{{ $('SMS: segmentos y coste · alta').item.json.codificacion }},{{ Number($json.num_segments) || $('SMS: segmentos y coste · alta').item.json.segmentos }},{{ ((Number($json.num_segments) || $('SMS: segmentos y coste · alta').item.json.segmentos) * $('SMS: segmentos y coste · alta').item.json.precio_segmento).toFixed(5) }},{{ $('SMS: segmentos y coste · alta').item.json.intencion || '' }},{{ Boolean($('SMS: segmentos y coste · alta').item.json.escalado) }},{{ $('SMS: segmentos y coste · alta').item.json.tokens_entrada || 0 }},{{ $('SMS: segmentos y coste · alta').item.json.tokens_cache || 0 }},{{ $('SMS: segmentos y coste · alta').item.json.tokens_salida || 0 }},{{ $('SMS: segmentos y coste · alta').item.json.coste_ia_usd || 0 }},{{ $json.status ?? 'failed' }},{{ $json.error ? String($json.error.code ?? $json.error.message ?? 'error').slice(0, 60) : '' }}"
+        }
+      },
+      "id": "3ae71b3c-5707-5efa-88ac-bddc6ab7627c",
+      "name": "Guardar SMS enviado · alta",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1540,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Responder por SMS · Clínica Brisa",
+        "formDescription": "Solo para el equipo. El SMS sale desde el número de la clínica. Escribe corto: cada 160 caracteres (70 con tildes en á, í, ó, ú) es un SMS más.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Teléfono (con prefijo, +34…)",
+              "placeholder": "+34600000201",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mensaje",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Devolver la conversación al bot?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Sí"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8b2dcb49-79f6-589d-afdf-7d85eeb42f42",
+      "name": "Responder como equipo",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1160
+      ],
+      "webhookId": "aaa8413b-276f-58c5-ab0a-2121d2197737"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tel = String($json['Teléfono (con prefijo, +34…)'] || '').replace(/[^\\d+]/g, '');\nreturn { json: { telefono: tel.startsWith('+') ? tel : '+' + tel, texto: $json['Mensaje'], intencion: 'equipo', rol: 'equipo' } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "fba28b7b-59f8-58ad-90b9-49908b86fb9b",
+      "name": "Mensaje del equipo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        1160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cada SMS se cobra por SEGMENTO. GSM-7: 160 caracteres (153 si va en varios). Basta UNA letra\n// fuera de GSM-7 (á, í, ó, ú, un emoji, unas comillas «») para que TODO el SMS pase a UCS-2:\n// 70 caracteres (67 si va en varios). En español eso es pagar el doble o más.\n// é, ñ, ü, ¿ y ¡ SÍ son GSM-7. MODO_GSM cambia solo lo que no lo es (á→a, «»→\"…).\nconst MODO_GSM = true;      // false = respetar todas las tildes (más legible, más caro)\nconst MAX_SEGMENTOS = 3;    // tope de coste por respuesta\n// USD por segmento saliente (Twilio, 04/12/2026). EE. UU.: 0,0083 + tasa de operador (supuesto 0,0045).\nconst PRECIO = { '+34': 0.0875, '+1': 0.0128, otro: 0.0875 };\nconst GSM = \"@£$¥èéùìòÇ\\nØø\\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\\\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà\";\nconst EXT = \"^{}\\\\[~]|€\\f\";\nconst MAPA = {\"á\": \"a\", \"í\": \"i\", \"ó\": \"o\", \"ú\": \"u\", \"Á\": \"A\", \"Í\": \"I\", \"Ó\": \"O\", \"Ú\": \"U\", \"ç\": \"c\", \"â\": \"a\", \"ê\": \"e\", \"ô\": \"o\", \"ï\": \"i\", \"Ï\": \"I\", \"È\": \"E\", \"À\": \"A\", \"«\": \"\\\"\", \"»\": \"\\\"\", \"“\": \"\\\"\", \"”\": \"\\\"\", \"‘\": \"'\", \"’\": \"'\", \"–\": \"-\", \"—\": \"-\", \"…\": \"...\", \" \": \" \", \"·\": \"-\", \"º\": \"o\", \"ª\": \"a\"};\nconst esGsm = (ch) => GSM.includes(ch) || EXT.includes(ch);\nconst normaliza = (t) => [...t].map((ch) => MAPA[ch] ?? ch).join('').split('').filter(esGsm).join('').replace(/ {2,}/g, ' ').trim();\nfunction cuenta(t) {\n  if ([...t].every(esGsm)) {\n    const u = [...t].reduce((n, ch) => n + (EXT.includes(ch) ? 2 : 1), 0);\n    return { codificacion: 'GSM-7', unidades: u, segmentos: u <= 160 ? 1 : Math.ceil(u / 153) };\n  }\n  const u = t.length; // unidades UTF-16: un emoji cuenta 2\n  return { codificacion: 'UCS-2', unidades: u, segmentos: u <= 70 ? 1 : Math.ceil(u / 67) };\n}\nlet texto = String($json.texto || '').trim();\nif (MODO_GSM) texto = normaliza(texto);\nlet c = cuenta(texto);\nwhile (c.segmentos > MAX_SEGMENTOS && texto.length > 20) {\n  texto = texto.slice(0, -12).replace(/\\s+\\S*$/, '') + '...';\n  c = cuenta(texto);\n}\nconst tel = String($json.telefono || '');\nconst precio = tel.startsWith('+34') ? PRECIO['+34'] : tel.startsWith('+1') ? PRECIO['+1'] : PRECIO.otro;\nreturn { json: { ...$json, texto, ...c, precio_segmento: precio, coste_sms_usd: Number((c.segmentos * precio).toFixed(5)) } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "24defccf-dc7e-5a6c-aea4-75ae94f3fdb6",
+      "name": "SMS: segmentos y coste · equipo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC_TU_ACCOUNT_SID/Messages.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "To",
+              "value": "={{ $json.telefono }}"
+            },
+            {
+              "name": "MessagingServiceSid",
+              "value": "MG_TU_MESSAGING_SERVICE_SID"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "803c704f-a51c-58de-b7a2-03cfa27bd214",
+      "name": "Enviar SMS (Twilio) · equipo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        1160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into sms_mensajes (telefono, sid, rol, texto, codificacion, segmentos, coste_sms_usd, intencion, escalado,\n                          tokens_entrada, tokens_cache, tokens_salida, coste_ia_usd, estado_entrega, error_code)\nvalues ($1, nullif($2, ''), $3, $4, $5, $6::int, $7::numeric, nullif($8, ''), $9::boolean, $10::int, $11::int, $12::int, $13::numeric, nullif($14, ''), nullif($15, ''));",
+        "options": {
+          "queryReplacement": "={{ $('SMS: segmentos y coste · equipo').item.json.telefono }},{{ $json.sid ?? '' }},{{ $('SMS: segmentos y coste · equipo').item.json.rol || 'asistente' }},{{ $('SMS: segmentos y coste · equipo').item.json.texto }},{{ $('SMS: segmentos y coste · equipo').item.json.codificacion }},{{ Number($json.num_segments) || $('SMS: segmentos y coste · equipo').item.json.segmentos }},{{ ((Number($json.num_segments) || $('SMS: segmentos y coste · equipo').item.json.segmentos) * $('SMS: segmentos y coste · equipo').item.json.precio_segmento).toFixed(5) }},{{ $('SMS: segmentos y coste · equipo').item.json.intencion || '' }},{{ Boolean($('SMS: segmentos y coste · equipo').item.json.escalado) }},{{ $('SMS: segmentos y coste · equipo').item.json.tokens_entrada || 0 }},{{ $('SMS: segmentos y coste · equipo').item.json.tokens_cache || 0 }},{{ $('SMS: segmentos y coste · equipo').item.json.tokens_salida || 0 }},{{ $('SMS: segmentos y coste · equipo').item.json.coste_ia_usd || 0 }},{{ $json.status ?? 'failed' }},{{ $json.error ? String($json.error.code ?? $json.error.message ?? 'error').slice(0, 60) : '' }}"
+        }
+      },
+      "id": "83282a06-e363-5cfb-9a5c-416275779f59",
+      "name": "Guardar SMS enviado · equipo",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        880,
+        1160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "update sms_contactos set estado = case when $2 = 'Sí' then 'bot' else 'humano' end,\n       handover_hasta = case when $2 = 'Sí' then null else now() + interval '24 hours' end\n where telefono = $1;",
+        "options": {
+          "queryReplacement": "={{ $('Mensaje del equipo').item.json.telefono }},{{ $('Responder como equipo').item.json['¿Devolver la conversación al bot?'] }}"
+        }
+      },
+      "id": "2a08376f-c97f-5f0d-a7d1-3c74d73b4d6d",
+      "name": "Devolver al bot (si se pide)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1100,
+        1160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "id": "5a7242ba-9c4c-52fa-9e98-c2e00a578311",
+      "name": "Cada día a las 03:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.sms_limpieza(90) as resultado;",
+        "options": {}
+      },
+      "id": "4de4940e-4ab9-50c3-a46e-15a51b71af85",
+      "name": "Retención 90 días",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        220,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Recordatorios, consentimiento, estados y equipo · Clínica Brisa (ejemplo inventado)\n**A** · Cada hora de 9 a 21 (Europe/Madrid) busca citas reservadas entre 12 y 24 h vista con consentimiento y sin baja, y envía 1 SMS GSM-7 de 157 caracteres (1 segmento). El SI lo confirma el workflow del agente.\n**B** · `…/webhook/sms-brisa-estado`: Twilio avisa del estado de cada recordatorio (StatusCallback). Firma comprobada. Error 21610 = baja hecha en Twilio: se marca aquí también.\n**C** · `…/webhook/sms-brisa-alta`: tu web envía `{telefono, nombre, acepta_recordatorios: true, texto_legal, version_texto, pagina}` con la cabecera de la credencial Header Auth. Guarda la prueba y envía el doble opt-in (como mucho 1 cada 24 h por número).\n**D** · Formulario «Responder como equipo». **E** · Borra mensajes de más de 90 días (el registro de consentimiento se queda).\nCredenciales y `AC_…`/`MG_…`/URL como en el workflow del agente.",
+        "height": 360,
+        "width": 980,
+        "color": 4
+      },
+      "id": "6afac84e-8a74-55f4-84e0-5b6e7d7a6b58",
+      "name": "Nota · recordatorios, altas, estados y equipo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    }
+  ],
+  "connections": {
+    "SMS: segmentos y coste · recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Enviar SMS (Twilio) · recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar SMS (Twilio) · recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Guardar SMS enviado · recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada hora de 9 a 21": {
+      "main": [
+        [
+          {
+            "node": "Citas a recordar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Citas a recordar": {
+      "main": [
+        [
+          {
+            "node": "Texto del recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del recordatorio": {
+      "main": [
+        [
+          {
+            "node": "SMS: segmentos y coste · recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado de entrega (POST)": {
+      "main": [
+        [
+          {
+            "node": "Cadena a firmar · Estado de entrega",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadena a firmar · Estado de entrega": {
+      "main": [
+        [
+          {
+            "node": "HMAC-SHA1 (Auth Token) · Estado de entrega",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HMAC-SHA1 (Auth Token) · Estado de entrega": {
+      "main": [
+        [
+          {
+            "node": "¿Firma de Twilio válida? · Estado de entrega",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Firma de Twilio válida? · Estado de entrega": {
+      "main": [
+        [
+          {
+            "node": "Responder 200 · Estado de entrega",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar 403 · Estado de entrega",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder 200 · Estado de entrega": {
+      "main": [
+        [
+          {
+            "node": "Actualizar estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SMS: segmentos y coste · alta": {
+      "main": [
+        [
+          {
+            "node": "Enviar SMS (Twilio) · alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar SMS (Twilio) · alta": {
+      "main": [
+        [
+          {
+            "node": "Guardar SMS enviado · alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alta desde la web (POST)": {
+      "main": [
+        [
+          {
+            "node": "Validar alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar alta": {
+      "main": [
+        [
+          {
+            "node": "Registrar solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar solicitud": {
+      "main": [
+        [
+          {
+            "node": "¿Enviar doble opt-in?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Enviar doble opt-in?": {
+      "main": [
+        [
+          {
+            "node": "Texto: doble opt-in",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto: doble opt-in": {
+      "main": [
+        [
+          {
+            "node": "SMS: segmentos y coste · alta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SMS: segmentos y coste · equipo": {
+      "main": [
+        [
+          {
+            "node": "Enviar SMS (Twilio) · equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar SMS (Twilio) · equipo": {
+      "main": [
+        [
+          {
+            "node": "Guardar SMS enviado · equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder como equipo": {
+      "main": [
+        [
+          {
+            "node": "Mensaje del equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje del equipo": {
+      "main": [
+        [
+          {
+            "node": "SMS: segmentos y coste · equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar SMS enviado · equipo": {
+      "main": [
+        [
+          {
+            "node": "Devolver al bot (si se pide)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día a las 03:00": {
+      "main": [
+        [
+          {
+            "node": "Retención 90 días",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

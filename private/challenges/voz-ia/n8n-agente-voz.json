@@ -1,0 +1,1179 @@
+{
+  "name": "Vapi · Agente de voz (Clínica Dental Ebro Norte) · 45 MIN CHALLENGE",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Agente de voz · Clínica Dental Ebro Norte (EJEMPLO)\nUn solo webhook recibe todo lo que manda Vapi: **tool-calls** (las 4 herramientas) y **end-of-call-report** (el informe).\nLa credencial Header Auth del webhook es el mismo secreto que la credencial Bearer Token de Vapi. Sin ella: 401.\nCambia CONFIG en «Leer mensaje de Vapi»: IDs de Cal.com, URL de la hoja y canal de Slack.",
+        "height": 200,
+        "width": 760,
+        "color": 4
+      },
+      "id": "e54d6d07-8e34-5e11-83b0-ec29e16bca86",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vapi-ebro-4k7p",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1b03621f-91fc-53e4-af9a-39b6f39f9524",
+      "name": "Webhook de Vapi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d16472cf-74ee-5fb1-8a1f-4d4c81d4d3c6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Vapi · Bearer (Authorization)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Todo lo que manda Vapi llega aquí: herramientas (tool-calls) e informe (end-of-call-report).\n// Esta rama ya ha pasado la cabecera Authorization (credencial Header Auth del webhook).\nconst CONFIG = {\n  // IDs de los tipos de evento de Cal.com (abre cada tipo: el número de la URL). EJEMPLO.\n  EVENTOS: { revision: 1873001, limpieza: 1873002, urgencia: 1873003, 'primera-visita': 1873004 },\n  ZONA: 'Europe/Madrid',\n  DIAS_BUSQUEDA: 10,\n  HOJA_URL: 'https://docs.google.com/spreadsheets/d/PEGA-AQUI-EL-ID-DE-TU-HOJA/edit',\n  SLACK_CANAL: '#recepcion',\n};\nconst m = $input.first().json.body?.message || {};\nconst llamada = m.call || {};\nconst numero = m.customer?.number || llamada.customer?.number || '';\nreturn [{ json: { config: CONFIG, tipo: m.type || 'desconocido', call_id: llamada.id || '', numero, message: m } }];"
+      },
+      "id": "67b51ca5-81f9-56b9-8214-df234d01ba66",
+      "name": "Leer mensaje de Vapi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b1fd4fc8-8697-5689-b6bc-536ad5f6d84d",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "tool-calls",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "tool-calls"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7467575f-1e84-5197-b9ea-815c0b0692ca",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "end-of-call-report",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "end-of-call-report"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "otro"
+        }
+      },
+      "id": "e4c90fd3-ac30-5f2f-9fb9-635bf8a06fc9",
+      "name": "¿Qué manda Vapi?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Herramientas\nCada rama devuelve {toolCallId, result}. «Respuesta para Vapi» los junta en {results:[…]} y responde en < 1 s.\nVapi espera 8 s (timeoutSeconds de cada herramienta); a los 3,5 s dice «sigo con ello».",
+        "height": 150,
+        "width": 560,
+        "color": 5
+      },
+      "id": "28419e3d-3634-5f4e-a605-cae623d81c74",
+      "name": "Nota 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Una fila por herramienta pedida. Los argumentos pueden llegar como objeto o como texto JSON.\nconst { message, numero } = $input.first().json;\nconst lista = message.toolCallList || message.toolWithToolCallList?.map((t) => t.toolCall) || [];\nreturn lista.map((tc) => {\n  let args = tc.function?.arguments ?? tc.arguments ?? {};\n  if (typeof args === 'string') { try { args = JSON.parse(args); } catch (e) { args = {}; } }\n  // El número lo pone Vapi ({{customer.number}}), no el modelo. Solo se usa otro si la persona lo dictó.\n  const telefono = String(args.telefono_contacto || args.telefono_llamada || numero || '').replace(/[\\s.-]/g, '');\n  return { json: { toolCallId: tc.id, nombre: tc.function?.name || tc.name, args, telefono } };\n});"
+      },
+      "id": "411d69be-4107-5324-aa6b-169e5e98837f",
+      "name": "Separar herramientas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1d45c5a5-8ebf-51e9-87f2-504f730332d4",
+                    "leftValue": "={{ $json.nombre }}",
+                    "rightValue": "buscar_paciente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "buscar_paciente"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "89bbfdca-e39c-51bb-8749-f96ab336d42a",
+                    "leftValue": "={{ $json.nombre }}",
+                    "rightValue": "buscar_huecos",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "buscar_huecos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9697dfcf-4485-50b7-83d3-9931488be4dd",
+                    "leftValue": "={{ $json.nombre }}",
+                    "rightValue": "reservar_cita",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reservar_cita"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "633a2b7d-d5ea-5708-a052-18f081651d5c",
+                    "leftValue": "={{ $json.nombre }}",
+                    "rightValue": "dejar_recado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "dejar_recado"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "otro"
+        }
+      },
+      "id": "caae8203-0350-5422-a9f0-69dfc283131a",
+      "name": "¿Qué herramienta?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Leer mensaje de Vapi').first().json.config.HOJA_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Pacientes"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telefono",
+              "lookupValue": "={{ $json.telefono }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "id": "605fdf76-91cb-5de3-8dc0-331f9fdf9f03",
+      "name": "Sheets · buscar paciente",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -420
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets · Clínica"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Resultado de buscar_paciente. No se leen datos hasta que el nombre coincida (lo dice el prompt).\nconst t = $('Separar herramientas').item.json;\nconst fila = $json;\nlet result;\nif (fila && fila.telefono) {\n  result = `Hay una ficha con este número a nombre de ${fila.nombre}. Antes de usar ningún dato, pide el nombre completo y comprueba que coincide.`\n    + (fila.proxima_cita ? ` Si coincide: tiene cita ${fila.proxima_cita}.` : ' Si coincide: no tiene citas pendientes.');\n} else {\n  result = 'No hay ficha con este número: es una persona nueva o llama desde otro teléfono. Pide nombre y apellido.';\n}\nreturn { json: { toolCallId: t.toolCallId, result } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "c21b67ca-939f-50bb-a720-d347e0b14456",
+      "name": "Resultado paciente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// buscar_huecos → petición a Cal.com (GET /v2/slots) para el tipo de cita y los próximos días.\nconst t = $json;\nconst cfg = $('Leer mensaje de Vapi').first().json.config;\nconst tipo = t.args.tipo_cita;\nconst eventTypeId = cfg.EVENTOS[tipo];\nconst hoy = new Date().toISOString().slice(0, 10);\nlet desde = /^\\d{4}-\\d{2}-\\d{2}$/.test(t.args.desde || '') ? t.args.desde : hoy;\nif (desde < hoy) desde = hoy;\nconst fin = new Date(Date.parse(desde + 'T12:00:00Z') + cfg.DIAS_BUSQUEDA * 86400000).toISOString().slice(0, 10);\nreturn { json: { ...t, tipo, eventTypeId, desde, fin, zona: cfg.ZONA, valido: Boolean(eventTypeId) } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "a3b01f58-ea80-54de-a54e-d959a6d403d5",
+      "name": "Preparar búsqueda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.cal.com/v2/slots",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "eventTypeId",
+              "value": "={{ $json.eventTypeId }}"
+            },
+            {
+              "name": "start",
+              "value": "={{ $json.desde }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $json.fin }}"
+            },
+            {
+              "name": "timeZone",
+              "value": "={{ $json.zona }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": "2024-09-04"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "48be34f3-a18d-506c-a9c9-326283546164",
+      "name": "Cal.com · huecos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        -240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Cal.com · API key (Authorization: Bearer cal_…)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\nconst MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nconst HORAS = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];\nconst MINS = { 5: 'cinco', 10: 'diez', 20: 'veinte', 25: 'veinticinco' };\n// «2026-12-09T10:30:00.000+01:00» → «el miércoles 9 de diciembre a las diez y media de la mañana».\n// Se lee la hora LOCAL tal cual viene (Cal.com la devuelve en timeZone=Europe/Madrid): sin Date() ni husos.\nfunction horaEnPalabras(h, m) {\n  let hh = h, tramo = '';\n  if (m > 30) hh = h + 1;\n  const base = HORAS[hh % 12];\n  if (m === 0) tramo = '';\n  else if (m === 15) tramo = ' y cuarto';\n  else if (m === 30) tramo = ' y media';\n  else if (m === 45) tramo = ' menos cuarto';\n  else if (m < 30) tramo = ' y ' + (MINS[m] || String(m));\n  else tramo = ' menos ' + (MINS[60 - m] || String(60 - m));\n  const franja = hh < 12 ? ' de la mañana' : hh < 14 ? ' del mediodía' : hh < 21 ? ' de la tarde' : ' de la noche';\n  return (base === 'una' ? 'a la ' : 'a las ') + base + tramo + franja;\n}\nfunction fechaEnPalabras(iso) {\n  const [y, mo, d] = iso.slice(0, 10).split('-').map(Number);\n  const dow = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();\n  return 'el ' + DIAS[dow] + ' ' + d + ' de ' + MESES[mo - 1];\n}\nfunction huecoEnPalabras(iso) {\n  const h = Number(iso.slice(11, 13)), m = Number(iso.slice(14, 16));\n  return fechaEnPalabras(iso) + ' ' + horaEnPalabras(h, m);\n}\n// Hasta 3 huecos: el primero de cada día que encaje con la preferencia; si faltan, segundos huecos.\nfunction elegirHuecos(data, preferencia, max = 3) {\n  const encaja = (iso) => {\n    const h = Number(iso.slice(11, 13));\n    return preferencia === 'manana' ? h < 14 : preferencia === 'tarde' ? h >= 14 : true;\n  };\n  const dias = Object.keys(data || {}).sort();\n  const porDia = dias.map((d) => (data[d] || []).map((s) => s.start || s).filter(encaja));\n  const out = [];\n  for (let ronda = 0; out.length < max && ronda < 3; ronda++) {\n    for (const lista of porDia) {\n      if (out.length >= max) break;\n      if (lista[ronda]) out.push(lista[ronda]);\n    }\n  }\n  out.sort();\n  return out.map((iso) => ({ codigo: iso, frase: huecoEnPalabras(iso) }));\n}\n\n// Cal.com devuelve { data: { 'AAAA-MM-DD': [ { start } ] } } en la zona pedida. Aquí se eligen 3 y se pasan a palabras.\nconst t = $('Preparar búsqueda').item.json;\nif (!t.valido) return { json: { toolCallId: t.toolCallId, result: 'Ese tipo de cita no existe. Los tipos son revisión, limpieza, urgencia y primera visita.' } };\nif ($json.error) return { json: { toolCallId: t.toolCallId, result: 'La agenda no responde ahora mismo. Ofrece tomar un recado para que recepción llame hoy.' } };\nconst huecos = elegirHuecos($json.data || {}, t.args.preferencia || 'indiferente');\nif (!huecos.length) {\n  const otra = t.args.preferencia === 'manana' ? 'por la tarde' : t.args.preferencia === 'tarde' ? 'por la mañana' : 'más adelante';\n  return { json: { toolCallId: t.toolCallId, result: `No hay huecos de ${t.tipo} en los próximos días con esa preferencia. Ofrece buscar ${otra} o tomar un recado.` } };\n}\nconst texto = huecos.map((h, i) => `Opción ${i + 1}: ${h.frase} (código ${h.codigo})`).join('. ');\nreturn { json: { toolCallId: t.toolCallId, result: `Huecos de ${t.tipo}: ${texto}. Ofrécelos en palabras, sin leer los códigos, y espera a que elija.` } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "2acd1943-b97f-5db9-aef1-947997c3e0d9",
+      "name": "Elegir 3 huecos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// reservar_cita → validar antes de tocar la agenda: tipo, hueco con formato de Cal.com, en el futuro, nombre.\nconst t = $json;\nconst cfg = $('Leer mensaje de Vapi').first().json.config;\nconst a = t.args;\nconst errores = [];\nconst eventTypeId = cfg.EVENTOS[a.tipo_cita];\nif (!eventTypeId) errores.push('tipo de cita desconocido');\nconst iso = String(a.codigo_hueco || '');\nif (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(iso)) errores.push('el hueco no viene de buscar_huecos');\nelse if (Date.parse(iso) < Date.now()) errores.push('el hueco ya ha pasado');\nconst nombre = `${a.nombre || ''} ${a.apellidos || ''}`.trim();\nif (nombre.length < 3) errores.push('falta el nombre y el apellido');\nif (!/^\\+\\d{9,15}$/.test(t.telefono)) errores.push('falta un teléfono válido');\nconst peticion = {\n  start: new Date(Date.parse(iso)).toISOString(),\n  eventTypeId,\n  attendee: { name: nombre, timeZone: cfg.ZONA, phoneNumber: t.telefono, language: 'es' },\n};\nreturn { json: { ...t, valido: errores.length === 0, errores, peticion } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "d2616de9-6a65-5c56-bb06-c6007993dde8",
+      "name": "Validar reserva",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0080971f-bd87-5edf-8e45-b4c719c7bcde",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e26f13f5-2388-5d6d-875f-92b7006fc508",
+      "name": "¿Reserva válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cal.com/v2/bookings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": "2026-02-25"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.peticion) }}",
+        "options": {
+          "timeout": 6000
+        }
+      },
+      "id": "3ae6707a-90aa-5b1a-b71c-90c3cf22ab27",
+      "name": "Cal.com · reservar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        -120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Cal.com · API key (Authorization: Bearer cal_…)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\nconst MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nconst HORAS = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];\nconst MINS = { 5: 'cinco', 10: 'diez', 20: 'veinte', 25: 'veinticinco' };\n// «2026-12-09T10:30:00.000+01:00» → «el miércoles 9 de diciembre a las diez y media de la mañana».\n// Se lee la hora LOCAL tal cual viene (Cal.com la devuelve en timeZone=Europe/Madrid): sin Date() ni husos.\nfunction horaEnPalabras(h, m) {\n  let hh = h, tramo = '';\n  if (m > 30) hh = h + 1;\n  const base = HORAS[hh % 12];\n  if (m === 0) tramo = '';\n  else if (m === 15) tramo = ' y cuarto';\n  else if (m === 30) tramo = ' y media';\n  else if (m === 45) tramo = ' menos cuarto';\n  else if (m < 30) tramo = ' y ' + (MINS[m] || String(m));\n  else tramo = ' menos ' + (MINS[60 - m] || String(60 - m));\n  const franja = hh < 12 ? ' de la mañana' : hh < 14 ? ' del mediodía' : hh < 21 ? ' de la tarde' : ' de la noche';\n  return (base === 'una' ? 'a la ' : 'a las ') + base + tramo + franja;\n}\nfunction fechaEnPalabras(iso) {\n  const [y, mo, d] = iso.slice(0, 10).split('-').map(Number);\n  const dow = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();\n  return 'el ' + DIAS[dow] + ' ' + d + ' de ' + MESES[mo - 1];\n}\nfunction huecoEnPalabras(iso) {\n  const h = Number(iso.slice(11, 13)), m = Number(iso.slice(14, 16));\n  return fechaEnPalabras(iso) + ' ' + horaEnPalabras(h, m);\n}\n// Hasta 3 huecos: el primero de cada día que encaje con la preferencia; si faltan, segundos huecos.\nfunction elegirHuecos(data, preferencia, max = 3) {\n  const encaja = (iso) => {\n    const h = Number(iso.slice(11, 13));\n    return preferencia === 'manana' ? h < 14 : preferencia === 'tarde' ? h >= 14 : true;\n  };\n  const dias = Object.keys(data || {}).sort();\n  const porDia = dias.map((d) => (data[d] || []).map((s) => s.start || s).filter(encaja));\n  const out = [];\n  for (let ronda = 0; out.length < max && ronda < 3; ronda++) {\n    for (const lista of porDia) {\n      if (out.length >= max) break;\n      if (lista[ronda]) out.push(lista[ronda]);\n    }\n  }\n  out.sort();\n  return out.map((iso) => ({ codigo: iso, frase: huecoEnPalabras(iso) }));\n}\n\nconst t = $('Validar reserva').item.json;\nconst r = $json;\nconst uid = r.data?.uid || r.data?.[0]?.uid;\nlet result;\nif (r.status === 'success' && uid) {\n  result = `Reserva confirmada: ${t.args.tipo_cita} ${huecoEnPalabras(t.args.codigo_hueco)} a nombre de ${t.peticion.attendee.name}. Código ${uid}. Confírmalo en una frase.`;\n} else {\n  result = 'Ese hueco ya no está libre o la agenda no ha aceptado la reserva. No digas que está reservada: busca otro hueco con buscar_huecos.';\n}\nreturn { json: { toolCallId: t.toolCallId, result } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "0c60c6bc-a757-5e3a-9d52-71eb017230a6",
+      "name": "Resultado reserva",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $json;\nreturn { json: { toolCallId: t.toolCallId, result: `No se ha reservado: ${t.errores.join(', ')}. Corrígelo con la persona y vuelve a intentarlo.` } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "b4a5b7d5-4e3a-5a31-a2b6-d7019058344c",
+      "name": "Reserva no válida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// dejar_recado → fila para la hoja Recados (sin datos clínicos: el motivo es una categoría).\nconst t = $json;\nconst a = t.args;\nconst ahora = new Date().toISOString();\nreturn { json: { toolCallId: t.toolCallId, fila: {\n  fecha: ahora,\n  nombre: String(a.nombre || '').slice(0, 80),\n  telefono: t.telefono,\n  motivo: a.motivo || 'otro',\n  urgente: a.urgente ? 'Sí' : 'No',\n  mensaje: String(a.mensaje || '').slice(0, 300),\n  estado: 'Pendiente',\n  call_id: $('Leer mensaje de Vapi').first().json.call_id,\n} } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "c0010df5-21ec-5771-b8ed-e2684aa75066",
+      "name": "Preparar recado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Leer mensaje de Vapi').first().json.config.HOJA_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Recados"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $json.fila.fecha }}",
+            "nombre": "={{ $json.fila.nombre }}",
+            "telefono": "={{ $json.fila.telefono }}",
+            "motivo": "={{ $json.fila.motivo }}",
+            "urgente": "={{ $json.fila.urgente }}",
+            "mensaje": "={{ $json.fila.mensaje }}",
+            "estado": "={{ $json.fila.estado }}",
+            "call_id": "={{ $json.fila.call_id }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "98772256-1604-5f34-9d8a-8a1e26e841dc",
+      "name": "Sheets · recado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1340,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets · Clínica"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Leer mensaje de Vapi').first().json.config.SLACK_CANAL }}"
+        },
+        "text": "={{ ($('Preparar recado').item.json.fila.urgente === 'Sí' ? ':rotating_light: URGENTE · ' : ':memo: ') + 'Recado de ' + $('Preparar recado').item.json.fila.nombre + ' (' + $('Preparar recado').item.json.fila.telefono + ') · ' + $('Preparar recado').item.json.fila.motivo + ': ' + $('Preparar recado').item.json.fila.mensaje }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "568aa38a-55a1-5e13-bb95-448a7cf375e9",
+      "name": "Slack · recado",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1560,
+        140
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack · Recepción"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Preparar recado').item.json;\nconst urg = t.fila.urgente === 'Sí';\nreturn { json: { toolCallId: t.toolCallId, result: urg\n  ? 'Recado urgente anotado y avisado a recepción. Di que llamarán en cuanto abra recepción.'\n  : 'Recado anotado. Di que recepción llamará en horario de atención.' } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "63e2b211-9739-541b-9b81-040a2544eb11",
+      "name": "Resultado recado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return { json: { toolCallId: $json.toolCallId, result: 'Esa herramienta no existe. Sigue sin ella o toma un recado.' } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "a709c9a4-3a4b-52a0-a71c-7ae48b5acf9d",
+      "name": "Herramienta desconocida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// El formato que espera Vapi: un resultado por toolCallId, en texto plano (sin saltos de línea).\nconst results = $input.all().map((i) => ({ toolCallId: i.json.toolCallId, result: String(i.json.result).replace(/\\s+/g, ' ').trim() }));\nreturn [{ json: { results } }];"
+      },
+      "id": "dff767d3-0e01-59de-972e-4a6c3037ade5",
+      "name": "Respuesta para Vapi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "de1a569d-eace-53b2-adc9-a5fe4e51c324",
+      "name": "Responder a Vapi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Informe de fin de llamada\nResponde 200 primero (Vapi no espera a la hoja). Una fila por call_id con «Append or Update»: si el informe llega dos veces, actualiza la misma fila.\nSin transcripción ni audio en la hoja: resultado, motivo, coste y latencia.",
+        "height": 150,
+        "width": 620,
+        "color": 6
+      },
+      "id": "882d8e2e-084f-5f51-aab0-1670d9b33c4d",
+      "name": "Nota 24",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "ok",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ee1b6857-4b91-5003-80bc-795911913ddd",
+      "name": "Responder 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// end-of-call-report → una fila por llamada. Sin transcripción ni audio: resultado, motivo, coste y latencia.\nconst { message: m, call_id } = $('Leer mensaje de Vapi').first().json;\nconst so = m.artifact?.structuredOutputs || {};\nconst salida = Object.values(so).find((x) => x?.name === 'resultado_llamada')?.result || {};\nconst ini = Date.parse(m.startedAt || 0), fin = Date.parse(m.endedAt || 0);\nconst segundos = ini && fin ? Math.round((fin - ini) / 1000) : '';\nconst turnos = m.artifact?.performanceMetrics?.turnLatencies || [];\nconst lat = turnos.map((x) => x.turnLatency).filter((x) => typeof x === 'number');\nconst media = lat.length ? Math.round(lat.reduce((a, b) => a + b, 0) / lat.length) : '';\nconst peor = lat.length ? Math.max(...lat) : '';\nconst costes = {};\nfor (const c of m.costs || []) costes[c.type] = (costes[c.type] || 0) + (c.cost || 0);\nreturn { json: {\n  call_id,\n  inicio: m.startedAt || '',\n  segundos,\n  numero: (m.customer?.number || '').replace(/\\d(?=\\d{2})/g, '•'),\n  resultado: salida.resultado || 'sin_dato',\n  motivo: salida.motivo || '',\n  cita: salida.cita_resumen || '',\n  necesita_llamada: salida.necesita_llamada ? 'Sí' : 'No',\n  resumen: String(salida.resumen || '').slice(0, 300),\n  fin: m.endedReason || '',\n  transferida: (m.artifact?.transfers || []).length ? 'Sí' : 'No',\n  coste_usd: Math.round((m.cost || 0) * 10000) / 10000,\n  coste_voz: Math.round((costes.voice || 0) * 10000) / 10000,\n  coste_modelo: Math.round((costes.model || 0) * 10000) / 10000,\n  latencia_media_ms: media,\n  latencia_peor_ms: peor,\n} };"
+      },
+      "id": "e5bc7e81-32f3-5230-a1c1-494fdb326e68",
+      "name": "Resumen de la llamada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Leer mensaje de Vapi').first().json.config.HOJA_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Llamadas"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "call_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "8a5844c4-fffe-5eb7-ab28-50bc52acc51e",
+      "name": "Sheets · llamadas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets · Clínica"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b0661f8-6d6f-5252-bf42-8a8c2da3b2e2",
+              "leftValue": "={{ $('Resumen de la llamada').item.json.necesita_llamada }}",
+              "rightValue": "Sí",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7753543c-ceff-519b-9a7d-465f8acd61ec",
+      "name": "¿Hay que llamar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Leer mensaje de Vapi').first().json.config.SLACK_CANAL }}"
+        },
+        "text": "={{ ':telephone_receiver: Hay que llamar · ' + $('Resumen de la llamada').item.json.resultado + ' · ' + $('Resumen de la llamada').item.json.resumen }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "71ed7960-915b-5c3d-9f2b-44d2d0601448",
+      "name": "Slack · llamar",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1540,
+        600
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack · Recepción"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "ok",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "08a3609a-6fe5-5f50-9d3c-c00336aa88eb",
+      "name": "Responder 200 (otros)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        860
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook de Vapi": {
+      "main": [
+        [
+          {
+            "node": "Leer mensaje de Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer mensaje de Vapi": {
+      "main": [
+        [
+          {
+            "node": "¿Qué manda Vapi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué manda Vapi?": {
+      "main": [
+        [
+          {
+            "node": "Separar herramientas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 200 (otros)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar herramientas": {
+      "main": [
+        [
+          {
+            "node": "¿Qué herramienta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué herramienta?": {
+      "main": [
+        [
+          {
+            "node": "Sheets · buscar paciente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar búsqueda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validar reserva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar recado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Herramienta desconocida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets · buscar paciente": {
+      "main": [
+        [
+          {
+            "node": "Resultado paciente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar búsqueda": {
+      "main": [
+        [
+          {
+            "node": "Cal.com · huecos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cal.com · huecos": {
+      "main": [
+        [
+          {
+            "node": "Elegir 3 huecos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar reserva": {
+      "main": [
+        [
+          {
+            "node": "¿Reserva válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Reserva válida?": {
+      "main": [
+        [
+          {
+            "node": "Cal.com · reservar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reserva no válida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cal.com · reservar": {
+      "main": [
+        [
+          {
+            "node": "Resultado reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar recado": {
+      "main": [
+        [
+          {
+            "node": "Sheets · recado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets · recado": {
+      "main": [
+        [
+          {
+            "node": "Slack · recado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack · recado": {
+      "main": [
+        [
+          {
+            "node": "Resultado recado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado paciente": {
+      "main": [
+        [
+          {
+            "node": "Respuesta para Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir 3 huecos": {
+      "main": [
+        [
+          {
+            "node": "Respuesta para Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado reserva": {
+      "main": [
+        [
+          {
+            "node": "Respuesta para Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserva no válida": {
+      "main": [
+        [
+          {
+            "node": "Respuesta para Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado recado": {
+      "main": [
+        [
+          {
+            "node": "Respuesta para Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Herramienta desconocida": {
+      "main": [
+        [
+          {
+            "node": "Respuesta para Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta para Vapi": {
+      "main": [
+        [
+          {
+            "node": "Responder a Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder 200": {
+      "main": [
+        [
+          {
+            "node": "Resumen de la llamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen de la llamada": {
+      "main": [
+        [
+          {
+            "node": "Sheets · llamadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets · llamadas": {
+      "main": [
+        [
+          {
+            "node": "¿Hay que llamar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay que llamar?": {
+      "main": [
+        [
+          {
+            "node": "Slack · llamar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

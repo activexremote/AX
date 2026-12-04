@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un solo agente de IA para WhatsApp, email y chat web que reconoce al cliente en cualquier canal, comparte historial y reglas, verifica identidades y pasa a una cola humana única.",
+    "template": "4 workflows de n8n con sub-workflows, esquema SQL con identidad y cola, prompt con reglas por canal, widget web, peticiones de prueba, 48 pruebas con coste por canal y guía.",
+    "checklist": "Esquema, sub-workflows, adaptadores, identidad, código de verificación, memoria, cerebro, formato por canal, cola humana, pruebas y coste."
+  },
+  "tools": ["n8n", "OpenAI", "Supabase", "WhatsApp Business Cloud API", "Gmail", "Widget de chat de n8n"]
+}

@@ -985,28 +985,46 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 14. AI Automation · Advanced Communication ──
   {
-    n: 58, slug: "sms-ia", category: "comms", status: "proximamente", level: 3,
+    n: 58, slug: "sms-ia", category: "comms", status: "disponible", level: 3,
     title: "Bot de soporte por SMS con IA: respuestas, citas y avisos con consentimiento",
     title_en: "AI SMS support bot: replies, appointments and alerts with consent",
     outcome: "Conectar un número de Twilio con n8n y un modelo de IA que responde por SMS, gestiona bajas y escala a una persona.",
     outcome_en: "Connect a Twilio number to n8n and an AI model that replies by SMS, handles opt-outs and escalates to a person.",
-    tools: ["Twilio", "n8n", "OpenAI"],
+    tools: ["Twilio", "n8n", "OpenAI", "Supabase"],
+
+    delivers: {
+      result: "Tu bot de soporte por SMS con IA: responde dudas, reserva y confirma citas, envía recordatorios y respeta bajas y consentimiento.",
+      template: "2 workflows de n8n importables, esquema SQL con agenda, prompt y textos legales, peticiones, 40 pruebas con coste por segmento y guía.",
+      checklist: "Número y normas, Messaging Service, firma y TwiML, idempotencia, segmentos, citas, recordatorios, bajas, pruebas y coste.",
+    },
   },
   {
-    n: 59, slug: "voz-ia", category: "comms", status: "proximamente", level: 3,
+    n: 59, slug: "voz-ia", category: "comms", status: "disponible", level: 3,
     title: "Agente de voz con IA que atiende tus llamadas: responde, agenda y deriva",
     title_en: "AI voice agent that answers your calls: replies, books and transfers",
     outcome: "Configurar un agente de voz con un número de teléfono que responde preguntas, agenda citas y pasa la llamada a una persona cuando hace falta.",
     outcome_en: "Set up a voice agent with a phone number that answers questions, books appointments and transfers to a person when needed.",
-    tools: ["Vapi", "Twilio", "n8n", "OpenAI"],
+    tools: ["Vapi", "Twilio", "n8n", "OpenAI", "Deepgram", "ElevenLabs", "Cal.com", "Google Sheets", "Slack"],
+
+    delivers: {
+      result: "Tu agente de voz con número +34: contesta 24 horas, agenda en Cal.com, pasa con recepción con resumen y deja cada llamada registrada.",
+      template: "Asistente de Vapi en JSON, workflow de n8n importable, prompt de voz con guiones, hoja de recepción, 36 llamadas de prueba con coste y guía.",
+      checklist: "Número y desvío, agenda, asistente, prompt de voz, herramientas con Bearer, transferencia cálida, horario, privacidad, informe y pruebas.",
+    },
   },
   {
-    n: 60, slug: "omnicanal-ia", category: "comms", status: "proximamente", level: 3,
+    n: 60, slug: "omnicanal-ia", category: "comms", status: "disponible", level: 3,
     title: "Agente de soporte omnicanal con IA: WhatsApp, email y web con una sola memoria",
     title_en: "Omnichannel AI support agent: WhatsApp, email and web with one memory",
     outcome: "Unificar canales en un solo agente con n8n que reconoce al cliente, mantiene el historial y aplica las mismas reglas en todos.",
     outcome_en: "Unify channels into one n8n agent that recognises the customer, keeps history and applies the same rules everywhere.",
-    tools: ["n8n", "OpenAI", "Supabase", "WhatsApp Business Cloud API", "Gmail"],
+    tools: ["n8n", "OpenAI", "Supabase", "WhatsApp Business Cloud API", "Gmail", "Widget de chat de n8n"],
+
+    delivers: {
+      result: "Un solo agente de IA para WhatsApp, email y chat web que reconoce al cliente en cualquier canal, comparte historial y reglas, verifica identidades y pasa a una cola humana única.",
+      template: "4 workflows de n8n con sub-workflows, esquema SQL con identidad y cola, prompt con reglas por canal, widget web, peticiones de prueba, 48 pruebas con coste por canal y guía.",
+      checklist: "Esquema, sub-workflows, adaptadores, identidad, código de verificación, memoria, cerebro, formato por canal, cola humana, pruebas y coste.",
+    },
   },
   // ── 15. AI Automation · Document Management ──
   {

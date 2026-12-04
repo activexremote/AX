@@ -1,0 +1,296 @@
+# 45 MIN CHALLENGE · ActiveXRemote · Agente de voz · Caso de EJEMPLO: Clínica Dental Ebro Norte
+# Ábrelo con la extensión REST Client de VS Code o cópialo a curl/Postman.
+# Las claves van en variables, nunca en el prompt ni en un repositorio.
+
+@vapi = https://api.vapi.ai
+@vapiKey = PEGA-AQUI-TU-CLAVE-PRIVADA-DE-VAPI
+@n8n = https://dentalebro.app.n8n.cloud/webhook/vapi-ebro-4k7p
+@secreto = PEGA-AQUI-EL-SECRETO-DEL-WEBHOOK
+@cal = https://api.cal.com/v2
+@calKey = cal_live_PEGA-AQUI
+
+### 1. Crear el asistente con el JSON del kit (antes cambia los PEGA-AQUI-)
+POST {{vapi}}/assistant
+Authorization: Bearer {{vapiKey}}
+Content-Type: application/json
+
+< ./vapi-asistente-recepcion.json
+
+### 2. Importar el número de Twilio (también en el panel: Phone Numbers › Import Twilio)
+POST {{vapi}}/phone-number
+Authorization: Bearer {{vapiKey}}
+Content-Type: application/json
+
+{
+  "provider": "twilio",
+  "number": "+34PEGA-AQUI-TU-NUMERO",
+  "twilioAccountSid": "ACPEGA-AQUI",
+  "twilioAuthToken": "PEGA-AQUI",
+  "name": "Recepción",
+  "assistantId": "PEGA-AQUI-EL-ID-DEL-ASISTENTE"
+}
+
+### 3. Webhook SIN cabecera → tiene que responder 401
+POST {{n8n}}
+Content-Type: application/json
+
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "prueba-0001",
+      "customer": {
+        "number": "+34600000101"
+      }
+    },
+    "customer": {
+      "number": "+34600000101"
+    },
+    "toolCallList": [
+      {
+        "id": "call_buscar_huecos",
+        "type": "function",
+        "function": {
+          "name": "buscar_huecos",
+          "arguments": {
+            "tipo_cita": "limpieza",
+            "preferencia": "manana",
+            "desde": "2026-12-04"
+          }
+        }
+      }
+    ]
+  }
+}
+
+### 4. buscar_paciente
+POST {{n8n}}
+Authorization: Bearer {{secreto}}
+Content-Type: application/json
+
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "prueba-0001",
+      "customer": {
+        "number": "+34600000101"
+      }
+    },
+    "customer": {
+      "number": "+34600000101"
+    },
+    "toolCallList": [
+      {
+        "id": "call_buscar_paciente",
+        "type": "function",
+        "function": {
+          "name": "buscar_paciente",
+          "arguments": {
+            "motivo": "cita",
+            "telefono_llamada": "+34600000101"
+          }
+        }
+      }
+    ]
+  }
+}
+
+### 5. buscar_huecos (limpieza por la mañana)
+POST {{n8n}}
+Authorization: Bearer {{secreto}}
+Content-Type: application/json
+
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "prueba-0001",
+      "customer": {
+        "number": "+34600000101"
+      }
+    },
+    "customer": {
+      "number": "+34600000101"
+    },
+    "toolCallList": [
+      {
+        "id": "call_buscar_huecos",
+        "type": "function",
+        "function": {
+          "name": "buscar_huecos",
+          "arguments": {
+            "tipo_cita": "limpieza",
+            "preferencia": "manana",
+            "desde": "2026-12-04",
+            "telefono_llamada": "+34600000101"
+          }
+        }
+      }
+    ]
+  }
+}
+
+### 6. reservar_cita (usa un código de la respuesta anterior; crea una reserva REAL: bórrala después)
+POST {{n8n}}
+Authorization: Bearer {{secreto}}
+Content-Type: application/json
+
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "prueba-0001",
+      "customer": {
+        "number": "+34600000101"
+      }
+    },
+    "customer": {
+      "number": "+34600000101"
+    },
+    "toolCallList": [
+      {
+        "id": "call_reservar_cita",
+        "type": "function",
+        "function": {
+          "name": "reservar_cita",
+          "arguments": {
+            "tipo_cita": "limpieza",
+            "codigo_hueco": "2026-12-09T10:30:00.000+01:00",
+            "nombre": "Pilar",
+            "apellidos": "Navarro",
+            "telefono_contacto": null,
+            "telefono_llamada": "+34600000101"
+          }
+        }
+      }
+    ]
+  }
+}
+
+### 7. dejar_recado (urgente)
+POST {{n8n}}
+Authorization: Bearer {{secreto}}
+Content-Type: application/json
+
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "prueba-0001",
+      "customer": {
+        "number": "+34600000101"
+      }
+    },
+    "customer": {
+      "number": "+34600000101"
+    },
+    "toolCallList": [
+      {
+        "id": "call_dejar_recado",
+        "type": "function",
+        "function": {
+          "name": "dejar_recado",
+          "arguments": {
+            "nombre": "Nuria Bello",
+            "motivo": "urgencia",
+            "urgente": true,
+            "mensaje": "Dolor de muela; cita de urgencia el lunes a las nueve",
+            "telefono_contacto": null,
+            "telefono_llamada": "+34600000104"
+          }
+        }
+      }
+    ]
+  }
+}
+
+### 8. Cal.com directo: huecos (cal-api-version 2024-09-04)
+GET {{cal}}/slots?eventTypeId=1873002&start=2026-12-07&end=2026-12-14&timeZone=Europe/Madrid
+Authorization: Bearer {{calKey}}
+cal-api-version: 2024-09-04
+
+### 9. Cal.com directo: reserva (cal-api-version 2026-02-25; attendee.name y timeZone obligatorios)
+POST {{cal}}/bookings
+Authorization: Bearer {{calKey}}
+cal-api-version: 2026-02-25
+Content-Type: application/json
+
+{
+  "start": "2026-12-09T09:30:00.000Z",
+  "eventTypeId": 1873002,
+  "attendee": { "name": "Prueba Challenge", "timeZone": "Europe/Madrid", "phoneNumber": "+34600000101", "language": "es" }
+}
+
+### 10. Informe de fin de llamada de ejemplo → fila en Llamadas (envíalo dos veces: no se duplica)
+POST {{n8n}}
+Authorization: Bearer {{secreto}}
+Content-Type: application/json
+
+{
+  "message": {
+    "type": "end-of-call-report",
+    "endedReason": "assistant-ended-call",
+    "startedAt": "2026-12-04T09:12:05Z",
+    "endedAt": "2026-12-04T09:14:15Z",
+    "cost": 0.1102,
+    "costs": [
+      {
+        "type": "vapi",
+        "cost": 0.0542
+      },
+      {
+        "type": "transcriber",
+        "cost": 0.0167
+      },
+      {
+        "type": "model",
+        "cost": 0.0068
+      },
+      {
+        "type": "voice",
+        "cost": 0.0303
+      }
+    ],
+    "customer": {
+      "number": "+34600000101"
+    },
+    "call": {
+      "id": "prueba-0001"
+    },
+    "artifact": {
+      "transfers": [],
+      "performanceMetrics": {
+        "turnLatencies": [
+          {
+            "turnLatency": 1180
+          },
+          {
+            "turnLatency": 1240
+          },
+          {
+            "turnLatency": 1610
+          }
+        ]
+      },
+      "structuredOutputs": {
+        "so-1": {
+          "name": "resultado_llamada",
+          "result": {
+            "resultado": "cita_reservada",
+            "motivo": "limpieza",
+            "cita_resumen": "limpieza, miércoles 9 de diciembre a las diez y media",
+            "paciente_nuevo": false,
+            "necesita_llamada": false,
+            "intento_manipulacion": false,
+            "resumen": "Paciente pide limpieza por la mañana y elige la segunda opción."
+          }
+        }
+      }
+    }
+  }
+}
+
+### 11. Ver una llamada real (coste por capa, latencia, transferencias)
+GET {{vapi}}/call/PEGA-AQUI-EL-ID-DE-LA-LLAMADA
+Authorization: Bearer {{vapiKey}}

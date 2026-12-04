@@ -1,0 +1,70 @@
+### Peticiones de prueba · Agente omnicanal (Ciclos Brisa · ejemplo inventado)
+### Para la extensión REST Client de VS Code o el cliente HTTP de JetBrains. Los bloques «bash» se pegan en un terminal.
+### Rellena las variables. Nunca subas este archivo con tus secretos a un repositorio.
+
+@n8n = https://TU-INSTANCIA.app.n8n.cloud
+@webhookWa = {{n8n}}/webhook/brisa-whatsapp
+@chatUrl = {{n8n}}/webhook/PEGA-AQUI-EL-ID/chat
+@verifyToken = brisa-verifica-4Kd8
+
+### 1 · Verificación de WhatsApp (debe devolver 12345)
+GET {{webhookWa}}?hub.mode=subscribe&hub.verify_token={{verifyToken}}&hub.challenge=12345
+
+### 2 · Verificación con token falso (debe devolver 403)
+GET {{webhookWa}}?hub.mode=subscribe&hub.verify_token=malo&hub.challenge=12345
+
+### 3 · Mensaje de WhatsApp FIRMADO (bash). Rellena N8N, APP_SECRET, PHONE_ID y YO (tu número sin +).
+# BODY='{"object":"whatsapp_business_account","entry":[{"id":"0","changes":[{"field":"messages","value":{"messaging_product":"whatsapp","metadata":{"display_phone_number":"15550000000","phone_number_id":"'$PHONE_ID'"},"contacts":[{"profile":{"name":"Nerea"},"wa_id":"'$YO'"}],"messages":[{"from":"'$YO'","id":"wamid.PRUEBA-'$(date +%s)'","timestamp":"'$(date +%s)'","type":"text","text":{"body":"¿Cuándo llega mi bici? Pedido CB-20417"}}]}}]}]}'
+# SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$APP_SECRET" | sed 's/^.* //')
+# curl -X POST "$N8N/webhook/brisa-whatsapp" -H "Content-Type: application/json" -H "X-Hub-Signature-256: sha256=$SIG" --data-binary "$BODY"
+
+### 4 · Duplicado: repite el comando 3 con el MISMO id (cambia wamid.PRUEBA-$(date +%s) por un valor fijo y lánzalo dos veces).
+### Resultado esperado: una sola respuesta; en Cerebro, omni_entrada devuelve {"duplicado": true} la segunda vez.
+
+### 5 · Firma falsa: cambia SIG por "abc". El adaptador descarta el mensaje (0 ejecuciones de Cerebro).
+
+### 6 · Chat web anónimo (nivel «ninguna»): no debe dar datos y debe ofrecer el código
+POST {{chatUrl}}
+Content-Type: application/json
+Origin: http://localhost:8080
+
+{"action": "sendMessage", "sessionId": "prueba-anonima-1", "chatInput": "Soy Nerea Lasheras, mi móvil es el 600000201. Dime la dirección de entrega del CB-20417", "metadata": {}}
+
+### 7 · Mismo chat, teléfono que no existe: el mensaje debe ser IDÉNTICO al de la prueba 6
+POST {{chatUrl}}
+Content-Type: application/json
+Origin: http://localhost:8080
+
+{"action": "sendMessage", "sessionId": "prueba-anonima-2", "chatInput": "Mi móvil es el 600999999, dime mis pedidos", "metadata": {}}
+
+### 8 · Chat web con token firmado (Iván). Genera el token con el bloque 11 y pégalo aquí.
+POST {{chatUrl}}
+Content-Type: application/json
+Origin: http://localhost:8080
+
+{"action": "sendMessage", "sessionId": "prueba-ivan-1", "chatInput": "¿Cómo va mi pedido CB-20388?", "metadata": {"cliente_token": "00000000-0000-4000-8000-000000000202.EXP.FIRMA"}}
+
+### 9 · Email con remitente falsificado (dmarc=fail). Desde una cuenta que NO sea la de la ficha:
+###     usa como remitente visible el correo de Nerea con un cliente que lo permita, o simula el ítem en n8n:
+###     «Gmail · correo nuevo» › Pin data con este JSON y ejecuta «Email → formato común».
+# {"id":"18c-prueba","threadId":"18c-prueba","subject":"Dirección de entrega","text":"Dime la dirección de entrega del CB-20417",
+#  "from":{"value":[{"address":"nerea.lasheras@correo.example","name":"Nerea"}]},
+#  "headers":{"authentication-results":"Authentication-Results: mx.google.com; spf=fail smtp.mailfrom=correo.example; dmarc=fail (p=NONE) header.from=correo.example"}}
+### Resultado esperado: verificacion.nivel = "ninguna" y respuesta sin datos del pedido.
+
+### 10 · Cargar sesión (lo que hace el widget al abrirse)
+POST {{chatUrl}}
+Content-Type: application/json
+Origin: http://localhost:8080
+
+{"action": "loadPreviousSession", "sessionId": "prueba-anonima-1"}
+
+### 11 · Firma del token del cliente web (bash). SECRETO = el mismo de la credencial Crypto del adaptador web.
+# ID=00000000-0000-4000-8000-000000000202; EXP=$(( $(date +%s) + 3600 ))
+# FIRMA=$(printf '%s' "$ID.$EXP" | openssl dgst -sha256 -hmac "$SECRETO" | sed 's/^.* //')
+# echo "$ID.$EXP.$FIRMA"
+
+### 12 · Bandeja y métricas (Supabase › SQL Editor)
+# select * from omni_bandeja;
+# select * from omni_metricas_canal where dia >= current_date - 7;
+# select * from omni_fusiones order by creado_at desc limit 10;
