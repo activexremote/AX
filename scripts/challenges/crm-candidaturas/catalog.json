@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu pipeline de candidaturas en marcha: etapas con criterio de salida, embudo por etapa y por canal, y un correo diario con los seguimientos que vencen.",
+    "template": "Hoja .xlsx con fechas en días laborables, embudo y gráficos, base de Notion en CSV con fórmulas, Apps Script de recordatorios, plantillas de seguimiento, prompts y calendario.",
+    "checklist": "Etapas, Etapa frente a Estado, cadencia +5/+10, festivos, vista de hoy, tasa por canal, diagnóstico, recordatorio, filtro de Gmail y ritual del viernes."
+  },
+  "tools": ["Notion", "Google Sheets", "Apps Script", "Teal", "Gmail"]
+}

@@ -1,0 +1,224 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE ingles-entrevistas//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Speaking 15 min · 14 días
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-1@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261204T083000
+DTEND:20261204T084500
+SUMMARY:Día 1 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Tell me about yourself.» y «Why are you leaving your curre
+ nt job?» · 12-15 apunta en rutina-speaking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-2@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261205T083000
+DTEND:20261205T084500
+SUMMARY:Día 2 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Why do you want to work at Quillfern?» y «What makes you a
+  good fit for this role?» · 12-15 apunta en rutina-speaking-14-dias.xls
+ x.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-3@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261206T083000
+DTEND:20261206T084500
+SUMMARY:Día 3 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «What's the achievement you're most proud of?» y «Tell me a
+ bout a time you failed.» · 12-15 apunta en rutina-speaking-14-dias.xlsx
+ .
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-4@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261207T083000
+DTEND:20261207T084500
+SUMMARY:Día 4 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Tell me about a conflict with a stakeholder.» y «Tell me a
+ bout a decision you made with incomplete data.» · 12-15 apunta en rutin
+ a-speaking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-5@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261208T083000
+DTEND:20261208T084500
+SUMMARY:Día 5 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «How do you prioritise when everything is urgent?» y «How d
+ o you work with a team across time zones?» · 12-15 apunta en rutina-spe
+ aking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-6@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261209T083000
+DTEND:20261209T084500
+SUMMARY:Día 6 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «How do you stay productive and visible working remotely?» y
+  «What's your greatest weakness?» · 12-15 apunta en rutina-speaking-14
+ -dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-7@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261210T083000
+DTEND:20261210T084500
+SUMMARY:Día 7 · Simulacro completo (inglés)
+DESCRIPTION:Pitch cronometrado + 6 preguntas en hard mode con el entrevist
+ ador de voz (prompt 6). Apunta la puntuación en la hoja.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-8@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261211T083000
+DTEND:20261211T084500
+SUMMARY:Día 8 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Do you have any questions for us?» y «Tell me about yourse
+ lf.» · 12-15 apunta en rutina-speaking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-9@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261212T083000
+DTEND:20261212T084500
+SUMMARY:Día 9 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Why are you leaving your current job?» y «Why do you want 
+ to work at Quillfern?» · 12-15 apunta en rutina-speaking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-10@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261213T083000
+DTEND:20261213T084500
+SUMMARY:Día 10 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «What makes you a good fit for this role?» y «What's the ac
+ hievement you're most proud of?» · 12-15 apunta en rutina-speaking-14-d
+ ias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-11@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261214T083000
+DTEND:20261214T084500
+SUMMARY:Día 11 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Tell me about a time you failed.» y «Tell me about a confl
+ ict with a stakeholder.» · 12-15 apunta en rutina-speaking-14-dias.xlsx
+ .
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-12@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261215T083000
+DTEND:20261215T084500
+SUMMARY:Día 12 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «Tell me about a decision you made with incomplete data.» y 
+ «How do you prioritise when everything is urgent?» · 12-15 apunta en r
+ utina-speaking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-13@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261216T083000
+DTEND:20261216T084500
+SUMMARY:Día 13 · Speaking 15 min
+DESCRIPTION:0-3 shadowing con tu pitch · 3-5 ELSA (5 palabras) · 5-12 vo
+ z ChatGPT: «How do you work with a team across time zones?» y «How do 
+ you stay productive and visible working remotely?» · 12-15 apunta en ru
+ tina-speaking-14-dias.xlsx.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ingles-entrevistas-dia-14@activexremote
+DTSTAMP:20261204T080000Z
+DTSTART:20261217T083000
+DTEND:20261217T084500
+SUMMARY:Día 14 · Simulacro completo (inglés)
+DESCRIPTION:Pitch cronometrado + 6 preguntas en hard mode con el entrevist
+ ador de voz (prompt 6). Apunta la puntuación en la hoja.
+BEGIN:VALARM
+TRIGGER:-PT5M
+ACTION:DISPLAY
+DESCRIPTION:Speaking en 5 minutos
+END:VALARM
+END:VEVENT
+END:VCALENDAR

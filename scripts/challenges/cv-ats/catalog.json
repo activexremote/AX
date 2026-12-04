@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu CV en una columna que leen Workday, Greenhouse y Lever, adaptado a una oferta real y con su coincidencia medida antes y después.",
+    "template": "Plantilla .docx ATS, CV de ejemplo, escáner de palabras clave en Excel con constructor de bullets, checklist de 30 puntos, 5 prompts y 60 verbos.",
+    "checklist": "Palabras clave, punto de partida, una columna, contacto, secciones y fechas, titular, bullets, espejo sin relleno, nueva medida y envío."
+  },
+  "tools": ["Claude", "Jobscan", "Google Docs", "Resume Worded", "Teal"]
+}

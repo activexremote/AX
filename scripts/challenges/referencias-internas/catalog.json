@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu vacante con ID, la persona adecuada de su equipo, tres mensajes y un kit de referencia, y tus dos primeras invitaciones enviadas.",
+    "template": "Mapa de referencias .xlsx con puntuación, fechas y patrones de email, guía, kit para tu referente, mensajes, búsquedas y prompts.",
+    "checklist": "Vacante e ID, persona, búsqueda manual, mapa, email verificado con RGPD, proyecto de IA, secuencia, kit, envío y seguimiento."
+  },
+  "tools": ["LinkedIn", "Hunter", "Claude", "Google Sheets"]
+}

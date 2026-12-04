@@ -1,0 +1,37 @@
+﻿Empresa (EJEMPLO inventado),Sector (país),Fuente,Rol,Elegibilidad,Solape h,Sueldo mín.,Sueldo máx.,Moneda,Punto medio €,Remote-first,Ofertas abiertas,Contacto dentro,Encaje,Puntuación,Prioridad,Próximo paso
+Brightloop,SaaS B2B (EE. UU.),LinkedIn · España + remoto,Senior Product Designer,Entidad o EOR en España,4,62000,78000,EUR,70000,Sí,4,Sí,Alto,100,A,Pedir referencia a su diseñadora (contacto en común)
+Kestrel Health,Healthtech (Reino Unido),Wellfound,Product Designer II,Entidad o EOR en España,7,55000,70000,EUR,62500,Sí,3,No,Alto,90,A,Aplicar hoy: oferta de hace 2 días
+Orbita Pay,Fintech (Países Bajos),X-ray Ashby,Senior Product Designer,Entidad o EOR en España,8,60000,75000,EUR,67500,Sí,2,No,Alto,85,A,Adaptar portfolio a pagos
+Lumen Data,Analítica (Alemania),Himalayas · España,Senior UX Designer,Entidad o EOR en España,8,58000,72000,EUR,65000,Sí,3,No,Alto,90,A,Aplicar y escribir al hiring manager
+Northpeak,DevTools (EE. UU.),LinkedIn · mundo + EMEA,"Product Designer, Platform",Contractor desde España,3,85000,110000,USD,90051,Sí,5,No,Alto,73,A,Preguntar si contratan contractors en España
+Tidewell,Climate tech (Suecia),Directorio remote-first,Product Designer,Entidad o EOR en España,8,52000,64000,EUR,58000,Sí,2,Sí,Alto,88,A,Café virtual con su contacto
+Quartz Labs,IA aplicada (EE. UU.),X-ray Greenhouse,Senior Product Designer,Entidad o EOR en España,2,120000,150000,USD,124686,Sí,6,No,Alto,83,A,Aplicar: publican rango y EMEA
+Velaro,Viajes (España),LinkedIn · España + remoto,Product Designer,Entidad o EOR en España,8,42000,52000,EUR,47000,No,1,Sí,Medio,67,B,Mantener en reserva
+Hexa Commerce,E-commerce (Irlanda),Wellfound,Senior Product Designer,Entidad o EOR en España,7,60000,72000,EUR,66000,Sí,2,No,Alto,85,A,Aplicar con caso de checkout
+Marlow Learning,Edtech (Reino Unido),Himalayas · España,Product Designer,Contractor desde España,7,50000,60000,EUR,55000,Sí,1,No,Medio,65,B,Confirmar contrato B2B
+Cobalt Grid,Energía (Dinamarca),Directorio remote-first,UX Designer,Desconocido,8,,,EUR,,Sí,2,No,Medio,48,C,Preguntar países admitidos
+Pinecrest,SaaS RR. HH. (Canadá),LinkedIn · mundo + EMEA,Senior Product Designer,Contractor desde España,3,95000,115000,USD,96978,Sí,3,No,Alto,73,A,Revisar solape: pide 4 h con EST
+Sable Security,Ciberseguridad (Israel),X-ray Lever,Product Designer,Entidad o EOR en España,7,55000,68000,EUR,61500,No,2,No,Medio,65,B,Aplicar si sigue abierta el lunes
+Fernway,Proptech (Portugal),LinkedIn · España + remoto,Product Designer,Entidad o EOR en España,9,45000,55000,EUR,50000,Sí,1,Sí,Medio,85,A,Pedir referencia
+Atlas Robotics,Hardware (EE. UU.),LinkedIn · mundo,Product Designer,No (solo EE. UU.),0,140000,170000,USD,,No,2,No,Alto,0,Descartada,Descartar: «must be US-based»
+Moonfield,Consumo (EE. UU.),Wellfound,Senior Product Designer,No (solo EE. UU.),0,130000,160000,USD,,Sí,1,No,Alto,0,Descartada,Descartar: W-2 y 401(k)
+Gridline,Logística (Alemania),Himalayas · España,Product Designer,Entidad o EOR en España,8,54000,66000,EUR,60000,No,3,No,Medio,70,A,Aplicar con caso B2B
+Opal Insurance,Insurtech (Francia),X-ray Ashby,Senior Product Designer,Entidad o EOR en España,9,58000,70000,EUR,64000,No,2,No,Alto,75,A,Aplicar
+Beacon CRM,SaaS (EE. UU.),LinkedIn · mundo + EMEA,Product Designer,Desconocido,3,90000,120000,USD,96978,Sí,4,No,Alto,66,B,Confirmar si «EMEA» incluye España
+Rivet,Fintech (EE. UU.),LinkedIn · mundo,Senior Product Designer,No (solo EE. UU.),0,150000,180000,USD,,Sí,2,No,Alto,0,Descartada,Descartar: «authorized to work in the US»
+Clearpath AI,IA aplicada (Reino Unido),Wellfound,Product Designer,Entidad o EOR en España,7,65000,85000,EUR,75000,Sí,3,No,Alto,90,A,Aplicar hoy
+Nimbus Docs,Productividad (EE. UU.),Directorio remote-first,Product Designer,Entidad o EOR en España,2,100000,130000,USD,106214,Sí,2,No,Alto,78,A,Revisar su página «dónde contratamos»
+Saltmarsh,Media (Reino Unido),LinkedIn · España + remoto,UX/UI Designer,Contractor desde España,7,40000,48000,EUR,44000,No,1,No,Bajo,45,C,Baja prioridad
+Arcadia Games,Videojuegos (Finlandia),Himalayas · España,Product Designer,Entidad o EOR en España,8,50000,62000,EUR,56000,Sí,1,No,Medio,75,A,Aplicar si encaja el portfolio
+Polar Metrics,Analítica (EE. UU.),X-ray Greenhouse,Product Designer,No (solo EE. UU.),0,125000,145000,USD,,Sí,3,No,Alto,0,Descartada,Descartar: «US-only (PST)»
+Kinetic Fleet,Movilidad (Países Bajos),LinkedIn · España + remoto,Product Designer,Entidad o EOR en España,8,50000,60000,EUR,55000,No,2,No,Medio,65,B,Aplicar
+Harbor Legal,Legaltech (Irlanda),Wellfound,Product Designer,Desconocido,7,,,EUR,,Sí,1,No,Medio,48,C,Preguntar rango y países
+Mosaic Bio,Biotech (Suiza),Directorio remote-first,UX Designer,Entidad o EOR en España,8,70000,85000,EUR,77500,No,1,No,Medio,72,A,Revisar requisitos de idioma
+Thistle,SaaS (Reino Unido),X-ray Lever,Senior Product Designer,Contractor desde España,7,60000,75000,EUR,67500,Sí,2,Sí,Alto,85,A,Escribir a su contacto
+Juniper Care,Healthtech (EE. UU.),LinkedIn · mundo,Product Designer,No (solo EE. UU.),0,110000,140000,USD,,No,1,No,Medio,0,Descartada,Descartar: «US residents only»
+Driftwood,Turismo (España),LinkedIn · España + remoto,Product Designer,Entidad o EOR en España,8,38000,46000,EUR,42000,No,1,No,Bajo,45,C,Baja prioridad
+Lattice Ops,DevTools (Alemania),Himalayas · España,Senior Product Designer,Entidad o EOR en España,8,62000,76000,EUR,69000,Sí,2,No,Alto,85,A,Aplicar
+Corvid Analytics,Analítica (EE. UU.),LinkedIn · mundo + EMEA,Product Designer,Desconocido,3,,,USD,,Sí,2,No,Medio,41,C,Preguntar si contratan vía EOR
+Sunrise Fintech,Fintech (Reino Unido),X-ray Ashby,Product Designer,Entidad o EOR en España,7,52000,62000,EUR,57000,No,2,No,Medio,65,B,Aplicar
+Meridian Maps,Geodatos (EE. UU.),Wellfound,Product Designer,No (solo EE. UU.),0,115000,135000,USD,,Sí,1,No,Alto,0,Descartada,Descartar: «must reside in US»
+Aster Studio,Agencia (Portugal),LinkedIn · España + remoto,UI Designer,Contractor desde España,9,32000,40000,EUR,36000,No,1,No,Bajo,35,C,Baja prioridad

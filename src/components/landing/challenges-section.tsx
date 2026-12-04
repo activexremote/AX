@@ -68,7 +68,7 @@ const COPY = {
     soonLater: "Próximamente",
     launch: "Lanzamiento",
     all: "Ver los challenges",
-    allSub: "temas de negocio, growth, IA y remote",
+    allSub: "de negocio, growth, IA, remote y empleo en remoto",
     trust: ["Primer capítulo gratis, sin registro", "Sin permanencia", "Pago seguro con Stripe"],
   },
   en: {
@@ -102,7 +102,7 @@ const COPY = {
     soonLater: "Coming soon",
     launch: "Launch",
     all: "See the challenges",
-    allSub: "business, growth, AI and remote topics",
+    allSub: "on business, growth, AI, remote and landing a remote job",
     trust: ["First chapter free, no sign-up", "No commitment", "Secure payment with Stripe"],
   },
 } as const;

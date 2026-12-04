@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un take-home planificado en 4 horas con README y walkthrough en Loom, y tus respuestas en vídeo ensayadas en tres partes.",
+    "template": "Planificador con time-box, cronómetro de respuestas y rúbrica, playbook, plantillas de email, supuestos y README, prompts, tarjeta y checklist de plató.",
+    "checklist": "Enunciado, time-box, email de preguntas, supuestos, README, Loom, plató, respuestas en 3 partes, tarjeta y rúbrica."
+  },
+  "tools": ["Loom", "Notion", "Claude", "Yoodli"]
+}

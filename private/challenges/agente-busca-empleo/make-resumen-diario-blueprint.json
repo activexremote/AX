@@ -1,0 +1,153 @@
+{
+  "name": "Resumen diario · agente de empleo (45 MIN CHALLENGE)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "drive",
+        "spreadsheetId": "/agente-empleo",
+        "sheetId": "Ofertas",
+        "includesHeaders": true,
+        "tableFirstRow": "A1:Z1",
+        "filter": [
+          [
+            {
+              "a": "A",
+              "b": "{{formatDate(now; \"YYYY-MM-DD\")}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "F",
+              "b": "70",
+              "o": "number:greaterorequal"
+            }
+          ]
+        ],
+        "limit": "10"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Google · tu cuenta",
+              "data": {
+                "scoped": "true",
+                "connection": "google"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:TextAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 1,
+        "rowSeparator": ""
+      },
+      "mapper": {
+        "value": "<li><b>{{1.`5`}}</b> · {{1.`1`}} — {{1.`2`}}<br>{{1.`13`}} · <a href=\"{{1.`3`}}\">ver oferta</a></li>"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "to": [
+          "TU-CORREO@ejemplo.com"
+        ],
+        "subject": "Radar · tus mejores ofertas del {{formatDate(now; \"D/M\")}}",
+        "content": "<p>Las ofertas de hoy con 70 puntos o más:</p><ul>{{2.text}}</ul><p>Todas, en la hoja agente-empleo › Ofertas.</p>",
+        "bodyType": "rawHtml"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Gmail · tu cuenta",
+              "data": {
+                "scoped": "true",
+                "connection": "google-email"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google-email",
+            "label": "Connection",
+            "required": true
+          }
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": true,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com",
+    "notes": [
+      {
+        "moduleIds": [
+          1
+        ],
+        "content": "Pestaña Ofertas. Filtro: Fecha (A) = hoy Y Puntuación (F) ≥ 70. Si no hay filas, no se envía nada."
+      },
+      {
+        "moduleIds": [
+          3
+        ],
+        "content": "Cambia TU-CORREO por tu dirección. Programa el escenario a las 8:00, después del radar (7:00)."
+      }
+    ]
+  }
+}

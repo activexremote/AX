@@ -20,10 +20,23 @@
 //  (reutilizable) y un CHECKLIST (para implementarlo).
 // ══════════════════════════════════════════════════════════
 
-export type ChallengeCategory = "business" | "growth" | "ai" | "remote";
+export type ChallengeCategory = "business" | "growth" | "ai" | "remote" | "career" | "visibility" | "hiring" | "remotelife";
+
+/** Las dos líneas: Founder (crear y hacer crecer un negocio) y Professional (conseguir empleo en remoto). */
+export type ChallengeTrack = "founder" | "professional";
+export const TRACK_OF: Record<ChallengeCategory, ChallengeTrack> = {
+  business: "founder",
+  growth: "founder",
+  ai: "founder",
+  remote: "founder",
+  career: "professional",
+  visibility: "professional",
+  hiring: "professional",
+  remotelife: "professional",
+};
 
 export type Challenge = {
-  /** Número en el catálogo, 1..20. */
+  /** Número en el catálogo: 1..20 Founder, 21..40 Professional. */
   n: number;
   /** Segmento de URL y clave en Supabase (`challenge_access.challenge`). */
   slug: string;
@@ -111,6 +124,11 @@ export const CATEGORIES: Record<ChallengeCategory, { label: string; short: strin
   growth: { label: "Marketing, Sales & Growth", short: "Growth", short_en: "Growth", color: "#e4462f" },
   ai: { label: "AI & Automation", short: "IA", short_en: "AI", color: "#0f9d8a" },
   remote: { label: "Remote Business & Global Operations", short: "Remote", short_en: "Remote", color: "#d97706" },
+  // Professional: las cuatro fases del curso Remote Professional.
+  career: { label: "Career Strategy", short: "Estrategia", short_en: "Strategy", color: "#2563eb" },
+  visibility: { label: "Get Found & Apply", short: "Visibilidad", short_en: "Get found", color: "#db2777" },
+  hiring: { label: "Interviews & Offers", short: "Entrevistas", short_en: "Interviews", color: "#65a30d" },
+  remotelife: { label: "Remote Work & Life", short: "Vida remota", short_en: "Remote life", color: "#0891b2" },
 };
 
 /** Los cinco bloques del formato, con su minuto de inicio y fin. */
@@ -406,6 +424,290 @@ export const CHALLENGES: readonly Challenge[] = [
       result: "El sistema operativo de tu empresa remota funcionando: Notion con tareas, OKR, reuniones y decisiones; Slack con rituales; avisos automáticos.",
       template: "Espacio de Notion importable, hoja de solape y coste de reuniones, tracker de OKR con fórmulas, manual del equipo, SOP de rituales y prompts.",
       checklist: "Solape, importación, tareas con dueño, OKR, manual, decisiones, canales, rituales, automatizaciones y coste de reuniones.",
+    },
+  },
+  // ── 5. Professional · Career Strategy ──
+  {
+    n: 21, slug: "mapa-mercado-remoto", category: "career", status: "disponible",
+    title: "Mapa del mercado remoto: qué roles pagan más y qué empresas te contratan desde tu país",
+    title_en: "Remote job market map: which roles pay most and which companies hire from your country",
+    outcome: "Filtrar ofertas remotas por país admitido, cruzar sueldos públicos y salir con 30 empresas objetivo priorizadas.",
+    outcome_en: "Filter remote jobs by allowed country, cross public salary data and finish with 30 prioritised target companies.",
+    tools: ["LinkedIn Jobs", "Levels.fyi", "Wellfound", "Claude", "Google Sheets"],
+
+    delivers: {
+      result: "Tus roles ordenados por lo que pagan, dos búsquedas remotas con alerta y 30 empresas que te contratan desde tu país, priorizadas.",
+      template: "Hoja de mapa con sueldos y puntuación, búsquedas de LinkedIn y X-ray, guía de ofertas remotas, prompts de Claude, fuentes y gráfico.",
+      checklist: "Ficha, sueldos por rol, vara de medir, búsquedas con alerta, semáforo, 40 candidatas, Claude, top 30 y rutina.",
+    },
+  },
+  {
+    n: 22, slug: "sueldo-neto-remoto", category: "career", status: "disponible",
+    title: "Tu sueldo objetivo y lo que te queda neto: empleado, EOR o contractor",
+    title_en: "Your target salary and what you actually take home: employee, EOR or contractor",
+    outcome: "Calcular tu rango de mercado y comparar el neto real como empleado vía EOR, autónomo o contractor en tu país.",
+    outcome_en: "Work out your market range and compare real take-home pay as an EOR employee, freelancer or contractor in your country.",
+    tools: ["Levels.fyi", "Glassdoor", "Deel", "Wise", "Google Sheets"],
+
+    delivers: {
+      result: "Tu rango de mercado con ancla y mínimo, tu neto real como empleado vía EOR y como contractor, y la cifra exacta que vas a decir.",
+      template: "Hoja con nómina, coste EOR, autónomo, comparativa, divisa y otro país; tablas fiscales con fuentes, guion de cifra, checklist y gráfico.",
+      checklist: "Rango, tres cifras, brutos anuales, neto de empleado, coste EOR, neto de contractor, suelo y techo, divisa y tu frase.",
+    },
+  },
+  {
+    n: 23, slug: "skill-gap-ofertas", category: "career", status: "disponible",
+    title: "Lee 30 ofertas con IA y descubre las 5 skills que te faltan (y cómo certificarlas gratis)",
+    title_en: "Read 30 job ads with AI and find the 5 skills you're missing (and how to certify them for free)",
+    outcome: "Extraer requisitos de 30 ofertas reales, puntuar tu gap y montar un plan de 30 días con certificaciones gratuitas.",
+    outcome_en: "Extract requirements from 30 real job ads, score your gap and build a 30-day plan with free certifications.",
+    tools: ["LinkedIn Empleos", "Claude", "Google Sheets", "Google Skillshop", "Kaggle Learn", "Coursera"],
+
+    delivers: {
+      result: "Tus 5 skills prioritarias sacadas de 30 ofertas reales, con un plan de 30 días en tu calendario y una credencial gratuita para cada una.",
+      template: "Hoja de análisis con matriz, frecuencia, nivel y gap, 6 prompts, plantilla de recogida, plan de 30 días, catálogo de credenciales y calendario .ics.",
+      checklist: "Muestra de 30, proyecto de IA, matriz M/N, frecuencia, nivel con evidencia, top 5, credenciales, plan, pruebas de trabajo y CV/LinkedIn.",
+    },
+  },
+  // ── 6. Professional · Get Found & Apply ──
+  {
+    n: 24, slug: "cv-ats", category: "visibility", status: "disponible",
+    title: "CV que supera el ATS: de 40 a 85+ puntos de coincidencia con una oferta real",
+    title_en: "A CV that beats the ATS: from 40 to 85+ match points against a real job ad",
+    outcome: "Reescribir tu CV en un formato que leen Workday, Greenhouse y Lever, y medir la coincidencia con la oferta.",
+    outcome_en: "Rewrite your CV in a format Workday, Greenhouse and Lever can read, and measure the match against the job ad.",
+    tools: ["Claude", "Jobscan", "Google Docs", "Resume Worded", "Teal"],
+
+    delivers: {
+      result: "Tu CV en una columna que leen Workday, Greenhouse y Lever, adaptado a una oferta real y con su coincidencia medida antes y después.",
+      template: "Plantilla .docx ATS, CV de ejemplo, escáner de palabras clave en Excel con constructor de bullets, checklist de 30 puntos, 5 prompts y 60 verbos.",
+      checklist: "Palabras clave, punto de partida, una columna, contacto, secciones y fechas, titular, bullets, espejo sin relleno, nueva medida y envío.",
+    },
+  },
+  {
+    n: 25, slug: "linkedin-reclutadores", category: "visibility", status: "disponible",
+    title: "LinkedIn que aparece en las búsquedas de los reclutadores",
+    title_en: "A LinkedIn profile that shows up in recruiters' searches",
+    outcome: "Optimizar titular, skills y «Open to Work» solo para reclutadores para salir en las búsquedas de LinkedIn Recruiter.",
+    outcome_en: "Optimise headline, skills and recruiter-only «Open to Work» so you appear in LinkedIn Recruiter searches.",
+    tools: ["LinkedIn", "Claude", "Canva", "Resume Worded"],
+
+    delivers: {
+      result: "Tu perfil con cargo estándar, palabras clave de 5 ofertas, Open to Work solo para reclutadores y tu línea base de apariciones en búsquedas.",
+      template: "Hoja de palabras clave, titular, aptitudes y medición; guía de LinkedIn Recruiter, prompts, títulos estándar y portada con zonas seguras.",
+      checklist: "Línea base, palabras clave, cargo, titular, aptitudes, Acerca de, Open to Work, señal de interés, portada, URL, inglés y medición.",
+    },
+  },
+  {
+    n: 26, slug: "portfolio-prueba", category: "visibility", status: "disponible",
+    title: "Tu portfolio de prueba de trabajo: un caso real publicado en 45 minutos",
+    title_en: "Your proof-of-work portfolio: a real case study live in 45 minutes",
+    outcome: "Convertir un proyecto tuyo en un caso con problema, proceso y resultado, publicado en una web con tu dominio.",
+    outcome_en: "Turn one of your projects into a case study with problem, process and result, live on a site with your domain.",
+    tools: ["Claude", "Loom", "Framer", "Cloudflare Registrar"],
+
+    delivers: {
+      result: "Un caso real anonimizado, con recorrido de 90 s en Loom, publicado en Framer con tu dominio y enlazado en tu CV y tu LinkedIn.",
+      template: "Hoja para elegir, anonimizar, puntuar y crear enlaces con UTM; plantilla del caso, prompts, guion de Loom, guía de NDA e imagen social.",
+      checklist: "Proyecto, anonimización, titular con resultado, 7 bloques, Loom, página, SEO, dominio, enlaces y rúbrica de 20 puntos.",
+    },
+  },
+  {
+    n: 27, slug: "mercado-oculto", category: "visibility", status: "disponible",
+    title: "El mercado oculto: ofertas remotas que no ves en LinkedIn",
+    title_en: "The hidden job market: remote openings you never see on LinkedIn",
+    outcome: "Encontrar ofertas en los portales de empleo de las propias empresas (Greenhouse, Lever, Ashby) con búsquedas avanzadas y bolsas especializadas.",
+    outcome_en: "Find openings on companies' own job portals (Greenhouse, Lever, Ashby) with advanced searches and niche job boards.",
+    tools: ["Google", "Himalayas", "We Work Remotely", "Wellfound", "Google Sheets"],
+
+    delivers: {
+      result: "Tu radar del mercado oculto: búsquedas X-ray en los ATS, alertas, feeds de bolsas remotas y 10 ofertas puntuadas.",
+      template: "Buscador .xlsx que genera las X-ray y puntúa ofertas, chuleta de ATS, directorio de bolsas, feeds OPML y guía de lectura.",
+      checklist: "Criterios, X-ray por ATS, filtro de fecha, alertas, empresas objetivo, bolsas, radar, registro, ubicación y rutina.",
+    },
+  },
+  {
+    n: 28, slug: "agente-busca-empleo", category: "visibility", status: "disponible",
+    title: "Tu agente de IA que busca empleo por ti y solo te avisa de las ofertas que encajan",
+    title_en: "Your AI agent that job-hunts for you and only flags the offers that fit",
+    outcome: "Montar en Make un flujo que lee ofertas nuevas, las puntúa con IA contra tu perfil y te envía las mejores cada mañana.",
+    outcome_en: "Build a Make flow that reads new job ads, scores them against your profile with AI and sends you the best ones every morning.",
+    tools: ["Make", "OpenAI", "Google Sheets", "Gmail"],
+
+    delivers: {
+      result: "Tu agente en Make: lee ofertas nuevas cada mañana, la IA las puntúa contra tu perfil y te manda solo las mejores.",
+      template: "Hoja con perfil, fuentes, ofertas, calibración y coste; prompt con rúbrica y esquema JSON, 2 blueprints de Make y guía.",
+      checklist: "Cuentas y límite, perfil y rúbrica, fuentes, filtro, sin duplicados, IA con JSON, registro, resumen, calibración y activo.",
+    },
+  },
+  {
+    n: 29, slug: "crm-candidaturas", category: "visibility", status: "disponible",
+    title: "Tu CRM de candidaturas: pipeline, métricas y seguimientos que no se te olvidan",
+    title_en: "Your job-search CRM: pipeline, metrics and follow-ups you never forget",
+    outcome: "Montar un pipeline con etapas, tasa de conversión por etapa y recordatorios automáticos de seguimiento.",
+    outcome_en: "Build a pipeline with stages, conversion rate per stage and automatic follow-up reminders.",
+    tools: ["Notion", "Google Sheets", "Apps Script", "Teal", "Gmail"],
+
+    delivers: {
+      result: "Tu pipeline de candidaturas en marcha: etapas con criterio de salida, embudo por etapa y por canal, y un correo diario con los seguimientos que vencen.",
+      template: "Hoja .xlsx con fechas en días laborables, embudo y gráficos, base de Notion en CSV con fórmulas, Apps Script de recordatorios, plantillas de seguimiento, prompts y calendario.",
+      checklist: "Etapas, Etapa frente a Estado, cadencia +5/+10, festivos, vista de hoy, tasa por canal, diagnóstico, recordatorio, filtro de Gmail y ritual del viernes.",
+    },
+  },
+  {
+    n: 30, slug: "referencias-internas", category: "visibility", status: "disponible",
+    title: "Consigue una referencia interna: el mensaje a empleados que abre la entrevista",
+    title_en: "Get an employee referral: the message to insiders that opens the interview",
+    outcome: "Encontrar a la persona adecuada dentro de la empresa, escribirle con IA y pedir la referencia sin incomodar.",
+    outcome_en: "Find the right person inside the company, write to them with AI and ask for the referral without making it awkward.",
+    tools: ["LinkedIn", "Hunter", "Claude", "Google Sheets"],
+
+    delivers: {
+      result: "Tu vacante con ID, la persona adecuada de su equipo, tres mensajes y un kit de referencia, y tus dos primeras invitaciones enviadas.",
+      template: "Mapa de referencias .xlsx con puntuación, fechas y patrones de email, guía, kit para tu referente, mensajes, búsquedas y prompts.",
+      checklist: "Vacante e ID, persona, búsqueda manual, mapa, email verificado con RGPD, proyecto de IA, secuencia, kit, envío y seguimiento.",
+    },
+  },
+  {
+    n: 31, slug: "freelance-puente", category: "visibility", status: "disponible",
+    title: "Freelance puente: tu primer cliente internacional en Upwork o Contra",
+    title_en: "Freelance bridge: your first international client on Upwork or Contra",
+    outcome: "Crear un perfil especializado, un servicio con precio cerrado y una propuesta que destaca entre cincuenta.",
+    outcome_en: "Create a niche profile, a fixed-price service and a proposal that stands out among fifty.",
+    tools: ["Upwork", "Contra", "Malt", "Claude", "Wise"],
+
+    delivers: {
+      result: "Perfil de nicho en Upwork, un servicio con tres precios cerrados en USD publicado y tus dos primeras propuestas enviadas.",
+      template: "Hoja de nicho, precios, ofertas, Connects y cobro; perfil y servicio, propuestas y prompts, búsquedas, plan de 30 días y portada.",
+      checklist: "Nicho, precio en USD, título, overview, portfolio, Project Catalog, búsqueda, propuestas, Contra y Malt, rutina.",
+    },
+  },
+  // ── 7. Professional · Interviews & Offers ──
+  {
+    n: 32, slug: "simulador-entrevistas", category: "hiring", status: "disponible",
+    title: "Simulador de entrevistas con IA: practica con un entrevistador que te puntúa",
+    title_en: "AI interview simulator: practise with an interviewer that scores you",
+    outcome: "Configurar un entrevistador de IA por voz para tu puesto, grabarte y recibir una rúbrica con mejoras concretas.",
+    outcome_en: "Set up a voice AI interviewer for your role, record yourself and get a rubric with concrete improvements.",
+    tools: ["ChatGPT", "Yoodli", "Google Interview Warmup", "PowerPoint Speaker Coach", "OBS Studio"],
+
+    delivers: {
+      result: "Un entrevistador de IA por voz con tu oferta, tu primera entrevista grabada y puntuada y tus muletillas medidas.",
+      template: "Hoja de oferta, rúbrica, sesiones y expresión; prompt del entrevistador, banco de 10 preguntas de remoto, guion de grabación, plan y rúbrica A4.",
+      checklist: "Oferta, prompt, entrevista por voz, grabación, rúbrica, hoja, muletillas y ritmo, preguntas de remoto y plan.",
+    },
+  },
+  {
+    n: 33, slug: "historias-star", category: "hiring", status: "disponible",
+    title: "Tu banco de 12 historias STAR para cualquier pregunta de comportamiento",
+    title_en: "Your bank of 12 STAR stories for any behavioural question",
+    outcome: "Convertir tu experiencia en 12 historias con resultado medible y asignarlas a las preguntas más habituales.",
+    outcome_en: "Turn your experience into 12 stories with measurable results and map them to the most common questions.",
+    tools: ["Claude", "Notion", "Yoodli"],
+
+    delivers: {
+      result: "12 historias STAR-L con resultado medible, una matriz sin huecos y las 30 preguntas habituales asignadas.",
+      template: "Hoja con duración, diagnóstico, matriz de cobertura y preguntas; guía, prompts, 30 preguntas ES/EN, CSV para Notion y chuleta.",
+      checklist: "Inventario, proyecto de IA, 12 historias, números, 2 minutos, matriz, preguntas, Notion y ensayo.",
+    },
+  },
+  {
+    n: 34, slug: "prueba-tecnica-video", category: "hiring", status: "disponible",
+    title: "Gana la prueba de trabajo y la entrevista asíncrona en vídeo",
+    title_en: "Win the take-home task and the one-way video interview",
+    outcome: "Planificar un take-home en 4 horas con entrega profesional y grabar respuestas en vídeo que transmiten seguridad.",
+    outcome_en: "Plan a take-home in 4 hours with a professional delivery and record video answers that come across confident.",
+    tools: ["Loom", "Notion", "Claude", "Yoodli"],
+
+    delivers: {
+      result: "Un take-home planificado en 4 horas con README y walkthrough en Loom, y tus respuestas en vídeo ensayadas en tres partes.",
+      template: "Planificador con time-box, cronómetro de respuestas y rúbrica, playbook, plantillas de email, supuestos y README, prompts, tarjeta y checklist de plató.",
+      checklist: "Enunciado, time-box, email de preguntas, supuestos, README, Loom, plató, respuestas en 3 partes, tarjeta y rúbrica.",
+    },
+  },
+  {
+    n: 35, slug: "ingles-entrevistas", category: "hiring", status: "disponible",
+    title: "Entrevista en inglés sin bloquearte: tu rutina diaria de speaking con IA",
+    title_en: "Interview in English without freezing: your daily AI speaking routine",
+    outcome: "Preparar tu pitch y tus respuestas clave en inglés y practicarlas con IA de voz que corrige pronunciación y fluidez.",
+    outcome_en: "Prepare your pitch and key answers in English and practise them with voice AI that corrects pronunciation and fluency.",
+    tools: ["ChatGPT", "ELSA Speak", "Speak", "YouGlish", "Google Sheets"],
+
+    delivers: {
+      result: "Tu pitch de 60 segundos, 15 respuestas listas y un entrevistador de voz con IA en una rutina de 14 días.",
+      template: "Hoja de seguimiento de 14 días, documento de respuestas y frases, prompts de voz, 50 palabras, calendario .ics y chuleta.",
+      checklist: "Punto de partida, pitch, 15 respuestas, frases de rescate, entrevistador de voz, pronunciación, rutina y chuleta.",
+    },
+  },
+  {
+    n: 36, slug: "negocia-oferta", category: "hiring", status: "disponible",
+    title: "Negocia tu oferta remota: contraoferta con datos y guion palabra por palabra",
+    title_en: "Negotiate your remote offer: a data-backed counter-offer and a word-for-word script",
+    outcome: "Fijar tu ancla con datos públicos, preparar la contraoferta y negociar más allá del sueldo.",
+    outcome_en: "Set your anchor with public data, prepare the counter-offer and negotiate beyond salary.",
+    tools: ["Levels.fyi", "Glassdoor", "Indeed Salarios", "Claude", "Google Sheets"],
+
+    delivers: {
+      result: "Tu ancla calculada con datos públicos, tus ofertas comparadas en valor total y una contraoferta lista para enviar.",
+      template: "Comparador de ofertas con fórmulas, guion de negociación, email de contraoferta, prompts para Claude, lista de compensación y tarjeta.",
+      checklist: "Tres números, mercado con fuente, expectativas, compensación total, comparador, email, llamada, caducidad y todo por escrito.",
+    },
+  },
+  {
+    n: 37, slug: "contrato-remoto", category: "hiring", status: "disponible",
+    title: "Lee tu contrato remoto con IA: EOR, contractor y las 9 cláusulas que debes revisar",
+    title_en: "Read your remote contract with AI: EOR, contractor and the 9 clauses to check",
+    outcome: "Distinguir EOR, contractor y empleo directo, revisar el contrato con IA y preparar tus preguntas para RR. HH.",
+    outcome_en: "Tell EOR, contractor and direct employment apart, review the contract with AI and prepare your questions for HR.",
+    tools: ["Deel", "Claude", "Draftable", "Excel / Google Sheets"],
+
+    delivers: {
+      result: "Tu contrato revisado cláusula a cláusula con semáforo, tu importe de equilibrio como contractor y tus preguntas enviadas a RR. HH.",
+      template: "Hoja de revisión con comparador y fechas, contrato de práctica, guía de las 9 cláusulas, prompts para Claude, emails para RR. HH. y chuleta.",
+      checklist: "Modalidad, falso autónomo, números, anonimizado, proyecto de IA, 9 cláusulas, fechas, email, versiones y revisión profesional.",
+    },
+  },
+  // ── 8. Professional · Remote Work & Life ──
+  {
+    n: 38, slug: "cobra-multidivisa", category: "remotelife", status: "disponible",
+    title: "Cobra en dólares y pierde menos en el cambio: cuentas multidivisa y tu calendario fiscal",
+    title_en: "Get paid in dollars and lose less on exchange: multi-currency accounts and your tax calendar",
+    outcome: "Comparar Wise, Revolut y las retiradas desde Deel, calcular el coste real de cada cobro y preparar tu calendario fiscal básico.",
+    outcome_en: "Compare Wise, Revolut and Deel withdrawals, work out the real cost of each payment and set up your basic tax calendar.",
+    tools: ["Wise", "Revolut", "Deel", "Google Sheets"],
+
+    delivers: {
+      result: "Tu ruta de cobro en dólares elegida con su coste real, tus datos ACH enviados al cliente y tu calendario fiscal de 2027 en la agenda.",
+      template: "Calculadora de cobros con tarifas, rutas, registro y trimestres; calendario fiscal (.ics y .csv); plantilla de factura; guía y emails.",
+      checklist: "Coste real, saldo en USD, datos ACH, retirada de Deel, ruta, conversión, factura, IVA, calendario y gestoría.",
+    },
+  },
+  {
+    n: 39, slug: "nomada-digital", category: "remotelife", status: "disponible",
+    title: "Nómada digital legal: visado, seguro y fiscalidad para trabajar desde otro país",
+    title_en: "Legal digital nomad: visa, insurance and tax for working from another country",
+    outcome: "Comparar visados de nómada digital, elegir seguro y entender la regla de los 183 días antes de mudarte.",
+    outcome_en: "Compare digital nomad visas, choose insurance and understand the 183-day rule before you move.",
+    tools: ["Nomads.com", "Genki", "SafetyWing", "Google Sheets", "Deel"],
+
+    delivers: {
+      result: "Destino elegido con pesos, días de residencia bajo control, seguro decidido y la propuesta a tu empresa enviada.",
+      template: "Comparador .xlsx de 8 pestañas, guía de visados y fiscalidad con fuentes, checklist de 90 días, comparativa de seguros, propuesta y prompts.",
+      checklist: "Vía legal, visado, destinos, solape horario, contador de días, convenio, A1 y TSE, seguro, empresa y asesoría.",
+    },
+  },
+  {
+    n: 40, slug: "primeros-90-dias", category: "remotelife", status: "disponible",
+    title: "Tus primeros 90 días en remoto: plan 30-60-90, visibilidad y comunicación asíncrona",
+    title_en: "Your first 90 days remote: a 30-60-90 plan, visibility and async communication",
+    outcome: "Crear tu plan 30-60-90, tu informe semanal asíncrono y un sistema para que tu trabajo se vea sin estar en la oficina.",
+    outcome_en: "Create your 30-60-90 plan, your async weekly update and a system so your work is seen without being in the office.",
+    tools: ["Notion", "Claude", "Slack", "Loom"],
+
+    delivers: {
+      result: "Plan 30-60-90 acordado con tu manager, mapa de stakeholders, primer update asíncrono enviado y un impact log en marcha.",
+      template: "Hoja del plan con stakeholders, updates e impact log, plantilla de Notion con 2 bases de datos, manual de mí y guía de updates con prompts.",
+      checklist: "1:1, plan, validación, mapa, escucha, manual, update, IA según política, demo en Loom e impact log.",
     },
   },
 ];

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tus 5 skills prioritarias sacadas de 30 ofertas reales, con un plan de 30 días en tu calendario y una credencial gratuita para cada una.",
+    "template": "Hoja de análisis con matriz, frecuencia, nivel y gap, 6 prompts, plantilla de recogida, plan de 30 días, catálogo de credenciales y calendario .ics.",
+    "checklist": "Muestra de 30, proyecto de IA, matriz M/N, frecuencia, nivel con evidencia, top 5, credenciales, plan, pruebas de trabajo y CV/LinkedIn."
+  },
+  "tools": ["LinkedIn Empleos", "Claude", "Google Sheets", "Google Skillshop", "Kaggle Learn", "Coursera"]
+}

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu agente en Make: lee ofertas nuevas cada mañana, la IA las puntúa contra tu perfil y te manda solo las mejores.",
+    "template": "Hoja con perfil, fuentes, ofertas, calibración y coste; prompt con rúbrica y esquema JSON, 2 blueprints de Make y guía.",
+    "checklist": "Cuentas y límite, perfil y rúbrica, fuentes, filtro, sin duplicados, IA con JSON, registro, resumen, calibración y activo."
+  },
+  "tools": ["Make", "OpenAI", "Google Sheets", "Gmail"]
+}

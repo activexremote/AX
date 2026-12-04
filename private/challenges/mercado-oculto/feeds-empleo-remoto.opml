@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>Feeds de empleo remoto · 45 MIN CHALLENGE (ActiveXRemote)</title>
+    <dateCreated>Fri, 04 Dec 2026 09:00:00 GMT</dateCreated>
+  </head>
+  <body>
+    <outline text="We Work Remotely" title="We Work Remotely">
+      <outline type="rss" text="WWR · Sales and Marketing" title="WWR · Sales and Marketing" xmlUrl="https://weworkremotely.com/categories/remote-sales-and-marketing-jobs.rss" />
+      <outline type="rss" text="WWR · Customer Support" title="WWR · Customer Support" xmlUrl="https://weworkremotely.com/categories/remote-customer-support-jobs.rss" />
+      <outline type="rss" text="WWR · Product" title="WWR · Product" xmlUrl="https://weworkremotely.com/categories/remote-product-jobs.rss" />
+      <outline type="rss" text="WWR · Programming" title="WWR · Programming" xmlUrl="https://weworkremotely.com/categories/remote-programming-jobs.rss" />
+      <outline type="rss" text="WWR · Design" title="WWR · Design" xmlUrl="https://weworkremotely.com/categories/remote-design-jobs.rss" />
+      <outline type="rss" text="WWR · Management and Finance" title="WWR · Management and Finance" xmlUrl="https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss" />
+    </outline>
+    <outline text="Remotive" title="Remotive">
+      <outline type="rss" text="Remotive · Customer Service" title="Remotive · Customer Service" xmlUrl="https://remotive.com/remote-jobs/feed/customer-service" />
+      <outline type="rss" text="Remotive · Sales" title="Remotive · Sales" xmlUrl="https://remotive.com/remote-jobs/feed/sales" />
+      <outline type="rss" text="Remotive · Marketing" title="Remotive · Marketing" xmlUrl="https://remotive.com/remote-jobs/feed/marketing" />
+      <outline type="rss" text="Remotive · Product" title="Remotive · Product" xmlUrl="https://remotive.com/remote-jobs/feed/product" />
+    </outline>
+    <outline text="Himalayas" title="Himalayas">
+      <outline type="rss" text="Himalayas · todas" title="Himalayas · todas" xmlUrl="https://himalayas.app/jobs/rss" />
+    </outline>
+    <outline text="Otras" title="Otras">
+      <outline type="rss" text="Jobicy" title="Jobicy" xmlUrl="https://jobicy.com/feed/job_feed" />
+      <outline type="rss" text="NoDesk" title="NoDesk" xmlUrl="https://nodesk.co/remote-jobs/index.xml" />
+    </outline>
+  </body>
+</opml>

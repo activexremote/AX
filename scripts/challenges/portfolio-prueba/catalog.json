@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un caso real anonimizado, con recorrido de 90 s en Loom, publicado en Framer con tu dominio y enlazado en tu CV y tu LinkedIn.",
+    "template": "Hoja para elegir, anonimizar, puntuar y crear enlaces con UTM; plantilla del caso, prompts, guion de Loom, guía de NDA e imagen social.",
+    "checklist": "Proyecto, anonimización, titular con resultado, 7 bloques, Loom, página, SEO, dominio, enlaces y rúbrica de 20 puntos."
+  },
+  "tools": ["Claude", "Loom", "Framer", "Cloudflare Registrar"]
+}

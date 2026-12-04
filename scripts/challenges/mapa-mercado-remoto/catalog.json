@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tus roles ordenados por lo que pagan, dos búsquedas remotas con alerta y 30 empresas que te contratan desde tu país, priorizadas.",
+    "template": "Hoja de mapa con sueldos y puntuación, búsquedas de LinkedIn y X-ray, guía de ofertas remotas, prompts de Claude, fuentes y gráfico.",
+    "checklist": "Ficha, sueldos por rol, vara de medir, búsquedas con alerta, semáforo, 40 candidatas, Claude, top 30 y rutina."
+  },
+  "tools": ["LinkedIn Jobs", "Levels.fyi", "Wellfound", "Claude", "Google Sheets"]
+}

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu contrato revisado cláusula a cláusula con semáforo, tu importe de equilibrio como contractor y tus preguntas enviadas a RR. HH.",
+    "template": "Hoja de revisión con comparador y fechas, contrato de práctica, guía de las 9 cláusulas, prompts para Claude, emails para RR. HH. y chuleta.",
+    "checklist": "Modalidad, falso autónomo, números, anonimizado, proyecto de IA, 9 cláusulas, fechas, email, versiones y revisión profesional."
+  },
+  "tools": ["Deel", "Claude", "Draftable", "Excel / Google Sheets"]
+}

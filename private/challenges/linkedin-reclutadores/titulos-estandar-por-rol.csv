@@ -1,0 +1,41 @@
+﻿Familia,Título interno o creativo (ejemplo),Título estándar que busca el reclutador,3 aptitudes asociadas,Variantes de búsqueda
+Diseño,Diseñador/a UX/UI,Product Designer,Figma; Design Systems; User Research,UX Designer; UI/UX Designer; Product Design Lead
+Diseño,Diseñador/a gráfico/a digital,Visual Designer,Figma; Brand Identity; Adobe Creative Cloud,Graphic Designer; Brand Designer
+Diseño,Investigador/a de usuarios,UX Researcher,User Research; Usability Testing; Qualitative Research,User Researcher; Design Researcher
+Diseño,Ninja / Rockstar del diseño,Product Designer,Figma; Prototyping; Interaction Design,UX Designer
+Producto,Responsable de producto,Product Manager,Product Discovery; Roadmapping; Stakeholder Management,Senior Product Manager; Product Owner
+Producto,Dueño/a de producto,Product Owner,Scrum; Backlog Management; User Stories,Product Manager
+Producto,Analista funcional,Business Analyst,Requirements Gathering; SQL; Process Mapping,Product Analyst; Systems Analyst
+Ingeniería,Programador/a web,Frontend Developer,React; TypeScript; CSS,Frontend Engineer; Software Engineer (Frontend)
+Ingeniería,Programador/a back,Backend Developer,Node.js; Python; PostgreSQL,Backend Engineer; Software Engineer
+Ingeniería,Desarrollador/a full stack,Full Stack Developer,React; Node.js; AWS,Full Stack Engineer; Software Engineer
+Ingeniería,Técnico/a de sistemas,DevOps Engineer,Kubernetes; Terraform; CI/CD,Site Reliability Engineer; Platform Engineer
+Ingeniería,Técnico/a QA / tester,QA Engineer,Test Automation; Cypress; Manual Testing,Quality Assurance Engineer; SDET
+Ingeniería,Programador/a de apps,Mobile Developer,Swift; Kotlin; React Native,iOS Developer; Android Developer
+Datos,Analista de datos jr.,Data Analyst,SQL; Power BI; Excel,Business Intelligence Analyst; Analytics Specialist
+Datos,Científico/a de datos,Data Scientist,Python; Machine Learning; Statistics,Machine Learning Engineer; Applied Scientist
+Datos,Ingeniero/a de datos,Data Engineer,SQL; Airflow; dbt,Analytics Engineer; Big Data Engineer
+Marketing,Responsable de marketing online,Digital Marketing Manager,SEO; Google Ads; Marketing Automation,Growth Marketing Manager; Performance Marketing Manager
+Marketing,Community manager,Social Media Manager,Content Strategy; Social Media Marketing; Copywriting,Community Manager; Content Marketing Manager
+Marketing,Redactor/a de contenidos,Content Writer,Copywriting; SEO Writing; Content Strategy,Copywriter; Content Marketing Specialist
+Marketing,Técnico/a SEO,SEO Specialist,Technical SEO; Google Search Console; Keyword Research,SEO Manager
+Marketing,Growth hacker,Growth Marketing Manager,Experimentation; Funnel Optimization; Analytics,Growth Manager
+Ventas,Comercial / ejecutivo/a de cuentas,Account Executive,B2B Sales; Salesforce; Negotiation,Sales Executive; Enterprise Account Executive
+Ventas,Prospector/a comercial,Sales Development Representative,Outbound Prospecting; Cold Calling; HubSpot,SDR; Business Development Representative
+Ventas,Responsable de cuentas,Customer Success Manager,Customer Onboarding; Churn Reduction; Gainsight,Account Manager; Client Success Manager
+Ventas,Preventa,Solutions Engineer,Technical Demos; Solution Design; SaaS,Sales Engineer; Pre-Sales Consultant
+Soporte,Técnico/a de soporte,Customer Support Specialist,Zendesk; Technical Support; Customer Service,Customer Support Representative; Support Engineer
+Soporte,Atención al cliente bilingüe,Customer Support Specialist,Customer Service; Intercom; English,Customer Experience Specialist
+Operaciones,Coordinador/a de operaciones,Operations Manager,Process Improvement; Project Management; Notion,Business Operations Manager; Operations Specialist
+Operaciones,Asistente de dirección,Executive Assistant,Calendar Management; Google Workspace; Travel Coordination,Virtual Assistant; Chief of Staff (sénior)
+Operaciones,Jefe/a de proyecto,Project Manager,Agile; Jira; Stakeholder Management,Program Manager; Delivery Manager
+Personas,Técnico/a de selección,Talent Acquisition Specialist,Sourcing; Interviewing; Greenhouse,Recruiter; Technical Recruiter
+Personas,Técnico/a de RR. HH.,HR Generalist,Employee Relations; HRIS; Onboarding,People Partner; HR Business Partner
+Personas,Responsable de personas,People Operations Manager,People Operations; HR Policies; Payroll,Head of People; HR Manager
+Finanzas,Contable,Accountant,IFRS; Month-end Close; Reconciliations,Senior Accountant; Staff Accountant
+Finanzas,Controller,Financial Controller,FP&A; Budgeting; Reporting,Finance Manager
+Finanzas,Analista financiero/a,Financial Analyst,Financial Modeling; Excel; Forecasting,FP&A Analyst
+Legal,Abogado/a de empresa,Legal Counsel,Commercial Contracts; GDPR; Corporate Law,Corporate Counsel; Privacy Counsel
+Formación,Formador/a,Instructional Designer,E-learning; Articulate 360; Curriculum Design,Learning Experience Designer; L&D Specialist
+Formación,Profesor/a de inglés online,Online English Teacher,ESL; Lesson Planning; CEFR,ESL Teacher; Language Instructor
+Traducción,Traductor/a,Translator,Localization; CAT Tools; Proofreading,Localization Specialist; Linguist

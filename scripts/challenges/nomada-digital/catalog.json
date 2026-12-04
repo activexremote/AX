@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Destino elegido con pesos, días de residencia bajo control, seguro decidido y la propuesta a tu empresa enviada.",
+    "template": "Comparador .xlsx de 8 pestañas, guía de visados y fiscalidad con fuentes, checklist de 90 días, comparativa de seguros, propuesta y prompts.",
+    "checklist": "Vía legal, visado, destinos, solape horario, contador de días, convenio, A1 y TSE, seguro, empresa y asesoría."
+  },
+  "tools": ["Nomads.com", "Genki", "SafetyWing", "Google Sheets", "Deel"]
+}

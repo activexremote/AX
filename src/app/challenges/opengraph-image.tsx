@@ -1,15 +1,18 @@
 import { challengeCard, OG_SIZE } from "@/lib/challenges/og-card";
+import { CHALLENGES, minutosTotales } from "@/lib/challenges/catalog";
 
 export const alt = "45 MIN CHALLENGES · ActiveXRemote";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
+const min = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(minutosTotales());
+
 export default function Image() {
   return challengeCard({
     kicker: "Learn something. Build something. Launch something.",
-    title: "45 min por challenge. 900 min con el pase.",
-    subtitle: "Píldoras en vídeo con resultado, plantilla y checklist: tu landing, tu primer agente de IA, tus primeros leads.",
+    title: `45 min por challenge. ${min} min con el pase.`,
+    subtitle: "Píldoras en vídeo con resultado, plantilla y checklist: tu landing, tu agente de IA, tu CV que pasa el ATS, tu entrevista.",
     color: "#ffb547",
-    footer: ["20 challenges de 45 min", "900 min con el pase", "Sueltos o con el pase mensual"],
+    footer: [`${CHALLENGES.length} challenges de 45 min`, "Founder y Professional", "Sueltos o con el pase mensual"],
   });
 }

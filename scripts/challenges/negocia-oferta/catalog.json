@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu ancla calculada con datos públicos, tus ofertas comparadas en valor total y una contraoferta lista para enviar.",
+    "template": "Comparador de ofertas con fórmulas, guion de negociación, email de contraoferta, prompts para Claude, lista de compensación y tarjeta.",
+    "checklist": "Tres números, mercado con fuente, expectativas, compensación total, comparador, email, llamada, caducidad y todo por escrito."
+  },
+  "tools": ["Levels.fyi", "Glassdoor", "Indeed Salarios", "Claude", "Google Sheets"]
+}

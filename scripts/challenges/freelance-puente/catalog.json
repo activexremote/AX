@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Perfil de nicho en Upwork, un servicio con tres precios cerrados en USD publicado y tus dos primeras propuestas enviadas.",
+    "template": "Hoja de nicho, precios, ofertas, Connects y cobro; perfil y servicio, propuestas y prompts, búsquedas, plan de 30 días y portada.",
+    "checklist": "Nicho, precio en USD, título, overview, portfolio, Project Catalog, búsqueda, propuestas, Contra y Malt, rutina."
+  },
+  "tools": ["Upwork", "Contra", "Malt", "Claude", "Wise"]
+}
