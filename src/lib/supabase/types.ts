@@ -76,6 +76,8 @@ export interface Order {
   stripe_subscription_id: string | null;
   user_id: string | null;
   notes: string | null;
+  /** El afiliado que trajo la venta (programa de afiliados de challenges). */
+  affiliate_id?: string | null;
 }
 
 export interface Enrollment {

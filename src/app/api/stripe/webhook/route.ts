@@ -17,6 +17,7 @@ import {
   updateOrder,
 } from "@/lib/data/orders";
 import type { Order } from "@/lib/supabase/types";
+import { ajustarPorReembolso, comisionPrimerPago, comisionRenovacion } from "@/lib/afiliados/datos";
 
 // ══════════════════════════════════════════════════════════
 //  Webhook de Stripe. Es la ÚNICA vía por la que se concede acceso.
@@ -81,6 +82,10 @@ export async function POST(request: NextRequest) {
         break;
       case "invoice.payment_failed":
         await onInvoiceFailed(event.data.object);
+        break;
+      // Programa de afiliados: un reembolso anula (o reduce) la comisión.
+      case "charge.refunded":
+        await ajustarPorReembolso(event.data.object, facturaDelPago);
         break;
       default:
         // El resto se acepta sin hacer nada: devolver error haría que Stripe
@@ -156,6 +161,14 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   });
 
   if (user) await abrirAcceso(order, user.id);
+
+  // ── Afiliados ──
+  // Como Zoho: si falla, se registra y sigue. El pago y el acceso ya están.
+  try {
+    await comisionPrimerPago({ ...order, email }, session);
+  } catch (e) {
+    console.error(`[afiliados] pedido ${order.id}: ${(e as Error).message}`);
+  }
 
   // ── Zoho ──
   // Igual que en el formulario: el CRM no puede tumbar esto. El dinero ya
@@ -341,6 +354,11 @@ async function onInvoicePaid(invoice: Stripe.Invoice) {
       instalments_paid: first ? Math.max(order.instalments_paid, 1) : order.instalments_paid + 1,
       status: "suscrito",
     });
+    try {
+      await comisionRenovacion(order, invoice);
+    } catch (e) {
+      console.error(`[afiliados] renovación ${invoice.id}: ${(e as Error).message}`);
+    }
     return;
   }
 
@@ -471,4 +489,15 @@ function formatCents(amount: number | null, currency: string | null): string {
     style: "currency",
     currency: (currency ?? "eur").toUpperCase(),
   }).format(amount / 100);
+}
+
+/** La factura que pagó un cobro (para el reembolso de una cuota del pase). */
+async function facturaDelPago(paymentIntent: string): Promise<string | null> {
+  try {
+    const r = await stripe().invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntent }, limit: 1 });
+    const inv = r.data[0]?.invoice;
+    return typeof inv === "string" ? inv : inv?.id ?? null;
+  } catch {
+    return null;
+  }
 }

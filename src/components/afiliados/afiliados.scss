@@ -1,0 +1,158 @@
+// Programa de afiliados: página pública (/challenges/afiliados), panel del
+// campus (/afiliados) y el aviso «Recomienda y gana».
+
+.axr-af-hero {
+  h1 { margin: 0.6rem 0 1rem; font-size: clamp(2rem, 5.4vw, 3.4rem); letter-spacing: -0.04em; line-height: 1.05; }
+  &__lead { margin: 0 0 1.6rem; font-size: clamp(1.02rem, 2.2vw, 1.2rem); line-height: 1.55; color: rgba(255, 255, 255, 0.82); max-width: 60ch; }
+  &__note { display: block; margin-top: 1rem; color: rgba(255, 255, 255, 0.6); font-size: 0.85rem; }
+}
+
+.axr-af-steps__n {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: #161326;
+  color: #e3c27a;
+  font-weight: 800;
+}
+
+.axr-af-earn {
+  display: grid;
+  gap: 0.6rem;
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    padding: 1rem 1.2rem;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--lp-border, #e7e4f5);
+    @media (max-width: 640px) { grid-template-columns: 1fr; }
+    span { color: var(--lp-body, #514d69); font-size: 0.92rem; }
+    strong { font-size: 1.1rem; color: #5b4bf5; white-space: nowrap; }
+  }
+}
+
+.axr-af-list, .axr-af-terms {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+  line-height: 1.6;
+  color: var(--lp-body, #514d69);
+}
+.axr-af-terms { font-size: 0.92rem; margin-bottom: 1.8rem; }
+
+// ── Aviso en el campus ──
+.axr-xs--af {
+  background: linear-gradient(135deg, #fffaf0, #f4f2ff);
+  border: 1px solid #ecdcb4;
+  color: #161326;
+  .axr-xs__k { color: #a15c00; }
+  p { color: #514d69; }
+  .axr-xs__cta { background: #161326; color: #fff; }
+}
+
+// ── Panel del afiliado ──
+.axr-af {
+  display: grid;
+  gap: 1.4rem;
+  &__head { display: grid; gap: 0.3rem; }
+  &__head h1 { margin: 0; font-size: clamp(1.5rem, 3.4vw, 2.1rem); letter-spacing: -0.03em; }
+  &__head p { margin: 0; color: var(--axr-muted, #514d69); }
+  &__card {
+    padding: clamp(1rem, 2.6vw, 1.4rem);
+    border-radius: 20px;
+    background: var(--axr-surface, #fff);
+    border: 1px solid var(--axr-border, #e7e4f5);
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+    h2 { margin: 0; font-size: 1.1rem; letter-spacing: -0.01em; }
+    > p { margin: 0; color: var(--axr-muted, #514d69); font-size: 0.92rem; line-height: 1.5; }
+  }
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.7rem;
+    @media (max-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  &__stat {
+    padding: 0.9rem 1rem;
+    border-radius: 16px;
+    background: var(--axr-surface, #fff);
+    border: 1px solid var(--axr-border, #e7e4f5);
+    display: grid;
+    gap: 0.15rem;
+    b { font-size: 1.35rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    span { font-size: 0.78rem; color: var(--axr-muted, #514d69); }
+    &--hi { background: #161326; border-color: #161326; color: #fff; span { color: rgba(255, 255, 255, 0.7); } b { color: #e3c27a; } }
+  }
+  &__bar { height: 8px; border-radius: 999px; background: var(--axr-border, #e7e4f5); overflow: hidden; }
+  &__bar > i { display: block; height: 100%; background: linear-gradient(90deg, #5b4bf5, #e3c27a); }
+  &__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; font-size: 0.85rem; color: var(--axr-muted, #514d69); }
+  &__code { font-family: inherit; font-weight: 800; letter-spacing: 0.02em; }
+
+  &__gen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0.8rem; @media (max-width: 700px) { grid-template-columns: 1fr; } }
+  label { display: grid; gap: 0.3rem; font-size: 0.82rem; font-weight: 700; min-width: 0; }
+  label small { font-weight: 400; color: var(--axr-muted, #514d69); }
+  select, input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--axr-border, #e7e4f5);
+    background: var(--axr-surface, #fff);
+    color: inherit;
+    font: inherit;
+    font-size: 0.92rem;
+  }
+  &__link {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    code {
+      flex: 1 1 260px;
+      min-width: 0;
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      background: var(--axr-soft, #f4f3fb);
+      font-size: 0.8rem;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  }
+  &__btn {
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    border: 0;
+    background: #161326;
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    &--ghost { background: transparent; color: inherit; border: 1px solid var(--axr-border, #e7e4f5); }
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+  &__table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  &__table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--axr-muted, #514d69); padding: 0 0.5rem 0.5rem; }
+  &__table td { padding: 0.6rem 0.5rem; border-top: 1px solid var(--axr-border, #e7e4f5); vertical-align: top; }
+  &__table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  &__scroll { overflow-x: auto; }
+  &__pill { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--axr-soft, #f4f3fb); }
+  &__pill--ok { background: #e6f6ec; color: #17663a; }
+  &__pill--paid { background: #161326; color: #e3c27a; }
+  &__pill--void { background: #fdecea; color: #a12a1c; text-decoration: line-through; }
+  &__channels { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  &__channels li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; font-size: 0.88rem; }
+  &__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; @media (max-width: 640px) { grid-template-columns: 1fr; } }
+  &__form .full { grid-column: 1 / -1; }
+  &__ok { color: #17663a; font-size: 0.86rem; }
+  &__warn { padding: 0.7rem 0.9rem; border-radius: 12px; background: #fff8ec; border: 1px solid #f3d9a6; font-size: 0.88rem; }
+  &__check { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 400; font-size: 0.9rem; }
+}

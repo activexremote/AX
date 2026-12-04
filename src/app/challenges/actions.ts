@@ -21,6 +21,7 @@ import {
   slugFromOffer,
 } from "@/lib/challenges/catalog";
 import { videoMeta } from "@/lib/challenges/videos";
+import { afiliadoDeLaVisita } from "@/lib/afiliados/datos";
 import { quoteUpgrade, upgradePass, type UpgradeQuote } from "@/lib/challenges/upgrade";
 import {
   DEVICE_COOKIE,
@@ -71,7 +72,13 @@ export async function startChallengeCheckout(offerKey: string, embedded = false)
   const email = profile?.email ?? null;
   const [first, ...rest] = (profile?.full_name ?? "").split(" ");
 
+  // El afiliado cuyo enlace trajo esta visita (cookie axr_ref). Nunca uno
+  // mismo: comprar con tu propio enlace no genera comisión.
+  const afiliado = await afiliadoDeLaVisita().catch(() => null);
+  const affiliateId = afiliado && afiliado.user_id !== profile?.id ? afiliado.id : null;
+
   const orderId = await createPendingOrder({
+    affiliateId,
     email,
     firstName: first || null,
     lastName: rest.join(" ") || null,
@@ -117,7 +124,7 @@ export async function startChallengeCheckout(offerKey: string, embedded = false)
       locale: locale === "en" ? "en" : "es",
       client_reference_id: orderId,
       integration_identifier: "axr-challenges-qbnvxw",
-      metadata: { order_id: orderId, offer: offer.key, courses: PASS_COURSE, locale, origen: "challenges" },
+      metadata: { order_id: orderId, offer: offer.key, courses: PASS_COURSE, locale, origen: "challenges", ...(afiliado && affiliateId ? { afiliado: afiliado.code } : {}) },
       ...(offer.mode === "subscription"
         ? { subscription_data: { metadata: { order_id: orderId, plan: "mensual" }, description } }
         : {
