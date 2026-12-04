@@ -1,0 +1,358 @@
+// ══════════════════════════════════════════════════════════
+//  Panel del afiliado · premium
+//  Cabecera nocturna con oro, tarjetas blancas, un solo verde de acción.
+// ══════════════════════════════════════════════════════════
+$ink: #07060d;
+$night: #120f24;
+$gold: #e3c27a;
+$gold-2: #f6e2b0;
+$violet: #5b4bf5;
+$green: #0c8a4d;
+$text: #2c2940;
+$muted: #6b6882;
+$line: #e7e5f0;
+
+@keyframes afp-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes afp-glow { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-4%, 6%) scale(1.08); } }
+@keyframes afp-grow { from { transform: scaleY(0); } }
+@keyframes afp-ring { from { stroke-dashoffset: 327; } }
+
+.axr-afp {
+  display: grid;
+  gap: 1.25rem;
+  color: $text;
+  font-family: Inter, system-ui, sans-serif;
+
+  * { box-sizing: border-box; }
+  &__ico { flex: none; }
+
+  // ── Cabecera ──
+  &__hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem;
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+    border-radius: 24px;
+    color: #fff;
+    background: linear-gradient(135deg, #1a1535 0%, $night 55%, $ink 100%);
+    box-shadow: 0 30px 60px -40px rgba(18, 15, 36, 0.9);
+    animation: afp-in 0.5s ease both;
+    &--join { grid-template-columns: minmax(0, 1fr); }
+  }
+  &__glow {
+    position: absolute;
+    inset: -50% -30% -50% 10%;
+    background: radial-gradient(circle at 70% 30%, rgba($gold, 0.28), transparent 55%), radial-gradient(circle at 20% 80%, rgba($violet, 0.45), transparent 60%);
+    filter: blur(40px);
+    animation: afp-glow 14s ease-in-out infinite;
+    pointer-events: none;
+  }
+  &__hero-main, &__hero-money { position: relative; z-index: 1; }
+  &__hero-main {
+    h1 { margin: 0.4rem 0 0.5rem; font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    p { margin: 0; max-width: 52ch; color: rgba(255, 255, 255, 0.72); line-height: 1.55; }
+  }
+  &__kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.18em; color: $gold; }
+  &__code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.3rem;
+    padding: 0.55rem 0.55rem 0.55rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    width: fit-content;
+    max-width: 100%;
+    span { font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; letter-spacing: 0.1em; }
+    b { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
+  }
+  &__hero-money { display: flex; align-items: center; gap: 1.4rem; }
+  &__ring {
+    position: relative;
+    flex: none;
+    width: 168px;
+    height: 168px;
+    svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    circle { fill: none; stroke-width: 9; }
+    &-bg { stroke: rgba(255, 255, 255, 0.1); }
+    &-fg { stroke: $gold; stroke-linecap: round; animation: afp-ring 1.4s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 0 8px rgba($gold, 0.5)); }
+    > div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 0.1rem; }
+    small { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+    b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    span { font-size: 0.75rem; color: $gold; font-weight: 700; }
+  }
+  &__money-meta {
+    display: grid;
+    gap: 0.55rem;
+    p { margin: 0; display: flex; gap: 0.45rem; align-items: center; font-size: 0.88rem; color: rgba(255, 255, 255, 0.78); line-height: 1.4; }
+    b { color: #fff; }
+    .axr-afp__ico { color: $gold; }
+  }
+  &__perks {
+    display: grid;
+    gap: 0.6rem;
+    margin: 1.4rem 0 1rem;
+    padding: 0;
+    list-style: none;
+    li { display: flex; gap: 0.6rem; align-items: flex-start; color: rgba(255, 255, 255, 0.8); line-height: 1.5; font-size: 0.95rem; }
+    b { color: #fff; }
+    .axr-afp__ico { margin-top: 0.15rem; color: $gold; }
+  }
+
+  // ── Botones ──
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1.05rem;
+    border: 0;
+    border-radius: 11px;
+    background: $green;
+    color: #fff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    &:hover { background: #0a7a44; transform: translateY(-1px); }
+    &--gold { background: linear-gradient(135deg, $gold-2, $gold 55%, #c79b4e); color: $ink; box-shadow: 0 10px 24px -12px rgba($gold, 0.9); &:hover { background: linear-gradient(135deg, $gold-2, $gold 55%, #c79b4e); filter: brightness(1.05); } }
+    &--ghost { background: #fff; color: $text; border: 1px solid $line; &:hover { background: #f6f5fb; } }
+  }
+  &__link { padding: 0; border: 0; background: none; color: $violet; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: none; &--light { display: inline-block; color: $gold; } }
+
+  // ── KPIs ──
+  &__kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8rem; }
+  &__kpi {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid $line;
+    border-radius: 16px;
+    background: #fff;
+    animation: afp-in 0.5s ease both;
+    @for $i from 1 through 5 { &:nth-child(#{$i}) { animation-delay: #{0.05 * $i}s; } }
+    b { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; color: $ink; font-variant-numeric: tabular-nums; }
+    small { font-size: 0.78rem; color: $muted; }
+  }
+  &__kpi-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 0.3rem; border-radius: 10px; background: #f1efff; color: $violet; }
+
+  // ── Pestañas ──
+  &__tabs {
+    display: flex;
+    gap: 0.3rem;
+    overflow-x: auto;
+    padding: 0.3rem;
+    border: 1px solid $line;
+    border-radius: 14px;
+    background: #fff;
+    scrollbar-width: none;
+    button {
+      flex: none;
+      padding: 0.6rem 1rem;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: $muted;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      &:hover { color: $ink; }
+      &.is-on { background: $ink; color: #fff; }
+    }
+  }
+  &__panel { animation: afp-in 0.35s ease both; }
+
+  // ── Tarjetas ──
+  &__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  &__stack { display: grid; gap: 1rem; }
+  &__card {
+    padding: 1.25rem 1.3rem;
+    border: 1px solid $line;
+    border-radius: 18px;
+    background: #fff;
+    min-width: 0;
+    h2 { margin: 0 0 0.75rem; font-size: 1.02rem; font-weight: 800; color: $ink; letter-spacing: -0.01em; }
+    &--wide { grid-column: 1 / -1; }
+    &--rules { background: #fff8f6; border-color: #f4d9d2; }
+  }
+  &__card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; h2 { margin: 0; } margin-bottom: 0.9rem; }
+  &__muted { margin: 0 0 0.9rem; color: $muted; font-size: 0.9rem; line-height: 1.5; }
+  &__note { margin: 0; padding: 0.8rem 1rem; border-radius: 12px; background: #fcf4d6; color: #6b5200; font-size: 0.85rem; line-height: 1.5; }
+
+  // ── Gráfico ──
+  &__legend { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: $muted; i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 0.6rem; } .is-clics { background: $violet; } .is-ventas { background: $gold; border-radius: 50%; } }
+  &__chart {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    align-items: end;
+    gap: 4px;
+    height: 170px;
+    padding-top: 22px;
+  }
+  &__col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    i { display: block; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #8578ff, $violet); transform-origin: bottom; animation: afp-grow 0.7s cubic-bezier(.2, .8, .2, 1) both; &.is-zero { background: #ecebf3; } }
+    @for $i from 1 through 30 { &:nth-child(#{$i}) i { animation-delay: #{0.015 * $i}s; } }
+    &:hover i:not(.is-zero) { background: $ink; }
+  }
+  &__dot { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: $gold; color: $ink; font-size: 0.65rem; font-weight: 800; }
+  &__axis { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; color: $muted; }
+  &__empty { display: grid; gap: 0.7rem; margin-top: 1rem; padding: 1rem; border-radius: 14px; background: #f6f5fb; p { margin: 0; color: $text; } div { display: flex; flex-wrap: wrap; gap: 0.5rem; } }
+
+  &__bars {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 2.5rem; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+    span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    i { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, $violet, #a79dff); transform-origin: left; animation: afp-grow-x 0.8s ease both; }
+    b { text-align: right; font-variant-numeric: tabular-nums; }
+  }
+
+  &__steps {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+    li {
+      counter-increment: paso;
+      position: relative;
+      display: grid;
+      gap: 0.15rem;
+      padding-left: 2.6rem;
+      &::before { content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 2px solid $line; color: $muted; font-weight: 800; font-size: 0.85rem; }
+      &.is-done::before { content: "✓"; border-color: $green; background: $green; color: #fff; }
+      b { color: $ink; font-size: 0.92rem; }
+      span { color: $muted; font-size: 0.85rem; line-height: 1.45; }
+    }
+  }
+  &__tipbox { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; background: linear-gradient(135deg, #fffaf0, #fff); border-color: #f1dfb4; .axr-afp__ico { color: #b7862b; } p { flex: 1 1 240px; margin: 0; color: $text; } }
+
+  // ── Enlaces ──
+  &__form2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.8rem; }
+  &__field {
+    display: grid;
+    gap: 0.35rem;
+    span { font-size: 0.8rem; font-weight: 700; color: $text; }
+    select, input { width: 100%; padding: 0.7rem 0.8rem; border: 1px solid #d9d6e8; border-radius: 10px; background: #fff; color: $ink; font: inherit; font-size: 0.92rem; &:focus { outline: none; border-color: $violet; box-shadow: 0 0 0 3px rgba($violet, 0.15); } }
+  }
+  &__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0; button { padding: 0.35rem 0.75rem; border: 1px solid $line; border-radius: 999px; background: #fff; color: $muted; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; &.is-on { border-color: $violet; background: #f1efff; color: $violet; } } }
+  &__url {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.45rem 0.45rem 0.45rem 0.9rem;
+    border: 1px dashed #c9c4e3;
+    border-radius: 12px;
+    background: #faf9ff;
+    code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 0.82rem; color: $ink; scrollbar-width: thin; }
+  }
+  &__share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 0.9rem; span { font-size: 0.8rem; font-weight: 700; color: $muted; margin-right: 0.2rem; } a { padding: 0.45rem 0.85rem; border: 1px solid $line; border-radius: 10px; color: $ink; text-decoration: none; font-size: 0.85rem; font-weight: 600; &:hover { border-color: $ink; } } }
+  &__qr { display: grid; justify-items: center; text-align: center; align-content: start; img { width: 200px; height: 200px; margin: 0.2rem 0 1rem; padding: 10px; border: 1px solid $line; border-radius: 16px; background: #fff; } }
+  &__qr-ph { width: 200px; height: 200px; border-radius: 16px; background: #f1f0f6; }
+
+  // ── Banners ──
+  &__banners { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr) minmax(0, 1.1fr); gap: 1rem; align-items: start; }
+  &__banner {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid $line;
+    border-radius: 18px;
+    background: #fff;
+    animation: afp-in 0.45s ease both;
+    &:nth-child(2) { animation-delay: 0.08s; }
+    &:nth-child(3) { animation-delay: 0.16s; }
+    figcaption { display: grid; gap: 0.7rem; padding: 0.9rem 1rem 1rem; b { display: block; color: $ink; } small { color: $muted; font-size: 0.78rem; } }
+  }
+  &__banner-img {
+    display: block;
+    background: linear-gradient(110deg, #ecebf3 30%, #f6f5fb 50%, #ecebf3 70%);
+    background-size: 200% 100%;
+    animation: afp-shimmer 1.4s linear infinite;
+    img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    &:hover img { transform: scale(1.02); }
+  }
+
+  // ── Textos ──
+  &__texts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  &__text {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.7rem;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid $line;
+    border-radius: 18px;
+    background: #fff;
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; b { color: $ink; } small { color: $muted; font-size: 0.78rem; } }
+    pre { margin: 0; padding: 0.9rem; border-radius: 12px; background: #f8f7fc; color: $text; font: inherit; font-size: 0.86rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
+    .axr-afp__btn { justify-self: start; }
+  }
+
+  // ── Cómo vender ──
+  &__args { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+  &__arg {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1rem;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #f7f5ff, #fff);
+    border: 1px solid #ebe8fb;
+    span { font-size: 0.75rem; font-weight: 800; color: $violet; letter-spacing: 0.08em; }
+    b { color: $ink; }
+    p { margin: 0; font-size: 0.86rem; line-height: 1.5; color: $muted; }
+  }
+  &__obj { display: grid; gap: 0.8rem; margin: 0; div { padding-bottom: 0.8rem; border-bottom: 1px solid $line; &:last-child { border: 0; padding: 0; } } dt { font-weight: 700; color: $ink; font-size: 0.9rem; } dd { margin: 0.2rem 0 0; color: $muted; font-size: 0.86rem; line-height: 1.5; } }
+  &__who { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; li { display: grid; gap: 0.15rem; } b { color: $ink; font-size: 0.9rem; } span { color: $muted; font-size: 0.86rem; line-height: 1.45; } }
+  &__checks { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; li { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.88rem; line-height: 1.5; .axr-afp__ico { margin-top: 0.15rem; color: $green; } } &.is-no .axr-afp__ico { color: #c0362c; } }
+
+  // ── Comisiones ──
+  &__scroll { overflow-x: auto; }
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    th { text-align: left; padding: 0.55rem 0.6rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: $muted; border-bottom: 1px solid $line; }
+    td { padding: 0.75rem 0.6rem; border-bottom: 1px solid #f0eff5; vertical-align: top; small { display: block; color: $muted; font-size: 0.76rem; } }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+  }
+  &__pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; background: #fcf4d6; color: #8e6a00; &.is-ok { background: #defbe6; color: #198038; } &.is-paid { background: #f1efff; color: $violet; } &.is-void { background: #f2f2f4; color: #6f6f76; text-decoration: line-through; } }
+  &__payouts { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; li { display: flex; justify-content: space-between; padding: 0.7rem 0.9rem; border-radius: 12px; background: #f8f7fc; } }
+
+  @media (max-width: 980px) {
+    &__hero { grid-template-columns: minmax(0, 1fr); }
+    &__kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &__banners { grid-template-columns: repeat(2, minmax(0, 1fr)); .is-horizontal { grid-column: 1 / -1; } }
+  }
+  @media (max-width: 700px) {
+    &__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    &__grid, &__texts, &__form2 { grid-template-columns: minmax(0, 1fr); }
+    &__banners { grid-template-columns: minmax(0, 1fr); }
+    &__ring { width: 136px; height: 136px; b { font-size: 1.2rem; } }
+    &__hero-money { flex-wrap: wrap; }
+    &__bars li { grid-template-columns: 5.5rem minmax(0, 1fr) 2rem; }
+    &__chart { gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+@keyframes afp-grow-x { from { transform: scaleX(0); } }
+@keyframes afp-shimmer { to { background-position: -200% 0; } }
