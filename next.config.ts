@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
     "/admin/banners/video/[id]/[formato]": ["./src/lib/banners/fonts/**", "./node_modules/ffmpeg-static/ffmpeg"],
     // El conector de Claude enseña y descarga banners: también compone piezas.
     "/api/mcp": ["./src/lib/banners/fonts/**"],
+    // Los banners del programa de afiliados.
+    "/afiliados/banner/[formato]": ["./src/lib/banners/fonts/**"],
     "/api/mcp/descarga": ["./src/lib/banners/fonts/**"],
     "/api/mcp/video": ["./src/lib/banners/fonts/**", "./node_modules/ffmpeg-static/ffmpeg"],
   },

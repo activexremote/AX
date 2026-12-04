@@ -264,6 +264,12 @@ export type Resumen = {
   comisiones: Comision[];
   pagos: Pago[];
   porCanal: { canal: string; clics: number }[];
+  /** Los últimos 30 días, del más antiguo a hoy (fecha en UTC, AAAA-MM-DD). */
+  serie: { dia: string; clics: number; ventas: number; ganado: number }[];
+  /** Ventas (primeros pagos) por cada 100 clics, en total. */
+  conversion: number;
+  /** Generado en total, sin contar lo anulado. */
+  generado: number;
 };
 
 export async function resumenAfiliado(affiliateId: string): Promise<Resumen> {
@@ -273,7 +279,7 @@ export async function resumenAfiliado(affiliateId: string): Promise<Resumen> {
     db().from("affiliate_clicks").select("id", { count: "exact", head: true }).eq("affiliate_id", affiliateId),
     db().from("affiliate_commissions").select("*").eq("affiliate_id", affiliateId).order("created_at", { ascending: false }).limit(500),
     db().from("affiliate_payouts").select("*").eq("affiliate_id", affiliateId).order("paid_at", { ascending: false }),
-    db().from("affiliate_clicks").select("utm_content").eq("affiliate_id", affiliateId).gte("created_at", hace30).limit(5000),
+    db().from("affiliate_clicks").select("utm_content, created_at").eq("affiliate_id", affiliateId).gte("created_at", hace30).limit(5000),
   ]);
   const comisiones = (com.data ?? []) as Comision[];
   const ahora = Date.now();
@@ -292,10 +298,29 @@ export async function resumenAfiliado(affiliateId: string): Promise<Resumen> {
     const k = (r.utm_content as string | null) || "";
     mapa.set(k, (mapa.get(k) ?? 0) + 1);
   }
+  const dias: string[] = [];
+  for (let i = 29; i >= 0; i--) dias.push(new Date(ahora - i * 86400_000).toISOString().slice(0, 10));
+  const serie = new Map(dias.map((d) => [d, { dia: d, clics: 0, ventas: 0, ganado: 0 }]));
+  for (const r of canales.data ?? []) {
+    const d = serie.get(String(r.created_at).slice(0, 10));
+    if (d) d.clics++;
+  }
+  for (const c of comisiones) {
+    if (c.status === "anulada") continue;
+    const d = serie.get(String(c.created_at).slice(0, 10));
+    if (!d) continue;
+    d.ganado += c.amount_cents;
+    if (c.kind === "primer_pago") d.ventas++;
+  }
+  const ventas = comisiones.filter((c) => c.kind === "primer_pago" && c.status !== "anulada").length;
+  const clicsTotal = ctot.count ?? 0;
   return {
+    serie: [...serie.values()],
+    conversion: clicsTotal ? Math.round((ventas / clicsTotal) * 1000) / 10 : 0,
+    generado: enEspera + disponible + pagado,
     clics30: c30.count ?? 0,
-    clicsTotal: ctot.count ?? 0,
-    ventas: comisiones.filter((c) => c.kind === "primer_pago" && c.status !== "anulada").length,
+    clicsTotal,
+    ventas,
     enEspera,
     disponible,
     pagado,

@@ -2,11 +2,23 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CampusHeader } from "@/components/campus-header";
-import { FormCobro, FormUnirme, GeneradorEnlace } from "@/components/afiliados/panel-cliente";
+import { FormCobro, FormUnirme } from "@/components/afiliados/panel-cliente";
+import { Ico, PanelPremium, type DatosPanel, type FilaComision } from "@/components/afiliados/panel-premium";
 import { afiliadosCopy, rellenar } from "@/lib/afiliados/copy";
+import { kitCopy, type KitCopy } from "@/lib/afiliados/recursos";
+import { FORMATOS_AF } from "@/lib/afiliados/formatos";
 import { proximoPago } from "@/lib/afiliados/config";
 import { afiliadoDe, ajustes, resumenAfiliado, type Comision } from "@/lib/afiliados/datos";
-import { CHALLENGES, challengeTitle, isAvailable, slugFromOffer, challengeBySlug } from "@/lib/challenges/catalog";
+import {
+  CHALLENGES,
+  CHALLENGE_PRICE_CENTS,
+  PASS_PRICE_CENTS,
+  challengeTitle,
+  isAvailable,
+  isFreeChallenge,
+  slugFromOffer,
+  challengeBySlug,
+} from "@/lib/challenges/catalog";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { getI18n } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
@@ -14,6 +26,7 @@ import { formatoEuros } from "@/lib/moneda/formato";
 import { LINK_URL } from "@/lib/seo";
 import "@/app/(campus)/campus.scss";
 import "@/components/afiliados/afiliados.scss";
+import "@/components/afiliados/panel-premium.scss";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getI18n();
@@ -21,20 +34,28 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // ══════════════════════════════════════════════════════════
-//  /afiliados · el panel del afiliado, dentro del campus
+//  /afiliados · el panel del afiliado
 //
-//  Cualquiera con cuenta. Sin alta: el formulario para unirse (acepta las
-//  condiciones). Con alta: sus números (clics, ventas, en espera,
-//  disponible, cobrado), el camino al mínimo de pago, el generador de
-//  enlaces, los clics por canal, sus comisiones, sus datos de cobro y los
-//  pagos recibidos. Fuera de (campus) a propósito: ese layout manda a
-//  «acceso pendiente» a quien no tiene nada comprado, y un afiliado no tiene
-//  por qué haber comprado.
+//  Cualquiera con cuenta. Sin alta: la presentación del programa y el
+//  formulario para unirse. Con alta: el panel (components/afiliados/
+//  panel-premium) con sus cifras, el gráfico de 30 días, enlaces con QR,
+//  banners con su enlace dentro, textos listos, cómo vender, comisiones y
+//  cobro. Fuera de (campus) a propósito: ese layout manda a «acceso
+//  pendiente» a quien no tiene nada comprado, y un afiliado no tiene por qué
+//  haber comprado.
 // ══════════════════════════════════════════════════════════
 
 /** Solo las cadenas: lo que viaja a los componentes de cliente. */
 function textos(c: Record<string, unknown>): Record<string, string> {
   return Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+}
+
+/** Sustituye los marcadores en todas las cadenas de un objeto. */
+function rellenarTodo<T>(x: T, f: (s: string) => string): T {
+  if (typeof x === "string") return f(x) as T;
+  if (Array.isArray(x)) return x.map((y) => rellenarTodo(y, f)) as T;
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, rellenarTodo(v, f)])) as T;
+  return x;
 }
 
 export default async function PanelAfiliado() {
@@ -43,38 +64,40 @@ export default async function PanelAfiliado() {
   const { locale } = await getI18n();
   const c = afiliadosCopy[locale];
   const [a, af] = await Promise.all([ajustes(), afiliadoDe(profile.id)]);
-  const t = Object.fromEntries(Object.entries(textos(c)).map(([k, v]) => [k, rellenar(v, a, locale)]));
+  const r1 = (v: string) => rellenar(v, a, locale);
+  const t = Object.fromEntries(Object.entries(textos(c)).map(([k, v]) => [k, r1(v)]));
   const eur = (cents: number) => formatoEuros(cents, locale);
   const fecha = (d: Date | string) => new Date(d).toLocaleDateString(locale === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short", year: "numeric" });
   const condiciones = withLocale(locale, "/challenges/afiliados#condiciones");
+  const publica = withLocale(locale, "/challenges/afiliados");
 
-  const cabecera = (
-    <header className="axr-af__head">
-      <span className="axr-ch-kicker" style={{ color: "#a15c00" }}>{c.kicker}</span>
-      <h1>{c.panelTitle}</h1>
-      <p>{c.panelLead}</p>
-    </header>
-  );
-
-  if (!af) {
+  if (!af || af.status !== "activo") {
     return (
       <>
         <CampusHeader />
-        <div className="axr-c-wrap axr-af">
-          {cabecera}
-          <FormUnirme t={t} condiciones={condiciones} />
-        </div>
-      </>
-    );
-  }
-
-  if (af.status !== "activo") {
-    return (
-      <>
-        <CampusHeader />
-        <div className="axr-c-wrap axr-af">
-          {cabecera}
-          <p className="axr-af__warn">{c.blocked}</p>
+        <div className="axr-c-wrap axr-afp">
+          <section className="axr-afp__hero axr-afp__hero--join">
+            <div className="axr-afp__glow" aria-hidden />
+            <div className="axr-afp__hero-main">
+              <span className="axr-afp__kicker">{c.kicker}</span>
+              <h1>{c.joinTitle}</h1>
+              <p>{r1(c.joinLead)}</p>
+              <ul className="axr-afp__perks">
+                {c.how.map(([h, d]) => (
+                  <li key={h}>
+                    <Ico name="check" />
+                    <span>
+                      <b>{h}.</b> {r1(d)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <a href={publica} className="axr-afp__link axr-afp__link--light">
+                {locale === "en" ? "See how much you can earn" : "Mira cuánto puedes ganar"} →
+              </a>
+            </div>
+          </section>
+          {af ? <p className="axr-af__warn">{c.blocked}</p> : <FormUnirme t={t} condiciones={condiciones} />}
         </div>
       </>
     );
@@ -83,12 +106,15 @@ export default async function PanelAfiliado() {
   const r = await resumenAfiliado(af.id);
   const pago = proximoPago();
   const pct = Math.min(100, Math.round((r.disponible / Math.max(1, a.min_payout_cents)) * 100));
-  const destinos = [
-    { path: withLocale(locale, "/challenges"), label: c.genAll },
-    { path: `${withLocale(locale, "/challenges")}#precio`, label: c.genPass },
-    ...CHALLENGES.filter(isAvailable).map((ch) => ({
+  const pagables = CHALLENGES.filter((ch) => isAvailable(ch) && !isFreeChallenge(ch.slug));
+  const destinos: DatosPanel["destinos"] = [
+    { path: withLocale(locale, "/challenges"), label: c.genAll, banner: "todos", title: "45 MIN CHALLENGES" },
+    { path: `${withLocale(locale, "/challenges")}#precio`, label: c.genPass, banner: "pase", title: locale === "en" ? "the 45 MIN pass" : "el pase 45 MIN" },
+    ...pagables.map((ch) => ({
       path: withLocale(locale, `/challenges/${ch.slug}`),
       label: `${String(ch.n).padStart(2, "0")} · ${challengeTitle(ch, locale)}`,
+      banner: ch.slug,
+      title: challengeTitle(ch, locale),
     })),
   ];
   const queCompra = (x: Comision) => {
@@ -99,111 +125,64 @@ export default async function PanelAfiliado() {
     if (x.offer === "challenges-pass") return locale === "en" ? "Pass PC" : "Pase PC";
     return x.offer ?? "—";
   };
-  const estado = (x: Comision) => {
-    if (x.status === "anulada") return <span className="axr-af__pill axr-af__pill--void" title={x.void_reason ?? ""}>{c.stVoid}</span>;
-    if (x.status === "pagada") return <span className="axr-af__pill axr-af__pill--paid">{c.stPaid}</span>;
-    if (Date.parse(x.available_at) <= Date.now()) return <span className="axr-af__pill axr-af__pill--ok">{c.stAvailable}</span>;
-    return <span className="axr-af__pill">{c.stWaiting.replace("{date}", fecha(x.available_at))}</span>;
+  const estado = (x: Comision): FilaComision["estado"] => {
+    if (x.status === "anulada") return { k: "void", label: c.stVoid, title: x.void_reason ?? undefined };
+    if (x.status === "pagada") return { k: "paid", label: c.stPaid };
+    if (Date.parse(x.available_at) <= Date.now()) return { k: "ok", label: c.stAvailable };
+    return { k: "wait", label: c.stWaiting.replace("{date}", fecha(x.available_at)) };
+  };
+  const total = CHALLENGES.filter(isAvailable).length;
+  const kit = rellenarTodo<KitCopy>(kitCopy[locale] as KitCopy, (s) =>
+    r1(s).replaceAll("{n}", String(total)).replaceAll("{price}", eur(CHALLENGE_PRICE_CENTS)).replaceAll("{pass}", eur(PASS_PRICE_CENTS)),
+  );
+  const dia = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale === "en" ? "en-GB" : "es-ES", { day: "numeric", month: "short" });
+
+  const datos: DatosPanel = {
+    base: LINK_URL,
+    codigo: af.code,
+    locale,
+    t,
+    kit,
+    stats: {
+      disponible: eur(r.disponible),
+      disponibleCents: r.disponible,
+      minCents: a.min_payout_cents,
+      min: eur(a.min_payout_cents),
+      enEspera: eur(r.enEspera),
+      pagado: eur(r.pagado),
+      generado: eur(r.generado),
+      clics30: r.clics30,
+      clicsTotal: r.clicsTotal,
+      ventas: r.ventas,
+      conversion: `${new Intl.NumberFormat(locale === "en" ? "en-GB" : "es-ES", { maximumFractionDigits: 1 }).format(r.conversion)} %`,
+      pct,
+      progreso:
+        r.disponible >= a.min_payout_cents
+          ? c.progressOk.replace("{date}", fecha(pago))
+          : c.progress.replace("{have}", eur(r.disponible)).replace("{min}", eur(a.min_payout_cents)),
+      proximoPago: fecha(pago),
+    },
+    serie: r.serie.map((s) => ({ dia: s.dia, etiqueta: dia(s.dia), clics: s.clics, ventas: s.ventas, ganado: eur(s.ganado) })),
+    porCanal: r.porCanal,
+    destinos,
+    comisiones: r.comisiones.map((x) => ({
+      id: x.id,
+      fecha: fecha(x.created_at),
+      que: queCompra(x),
+      tipo: `${x.kind === "primer_pago" ? c.kindFirst : c.kindRenewal} · ${Number(x.rate)} %`,
+      base: eur(x.base_cents),
+      fee: eur(x.amount_cents),
+      estado: estado(x),
+    })),
+    pagos: r.pagos.map((p) => ({ id: p.id, fecha: fecha(p.paid_at), periodo: p.period, importe: eur(p.amount_cents) })),
+    formatos: Object.entries(FORMATOS_AF).map(([id, f]) => ({ id, label: f.label[locale], uso: f.uso[locale], w: f.w, h: f.h })),
   };
 
   return (
     <>
       <CampusHeader />
-      <div className="axr-c-wrap axr-af">
-        {cabecera}
-
-        <div className="axr-af__stats">
-          <div className="axr-af__stat"><b>{r.clics30}</b><span>{c.statClicks}</span></div>
-          <div className="axr-af__stat"><b>{r.ventas}</b><span>{c.statSales}</span></div>
-          <div className="axr-af__stat"><b>{eur(r.enEspera)}</b><span>{c.statWaiting}</span></div>
-          <div className="axr-af__stat axr-af__stat--hi"><b>{eur(r.disponible)}</b><span>{c.statAvailable}</span></div>
-          <div className="axr-af__stat"><b>{eur(r.pagado)}</b><span>{c.statPaid}</span></div>
-        </div>
-
-        <div className="axr-af__card">
-          <div className="axr-af__bar" aria-hidden><i style={{ width: `${pct}%` }} /></div>
-          <div className="axr-af__meta">
-            <span>
-              {r.disponible >= a.min_payout_cents
-                ? c.progressOk.replace("{date}", fecha(pago))
-                : c.progress.replace("{have}", eur(r.disponible)).replace("{min}", eur(a.min_payout_cents))}
-            </span>
-            <span>{c.nextPay.replace("{date}", fecha(pago))}</span>
-            <span>
-              {c.code}: <span className="axr-af__code">{af.code}</span>
-            </span>
-          </div>
-        </div>
-
-        <GeneradorEnlace base={LINK_URL} codigo={af.code} destinos={destinos} t={t} />
-
-        <div className="axr-af__card">
-          <h2>{c.channelsTitle}</h2>
-          {r.porCanal.length ? (
-            <ul className="axr-af__channels">
-              {r.porCanal.map((x) => (
-                <li key={x.canal}>
-                  <span>{x.canal || c.channelNone}</span>
-                  <b>{x.clics}</b>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>{c.noClicks}</p>
-          )}
-        </div>
-
-        <div className="axr-af__card">
-          <h2>{c.salesTitle}</h2>
-          {r.comisiones.length ? (
-            <div className="axr-af__scroll">
-              <table className="axr-af__table">
-                <thead>
-                  <tr>
-                    <th>{c.colDate}</th>
-                    <th>{c.colWhat}</th>
-                    <th className="num">{c.colBase}</th>
-                    <th className="num">{c.colFee}</th>
-                    <th>{c.colState}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {r.comisiones.map((x) => (
-                    <tr key={x.id}>
-                      <td>{fecha(x.created_at)}</td>
-                      <td>
-                        {queCompra(x)}
-                        <br />
-                        <small>{x.kind === "primer_pago" ? c.kindFirst : c.kindRenewal} · {Number(x.rate)} %</small>
-                      </td>
-                      <td className="num">{eur(x.base_cents)}</td>
-                      <td className="num"><b>{eur(x.amount_cents)}</b></td>
-                      <td>{estado(x)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p>{c.noSales}</p>
-          )}
-        </div>
-
-        <FormCobro t={t} inicial={af} />
-
-        {r.pagos.length ? (
-          <div className="axr-af__card">
-            <h2>{c.paysTitle}</h2>
-            <ul className="axr-af__channels">
-              {r.pagos.map((p) => (
-                <li key={p.id}>
-                  <span>{fecha(p.paid_at)} · {p.period}</span>
-                  <b>{eur(p.amount_cents)}</b>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+      <div className="axr-c-wrap">
+        <PanelPremium datos={datos} cobro={<FormCobro t={t} inicial={af} />} />
       </div>
     </>
   );
