@@ -76,7 +76,7 @@ type Pista = { at: number; src: string; vol: number };
 const A = (f: string) => `/audio/anuncios/${f}.mp3`;
 
 /** Programa las pistas al montar; se paran al desmontar. Devuelve el silencio. */
-function useSonido(pistas: Pista[]) {
+export function useSonido(pistas: Pista[]) {
   const [mudo, setMudo] = useState(false);
   const vivos = useRef<HTMLAudioElement[]>([]);
   useEffect(() => {
@@ -105,7 +105,7 @@ function useSonido(pistas: Pista[]) {
   return [mudo, setMudo] as const;
 }
 
-function BotonSonido({ mudo, setMudo, en }: { mudo: boolean; setMudo: (x: boolean) => void; en: boolean }) {
+export function BotonSonido({ mudo, setMudo, en }: { mudo: boolean; setMudo: (x: boolean) => void; en: boolean }) {
   return (
     <button type="button" className="axr-ad__sound" onClick={() => setMudo(!mudo)} aria-label={mudo ? (en ? "Sound on" : "Activar sonido") : en ? "Mute" : "Silenciar"}>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
