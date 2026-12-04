@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu agente de voz con número +34: contesta 24 horas, agenda en Cal.com, pasa con recepción con resumen y deja cada llamada registrada.",
+    "template": "Asistente de Vapi en JSON, workflow de n8n importable, prompt de voz con guiones, hoja de recepción, 36 llamadas de prueba con coste y guía.",
+    "checklist": "Número y desvío, agenda, asistente, prompt de voz, herramientas con Bearer, transferencia cálida, horario, privacidad, informe y pruebas."
+  },
+  "tools": ["Vapi", "Twilio", "n8n", "OpenAI", "Deepgram", "ElevenLabs", "Cal.com", "Google Sheets", "Slack"]
+}

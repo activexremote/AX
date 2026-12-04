@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu bot de soporte por SMS con IA: responde dudas, reserva y confirma citas, envía recordatorios y respeta bajas y consentimiento.",
+    "template": "2 workflows de n8n importables, esquema SQL con agenda, prompt y textos legales, peticiones, 40 pruebas con coste por segmento y guía.",
+    "checklist": "Número y normas, Messaging Service, firma y TwiML, idempotencia, segmentos, citas, recordatorios, bajas, pruebas y coste."
+  },
+  "tools": ["Twilio", "n8n", "OpenAI", "Supabase"]
+}

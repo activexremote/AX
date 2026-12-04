@@ -1,0 +1,86 @@
+# Colección de peticiones · Bot de SMS (Clínica Brisa, ejemplo inventado)
+# 45 MIN CHALLENGE · ActiveXRemote · Para la extensión REST Client de VS Code o para copiar a curl.
+# Rellena las variables. La API Key (SK…) y su secreto se crean en Twilio Console › Account › API keys.
+# Nunca subas este archivo con claves a un repositorio.
+
+@cuenta = ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+@keySid = SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+@keySecret = TU_SECRETO
+@servicio = MGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+@yo = +34XXXXXXXXX
+@api = https://api.twilio.com/2010-04-01/Accounts/{{cuenta}}
+
+### 1 · Enviar un SMS desde el Messaging Service (como hace n8n)
+POST {{api}}/Messages.json
+Authorization: Basic {{keySid}}:{{keySecret}}
+Content-Type: application/x-www-form-urlencoded
+
+To={{yo}}&MessagingServiceSid={{servicio}}&Body=Clinica Brisa: prueba de envio. Responde AYUDA o BAJA para probar las palabras clave.
+
+### 2 · El mismo SMS con una tilde: mira num_segments en la respuesta (sube)
+POST {{api}}/Messages.json
+Authorization: Basic {{keySid}}:{{keySecret}}
+Content-Type: application/x-www-form-urlencoded
+
+To={{yo}}&MessagingServiceSid={{servicio}}&Body=Clínica Brisa: prueba de envío con tildes en á, í, ó, ú. Este texto de 100 caracteres ya son 2 segmentos.
+
+### 3 · Ver un mensaje: estado, segmentos, precio y error
+GET {{api}}/Messages/SMxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.json
+Authorization: Basic {{keySid}}:{{keySecret}}
+
+### 4 · Últimos SMS recibidos en tu número (comprueba que llegan)
+GET {{api}}/Messages.json?To=%2B34XXXXXXXXX&PageSize=20
+Authorization: Basic {{keySid}}:{{keySecret}}
+
+### 5 · Precio actual del SMS por país (API de precios): España y EE. UU.
+GET https://pricing.twilio.com/v1/Messaging/Countries/ES
+Authorization: Basic {{keySid}}:{{keySecret}}
+
+###
+GET https://pricing.twilio.com/v1/Messaging/Countries/US
+Authorization: Basic {{keySid}}:{{keySecret}}
+
+### 6 · Crear el Messaging Service (si prefieres la API a la consola)
+POST https://messaging.twilio.com/v1/Services
+Authorization: Basic {{keySid}}:{{keySecret}}
+Content-Type: application/x-www-form-urlencoded
+
+FriendlyName=Clinica Brisa SMS&InboundRequestUrl=https://TU-INSTANCIA.app.n8n.cloud/webhook/sms-brisa&InboundMethod=POST&SmartEncoding=true
+
+### 7 · Añadir tu número al Messaging Service (PN… = SID del número)
+POST https://messaging.twilio.com/v1/Services/{{servicio}}/PhoneNumbers
+Authorization: Basic {{keySid}}:{{keySecret}}
+Content-Type: application/x-www-form-urlencoded
+
+PhoneNumberSid=PNxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+### 8 · Probar la firma: POST firmado como lo haría Twilio (bash)
+# URL="https://TU-INSTANCIA.app.n8n.cloud/webhook/sms-brisa"     # EXACTAMENTE la de Twilio
+# TOKEN="tu Auth Token"          # el de la cuenta (o subcuenta) dueña del número
+# CUENTA="ACxxxxxxxx"            # tu Account SID
+# SID="SMprueba$(date +%s)"
+# CADENA="${URL}AccountSid${CUENTA}Body¿Tenéis hueco el lunes?From+34600000201MessageSid${SID}To+34600000900"
+# SIG=$(printf '%s' "$CADENA" | openssl dgst -sha1 -hmac "$TOKEN" -binary | base64)
+# curl -X POST "$URL" -H "X-Twilio-Signature: $SIG" \
+#   --data-urlencode "AccountSid=$CUENTA" --data-urlencode "Body=¿Tenéis hueco el lunes?" \
+#   --data-urlencode "From=+34600000201" --data-urlencode "MessageSid=$SID" --data-urlencode "To=+34600000900"
+# · Respuesta esperada: <?xml version="1.0" encoding="UTF-8"?><Response></Response>
+# · Repite el curl con el MISMO $SID: «¿SMS nuevo?» sale por falso y no hay segunda respuesta.
+# · Cambia SIG por "abc": 403 Forbidden y ninguna fila nueva.
+# Comprobación del algoritmo: con TOKEN=TU_AUTH_TOKEN, AccountSid=ACxxxxxxxx y MessageSid=SMprueba0001
+# la firma es UYojqFAC/ZJLTb4I98lJAAGOACk=
+
+### 9 · Alta desde la web (doble opt-in). Cabecera = la de tu credencial Header Auth del webhook
+POST https://TU-INSTANCIA.app.n8n.cloud/webhook/sms-brisa-alta
+X-Brisa-Key: TU_CLAVE_DEL_WEBHOOK
+Content-Type: application/json
+
+{"telefono": "{{yo}}", "nombre": "Prueba", "acepta_recordatorios": true, "texto_legal": "Quiero recibir por SMS recordatorios y avisos de mis citas de Clínica Brisa y po…", "version_texto": "v1-2026-12", "pagina": "https://clinicabrisa.example/cita"}
+
+### 10 · Llamar a OpenAI a mano (Responses API) para ver tokens y caché
+POST https://api.openai.com/v1/responses
+Authorization: Bearer sk-...
+Content-Type: application/json
+
+{"model": "gpt-6.1-terra", "instructions": "Responde en un SMS de 160 caracteres como máximo.", "input": [{"role": "user", "content": "<sms_paciente>\n¿Qué horario tenéis?\n</sms_paciente>"}], "max_output_tokens": 120}
+# Mira usage.input_tokens, usage.input_tokens_details.cached_tokens y usage.output_tokens.

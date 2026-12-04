@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat de prueba · Ciclos Brisa (ejemplo inventado)</title>
+  <!-- Widget oficial de n8n. En producción fija una versión concreta: @n8n/chat@X.Y.Z -->
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+  <style>
+    :root { --chat--color-primary: #0f9d8a; --chat--color-primary-shade-50: #0b7a6b; --chat--color-secondary: #5b4bf5; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f4f2fa; color: #1f1b2e; }
+    main { max-width: 720px; margin: 0 auto; padding: 40px 16px; line-height: 1.5; }
+    code { background: #fff; padding: 2px 6px; border-radius: 6px; }
+    .aviso { background: #fff4dc; padding: 12px 16px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ciclos Brisa · chat de prueba</h1>
+    <p class="aviso">Página de PRUEBA del 45 MIN CHALLENGE «Agente omnicanal». El negocio es inventado.</p>
+    <ol>
+      <li>Pega la <b>Chat URL</b> del nodo «Chat web» en <code>WEBHOOK_URL</code>.</li>
+      <li>En «Chat web» › Allowed Origins debe estar <code>http://localhost:8080</code>.</li>
+      <li>Sirve esta carpeta: <code>python3 -m http.server 8080</code> y abre <code>http://localhost:8080/widget-chat-ciclos-brisa.html</code>.</li>
+      <li>Prueba sin sesión (nivel «ninguna») y, para simular una sesión iniciada, pega un token firmado en <code>CLIENTE_TOKEN</code> (bloque 11 de peticiones-pruebas-omnicanal.http).</li>
+      <li>Ventana privada = sesión nueva (útil para las pruebas de suplantación).</li>
+    </ol>
+  </main>
+  <script type="module">
+    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+    const WEBHOOK_URL = 'https://TU-INSTANCIA.app.n8n.cloud/webhook/PEGA-AQUI-EL-ID/chat';
+    // En tu web real lo escribe TU servidor (nunca el navegador): id.caducidad.firma
+    const CLIENTE_TOKEN = '';
+
+    createChat({
+      webhookUrl: WEBHOOK_URL,
+      mode: 'window',
+      loadPreviousSession: true,
+      showWelcomeScreen: false,
+      defaultLanguage: 'en',
+      metadata: { cliente_token: CLIENTE_TOKEN, pagina: location.pathname },
+      initialMessages: [
+        'Hola, soy Brisa, el asistente automático de Ciclos Brisa.',
+        'Te ayudo con envíos, taller, garantía y pedidos. Si lo necesitas, te paso con una persona.'
+      ],
+      i18n: {
+        en: {
+          title: 'Ciclos Brisa',
+          subtitle: 'Asistente automático · WhatsApp, email y web con una sola memoria',
+          footer: '',
+          getStarted: 'Nueva conversación',
+          inputPlaceholder: 'Escribe tu pregunta…'
+        }
+      }
+    });
+  </script>
+</body>
+</html>
