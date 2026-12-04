@@ -20,6 +20,28 @@ import { ARTE as C_CONTRATO_REMOTO } from "@/components/challenges/arte-pro/cont
 import { ARTE as C_COBRA_MULTIDIVISA } from "@/components/challenges/arte-pro/cobra-multidivisa";
 import { ARTE as C_NOMADA_DIGITAL } from "@/components/challenges/arte-pro/nomada-digital";
 import { ARTE as C_PRIMEROS_90_DIAS } from "@/components/challenges/arte-pro/primeros-90-dias";
+import { ARTE as C_INSTAGRAM_DM_IA } from "@/components/challenges/arte-pro/instagram-dm-ia";
+import { ARTE as C_MESSENGER_IA } from "@/components/challenges/arte-pro/messenger-ia";
+import { ARTE as C_WHATSAPP_IA } from "@/components/challenges/arte-pro/whatsapp-ia";
+import { ARTE as C_X_RESPUESTAS_IA } from "@/components/challenges/arte-pro/x-respuestas-ia";
+import { ARTE as C_LINKEDIN_MENSAJES_IA } from "@/components/challenges/arte-pro/linkedin-mensajes-ia";
+import { ARTE as C_GMAIL_IA } from "@/components/challenges/arte-pro/gmail-ia";
+import { ARTE as C_OUTLOOK_IA } from "@/components/challenges/arte-pro/outlook-ia";
+import { ARTE as C_SLACK_IA } from "@/components/challenges/arte-pro/slack-ia";
+import { ARTE as C_DISCORD_IA } from "@/components/challenges/arte-pro/discord-ia";
+import { ARTE as C_TELEGRAM_IA } from "@/components/challenges/arte-pro/telegram-ia";
+import { ARTE as C_SHOPIFY_SOPORTE_IA } from "@/components/challenges/arte-pro/shopify-soporte-ia";
+import { ARTE as C_WOOCOMMERCE_IA } from "@/components/challenges/arte-pro/woocommerce-ia";
+import { ARTE as C_SEGUIMIENTO_PEDIDOS_IA } from "@/components/challenges/arte-pro/seguimiento-pedidos-ia";
+import { ARTE as C_RESENAS_IA } from "@/components/challenges/arte-pro/resenas-ia";
+import { ARTE as C_CHAT_WEB_IA } from "@/components/challenges/arte-pro/chat-web-ia";
+import { ARTE as C_ZENDESK_IA } from "@/components/challenges/arte-pro/zendesk-ia";
+import { ARTE as C_HUBSPOT_SOPORTE_IA } from "@/components/challenges/arte-pro/hubspot-soporte-ia";
+import { ARTE as C_SMS_IA } from "@/components/challenges/arte-pro/sms-ia";
+import { ARTE as C_VOZ_IA } from "@/components/challenges/arte-pro/voz-ia";
+import { ARTE as C_OMNICANAL_IA } from "@/components/challenges/arte-pro/omnicanal-ia";
+import { ARTE as C_GOOGLE_DRIVE_IA } from "@/components/challenges/arte-pro/google-drive-ia";
+import { ARTE as C_DROPBOX_IA } from "@/components/challenges/arte-pro/dropbox-ia";
 
 /** Las ilustraciones de los challenges de Professional (21–40). */
 export const ART_PRO: Record<string, (c: string) => ReactNode> = {
@@ -43,4 +65,26 @@ export const ART_PRO: Record<string, (c: string) => ReactNode> = {
   "cobra-multidivisa": C_COBRA_MULTIDIVISA,
   "nomada-digital": C_NOMADA_DIGITAL,
   "primeros-90-dias": C_PRIMEROS_90_DIAS,
+  "instagram-dm-ia": C_INSTAGRAM_DM_IA,
+  "messenger-ia": C_MESSENGER_IA,
+  "whatsapp-ia": C_WHATSAPP_IA,
+  "x-respuestas-ia": C_X_RESPUESTAS_IA,
+  "linkedin-mensajes-ia": C_LINKEDIN_MENSAJES_IA,
+  "gmail-ia": C_GMAIL_IA,
+  "outlook-ia": C_OUTLOOK_IA,
+  "slack-ia": C_SLACK_IA,
+  "discord-ia": C_DISCORD_IA,
+  "telegram-ia": C_TELEGRAM_IA,
+  "shopify-soporte-ia": C_SHOPIFY_SOPORTE_IA,
+  "woocommerce-ia": C_WOOCOMMERCE_IA,
+  "seguimiento-pedidos-ia": C_SEGUIMIENTO_PEDIDOS_IA,
+  "resenas-ia": C_RESENAS_IA,
+  "chat-web-ia": C_CHAT_WEB_IA,
+  "zendesk-ia": C_ZENDESK_IA,
+  "hubspot-soporte-ia": C_HUBSPOT_SOPORTE_IA,
+  "sms-ia": C_SMS_IA,
+  "voz-ia": C_VOZ_IA,
+  "omnicanal-ia": C_OMNICANAL_IA,
+  "google-drive-ia": C_GOOGLE_DRIVE_IA,
+  "dropbox-ia": C_DROPBOX_IA,
 };

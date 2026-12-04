@@ -20,10 +20,10 @@
 //  (reutilizable) y un CHECKLIST (para implementarlo).
 // ══════════════════════════════════════════════════════════
 
-export type ChallengeCategory = "business" | "growth" | "ai" | "remote" | "career" | "visibility" | "hiring" | "remotelife";
+export type ChallengeCategory = "business" | "growth" | "ai" | "remote" | "career" | "visibility" | "hiring" | "remotelife" | "social" | "email" | "workplace" | "ecommerce" | "support" | "comms" | "documents";
 
 /** Las dos líneas: Founder (crear y hacer crecer un negocio) y Professional (conseguir empleo en remoto). */
-export type ChallengeTrack = "founder" | "professional";
+export type ChallengeTrack = "founder" | "professional" | "agents";
 export const TRACK_OF: Record<ChallengeCategory, ChallengeTrack> = {
   business: "founder",
   growth: "founder",
@@ -33,10 +33,17 @@ export const TRACK_OF: Record<ChallengeCategory, ChallengeTrack> = {
   visibility: "professional",
   hiring: "professional",
   remotelife: "professional",
+  social: "agents",
+  email: "agents",
+  workplace: "agents",
+  ecommerce: "agents",
+  support: "agents",
+  comms: "agents",
+  documents: "agents",
 };
 
 export type Challenge = {
-  /** Número en el catálogo: 1..20 Founder, 21..40 Professional. */
+  /** Número en el catálogo: 1..20 Founder, 21..40 Professional, 41..62 AI Automation. */
   n: number;
   /** Segmento de URL y clave en Supabase (`challenge_access.challenge`). */
   slug: string;
@@ -51,6 +58,8 @@ export type Challenge = {
   /** Puesto en el lanzamiento (los 8 primeros). Sin valor: más adelante. */
   launch?: number;
   status: "disponible" | "proximamente";
+  /** Dificultad (LEVELS). */
+  level: ChallengeLevel;
   /** Los tres entregables, en una línea cada uno. Sólo los disponibles. */
   delivers?: { result: string; template: string; checklist: string };
 };
@@ -68,7 +77,7 @@ export function isFreeChallenge(slug: string): boolean {
 export const MIN_POR_CHALLENGE = 45;
 /** Minutos de contenido de todos los challenges juntos: lo que trae el pase. */
 export function minutosTotales(): number {
-  return CHALLENGES.length * MIN_POR_CHALLENGE;
+  return nDisponibles() * MIN_POR_CHALLENGE;
 }
 
 /** Precio de un challenge suelto, en céntimos. Igual para todos. */
@@ -129,6 +138,27 @@ export const CATEGORIES: Record<ChallengeCategory, { label: string; short: strin
   visibility: { label: "Get Found & Apply", short: "Visibilidad", short_en: "Get found", color: "#db2777" },
   hiring: { label: "Interviews & Offers", short: "Entrevistas", short_en: "Interviews", color: "#65a30d" },
   remotelife: { label: "Remote Work & Life", short: "Vida remota", short_en: "Remote life", color: "#0891b2" },
+  // AI Automation & Intelligent Agents: agentes y automatizaciones con IA que funcionan.
+  social: { label: "Social Media Automation", short: "Redes sociales", short_en: "Social media", color: "#e11d48" },
+  email: { label: "Email Automation", short: "Email", short_en: "Email", color: "#0ea5e9" },
+  workplace: { label: "Workplace Automation", short: "Trabajo en equipo", short_en: "Workplace", color: "#8b5cf6" },
+  ecommerce: { label: "E-commerce Automation", short: "E-commerce", short_en: "E-commerce", color: "#16a34a" },
+  support: { label: "Website & Customer Support", short: "Atención al cliente", short_en: "Support", color: "#f59e0b" },
+  comms: { label: "Advanced Communication", short: "Voz, SMS y omnicanal", short_en: "Voice & SMS", color: "#14b8a6" },
+  documents: { label: "AI Document Management", short: "Documentos", short_en: "Documents", color: "#6366f1" },
+};
+
+/**
+ * Dificultad: lo que hace falta saber para terminarlo en 45 minutos.
+ *  1 · Inicial: sin código ni claves de API, con herramientas de interfaz y plantillas.
+ *  2 · Intermedio: conectas varias herramientas, dominios, píxeles o automatizaciones sin código con claves de API.
+ *  3 · Avanzado: APIs con aprobación, webhooks, código o despliegue.
+ */
+export type ChallengeLevel = 1 | 2 | 3;
+export const LEVELS: Record<ChallengeLevel, { label: string; label_en: string; hint: string; hint_en: string }> = {
+  1: { label: "Inicial", label_en: "Beginner", hint: "Sin código ni claves de API", hint_en: "No code, no API keys" },
+  2: { label: "Intermedio", label_en: "Intermediate", hint: "Conectas herramientas y automatizaciones sin código", hint_en: "You connect tools and no-code automations" },
+  3: { label: "Avanzado", label_en: "Advanced", hint: "APIs, webhooks, código o despliegue", hint_en: "APIs, webhooks, code or deployment" },
 };
 
 /** Los cinco bloques del formato, con su minuto de inicio y fin. */
@@ -145,7 +175,7 @@ export type FormatKey = (typeof FORMAT)[number]["key"];
 export const CHALLENGES: readonly Challenge[] = [
   // ── 1. Business & Entrepreneurship ──
   {
-    n: 1, slug: "valida-tu-idea", category: "business", status: "disponible",
+    n: 1, slug: "valida-tu-idea", category: "business", status: "disponible", level: 1,
     title: "De una idea a un negocio: valida tu idea en 45 minutos",
     title_en: "From idea to business: validate your idea in 45 minutes",
     outcome: "Identificar un problema, definir tu cliente y validar si alguien estaría dispuesto a pagar.",
@@ -159,7 +189,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 2, slug: "landing-page", category: "business", status: "disponible", launch: 1,
+    n: 2, slug: "landing-page", category: "business", status: "disponible", level: 2, launch: 1,
     title: "Construye tu landing page en 45 minutos",
     title_en: "Build your landing page in 45 minutes",
     outcome: "Crear una landing con IA, publicarla y conectarla con Analytics, píxeles y formularios.",
@@ -172,7 +202,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 3, slug: "precios-servicios", category: "business", status: "disponible", launch: 5,
+    n: 3, slug: "precios-servicios", category: "business", status: "disponible", level: 1, launch: 5,
     title: "Pon precio a tus servicios como un profesional",
     title_en: "Price your services like a pro",
     outcome: "Crear tres niveles de precios, calcular márgenes y definir tu oferta comercial.",
@@ -186,7 +216,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 4, slug: "producto-digital", category: "business", status: "disponible",
+    n: 4, slug: "producto-digital", category: "business", status: "disponible", level: 1,
     title: "Crea tu primer producto digital en 45 minutos",
     title_en: "Create your first digital product in 45 minutes",
     outcome: "Diseñar un producto digital, estructurar su contenido y preparar su comercialización.",
@@ -200,7 +230,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 5, slug: "business-plan-ia", category: "business", status: "disponible", launch: 7,
+    n: 5, slug: "business-plan-ia", category: "business", status: "disponible", level: 1, launch: 7,
     title: "Construye tu Business Plan con IA en 45 minutos",
     title_en: "Build your business plan with AI in 45 minutes",
     outcome: "Generar un plan de negocio con modelo de ingresos, costes, mercado y previsiones.",
@@ -215,7 +245,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 2. Marketing, Sales & Growth ──
   {
-    n: 6, slug: "primeros-100-leads", category: "growth", status: "disponible", launch: 3,
+    n: 6, slug: "primeros-100-leads", category: "growth", status: "disponible", level: 2, launch: 3,
     title: "Consigue tus primeros 100 leads con IA",
     title_en: "Get your first 100 leads with AI",
     outcome: "Construir un sistema para encontrar prospectos, enriquecer contactos y generar una base comercial.",
@@ -229,7 +259,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 7, slug: "sistema-ventas-automatizado", category: "growth", status: "disponible",
+    n: 7, slug: "sistema-ventas-automatizado", category: "growth", status: "disponible", level: 2,
     title: "Crea tu primer sistema de ventas automatizado",
     title_en: "Create your first automated sales system",
     outcome: "Configurar un funnel desde la captación hasta el seguimiento comercial.",
@@ -243,7 +273,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 8, slug: "meta-ads", category: "growth", status: "disponible", launch: 8,
+    n: 8, slug: "meta-ads", category: "growth", status: "disponible", level: 2, launch: 8,
     title: "Lanza tu primera campaña de publicidad en Meta Ads",
     title_en: "Launch your first Meta Ads campaign",
     outcome: "Crear una campaña, configurar conversiones, instalar el píxel y publicar anuncios.",
@@ -257,7 +287,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 9, slug: "linkedin-b2b", category: "growth", status: "disponible",
+    n: 9, slug: "linkedin-b2b", category: "growth", status: "disponible", level: 1,
     title: "LinkedIn B2B: consigue tus primeros 20 clientes potenciales",
     title_en: "LinkedIn B2B: land your first 20 prospects",
     outcome: "Optimizar tu perfil, identificar decisores y preparar una secuencia de prospección.",
@@ -271,7 +301,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 10, slug: "newsletter", category: "growth", status: "disponible",
+    n: 10, slug: "newsletter", category: "growth", status: "disponible", level: 2,
     title: "Crea una newsletter profesional desde cero",
     title_en: "Create a professional newsletter from scratch",
     outcome: "Configurar una plataforma, crear una plantilla y preparar tu primera campaña de email marketing.",
@@ -286,7 +316,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 3. AI & Automation ──
   {
-    n: 11, slug: "agente-ia", category: "ai", status: "disponible", launch: 2,
+    n: 11, slug: "agente-ia", category: "ai", status: "disponible", level: 2, launch: 2,
     title: "Construye tu primer agente de IA para tu negocio",
     title_en: "Build your first AI agent for your business",
     outcome: "Crear un agente que realice una tarea concreta utilizando tus propios documentos e instrucciones.",
@@ -300,7 +330,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 12, slug: "make-chatgpt", category: "ai", status: "disponible", launch: 6,
+    n: 12, slug: "make-chatgpt", category: "ai", status: "disponible", level: 2, launch: 6,
     title: "Automatiza tu empresa con Make y ChatGPT",
     title_en: "Automate your business with Make and ChatGPT",
     outcome: "Crear un flujo que conecte formularios, emails, bases de datos y herramientas de IA.",
@@ -314,7 +344,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 13, slug: "web-con-ia", category: "ai", status: "disponible",
+    n: 13, slug: "web-con-ia", category: "ai", status: "disponible", level: 2,
     title: "Crea una web profesional con IA sin saber programar",
     title_en: "Create a professional website with AI, no code",
     outcome: "Construir, personalizar y publicar una web funcional utilizando herramientas no-code.",
@@ -328,7 +358,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 14, slug: "marketing-con-ia", category: "ai", status: "disponible",
+    n: 14, slug: "marketing-con-ia", category: "ai", status: "disponible", level: 1,
     title: "Tu departamento de marketing con IA en 45 minutos",
     title_en: "Your AI marketing department in 45 minutes",
     outcome: "Crear un sistema que genere ideas, copies, publicaciones y calendarios de contenido.",
@@ -342,7 +372,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 15, slug: "automatiza-administracion", category: "ai", status: "disponible",
+    n: 15, slug: "automatiza-administracion", category: "ai", status: "disponible", level: 2,
     title: "Automatiza tu administración: facturas, emails y documentos",
     title_en: "Automate your admin: invoices, email and documents",
     outcome: "Construir un flujo para organizar documentos, procesar información y automatizar tareas administrativas.",
@@ -357,7 +387,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 4. Remote Business & Global Operations ──
   {
-    n: 16, slug: "coste-equipo-remoto", category: "remote", status: "disponible", launch: 4,
+    n: 16, slug: "coste-equipo-remoto", category: "remote", status: "disponible", level: 1, launch: 4,
     title: "Cuánto cuesta realmente contratar un equipo remoto",
     title_en: "What a remote team really costs",
     outcome: "Crear una calculadora de costes laborales por país, incluyendo salarios, contratación y costes operativos.",
@@ -371,7 +401,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 17, slug: "talento-internacional", category: "remote", status: "disponible",
+    n: 17, slug: "talento-internacional", category: "remote", status: "disponible", level: 1,
     title: "Contrata talento internacional sin abrir una oficina",
     title_en: "Hire international talent without opening an office",
     outcome: "Entender las opciones de contratación internacional y configurar un proceso de incorporación utilizando Deel.",
@@ -385,7 +415,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 18, slug: "primer-equipo-remoto", category: "remote", status: "disponible",
+    n: 18, slug: "primer-equipo-remoto", category: "remote", status: "disponible", level: 1,
     title: "Construye tu primer equipo remoto: roles, salarios y estructura",
     title_en: "Build your first remote team: roles, pay and structure",
     outcome: "Diseñar un organigrama inicial, definir responsabilidades y establecer bandas salariales.",
@@ -399,7 +429,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 19, slug: "empresa-internacional", category: "remote", status: "disponible",
+    n: 19, slug: "empresa-internacional", category: "remote", status: "disponible", level: 1,
     title: "Abre tu empresa internacional: elige el país adecuado",
     title_en: "Open your international company: choose the right country",
     outcome: "Comparar jurisdicciones según fiscalidad, costes, estructura societaria y necesidades operativas.",
@@ -413,7 +443,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 20, slug: "gestion-empresa-remota", category: "remote", status: "disponible",
+    n: 20, slug: "gestion-empresa-remota", category: "remote", status: "disponible", level: 2,
     title: "Crea tu sistema de gestión de una empresa remota",
     title_en: "Create your remote company operating system",
     outcome: "Configurar un workspace con tareas, responsables, documentación, reuniones y seguimiento de objetivos.",
@@ -428,7 +458,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 5. Professional · Career Strategy ──
   {
-    n: 21, slug: "mapa-mercado-remoto", category: "career", status: "disponible",
+    n: 21, slug: "mapa-mercado-remoto", category: "career", status: "disponible", level: 1,
     title: "Mapa del mercado remoto: qué roles pagan más y qué empresas te contratan desde tu país",
     title_en: "Remote job market map: which roles pay most and which companies hire from your country",
     outcome: "Filtrar ofertas remotas por país admitido, cruzar sueldos públicos y salir con 30 empresas objetivo priorizadas.",
@@ -442,7 +472,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 22, slug: "sueldo-neto-remoto", category: "career", status: "disponible",
+    n: 22, slug: "sueldo-neto-remoto", category: "career", status: "disponible", level: 1,
     title: "Tu sueldo objetivo y lo que te queda neto: empleado, EOR o contractor",
     title_en: "Your target salary and what you actually take home: employee, EOR or contractor",
     outcome: "Calcular tu rango de mercado y comparar el neto real como empleado vía EOR, autónomo o contractor en tu país.",
@@ -456,7 +486,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 23, slug: "skill-gap-ofertas", category: "career", status: "disponible",
+    n: 23, slug: "skill-gap-ofertas", category: "career", status: "disponible", level: 1,
     title: "Lee 30 ofertas con IA y descubre las 5 skills que te faltan (y cómo certificarlas gratis)",
     title_en: "Read 30 job ads with AI and find the 5 skills you're missing (and how to certify them for free)",
     outcome: "Extraer requisitos de 30 ofertas reales, puntuar tu gap y montar un plan de 30 días con certificaciones gratuitas.",
@@ -471,7 +501,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 6. Professional · Get Found & Apply ──
   {
-    n: 24, slug: "cv-ats", category: "visibility", status: "disponible",
+    n: 24, slug: "cv-ats", category: "visibility", status: "disponible", level: 1,
     title: "CV que supera el ATS: de 40 a 85+ puntos de coincidencia con una oferta real",
     title_en: "A CV that beats the ATS: from 40 to 85+ match points against a real job ad",
     outcome: "Reescribir tu CV en un formato que leen Workday, Greenhouse y Lever, y medir la coincidencia con la oferta.",
@@ -485,7 +515,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 25, slug: "linkedin-reclutadores", category: "visibility", status: "disponible",
+    n: 25, slug: "linkedin-reclutadores", category: "visibility", status: "disponible", level: 1,
     title: "LinkedIn que aparece en las búsquedas de los reclutadores",
     title_en: "A LinkedIn profile that shows up in recruiters' searches",
     outcome: "Optimizar titular, skills y «Open to Work» solo para reclutadores para salir en las búsquedas de LinkedIn Recruiter.",
@@ -499,7 +529,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 26, slug: "portfolio-prueba", category: "visibility", status: "disponible",
+    n: 26, slug: "portfolio-prueba", category: "visibility", status: "disponible", level: 2,
     title: "Tu portfolio de prueba de trabajo: un caso real publicado en 45 minutos",
     title_en: "Your proof-of-work portfolio: a real case study live in 45 minutes",
     outcome: "Convertir un proyecto tuyo en un caso con problema, proceso y resultado, publicado en una web con tu dominio.",
@@ -513,7 +543,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 27, slug: "mercado-oculto", category: "visibility", status: "disponible",
+    n: 27, slug: "mercado-oculto", category: "visibility", status: "disponible", level: 2,
     title: "El mercado oculto: ofertas remotas que no ves en LinkedIn",
     title_en: "The hidden job market: remote openings you never see on LinkedIn",
     outcome: "Encontrar ofertas en los portales de empleo de las propias empresas (Greenhouse, Lever, Ashby) con búsquedas avanzadas y bolsas especializadas.",
@@ -527,7 +557,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 28, slug: "agente-busca-empleo", category: "visibility", status: "disponible",
+    n: 28, slug: "agente-busca-empleo", category: "visibility", status: "disponible", level: 2,
     title: "Tu agente de IA que busca empleo por ti y solo te avisa de las ofertas que encajan",
     title_en: "Your AI agent that job-hunts for you and only flags the offers that fit",
     outcome: "Montar en Make un flujo que lee ofertas nuevas, las puntúa con IA contra tu perfil y te envía las mejores cada mañana.",
@@ -541,7 +571,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 29, slug: "crm-candidaturas", category: "visibility", status: "disponible",
+    n: 29, slug: "crm-candidaturas", category: "visibility", status: "disponible", level: 2,
     title: "Tu CRM de candidaturas: pipeline, métricas y seguimientos que no se te olvidan",
     title_en: "Your job-search CRM: pipeline, metrics and follow-ups you never forget",
     outcome: "Montar un pipeline con etapas, tasa de conversión por etapa y recordatorios automáticos de seguimiento.",
@@ -555,7 +585,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 30, slug: "referencias-internas", category: "visibility", status: "disponible",
+    n: 30, slug: "referencias-internas", category: "visibility", status: "disponible", level: 1,
     title: "Consigue una referencia interna: el mensaje a empleados que abre la entrevista",
     title_en: "Get an employee referral: the message to insiders that opens the interview",
     outcome: "Encontrar a la persona adecuada dentro de la empresa, escribirle con IA y pedir la referencia sin incomodar.",
@@ -569,7 +599,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 31, slug: "freelance-puente", category: "visibility", status: "disponible",
+    n: 31, slug: "freelance-puente", category: "visibility", status: "disponible", level: 1,
     title: "Freelance puente: tu primer cliente internacional en Upwork o Contra",
     title_en: "Freelance bridge: your first international client on Upwork or Contra",
     outcome: "Crear un perfil especializado, un servicio con precio cerrado y una propuesta que destaca entre cincuenta.",
@@ -584,7 +614,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 7. Professional · Interviews & Offers ──
   {
-    n: 32, slug: "simulador-entrevistas", category: "hiring", status: "disponible",
+    n: 32, slug: "simulador-entrevistas", category: "hiring", status: "disponible", level: 1,
     title: "Simulador de entrevistas con IA: practica con un entrevistador que te puntúa",
     title_en: "AI interview simulator: practise with an interviewer that scores you",
     outcome: "Configurar un entrevistador de IA por voz para tu puesto, grabarte y recibir una rúbrica con mejoras concretas.",
@@ -598,7 +628,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 33, slug: "historias-star", category: "hiring", status: "disponible",
+    n: 33, slug: "historias-star", category: "hiring", status: "disponible", level: 1,
     title: "Tu banco de 12 historias STAR para cualquier pregunta de comportamiento",
     title_en: "Your bank of 12 STAR stories for any behavioural question",
     outcome: "Convertir tu experiencia en 12 historias con resultado medible y asignarlas a las preguntas más habituales.",
@@ -612,7 +642,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 34, slug: "prueba-tecnica-video", category: "hiring", status: "disponible",
+    n: 34, slug: "prueba-tecnica-video", category: "hiring", status: "disponible", level: 1,
     title: "Gana la prueba de trabajo y la entrevista asíncrona en vídeo",
     title_en: "Win the take-home task and the one-way video interview",
     outcome: "Planificar un take-home en 4 horas con entrega profesional y grabar respuestas en vídeo que transmiten seguridad.",
@@ -626,7 +656,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 35, slug: "ingles-entrevistas", category: "hiring", status: "disponible",
+    n: 35, slug: "ingles-entrevistas", category: "hiring", status: "disponible", level: 1,
     title: "Entrevista en inglés sin bloquearte: tu rutina diaria de speaking con IA",
     title_en: "Interview in English without freezing: your daily AI speaking routine",
     outcome: "Preparar tu pitch y tus respuestas clave en inglés y practicarlas con IA de voz que corrige pronunciación y fluidez.",
@@ -640,7 +670,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 36, slug: "negocia-oferta", category: "hiring", status: "disponible",
+    n: 36, slug: "negocia-oferta", category: "hiring", status: "disponible", level: 1,
     title: "Negocia tu oferta remota: contraoferta con datos y guion palabra por palabra",
     title_en: "Negotiate your remote offer: a data-backed counter-offer and a word-for-word script",
     outcome: "Fijar tu ancla con datos públicos, preparar la contraoferta y negociar más allá del sueldo.",
@@ -654,7 +684,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 37, slug: "contrato-remoto", category: "hiring", status: "disponible",
+    n: 37, slug: "contrato-remoto", category: "hiring", status: "disponible", level: 1,
     title: "Lee tu contrato remoto con IA: EOR, contractor y las 9 cláusulas que debes revisar",
     title_en: "Read your remote contract with AI: EOR, contractor and the 9 clauses to check",
     outcome: "Distinguir EOR, contractor y empleo directo, revisar el contrato con IA y preparar tus preguntas para RR. HH.",
@@ -669,7 +699,7 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 8. Professional · Remote Work & Life ──
   {
-    n: 38, slug: "cobra-multidivisa", category: "remotelife", status: "disponible",
+    n: 38, slug: "cobra-multidivisa", category: "remotelife", status: "disponible", level: 1,
     title: "Cobra en dólares y pierde menos en el cambio: cuentas multidivisa y tu calendario fiscal",
     title_en: "Get paid in dollars and lose less on exchange: multi-currency accounts and your tax calendar",
     outcome: "Comparar Wise, Revolut y las retiradas desde Deel, calcular el coste real de cada cobro y preparar tu calendario fiscal básico.",
@@ -683,7 +713,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 39, slug: "nomada-digital", category: "remotelife", status: "disponible",
+    n: 39, slug: "nomada-digital", category: "remotelife", status: "disponible", level: 1,
     title: "Nómada digital legal: visado, seguro y fiscalidad para trabajar desde otro país",
     title_en: "Legal digital nomad: visa, insurance and tax for working from another country",
     outcome: "Comparar visados de nómada digital, elegir seguro y entender la regla de los 183 días antes de mudarte.",
@@ -697,7 +727,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 40, slug: "primeros-90-dias", category: "remotelife", status: "disponible",
+    n: 40, slug: "primeros-90-dias", category: "remotelife", status: "disponible", level: 1,
     title: "Tus primeros 90 días en remoto: plan 30-60-90, visibilidad y comunicación asíncrona",
     title_en: "Your first 90 days remote: a 30-60-90 plan, visibility and async communication",
     outcome: "Crear tu plan 30-60-90, tu informe semanal asíncrono y un sistema para que tu trabajo se vea sin estar en la oficina.",
@@ -710,6 +740,201 @@ export const CHALLENGES: readonly Challenge[] = [
       checklist: "1:1, plan, validación, mapa, escucha, manual, update, IA según política, demo en Loom e impact log.",
     },
   },
+  // ── 9. AI Automation · Social Media ──
+  {
+    n: 41, slug: "instagram-dm-ia", category: "social", status: "proximamente", level: 2,
+    title: "Tu asistente de IA para los DM de Instagram: responde, recomienda y cualifica leads",
+    title_en: "Your AI assistant for Instagram DMs: answers, recommends and qualifies leads",
+    outcome: "Montar en Manychat un asistente con IA que responde preguntas frecuentes, recomienda productos, capta leads y los cualifica en una hoja.",
+    outcome_en: "Build a Manychat AI assistant that answers FAQs, recommends products, captures leads and qualifies them in a sheet.",
+    tools: ["Manychat", "OpenAI", "Make", "Google Sheets"],
+  },
+  {
+    n: 42, slug: "messenger-ia", category: "social", status: "proximamente", level: 2,
+    title: "Chatbot de IA para Facebook Messenger: atención al cliente 24/7 que capta leads",
+    title_en: "AI chatbot for Facebook Messenger: 24/7 customer support that captures leads",
+    outcome: "Crear un asistente para tu página de Facebook que responde consultas, recoge datos de contacto y pasa a una persona lo que no sabe resolver.",
+    outcome_en: "Create an assistant for your Facebook Page that answers questions, collects contact details and hands over what it can't solve.",
+    tools: ["Manychat", "Meta Messenger Platform", "OpenAI", "Google Sheets"],
+  },
+  {
+    n: 43, slug: "whatsapp-ia", category: "social", status: "proximamente", level: 3,
+    title: "Tu agente de IA en WhatsApp Business: FAQ, catálogo, pedidos y soporte con la API oficial",
+    title_en: "Your AI agent on WhatsApp Business: FAQ, catalogue, orders and support with the official API",
+    outcome: "Conectar la API de WhatsApp Business Cloud con n8n y un modelo de IA que responde, consulta pedidos en Supabase y respeta la ventana de 24 horas.",
+    outcome_en: "Connect the WhatsApp Business Cloud API to n8n and an AI model that answers, checks orders in Supabase and respects the 24-hour window.",
+    tools: ["WhatsApp Business Cloud API", "n8n", "OpenAI", "Supabase"],
+  },
+  {
+    n: 44, slug: "x-respuestas-ia", category: "social", status: "proximamente", level: 3,
+    title: "Bot de IA para X: detecta menciones relevantes y propone respuestas con contexto",
+    title_en: "AI bot for X: detect relevant mentions and draft contextual replies",
+    outcome: "Monitorizar menciones con la API de X, clasificarlas con IA y preparar respuestas que apruebas antes de publicar, dentro de los límites de la API.",
+    outcome_en: "Monitor mentions with the X API, classify them with AI and prepare replies you approve before posting, within API limits.",
+    tools: ["X API", "n8n", "OpenAI"],
+  },
+  {
+    n: 45, slug: "linkedin-mensajes-ia", category: "social", status: "proximamente", level: 3,
+    title: "Asistente de IA para tus conversaciones de LinkedIn: clasifica, redacta y registra en tu CRM",
+    title_en: "AI assistant for your LinkedIn conversations: classify, draft and log in your CRM",
+    outcome: "Clasificar conversaciones comerciales, preparar respuestas que tú envías y registrar cada oportunidad en HubSpot, sin scraping ni mensajes automáticos.",
+    outcome_en: "Classify sales conversations, draft replies you send yourself and log each opportunity in HubSpot, with no scraping or automated messages.",
+    tools: ["LinkedIn", "HubSpot CRM", "n8n", "OpenAI"],
+  },
+  // ── 10. AI Automation · Email ──
+  {
+    n: 46, slug: "gmail-ia", category: "email", status: "proximamente", level: 2,
+    title: "Tu asistente de IA en Gmail: clasifica, prepara borradores y responde lo que apruebas",
+    title_en: "Your AI assistant in Gmail: classify, draft and reply to what you approve",
+    outcome: "Montar un agente en n8n que lee el correo entrante, lo etiqueta, detecta peticiones de clientes y deja borradores listos para enviar.",
+    outcome_en: "Build an n8n agent that reads incoming mail, labels it, spots customer requests and leaves drafts ready to send.",
+    tools: ["Gmail", "n8n", "OpenAI", "Google Sheets"],
+  },
+  {
+    n: 47, slug: "outlook-ia", category: "email", status: "proximamente", level: 3,
+    title: "Asistente de IA para Outlook: prioriza urgencias, redacta respuestas y crea tareas",
+    title_en: "AI assistant for Outlook: prioritise urgent mail, draft replies and create tasks",
+    outcome: "Automatizar con Power Automate y Microsoft Graph la clasificación del correo, los borradores con IA y las tareas de seguimiento.",
+    outcome_en: "Automate mail triage, AI drafts and follow-up tasks with Power Automate and Microsoft Graph.",
+    tools: ["Power Automate", "Microsoft Graph", "Azure OpenAI", "Excel"],
+  },
+  // ── 11. AI Automation · Workplace ──
+  {
+    n: 48, slug: "slack-ia", category: "workplace", status: "proximamente", level: 3,
+    title: "Tu asistente interno en Slack: responde a tu equipo con la documentación de la empresa",
+    title_en: "Your internal Slack assistant: answers your team from company docs",
+    outcome: "Crear una app de Slack que responde preguntas del equipo con la documentación de Notion o Drive, citando la fuente y sin inventar.",
+    outcome_en: "Create a Slack app that answers team questions from Notion or Drive docs, citing the source and never making things up.",
+    tools: ["Slack API", "n8n", "OpenAI", "Notion"],
+  },
+  {
+    n: 49, slug: "discord-ia", category: "workplace", status: "proximamente", level: 3,
+    title: "Bot de IA para tu comunidad de Discord: bienvenida, respuestas y apoyo a la moderación",
+    title_en: "AI bot for your Discord community: welcome, answers and moderation support",
+    outcome: "Programar con Node.js y discord.js un bot que da la bienvenida, responde con una base de conocimiento y ayuda a moderar.",
+    outcome_en: "Code a Node.js and discord.js bot that welcomes members, answers from a knowledge base and helps moderate.",
+    tools: ["Discord", "discord.js", "Node.js", "OpenAI", "Supabase"],
+  },
+  {
+    n: 50, slug: "telegram-ia", category: "workplace", status: "proximamente", level: 2,
+    title: "Tu bot de Telegram con IA: comandos, memoria de conversación y base de conocimiento",
+    title_en: "Your AI Telegram bot: commands, conversation memory and a knowledge base",
+    outcome: "Crear un bot con BotFather y n8n que responde con IA, gestiona comandos y guarda el historial en Supabase.",
+    outcome_en: "Create a BotFather and n8n bot that replies with AI, handles commands and stores history in Supabase.",
+    tools: ["Telegram Bot API", "n8n", "OpenAI", "Supabase"],
+  },
+  // ── 12. AI Automation · E-commerce ──
+  {
+    n: 51, slug: "shopify-soporte-ia", category: "ecommerce", status: "proximamente", level: 3,
+    title: "Agente de soporte con IA para Shopify: productos, pedidos y envíos sin esperar",
+    title_en: "AI support agent for Shopify: products, orders and shipping without the wait",
+    outcome: "Conectar la API de Shopify con n8n y un modelo de IA que responde sobre productos, consulta pedidos y explica tus políticas.",
+    outcome_en: "Connect the Shopify API to n8n and an AI model that answers about products, checks orders and explains your policies.",
+    tools: ["Shopify", "Shopify Flow", "n8n", "OpenAI"],
+  },
+  {
+    n: 52, slug: "woocommerce-ia", category: "ecommerce", status: "proximamente", level: 3,
+    title: "Asistente de compra con IA para WooCommerce: productos, stock, pedidos y devoluciones",
+    title_en: "AI shopping assistant for WooCommerce: products, stock, orders and returns",
+    outcome: "Conectar la API REST de WooCommerce con n8n y un chat que responde sobre precios, disponibilidad, pedidos y devoluciones.",
+    outcome_en: "Connect the WooCommerce REST API to n8n and a chat that answers about prices, availability, orders and returns.",
+    tools: ["WordPress", "WooCommerce", "n8n", "OpenAI", "Tidio"],
+  },
+  {
+    n: 53, slug: "seguimiento-pedidos-ia", category: "ecommerce", status: "proximamente", level: 3,
+    title: "Asistente de IA para el «¿dónde está mi pedido?»: seguimiento y entregas automáticas",
+    title_en: "AI assistant for «where is my order?»: automatic tracking and delivery updates",
+    outcome: "Identificar el pedido, consultar su envío en AfterShip y responder al cliente con el estado real y el siguiente paso.",
+    outcome_en: "Identify the order, check its shipment in AfterShip and reply with the real status and the next step.",
+    tools: ["Shopify", "AfterShip", "n8n", "OpenAI"],
+  },
+  {
+    n: 54, slug: "resenas-ia", category: "ecommerce", status: "proximamente", level: 2,
+    title: "Responde a tus reseñas de Google con IA: sentimiento, respuesta personal y tu aprobación",
+    title_en: "Reply to your Google reviews with AI: sentiment, personal reply and your approval",
+    outcome: "Leer las reseñas de Google Business Profile, detectar el sentimiento, redactar una respuesta personal y publicarla tras tu aprobación.",
+    outcome_en: "Read Google Business Profile reviews, detect sentiment, draft a personal reply and publish it after you approve.",
+    tools: ["Google Business Profile", "n8n", "OpenAI", "Google Sheets"],
+  },
+  // ── 13. AI Automation · Website & Support ──
+  {
+    n: 55, slug: "chat-web-ia", category: "support", status: "proximamente", level: 1,
+    title: "Chat con IA para tu web: responde, recomienda y convierte visitas en clientes",
+    title_en: "AI chat for your website: answer, recommend and turn visitors into customers",
+    outcome: "Instalar en tu web un chat con IA entrenado con tu contenido que responde, capta leads y recomienda el servicio adecuado.",
+    outcome_en: "Install an AI chat on your site trained on your content that answers, captures leads and recommends the right service.",
+    tools: ["Tidio", "OpenAI", "WordPress", "Google Sheets"],
+  },
+  {
+    n: 56, slug: "zendesk-ia", category: "support", status: "proximamente", level: 3,
+    title: "Agente de IA para Zendesk: clasifica tickets, busca en tu documentación y propone la solución",
+    title_en: "AI agent for Zendesk: classify tickets, search your docs and propose the fix",
+    outcome: "Procesar cada ticket nuevo con IA: categoría, prioridad, artículo de ayuda relevante y respuesta propuesta como nota interna.",
+    outcome_en: "Process each new ticket with AI: category, priority, relevant help article and a proposed reply as an internal note.",
+    tools: ["Zendesk", "n8n", "OpenAI"],
+  },
+  {
+    n: 57, slug: "hubspot-soporte-ia", category: "support", status: "proximamente", level: 2,
+    title: "Asistente de IA conectado a HubSpot: responde, actualiza fichas, cualifica y crea tareas",
+    title_en: "AI assistant connected to HubSpot: answer, update records, qualify and create tasks",
+    outcome: "Conectar HubSpot con n8n para responder consultas, actualizar el contacto, puntuar el lead y crear la tarea de seguimiento.",
+    outcome_en: "Connect HubSpot to n8n to answer enquiries, update the contact, score the lead and create the follow-up task.",
+    tools: ["HubSpot", "n8n", "OpenAI"],
+  },
+  // ── 14. AI Automation · Advanced Communication ──
+  {
+    n: 58, slug: "sms-ia", category: "comms", status: "proximamente", level: 3,
+    title: "Bot de soporte por SMS con IA: respuestas, citas y avisos con consentimiento",
+    title_en: "AI SMS support bot: replies, appointments and alerts with consent",
+    outcome: "Conectar un número de Twilio con n8n y un modelo de IA que responde por SMS, gestiona bajas y escala a una persona.",
+    outcome_en: "Connect a Twilio number to n8n and an AI model that replies by SMS, handles opt-outs and escalates to a person.",
+    tools: ["Twilio", "n8n", "OpenAI"],
+  },
+  {
+    n: 59, slug: "voz-ia", category: "comms", status: "proximamente", level: 3,
+    title: "Agente de voz con IA que atiende tus llamadas: responde, agenda y deriva",
+    title_en: "AI voice agent that answers your calls: replies, books and transfers",
+    outcome: "Configurar un agente de voz con un número de teléfono que responde preguntas, agenda citas y pasa la llamada a una persona cuando hace falta.",
+    outcome_en: "Set up a voice agent with a phone number that answers questions, books appointments and transfers to a person when needed.",
+    tools: ["Vapi", "Twilio", "n8n", "OpenAI"],
+  },
+  {
+    n: 60, slug: "omnicanal-ia", category: "comms", status: "proximamente", level: 3,
+    title: "Agente de soporte omnicanal con IA: WhatsApp, email y web con una sola memoria",
+    title_en: "Omnichannel AI support agent: WhatsApp, email and web with one memory",
+    outcome: "Unificar canales en un solo agente con n8n que reconoce al cliente, mantiene el historial y aplica las mismas reglas en todos.",
+    outcome_en: "Unify channels into one n8n agent that recognises the customer, keeps history and applies the same rules everywhere.",
+    tools: ["n8n", "OpenAI", "Supabase", "WhatsApp Business Cloud API", "Gmail"],
+  },
+  // ── 15. AI Automation · Document Management ──
+  {
+    n: 61, slug: "google-drive-ia", category: "documents", status: "disponible", level: 2,
+    title: "Tu gestor documental con IA en Google Drive: clasifica, renombra, resume y responde",
+    title_en: "Your AI document manager on Google Drive: classify, rename, summarise and answer",
+    outcome: "Montar un agente que lee cada PDF nuevo, extrae sus datos, lo renombra y archiva, detecta duplicados, avisa de vencimientos y responde preguntas.",
+    outcome_en: "Build an agent that reads each new PDF, extracts its data, renames and files it, flags duplicates, alerts on deadlines and answers questions.",
+    tools: ["Google Drive", "n8n", "OpenAI", "Google Sheets", "Gmail"],
+
+    delivers: {
+      result: "Un gestor documental en Google Drive que lee cada PDF (también escaneado), lo renombra y archiva, detecta duplicados, avisa de preavisos y responde preguntas citando el documento.",
+      template: "Workflow de n8n importable con 4 flujos, guía de implementación, panel en Sheets, prompts con esquema JSON estricto, banco de 20 pruebas, 12 PDF de ejemplo y alternativa en Apps Script.",
+      checklist: "Carpetas, credenciales, workflow, extracción, reglas, índice, duplicados, avisos, preguntas y pruebas.",
+    },
+  },
+  {
+    n: 62, slug: "dropbox-ia", category: "documents", status: "disponible", level: 2,
+    title: "Tu gestor documental con IA en Dropbox: ordena, extrae datos y vigila tus contratos",
+    title_en: "Your AI document manager on Dropbox: organise, extract data and watch your contracts",
+    outcome: "Crear un agente que clasifica y renombra lo que entra en Dropbox, extrae datos a una hoja, busca por significado y avisa de renovaciones de contratos.",
+    outcome_en: "Create an agent that classifies and renames what lands in Dropbox, extracts data to a sheet, searches by meaning and alerts on contract renewals.",
+    tools: ["Dropbox", "n8n", "OpenAI", "Google Sheets"],
+
+    delivers: {
+      result: "Un gestor documental en Dropbox que clasifica, renombra y archiva cada documento, extrae sus datos a un índice, avisa de los preavisos y responde preguntas con fuentes.",
+      template: "Workflow de n8n importable, guía de implementación, índice con panel, banco de pruebas, prompts con esquema JSON y 14 documentos de ejemplo.",
+      checklist: "Carpetas, app de Dropbox, credenciales, webhook, duplicados, esquema estricto, revisión humana, avisos, pruebas, RGPD y costes.",
+    },
+  },
 ];
 
 export function challengeBySlug(slug: string): Challenge | undefined {
@@ -718,6 +943,11 @@ export function challengeBySlug(slug: string): Challenge | undefined {
 
 export function isAvailable(c: Challenge): boolean {
   return c.status === "disponible";
+}
+
+/** Cuántos se pueden hacer hoy: lo que se promete con el pase. Los «próximamente» no cuentan. */
+export function nDisponibles(): number {
+  return CHALLENGES.filter(isAvailable).length;
 }
 
 /** Los que se pueden comprar hoy. */

@@ -16,6 +16,7 @@ import {
   challengeTitle,
   isAvailable,
   isFreeChallenge,
+  nDisponibles,
 } from "@/lib/challenges/catalog";
 import { formatAmount } from "@/lib/stripe/catalog";
 import { stripeConfigured } from "@/lib/stripe/client";
@@ -49,7 +50,7 @@ const COPY = {
     stats: [
       { v: "45", l: "minutos dura cada challenge" },
       { v: "3", l: "entregables en cada challenge" },
-      { v: String(MIN_TOTAL), l: `minutos en total con el pase (los ${CHALLENGES.length})` },
+      { v: String(MIN_TOTAL), l: `minutos en total con el pase (los ${nDisponibles()})` },
     ],
     live: "Disponible ya",
     includes: "Te llevas",
@@ -59,7 +60,7 @@ const COPY = {
     preview: "Ver el primer capítulo gratis",
     formatTitle: "Así son los 45 minutos",
     passKicker: "45 MIN PASS",
-    passTitle: `Los ${CHALLENGES.length} challenges: ${MIN_TOTAL} minutos, y los que vengan`,
+    passTitle: `Los ${nDisponibles()} challenges: ${MIN_TOTAL} minutos, y los que vengan`,
     passFrom: "desde",
     passMonth: "/mes",
     passCta: "Ver los planes",
@@ -68,7 +69,7 @@ const COPY = {
     soonLater: "Próximamente",
     launch: "Lanzamiento",
     all: "Ver los challenges",
-    allSub: "de negocio, growth, IA, remote y empleo en remoto",
+    allSub: "de negocio, growth, IA, empleo en remoto y agentes de IA",
     trust: ["Primer capítulo gratis, sin registro", "Sin permanencia", "Pago seguro con Stripe"],
   },
   en: {
@@ -79,7 +80,7 @@ const COPY = {
     stats: [
       { v: "45", l: "minutes per challenge" },
       { v: "3", l: "deliverables in every challenge" },
-      { v: String(MIN_TOTAL), l: `minutes in total with the pass (all ${CHALLENGES.length})` },
+      { v: String(MIN_TOTAL), l: `minutes in total with the pass (all ${nDisponibles()})` },
     ],
     live: "Available now",
     includes: "You get",
@@ -93,7 +94,7 @@ const COPY = {
     preview: "Watch the first chapter free",
     formatTitle: "How the 45 minutes go",
     passKicker: "45 MIN PASS",
-    passTitle: `All ${CHALLENGES.length} challenges: ${MIN_TOTAL} minutes, and more to come`,
+    passTitle: `All ${nDisponibles()} challenges: ${MIN_TOTAL} minutes, and more to come`,
     passFrom: "from",
     passMonth: "/month",
     passCta: "See the plans",
@@ -102,7 +103,7 @@ const COPY = {
     soonLater: "Coming soon",
     launch: "Launch",
     all: "See the challenges",
-    allSub: "on business, growth, AI, remote and landing a remote job",
+    allSub: "on business, growth, AI, remote jobs and AI agents",
     trust: ["First chapter free, no sign-up", "No commitment", "Secure payment with Stripe"],
   },
 } as const;
@@ -217,7 +218,7 @@ export function ChallengesSection({ locale, fmt, nota }: { locale: Locale; fmt?:
           })}
           <li className="axr-hc__mini axr-hc__mini--all">
             <LocaleLink href="/challenges" className="axr-hc__mini-link" aria-label={t.all} />
-            <b>{CHALLENGES.length}</b>
+            <b>{nDisponibles()}</b>
             <span>{t.allSub}</span>
             <span className="axr-hc__mini-go">
               {t.all} <ChIcon name="arrow" size={16} />

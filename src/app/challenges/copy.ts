@@ -69,7 +69,7 @@ const es = {
       tagline: "Los {n} challenges abiertos desde hoy, en tu ordenador.",
       note: "Los {n} sueltos valen {total}",
       points: [
-        { icon: "check", strong: "Los {n} challenges", text: "desde el primer día: Founder (negocio, growth, IA y remote) y Professional (empleo en remoto)" },
+        { icon: "check", strong: "Los {n} challenges", text: "desde el primer día: Founder (negocio, growth, IA y remote), Professional (empleo en remoto) y AI Automation (agentes de IA)" },
         { icon: "spark", strong: "Los nuevos, según salen,", text: "sin pagar nada más" },
         { icon: "template", strong: "{files} archivos de trabajo", text: "para descargar y usar con tus datos" },
         { icon: "clock", strong: "{hours} horas de taller guiado,", text: "a tu ritmo" },
@@ -100,7 +100,10 @@ const es = {
     tracks: [
       { key: "founder" as const, label: "Founder", sub: "Crea y haz crecer tu negocio" },
       { key: "professional" as const, label: "Professional", sub: "Consigue tu empleo en remoto" },
+      { key: "agents" as const, label: "AI Automation", sub: "Agentes y automatizaciones de IA que funcionan" },
     ],
+    levelLabel: "Nivel",
+    allLevels: "Todos",
     see: "Ver challenge",
     enter: "Entrar",
     buy: "Comprar",
@@ -376,7 +379,7 @@ const en: ChallengesCopy = {
       tagline: "All {n} challenges open today, on your computer.",
       note: "The {n} bought one by one are worth {total}",
       points: [
-        { icon: "check", strong: "All {n} challenges", text: "from day one: Founder (business, growth, AI and remote) and Professional (landing a remote job)" },
+        { icon: "check", strong: "All {n} challenges", text: "from day one: Founder (business, growth, AI and remote), Professional (landing a remote job) and AI Automation (AI agents)" },
         { icon: "spark", strong: "New ones as they come out,", text: "at no extra cost" },
         { icon: "template", strong: "{files} working files", text: "to download and use with your data" },
         { icon: "clock", strong: "{hours} hours of guided workshop,", text: "at your pace" },
@@ -407,7 +410,10 @@ const en: ChallengesCopy = {
     tracks: [
       { key: "founder" as const, label: "Founder", sub: "Build and grow your business" },
       { key: "professional" as const, label: "Professional", sub: "Land your remote job" },
+      { key: "agents" as const, label: "AI Automation", sub: "AI agents and automations that work" },
     ],
+    levelLabel: "Level",
+    allLevels: "All",
     see: "See challenge",
     enter: "Open",
     buy: "Buy",

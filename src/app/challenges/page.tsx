@@ -32,7 +32,9 @@ import {
   FREE_CHALLENGE,
   minutosTotales,
   TRACK_OF,
+  LEVELS,
   type ChallengeCategory,
+  nDisponibles,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { stripeConfigured } from "@/lib/stripe/client";
@@ -73,7 +75,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Rellena {n}, {total} y {h}: los challenges y los minutos que suman. */
 function fillMin(t: string): string {
   const total = minutosTotales();
-  return t.replace("{n}", String(CHALLENGES.length)).replace("{total}", String(total)).replace("{h}", String(Math.round(total / 60)));
+  return t.replace("{n}", String(nDisponibles())).replace("{total}", String(total)).replace("{h}", String(Math.round(total / 60)));
 }
 
 function cardFacts(slug: string) {
@@ -113,6 +115,8 @@ export default async function ChallengesPage() {
       slug: ch.slug,
       n: ch.n,
       track: TRACK_OF[ch.category],
+      level: ch.level,
+      levelLabel: locale === "en" ? LEVELS[ch.level].label_en : LEVELS[ch.level].label,
       category: ch.category,
       categoryLabel: locale === "en" ? CATEGORIES[ch.category].short_en : CATEGORIES[ch.category].short,
       color: CATEGORIES[ch.category].color,
@@ -160,7 +164,7 @@ export default async function ChallengesPage() {
   );
 
   const anchor = c.cro.anchor
-    .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * CHALLENGES.length))
+    .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * nDisponibles()))
     .replace("{pass}", pass);
 
   // ── Los planes, con todo lo que incluyen ──
@@ -168,10 +172,10 @@ export default async function ChallengesPage() {
   const totalFiles = CHALLENGES.reduce((n, ch) => n + (proFor(ch.slug)?.files.length ?? 0), 0);
   const fill = (x: string) =>
     x
-      .replace("{n}", String(CHALLENGES.length))
+      .replace("{n}", String(nDisponibles()))
       .replace("{files}", String(totalFiles))
-      .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * CHALLENGES.length))
-      .replace("{hours}", String(Math.round((CHALLENGES.length * 45) / 60)));
+      .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * nDisponibles()))
+      .replace("{hours}", String(Math.round((nDisponibles() * 45) / 60)));
   const passCta = (key: string, label: string) =>
     mine.passPlan === "pc" && key === PASS_PLUS_OFFER ? (
       <UpgradeButton labels={c.upgrade} className="axr-gp__btn" />
@@ -203,7 +207,7 @@ export default async function ChallengesPage() {
     {
       key: PASS_OFFER,
       serial: "Nº AXR-20",
-      grade: String(CHALLENGES.length),
+      grade: String(nDisponibles()),
       gradeLabel: g.pass.grade,
       name: c.pricing.pass,
       tagline: fill(g.pass.tagline),
@@ -218,7 +222,7 @@ export default async function ChallengesPage() {
     {
       key: PASS_PLUS_OFFER,
       serial: "Nº AXR-20+",
-      grade: `${CHALLENGES.length}+`,
+      grade: `${nDisponibles()}+`,
       gradeLabel: g.plus.grade,
       name: c.pricing.plus,
       tagline: fill(g.plus.tagline),
@@ -303,7 +307,8 @@ export default async function ChallengesPage() {
               track: TRACK_OF[k],
             }))}
             tracks={c.market.tracks}
-            labels={{ ...c.market, with: c.cro.cardWith, details: c.cro.cardDetails, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles, freeBadge: c.cro.freeBadge, freePrice: c.cro.freePrice }}
+            levels={([1, 2, 3] as const).map((k) => ({ key: k, label: locale === "en" ? LEVELS[k].label_en : LEVELS[k].label, hint: locale === "en" ? LEVELS[k].hint_en : LEVELS[k].hint }))}
+            labels={{ ...c.market, levelLabel: c.market.levelLabel, allLevels: c.market.allLevels, with: c.cro.cardWith, details: c.cro.cardDetails, preview: c.cro.cardPreview, toolsLabel: c.cro.cardTools, facts: c.cro.cardFacts, files: c.cro.cardFiles, freeBadge: c.cro.freeBadge, freePrice: c.cro.freePrice }}
             buy={buy}
             price={single}
           />

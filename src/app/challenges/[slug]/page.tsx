@@ -11,6 +11,7 @@ import { ChallengePlayer } from "@/components/challenges/player/challenge-player
 import { challengesCopy } from "@/app/challenges/copy";
 import {
   CATEGORIES,
+  LEVELS,
   CHALLENGE_PRICE_CENTS,
   FORMAT,
   PASS_OFFER,
@@ -129,7 +130,7 @@ export default async function ChallengePage({ params }: Params) {
           <div className="axr-ch-detail__grid">
             <div>
               <span className="axr-ch-detail__cat">
-                <i /> {String(ch.n).padStart(2, "0")} · {cat.label}
+                <i /> {String(ch.n).padStart(2, "0")} · {cat.label} · {locale === "en" ? LEVELS[ch.level].label_en : LEVELS[ch.level].label}
               </span>
               <h1>{challengeTitle(ch, locale)}</h1>
               <p className="axr-ch-detail__outcome">
