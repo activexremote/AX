@@ -80,6 +80,11 @@ export async function CampusHeader({
               <Link href="/mi-progreso">
                 <Icono n="calendario" /> {t.nav.myProgress}
               </Link>
+              {profile?.role !== "comercial" ? (
+                <Link href="/afiliados">
+                  <Icono n="euro" /> {t.nav.affiliates}
+                </Link>
+              ) : null}
               {isStaff ? (
                 <Link href="/admin">
                   <Icono n="ajustes" /> {t.nav.adminPanel}

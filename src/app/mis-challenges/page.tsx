@@ -10,6 +10,7 @@ import { UpgradeButton } from "@/components/challenges/upgrade-button";
 import { ChallengeAyuda, PreguntasAyuda } from "@/components/challenges/panel/ayuda";
 import { FiltroCategorias } from "@/components/challenges/panel/filtro";
 import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
+import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { CompraPendiente } from "@/components/campus/cross-sell/compra-pendiente";
 import { challengesCopy } from "@/app/challenges/copy";
 import {
@@ -351,6 +352,7 @@ export default async function MisChallenges() {
         {/* ── Del challenge al programa ── */}
         <div className="axr-chp-wrap">
           <CrossSell donde="challenges" />
+          <InvitaYGana />
         </div>
 
         {/* ── Ayuda ── */}

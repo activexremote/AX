@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LocaleLink } from "@/components/locale-link";
+import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { challengesCopy } from "@/app/challenges/copy";
 import { challengeBySlug, isPassOffer } from "@/lib/challenges/catalog";
 import { getOrderBySession } from "@/lib/data/orders";
@@ -70,6 +71,20 @@ export default async function ChallengeThanks({
           </div>
         </div>
       </section>
+      {/* Recién comprado es cuando más ganas hay de recomendarlo. */}
+      {confirmed ? (
+        <section className="axr-ch-sec" style={{ paddingTop: 0 }}>
+          <div className="axr-ch-sec__inner axr-ch-sec__inner--narrow">
+            {user ? (
+              <InvitaYGana />
+            ) : (
+              <p className="axr-ch-vat">
+                <LocaleLink href="/challenges/afiliados">{locale === "en" ? "Recommend the challenges and earn a commission on every sale →" : "Recomienda los challenges y gana una comisión por cada venta →"}</LocaleLink>
+              </p>
+            )}
+          </div>
+        </section>
+      ) : null}
       <LandingFooter base="/bienvenida" />
     </main>
   );

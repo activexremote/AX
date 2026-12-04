@@ -585,6 +585,12 @@ const COOKIES_ES: LegalDoc = {
               "Sesión / hasta cerrar sesión",
             ],
             [
+              "axr_ref",
+              "Marketing",
+              "Programa de afiliados. Si llegas por el enlace de una persona afiliada, recuerda su código para atribuirle la compra que hagas y pagarle su comisión. Sólo si aceptas «Marketing».",
+              "60 días",
+            ],
+            [
               "_gcl_au",
               "Marketing",
               "Google Ads. Relaciona una conversión (enviar el formulario) con el anuncio en el que hiciste clic. Sólo si aceptas «Marketing».",
@@ -1395,6 +1401,12 @@ const COOKIES_EN: LegalDoc = {
               "Necessary",
               "Campus sign-in session, handled by Supabase Auth. Only exists once you have signed in.",
               "Session / until sign-out",
+            ],
+            [
+              "axr_ref",
+              "Marketing",
+              "Affiliate programme. If you arrive through an affiliate's link, it remembers their code so the purchase you make is attributed to them and they are paid their commission. Only if you accept \"Marketing\".",
+              "60 days",
             ],
             [
               "_gcl_au",

@@ -11,6 +11,7 @@ import { CampusHeader } from "@/components/campus-header";
 import { FlashPanel } from "@/components/campus/flash-panel";
 import { ChallengesPanel } from "@/components/campus/challenges-panel";
 import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
+import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { CompraPendiente } from "@/components/campus/cross-sell/compra-pendiente";
 import { Icono } from "@/components/admin/publicaciones/iconos";
 import { campusACopy } from "@/lib/i18n/campus-v2-a";
@@ -249,6 +250,7 @@ export default async function CampusHome() {
 
         {/* A quien no tiene el pase: los challenges, con el primero gratis. */}
         <CrossSell donde="programa" />
+        <InvitaYGana />
 
         {/* ── Catálogo, por camino ── */}
         {grupos.length ? (

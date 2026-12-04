@@ -62,6 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 45 MIN CHALLENGES: el marketplace y la ficha de cada uno (también los
     // «próximamente»: tienen su página y se pueden enlazar desde ya).
     ...bilingual("/challenges", { lastModified: now, changeFrequency: "weekly", priority: 0.9 }),
+    ...bilingual("/challenges/afiliados", { lastModified: now, changeFrequency: "monthly", priority: 0.5 }),
     ...CHALLENGES.flatMap((ch) =>
       bilingual(`/challenges/${ch.slug}`, {
         lastModified: now,

@@ -10,6 +10,7 @@ import { actividadesCopy } from "@/lib/i18n/actividades";
 import { ZONA } from "@/lib/dry-run/tiempo";
 import { misChallenges } from "@/lib/challenges/progreso";
 import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
+import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { CompraPendiente } from "@/components/campus/cross-sell/compra-pendiente";
 import "@/app/(campus)/mis-tareas/tareas.scss";
 
@@ -279,6 +280,7 @@ export default async function MisTareasPage() {
         <ListaMisTareas tareas={tareas} copy={copy} locale={locale} />
 
         <CrossSell donde="auto" empezados={challenges.some((x) => x.empezado && !x.completado)} />
+        <InvitaYGana />
       </div>
     </>
   );

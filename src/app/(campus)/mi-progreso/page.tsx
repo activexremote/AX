@@ -11,6 +11,7 @@ import { campusV2CCopy } from "@/lib/i18n/campus-v2-c";
 import { fmt, type Dictionary } from "@/lib/i18n/dictionaries";
 import { misChallenges } from "@/lib/challenges/progreso";
 import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
+import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import "@/app/(campus)/mi-progreso/progress.scss";
 
 const CH = {
@@ -284,6 +285,7 @@ export default async function MyProgressPage() {
         </section>
 
         <CrossSell donde="auto" empezados={Boolean(chEnCurso)} />
+        <InvitaYGana />
 
         {/* ── La cuenta y los datos ── */}
         <div className="axr-mp__grid axr-mp__grid--even">

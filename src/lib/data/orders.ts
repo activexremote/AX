@@ -20,6 +20,8 @@ type NewOrder = {
   offer: string;
   amountTotal: number;
   currency: string;
+  /** El afiliado cuyo enlace trajo la compra (cookie axr_ref), si lo hay. */
+  affiliateId?: string | null;
 };
 
 /**
@@ -47,6 +49,7 @@ export async function createPendingOrder(input: NewOrder): Promise<string | null
       amount_total: input.amountTotal,
       currency: input.currency,
       status: "iniciado",
+      ...(input.affiliateId ? { affiliate_id: input.affiliateId } : {}),
     })
     .select("id")
     .single();

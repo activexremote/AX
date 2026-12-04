@@ -12,6 +12,7 @@ import { ArtGovernor } from "@/components/challenges/art-governor";
 import { Downloads, ToolStack, Tricks } from "@/components/challenges/pro";
 import { ChallengeAyuda, PreguntasAyuda } from "@/components/challenges/panel/ayuda";
 import { CrossSell } from "@/components/campus/cross-sell/cross-sell";
+import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { FinChallenge, type Siguiente } from "@/components/challenges/panel/fin";
 import { ProgresoPanel, RutaPanel, SeguirBoton, type PasoRuta } from "@/components/challenges/panel/panel-vivo";
 import { challengesCopy } from "@/app/challenges/copy";
@@ -382,6 +383,7 @@ export default async function WatchPage({ params }: Params) {
         {/* ── Del challenge al programa (a quien no está matriculado) ── */}
         <div className="axr-chp-wrap">
           <CrossSell donde="challenges" />
+          <InvitaYGana />
         </div>
 
         {/* ── Lo siguiente ── */}
