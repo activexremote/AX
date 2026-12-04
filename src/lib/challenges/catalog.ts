@@ -742,28 +742,46 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 9. AI Automation · Social Media ──
   {
-    n: 41, slug: "instagram-dm-ia", category: "social", status: "proximamente", level: 2,
+    n: 41, slug: "instagram-dm-ia", category: "social", status: "disponible", level: 2,
     title: "Tu asistente de IA para los DM de Instagram: responde, recomienda y cualifica leads",
     title_en: "Your AI assistant for Instagram DMs: answers, recommends and qualifies leads",
     outcome: "Montar en Manychat un asistente con IA que responde preguntas frecuentes, recomienda productos, capta leads y los cualifica en una hoja.",
     outcome_en: "Build a Manychat AI assistant that answers FAQs, recommends products, captures leads and qualifies them in a sheet.",
     tools: ["Manychat", "OpenAI", "Make", "Google Sheets"],
+
+    delivers: {
+      result: "Asistente de IA en tus DM de Instagram que responde con tu catálogo, recomienda, puntúa leads y pasa a una persona, con todo registrado en Sheets.",
+      template: "Guía, blueprint de Make, configuración de Manychat, base de conocimiento, prompts con JSON, banco de 40 pruebas con costes y diagrama.",
+      checklist: "Cuentas, conocimiento, prompt, Make, Manychat, disparadores, leads, paso a persona, pruebas y normas de Meta.",
+    },
   },
   {
-    n: 42, slug: "messenger-ia", category: "social", status: "proximamente", level: 2,
+    n: 42, slug: "messenger-ia", category: "social", status: "disponible", level: 2,
     title: "Chatbot de IA para Facebook Messenger: atención al cliente 24/7 que capta leads",
     title_en: "AI chatbot for Facebook Messenger: 24/7 customer support that captures leads",
     outcome: "Crear un asistente para tu página de Facebook que responde consultas, recoge datos de contacto y pasa a una persona lo que no sabe resolver.",
     outcome_en: "Create an assistant for your Facebook Page that answers questions, collects contact details and hands over what it can't solve.",
-    tools: ["Manychat", "Meta Messenger Platform", "OpenAI", "Google Sheets"],
+    tools: ["Manychat", "Meta Messenger Platform", "OpenAI", "n8n", "Google Sheets", "Meta Business Suite"],
+
+    delivers: {
+      result: "Un asistente de IA en Messenger que responde con tu base de conocimiento, capta presupuestos en Google Sheets y pasa a una persona lo que no debe resolver.",
+      template: "Guía de implementación, flujo de n8n importable, base de conocimiento, banco de 40 pruebas con métricas y coste, prompts, plantillas y colección de la API de Messenger.",
+      checklist: "Página y enrutamiento, base, prompt, n8n, menú, conexión, leads, escalado, pruebas y normas de Meta.",
+    },
   },
   {
-    n: 43, slug: "whatsapp-ia", category: "social", status: "proximamente", level: 3,
+    n: 43, slug: "whatsapp-ia", category: "social", status: "disponible", level: 3,
     title: "Tu agente de IA en WhatsApp Business: FAQ, catálogo, pedidos y soporte con la API oficial",
     title_en: "Your AI agent on WhatsApp Business: FAQ, catalogue, orders and support with the official API",
     outcome: "Conectar la API de WhatsApp Business Cloud con n8n y un modelo de IA que responde, consulta pedidos en Supabase y respeta la ventana de 24 horas.",
     outcome_en: "Connect the WhatsApp Business Cloud API to n8n and an AI model that answers, checks orders in Supabase and respects the 24-hour window.",
     tools: ["WhatsApp Business Cloud API", "n8n", "OpenAI", "Supabase"],
+
+    delivers: {
+      result: "Tu agente de IA en WhatsApp con la API oficial: responde FAQ, catálogo y pedidos desde Supabase, y pasa a una persona cuando toca.",
+      template: "2 workflows de n8n importables, esquema SQL, prompt con plantillas, colección de peticiones, 40 pruebas con coste y guía completa.",
+      checklist: "App y token, Supabase, webhook y firma, idempotencia, herramientas, plantillas, baja y persona, pruebas, coste y producción.",
+    },
   },
   {
     n: 44, slug: "x-respuestas-ia", category: "social", status: "proximamente", level: 3,
@@ -791,21 +809,33 @@ export const CHALLENGES: readonly Challenge[] = [
     tools: ["Gmail", "n8n", "OpenAI", "Google Sheets"],
   },
   {
-    n: 47, slug: "outlook-ia", category: "email", status: "proximamente", level: 3,
+    n: 47, slug: "outlook-ia", category: "email", status: "disponible", level: 3,
     title: "Asistente de IA para Outlook: prioriza urgencias, redacta respuestas y crea tareas",
     title_en: "AI assistant for Outlook: prioritise urgent mail, draft replies and create tasks",
     outcome: "Automatizar con Power Automate y Microsoft Graph la clasificación del correo, los borradores con IA y las tareas de seguimiento.",
     outcome_en: "Automate mail triage, AI drafts and follow-up tasks with Power Automate and Microsoft Graph.",
-    tools: ["Power Automate", "Microsoft Graph", "Azure OpenAI", "Excel"],
+    tools: ["Power Automate", "Microsoft Graph", "Azure OpenAI", "Excel", "Teams", "Microsoft To Do"],
+
+    delivers: {
+      result: "Un asistente en tu Outlook que filtra lo masivo sin IA, clasifica y prioriza cada correo, pone categoría y bandera, deja un borrador en el hilo, crea la tarea y te pide aprobación en Teams.",
+      template: "Definición del flujo de Power Automate acción por acción, guía, Excel con tablas y panel, prompts con esquemas JSON, tarjeta adaptable de Teams y banco de 24 correos.",
+      checklist: "Licencias, Azure en la UE, secretos, filtro duro, clasificación, reglas, categorías y banderas, borrador, aprobación y pruebas.",
+    },
   },
   // ── 11. AI Automation · Workplace ──
   {
-    n: 48, slug: "slack-ia", category: "workplace", status: "proximamente", level: 3,
+    n: 48, slug: "slack-ia", category: "workplace", status: "disponible", level: 3,
     title: "Tu asistente interno en Slack: responde a tu equipo con la documentación de la empresa",
     title_en: "Your internal Slack assistant: answers your team from company docs",
     outcome: "Crear una app de Slack que responde preguntas del equipo con la documentación de Notion o Drive, citando la fuente y sin inventar.",
     outcome_en: "Create a Slack app that answers team questions from Notion or Drive docs, citing the source and never making things up.",
-    tools: ["Slack API", "n8n", "OpenAI", "Notion"],
+    tools: ["Slack API", "n8n", "OpenAI", "Notion", "Google Drive", "Supabase"],
+
+    delivers: {
+      result: "Una app de Slack que responde en el hilo con la documentación de Notion y Drive, cita y enlaza la fuente, respeta permisos y, si no lo sabe, lo dice y escala a una persona.",
+      template: "Workflow de n8n importable (64 nodos), manifiesto de la app, esquema de Supabase con búsqueda híbrida, guía, prompts con JSON estricto, banco de 28 pruebas y manual de ejemplo.",
+      checklist: "Supabase, Notion, app de Slack, firma y 3 segundos, indexado, permisos, respuestas con fuente, escalado, pruebas y producción.",
+    },
   },
   {
     n: 49, slug: "discord-ia", category: "workplace", status: "proximamente", level: 3,
@@ -816,29 +846,47 @@ export const CHALLENGES: readonly Challenge[] = [
     tools: ["Discord", "discord.js", "Node.js", "OpenAI", "Supabase"],
   },
   {
-    n: 50, slug: "telegram-ia", category: "workplace", status: "proximamente", level: 2,
+    n: 50, slug: "telegram-ia", category: "workplace", status: "disponible", level: 2,
     title: "Tu bot de Telegram con IA: comandos, memoria de conversación y base de conocimiento",
     title_en: "Your AI Telegram bot: commands, conversation memory and a knowledge base",
     outcome: "Crear un bot con BotFather y n8n que responde con IA, gestiona comandos y guarda el historial en Supabase.",
     outcome_en: "Create a BotFather and n8n bot that replies with AI, handles commands and stores history in Supabase.",
     tools: ["Telegram Bot API", "n8n", "OpenAI", "Supabase"],
+
+    delivers: {
+      result: "Un bot de Telegram con IA publicado: comandos, memoria en Supabase, respuestas con fuentes de tu base, límites por persona y avisos a recepción.",
+      template: "Workflow de n8n importable (y dos más), SQL de Supabase, base de conocimiento de ejemplo, guía, prompt y mensajes, y banco de pruebas con costes.",
+      checklist: "Bots, Supabase, credenciales, comandos, memoria, base de conocimiento, prompt, límites, recepción, pruebas y producción.",
+    },
   },
   // ── 12. AI Automation · E-commerce ──
   {
-    n: 51, slug: "shopify-soporte-ia", category: "ecommerce", status: "proximamente", level: 3,
+    n: 51, slug: "shopify-soporte-ia", category: "ecommerce", status: "disponible", level: 3,
     title: "Agente de soporte con IA para Shopify: productos, pedidos y envíos sin esperar",
     title_en: "AI support agent for Shopify: products, orders and shipping without the wait",
     outcome: "Conectar la API de Shopify con n8n y un modelo de IA que responde sobre productos, consulta pedidos y explica tus políticas.",
     outcome_en: "Connect the Shopify API to n8n and an AI model that answers about products, checks orders and explains your policies.",
-    tools: ["Shopify", "Shopify Flow", "n8n", "OpenAI"],
+    tools: ["Shopify Admin API", "Shopify Flow", "n8n", "OpenAI", "Supabase"],
+
+    delivers: {
+      result: "Tu agente de soporte con IA en Shopify: responde productos y políticas, enseña pedidos solo tras verificar número y email, y abre tickets.",
+      template: "2 workflows de n8n importables, esquema SQL, prompt con herramientas y políticas, consultas GraphQL, 40 pruebas con coste y guía completa.",
+      checklist: "App y permisos, token automático, chat en el tema, productos, verificación, políticas, tickets, Flow proactivo, pruebas y producción.",
+    },
   },
   {
-    n: 52, slug: "woocommerce-ia", category: "ecommerce", status: "proximamente", level: 3,
+    n: 52, slug: "woocommerce-ia", category: "ecommerce", status: "disponible", level: 3,
     title: "Asistente de compra con IA para WooCommerce: productos, stock, pedidos y devoluciones",
     title_en: "AI shopping assistant for WooCommerce: products, stock, orders and returns",
     outcome: "Conectar la API REST de WooCommerce con n8n y un chat que responde sobre precios, disponibilidad, pedidos y devoluciones.",
     outcome_en: "Connect the WooCommerce REST API to n8n and a chat that answers about prices, availability, orders and returns.",
-    tools: ["WordPress", "WooCommerce", "n8n", "OpenAI", "Tidio"],
+    tools: ["WordPress", "WooCommerce", "n8n", "OpenAI", "Google Sheets", "WPCode", "Tidio"],
+
+    delivers: {
+      result: "Tu asistente de compra en el chat de WooCommerce: busca productos con tallas y stock, verifica al cliente antes de dar un pedido y tramita devoluciones según tu política.",
+      template: "Workflow de n8n importable con caché del catálogo, banco de pruebas automático, prompt y políticas, 40 casos con coste, peticiones de la API, catálogo CSV y guía completa.",
+      checklist: "Clave de solo lectura, caché, variaciones y stock en directo, verificación, devoluciones, venta cruzada, widget, límites, pruebas, coste y RGPD.",
+    },
   },
   {
     n: 53, slug: "seguimiento-pedidos-ia", category: "ecommerce", status: "proximamente", level: 3,
@@ -858,12 +906,18 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 13. AI Automation · Website & Support ──
   {
-    n: 55, slug: "chat-web-ia", category: "support", status: "proximamente", level: 1,
+    n: 55, slug: "chat-web-ia", category: "support", status: "disponible", level: 1,
     title: "Chat con IA para tu web: responde, recomienda y convierte visitas en clientes",
     title_en: "AI chat for your website: answer, recommend and turn visitors into customers",
     outcome: "Instalar en tu web un chat con IA entrenado con tu contenido que responde, capta leads y recomienda el servicio adecuado.",
     outcome_en: "Install an AI chat on your site trained on your content that answers, captures leads and recommends the right service.",
-    tools: ["Tidio", "OpenAI", "WordPress", "Google Sheets"],
+    tools: ["Tidio (Lyro)", "WordPress", "ChatGPT", "Zapier", "Google Sheets", "Google Analytics 4"],
+
+    delivers: {
+      result: "Chat con IA en tu web, entrenado con tus páginas y tu FAQ, que responde, recomienda servicios, deja leads puntuados en Sheets y pasa a una persona.",
+      template: "Guía, configuración de Tidio clic a clic, FAQ en CSV, Guidance y mensajes, hoja de leads y métricas, banco de 40 pruebas y diagrama.",
+      checklist: "Instalación, conocimiento, Guidance, saludos por página, formulario con consentimiento, Sheets, paso a persona, RGPD, GA4 y pruebas.",
+    },
   },
   {
     n: 56, slug: "zendesk-ia", category: "support", status: "proximamente", level: 3,

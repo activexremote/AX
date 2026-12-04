@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un asistente de IA en Messenger que responde con tu base de conocimiento, capta presupuestos en Google Sheets y pasa a una persona lo que no debe resolver.",
+    "template": "Guía de implementación, flujo de n8n importable, base de conocimiento, banco de 40 pruebas con métricas y coste, prompts, plantillas y colección de la API de Messenger.",
+    "checklist": "Página y enrutamiento, base, prompt, n8n, menú, conexión, leads, escalado, pruebas y normas de Meta."
+  },
+  "tools": ["Manychat", "Meta Messenger Platform", "OpenAI", "n8n", "Google Sheets", "Meta Business Suite"]
+}

@@ -1,0 +1,499 @@
+{
+  "name": "Shopify · Servicios del agente: token, políticas, avisos y retención (Casa Olivo) · 45 MIN CHALLENGE",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 20
+            }
+          ]
+        }
+      },
+      "id": "96fea251-43ac-5b55-92fc-4d84323457a3",
+      "name": "Cada 20 horas",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://casa-olivo-demo.myshopify.com/admin/oauth/access_token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "235ca777-fde0-5899-a653-244fb7345358",
+      "name": "Pedir token a Shopify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into shopify_token (tienda, access_token, expira_at)\nvalues ($1, $2, now() + make_interval(secs => $3::int - 300))\non conflict (tienda) do update set access_token = excluded.access_token, expira_at = excluded.expira_at, actualizado_at = now()\nreturning tienda, expira_at;",
+        "options": {
+          "queryReplacement": "=casa-olivo-demo,{{ $json.access_token }},{{ $json.expires_in }}"
+        }
+      },
+      "id": "823d6889-04ae-5137-a971-9404560c841b",
+      "name": "Guardar token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 4
+            }
+          ]
+        }
+      },
+      "id": "0d0cbd82-200a-55fd-b677-4ed577b75afd",
+      "name": "Cada noche a las 04:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select access_token from shopify_token where tienda = $1 and expira_at > now();",
+        "options": {
+          "queryReplacement": "=casa-olivo-demo"
+        }
+      },
+      "id": "57bff16e-e933-5a67-99ea-c5219347657a",
+      "name": "Leer token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        240,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://casa-olivo-demo.myshopify.com/admin/api/2026-10/graphql.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"query Politicas {\\n  shop { shopPolicies { type title body url updatedAt } }\\n}\", variables: {} }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "7abccbd1-8d42-5b2a-974f-b789a05eef3f",
+      "name": "GraphQL · políticas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        260
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// shopPolicies trae HTML: se pasa a texto plano y se recorta para el prompt.\nconst pols = $input.first().json.data?.shop?.shopPolicies;\nif (!Array.isArray(pols)) throw new Error('Shopify no devolvió políticas: revisa el token y el permiso read_legal_policies');\nconst texto = (h) => String(h || '')\n  .replace(/<\\s*(br|\\/p|\\/li|\\/h\\d)\\s*\\/?>/gi, '\\n')\n  .replace(/<li[^>]*>/gi, '- ')\n  .replace(/<[^>]+>/g, '')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\")\n  .replace(/\\n{3,}/g, '\\n\\n').trim();\nreturn pols\n  .filter((p) => p.body && !['TERMS_OF_SALE', 'LEGAL_NOTICE'].includes(p.type))\n  .map((p) => ({ json: { clave: 'shopify-' + p.type.toLowerCase(), titulo: p.title, contenido: texto(p.body).slice(0, 3000), url: p.url } }));"
+      },
+      "id": "149a1743-caf8-5237-918d-eee63150dbc8",
+      "name": "Sincronizar políticas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into soporte_conocimiento (clave, fuente, titulo, contenido, url)\nvalues ($1, 'shopify', $2, $3, $4)\non conflict (clave) do update set titulo = excluded.titulo, contenido = excluded.contenido, url = excluded.url, actualizado_at = now();",
+        "options": {
+          "queryReplacement": "={{ $json.clave }},{{ $json.titulo }},{{ $json.contenido }},{{ $json.url }}"
+        }
+      },
+      "id": "cc41ebff-6dba-528f-9680-51ae597a9c67",
+      "name": "Guardar políticas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        960,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "olivo-flow-proactivo",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "100f7060-0a74-55f3-b4ee-4c920c4ff04e",
+      "name": "Aviso proactivo (Flow)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        560
+      ],
+      "webhookId": "af4f5bc5-7422-5179-8405-65acbd64a752"
+    },
+    {
+      "parameters": {
+        "jsCode": "const PLANTILLAS = {\"canarias\": {\"asunto\": \"Tu pedido {pedido} a Canarias: cómo será la entrega\", \"cuerpo\": \"Hola, {nombre}:\\n\\nGracias por tu pedido {pedido}. Como va a Canarias, te contamos ahora lo que suele generar dudas:\\n\\n- El envío sale sin IVA y pasa por aduana. El transportista tramita el despacho (DUA) y puede cobrarte el IGIC y una tasa de gestión al entregarlo.\\n- El plazo habitual es de 5 a 8 días laborables desde que sale del taller.\\n- Te enviaremos el seguimiento en cuanto salga.\\n\\nSi tienes cualquier duda, responde a este correo o escríbenos en el chat de casaolivo.example.\\n\\nUn saludo,\\nEl equipo de Casa Olivo\"}, \"bajo_pedido\": {\"asunto\": \"Tu pedido {pedido}: una pieza se está haciendo a mano\", \"cuerpo\": \"Hola, {nombre}:\\n\\nGracias por tu pedido {pedido}. Una de las piezas se fabrica a mano cuando la pides, así que el pedido tardará algo más de lo habitual:\\n\\n- Fabricación: 7–10 días laborables.\\n- Después, el envío habitual a tu zona.\\n- Te avisaremos con el seguimiento en cuanto salga.\\n\\nSi lo prefieres, responde a este correo y te lo enviamos en dos paquetes.\\n\\nUn saludo,\\nEl equipo de Casa Olivo\"}};\n// Lo proactivo sale de plantillas revisadas por el equipo, nunca de texto libre de la IA.\n// Flow manda: order_id, pedido, email, nombre, provincia, bajo_pedido.\nconst b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !String(b.order_id || '').startsWith('gid://shopify/Order/')) return [];\nconst motivos = [];\nif (['TF', 'GC'].includes(String(b.provincia || '').toUpperCase())) motivos.push('canarias');\nif (String(b.bajo_pedido || '').includes('si')) motivos.push('bajo_pedido');\nconst nombre = String(b.nombre || '').trim().split(' ')[0] || 'hola';\nreturn motivos.map((m) => {\n  const p = PLANTILLAS[m];\n  const r = (s) => s.replaceAll('{pedido}', b.pedido || '').replaceAll('{nombre}', nombre);\n  return { json: { order_id: b.order_id, pedido: b.pedido || '', email, motivo: m, asunto: r(p.asunto), cuerpo: r(p.cuerpo) } };\n});"
+      },
+      "id": "dc75571d-894a-50ab-bee8-e7c9f4e8e3eb",
+      "name": "Elegir plantilla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with nuevo as (\n  insert into soporte_avisos (order_id, motivo, pedido, email) values ($1, $2, $3, $4)\n  on conflict (order_id, motivo) do nothing\n  returning order_id\n)\nselect exists (select 1 from nuevo) as nuevo,\n       (select access_token from shopify_token where tienda = 'casa-olivo-demo' and expira_at > now()) as access_token;",
+        "options": {
+          "queryReplacement": "={{ $json.order_id }},{{ $json.motivo }},{{ $json.pedido }},{{ $json.email }}"
+        }
+      },
+      "id": "2737d1ea-872e-5eb2-a99d-0c57ecf4c924",
+      "name": "¿Aviso nuevo? + token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        480,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cdee816f-8974-539b-880f-759c7cb2fa04",
+              "leftValue": "={{ $json.nuevo }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "676d081f-e018-5795-ba6f-8899b503506f",
+      "name": "¿Primera vez?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Casa Olivo <soporte@casaolivo.example>",
+        "toEmail": "={{ $('Elegir plantilla').item.json.email }}",
+        "subject": "={{ $('Elegir plantilla').item.json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $('Elegir plantilla').item.json.cuerpo }}",
+        "options": {
+          "replyTo": "soporte@casaolivo.example",
+          "appendAttribution": false
+        }
+      },
+      "id": "0015846a-23be-5505-98b3-0c42b8780fea",
+      "name": "Correo al cliente",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        480
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://casa-olivo-demo.myshopify.com/admin/api/2026-10/graphql.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $('¿Aviso nuevo? + token').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"mutation Etiquetar($id: ID!, $tags: [String!]!) {\\n  tagsAdd(id: $id, tags: $tags) { userErrors { field message } }\\n}\", variables: { id: $('Elegir plantilla').item.json.order_id, tags: ['aviso-proactivo', 'aviso-' + $('Elegir plantilla').item.json.motivo.replace('_', '-')] } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "9398ddb6-d53f-5a45-9a30-d4b192f17841",
+      "name": "Etiquetar pedido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        480
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "id": "01e81170-b2e5-57d0-807b-e19a61f69515",
+      "name": "Cada día a las 03:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.soporte_limpieza(90) as resultado;",
+        "options": {}
+      },
+      "id": "e4df7f44-38e7-5e9a-8846-f4098d0613ed",
+      "name": "Retención 90 días",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        240,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Servicios del agente · Casa Olivo (ejemplo inventado)\n**A** · Token de la Admin API cada 20 h (caduca a las 24). Credencial **Custom Auth** «Shopify · client credentials» con este JSON:\n`{\"body\": {\"grant_type\": \"client_credentials\", \"client_id\": \"TU_CLIENT_ID\", \"client_secret\": \"TU_CLIENT_SECRET\"}}`\nLa primera vez: abre «Guardar token» › **Execute step**.\n**B** · Cada noche lee `shopPolicies` (permiso read_legal_policies) y las guarda en `soporte_conocimiento`.\n**C** · Shopify Flow llama a `POST …/webhook/olivo-flow-proactivo` con la cabecera `X-Flow-Secret` (credencial Header Auth). Aviso único por (pedido, motivo), correo con plantilla y etiqueta `aviso-proactivo`.\n**D** · Borra mensajes y sesiones de más de 90 días (RGPD).\nCambia `casa-olivo-demo` y `soporte@casaolivo.example` por los tuyos.",
+        "height": 330,
+        "width": 820,
+        "color": 4
+      },
+      "id": "0f6e5bd1-4d95-5437-bf0a-d236ea75f670",
+      "name": "Nota · servicios",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    }
+  ],
+  "connections": {
+    "Cada 20 horas": {
+      "main": [
+        [
+          {
+            "node": "Pedir token a Shopify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir token a Shopify": {
+      "main": [
+        [
+          {
+            "node": "Guardar token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada noche a las 04:00": {
+      "main": [
+        [
+          {
+            "node": "Leer token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer token": {
+      "main": [
+        [
+          {
+            "node": "GraphQL · políticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GraphQL · políticas": {
+      "main": [
+        [
+          {
+            "node": "Sincronizar políticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sincronizar políticas": {
+      "main": [
+        [
+          {
+            "node": "Guardar políticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso proactivo (Flow)": {
+      "main": [
+        [
+          {
+            "node": "Elegir plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir plantilla": {
+      "main": [
+        [
+          {
+            "node": "¿Aviso nuevo? + token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aviso nuevo? + token": {
+      "main": [
+        [
+          {
+            "node": "¿Primera vez?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Primera vez?": {
+      "main": [
+        [
+          {
+            "node": "Correo al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo al cliente": {
+      "main": [
+        [
+          {
+            "node": "Etiquetar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día a las 03:00": {
+      "main": [
+        [
+          {
+            "node": "Retención 90 días",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

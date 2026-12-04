@@ -1,0 +1,475 @@
+{
+  "name": "WhatsApp · Avisos, equipo y retención (Tostadero Alba) · 45 MIN CHALLENGE",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alba-aviso-pedido",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a9397ecd-f13a-50eb-adb2-91490246ed9e",
+      "name": "Aviso de pedido (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8e15271e-5b85-5e3c-8a69-8aafc49cd96a"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select p.numero, p.telefono as wa_id, split_part(coalesce(p.nombre_cliente, ''), ' ', 1) as nombre, p.transportista, p.seguimiento_url,\n       coalesce(c.opt_out, false) as opt_out\n  from pedidos p left join wa_contactos c on c.wa_id = p.telefono\n where p.numero = $1;",
+        "options": {
+          "queryReplacement": "={{ $json.body.numero_pedido }}"
+        }
+      },
+      "id": "ad09362f-4a32-5baa-b2ac-6cd0d84a3fe7",
+      "name": "Contacto y consentimiento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef7df880-8216-5357-9c0a-cf31ae6c7b45",
+              "leftValue": "={{ $json.wa_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7efce334-d9fd-59d6-ac82-9428e46e742a",
+              "leftValue": "={{ $json.opt_out }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d4588f39-00fb-521a-b9e7-39d4c5953dfa",
+      "name": "¿Se puede avisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/TU_PHONE_NUMBER_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.wa_id, type: 'template', template: { name: 'pedido_enviado', language: { code: 'es_ES' }, components: [{ type: 'body', parameters: [ { type: 'text', text: $json.nombre || 'hola' }, { type: 'text', text: $json.numero }, { type: 'text', text: $json.transportista || 'nuestro transportista' }, { type: 'text', text: $json.seguimiento_url || 'https://tostaderoalba.example' } ] }] } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "77126fac-5c13-5474-8b3c-703e30385cc1",
+      "name": "Plantilla pedido_enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into wa_contactos (wa_id) values ($1) on conflict (wa_id) do nothing;\ninsert into wa_mensajes (wa_id, wamid, rol, tipo, texto, error) values ($1, nullif($2, ''), 'sistema', 'template', 'Plantilla pedido_enviado · ' || $3, nullif($4, ''));",
+        "options": {
+          "queryReplacement": "={{ $('¿Se puede avisar?').item.json.wa_id }},{{ $json.messages?.[0]?.id ?? '' }},{{ $('¿Se puede avisar?').item.json.numero }},{{ $json.error ? JSON.stringify($json.error).slice(0, 500) : '' }}",
+          "queryBatching": "transaction"
+        }
+      },
+      "id": "eef75722-0113-511f-9437-2012fc260a27",
+      "name": "Registrar aviso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        960,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Responder por WhatsApp · Tostadero Alba",
+        "formDescription": "Solo para el equipo. Si han pasado más de 24 h desde el último mensaje del cliente, se envía la plantilla «retomar_consulta» en lugar del texto.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Teléfono (wa_id, sin +)",
+              "placeholder": "34600000101",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Pedido (si lo hay)",
+              "placeholder": "ALB-10466"
+            },
+            {
+              "fieldLabel": "Mensaje",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Devolver la conversación al bot?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Sí"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a9b610f6-95e7-501a-99a2-160b82988c0c",
+      "name": "Responder como equipo",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        360
+      ],
+      "webhookId": "c1823cd8-fbd8-5777-a6d4-b7fda4078375"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select $1::text as wa_id,\n       coalesce((select now() - ultimo_mensaje_at < interval '24 hours' from wa_contactos where wa_id = $1), false) as ventana_abierta;",
+        "options": {
+          "queryReplacement": "={{ $json['Teléfono (wa_id, sin +)'].replace(/\\D/g, '') }}"
+        }
+      },
+      "id": "0676736c-1c2d-5dac-ab49-bb24bc6a70a8",
+      "name": "¿Ventana abierta?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        240,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e9528e7a-8a5f-59f5-8f84-380c8934cc4a",
+              "leftValue": "={{ $json.ventana_abierta }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "76660bcc-f041-532d-a1ac-df57eb19c5c8",
+      "name": "¿Dentro de 24 h?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/TU_PHONE_NUMBER_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $json.wa_id, type: 'text', text: { preview_url: false, body: $('Responder como equipo').item.json['Mensaje'] } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "becd0a75-bc3a-5efc-90c0-0dcf95a249f7",
+      "name": "Enviar texto del equipo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v27.0/TU_PHONE_NUMBER_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.wa_id, type: 'template', template: { name: 'retomar_consulta', language: { code: 'es_ES' }, components: [{ type: 'body', parameters: [ { type: 'text', text: 'hola' }, { type: 'text', text: $('Responder como equipo').item.json['Pedido (si lo hay)'] || 'tu consulta' } ] }] } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "46823c87-2ad4-58d3-a744-6690eab0d8da",
+      "name": "Plantilla retomar_consulta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        440
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into wa_mensajes (wa_id, wamid, rol, tipo, texto, error) values ($1, nullif($2, ''), 'equipo', $3, $4, nullif($5, ''));\nupdate wa_contactos set estado = case when $6 = 'Sí' then 'bot' else 'humano' end,\n       handover_hasta = case when $6 = 'Sí' then null else now() + interval '24 hours' end\n where wa_id = $1;",
+        "options": {
+          "queryReplacement": "={{ $('¿Ventana abierta?').item.json.wa_id }},{{ $json.messages?.[0]?.id ?? '' }},{{ $('¿Ventana abierta?').item.json.ventana_abierta ? 'text' : 'template' }},{{ $('Responder como equipo').item.json['Mensaje'] }},{{ $json.error ? JSON.stringify($json.error).slice(0, 500) : '' }},{{ $('Responder como equipo').item.json['¿Devolver la conversación al bot?'] }}",
+          "queryBatching": "transaction"
+        }
+      },
+      "id": "8c97c8d8-8b54-5899-93f7-57bdcf595119",
+      "name": "Registrar respuesta del equipo",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        960,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "id": "4e8b3fff-6315-577d-8863-da0fd3b2d022",
+      "name": "Cada día a las 03:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select public.wa_limpieza(90) as resultado;",
+        "options": {}
+      },
+      "id": "5a228cb6-1ba6-56e8-a201-d2b5e5e0a987",
+      "name": "Retención 90 días",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        240,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Avisos, equipo y retención · Tostadero Alba (ejemplo inventado)\n**A** · Tu tienda llama a `POST …/webhook/alba-aviso-pedido` con `{\"numero_pedido\": \"ALB-10482\"}` y la cabecera de la credencial Header Auth del webhook. Envía la plantilla **utility** `pedido_enviado` (vale fuera de la ventana de 24 h) salvo si el cliente se dio de baja.\n**B** · El formulario «Responder como equipo» envía texto si la ventana sigue abierta y, si no, la plantilla `retomar_consulta`.\n**C** · Borra mensajes de más de 90 días (RGPD).\nCambia `TU_PHONE_NUMBER_ID` en las URL de los 3 nodos de WhatsApp.",
+        "height": 280,
+        "width": 760,
+        "color": 4
+      },
+      "id": "e0f1360c-76f8-5e91-a387-f7a272378201",
+      "name": "Nota · avisos y equipo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Aviso de pedido (POST)": {
+      "main": [
+        [
+          {
+            "node": "Contacto y consentimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacto y consentimiento": {
+      "main": [
+        [
+          {
+            "node": "¿Se puede avisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se puede avisar?": {
+      "main": [
+        [
+          {
+            "node": "Plantilla pedido_enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plantilla pedido_enviado": {
+      "main": [
+        [
+          {
+            "node": "Registrar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder como equipo": {
+      "main": [
+        [
+          {
+            "node": "¿Ventana abierta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ventana abierta?": {
+      "main": [
+        [
+          {
+            "node": "¿Dentro de 24 h?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Dentro de 24 h?": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto del equipo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plantilla retomar_consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto del equipo": {
+      "main": [
+        [
+          {
+            "node": "Registrar respuesta del equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plantilla retomar_consulta": {
+      "main": [
+        [
+          {
+            "node": "Registrar respuesta del equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día a las 03:00": {
+      "main": [
+        [
+          {
+            "node": "Retención 90 días",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

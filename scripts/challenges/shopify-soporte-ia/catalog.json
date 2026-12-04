@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu agente de soporte con IA en Shopify: responde productos y políticas, enseña pedidos solo tras verificar número y email, y abre tickets.",
+    "template": "2 workflows de n8n importables, esquema SQL, prompt con herramientas y políticas, consultas GraphQL, 40 pruebas con coste y guía completa.",
+    "checklist": "App y permisos, token automático, chat en el tema, productos, verificación, políticas, tickets, Flow proactivo, pruebas y producción."
+  },
+  "tools": ["Shopify Admin API", "Shopify Flow", "n8n", "OpenAI", "Supabase"]
+}

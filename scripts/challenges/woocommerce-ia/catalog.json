@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu asistente de compra en el chat de WooCommerce: busca productos con tallas y stock, verifica al cliente antes de dar un pedido y tramita devoluciones según tu política.",
+    "template": "Workflow de n8n importable con caché del catálogo, banco de pruebas automático, prompt y políticas, 40 casos con coste, peticiones de la API, catálogo CSV y guía completa.",
+    "checklist": "Clave de solo lectura, caché, variaciones y stock en directo, verificación, devoluciones, venta cruzada, widget, límites, pruebas, coste y RGPD."
+  },
+  "tools": ["WordPress", "WooCommerce", "n8n", "OpenAI", "Google Sheets", "WPCode", "Tidio"]
+}

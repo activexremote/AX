@@ -1,0 +1,100 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "@{outputs('Decidir')?['prioridad']} · @{outputs('Categoria_tipo')} · @{triggerOutputs()?['body/from']}",
+      "weight": "Bolder",
+      "size": "Medium",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "«@{triggerOutputs()?['body/subject']}»",
+      "isSubtle": true,
+      "wrap": true,
+      "spacing": "None"
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Resumen",
+          "value": "@{body('Clasificacion')?['resumen']}"
+        },
+        {
+          "title": "Motivo",
+          "value": "@{body('Clasificacion')?['motivo_urgencia']}"
+        },
+        {
+          "title": "Evidencia",
+          "value": "«@{body('Clasificacion')?['evidencia']}»"
+        },
+        {
+          "title": "Tono",
+          "value": "@{body('Clasificacion')?['tono']}"
+        },
+        {
+          "title": "Vence",
+          "value": "@{outputs('Decidir')?['vence']}"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "BORRADOR (vista previa, sin enviar)",
+          "size": "Small",
+          "weight": "Bolder",
+          "isSubtle": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "@{take(outputs('Cuerpo'), 600)}",
+          "wrap": true
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Frases para revisar: @{join(coalesce(json(coalesce(body('Redactar')?['choices'][0]?['message']?['content'], '{}'))?['frases_a_revisar'], createArray()), ' · ')}",
+      "wrap": true,
+      "color": "Attention",
+      "size": "Small"
+    },
+    {
+      "type": "Input.Text",
+      "id": "comentario",
+      "placeholder": "Comentario para el registro (opcional)",
+      "isMultiline": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Aprobar",
+      "style": "positive",
+      "data": {
+        "decision": "Aprobado"
+      }
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "Abrir en Outlook",
+      "url": "@{body('Crear_borrador')?['webLink']}"
+    },
+    {
+      "type": "Action.Submit",
+      "title": "Descartar",
+      "style": "destructive",
+      "data": {
+        "decision": "Descartado"
+      }
+    }
+  ]
+}
