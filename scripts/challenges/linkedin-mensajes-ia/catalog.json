@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un asistente que clasifica tus conversaciones de LinkedIn (intención, etapa y urgencia), te prepara la respuesta con tu voz para que la envíes tú y registra contacto, negocio, nota y tarea en HubSpot.",
+    "template": "Workflow de n8n importable (formulario, CSV de la exportación oficial, webhook y propiedades), guía, prompts con 10 playbooks, banco de 30 pruebas con costes, peticiones de HubSpot y CSV de ejemplo.",
+    "checklist": "Normas de LinkedIn, HubSpot, n8n, taxonomía, voz y tarifa, clasificación, borradores validados, CRM, pruebas y producción."
+  },
+  "tools": ["LinkedIn", "HubSpot CRM", "n8n", "OpenAI"]
+}

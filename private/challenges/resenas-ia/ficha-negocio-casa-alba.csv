@@ -1,0 +1,19 @@
+﻿id,tema,hecho,revisado
+F-01,Horario,"Abrimos de martes a sábado: comidas de 13:30 a 16:00 y cenas de 20:30 a 23:30. Domingo, solo comidas. Lunes, cerrado.",2026-12-01
+F-02,Reservas,Se reserva por teléfono o en la web. Guardamos la mesa 15 minutos.,2026-12-01
+F-03,Grupos,Para grupos de más de 6 personas hay un menú cerrado que se pide con 48 horas de antelación.,2026-12-01
+F-04,Menú del día,Menú del día de martes a viernes a mediodía. Cambia cada semana según el mercado.,2026-12-01
+F-05,Cocina,Cocina de mercado con producto de la huerta del Ebro y de proximidad. La carta cambia con cada temporada.,2026-12-01
+F-06,Alérgenos,La carta indica los 14 alérgenos y adaptamos la mayoría de platos sin gluten. No podemos garantizar la ausencia total de trazas.,2026-12-01
+F-07,Vegetariano,Siempre hay al menos 3 platos principales vegetarianos en la carta.,2026-12-01
+F-08,Terraza,"Terraza de 8 mesas de abril a octubre, en una plaza peatonal. La terraza no se reserva.",2026-12-01
+F-09,Accesibilidad,Entrada sin escalones y aseo adaptado.,2026-12-01
+F-10,Niños,Tenemos tronas y medias raciones de varios platos.,2026-12-01
+F-11,Mascotas,"Los perros son bienvenidos en la terraza; en el comedor, solo perros de asistencia.",2026-12-01
+F-12,Pago,"Aceptamos tarjeta, efectivo y Bizum.",2026-12-01
+F-13,Contacto,"Para cualquier incidencia: hola@casa-alba.example. Responde Nuria, la responsable, en 48 horas laborables.",2026-12-01
+F-14,Celebraciones,Puedes traer tu tarta para una celebración si lo dices al reservar.,2026-12-01
+F-15,Temporada,Las alcachofas están en carta de noviembre a abril.,2026-12-01
+F-16,Pan,Servimos pan de masa madre de un obrador de Zaragoza.,2026-12-01
+F-17,Equipo,Nuria Prats es la responsable de Casa Alba y atiende personalmente los mensajes de contacto.,2026-12-01
+F-18,Comedor,El comedor tiene paneles acústicos en el techo; la terraza da a una plaza peatonal con más ruido.,2026-12-01

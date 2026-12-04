@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu agente de IA en Zendesk: clasifica y prioriza cada ticket nuevo, busca en tu Help Center y deja la solución como nota interna.",
+    "template": "Workflow de n8n importable, esquema SQL con pgvector, peticiones a la API de Zendesk, prompts, Help Center de ejemplo, 40 pruebas y guía.",
+    "checklist": "Token, campos, webhook firmado, disparador, Help Center indexado, búsqueda híbrida, reglas y SLA, nota segura, pruebas y modo sombra."
+  },
+  "tools": ["Zendesk", "n8n", "OpenAI", "Supabase"]
+}

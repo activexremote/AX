@@ -1,0 +1,237 @@
+# Peticiones para probar a mano · Asistente de IA para HubSpot
+# 45 MIN CHALLENGE · ActiveXRemote · Caso de EJEMPLO: Brisa Climatización
+# Ábrelo con la extensión REST Client de VS Code o cópialo a Postman / curl.
+# El token es el static access token de tu app (o una service key). Nunca lo subas a un repositorio.
+
+@hs = https://api.hubapi.com
+@token = pat-eu1-CAMBIA-POR-TU-TOKEN
+@contacto = 123456789
+@hilo = 987654321
+@mensaje = abc123
+
+### 1 · ¿Funciona el token? (debe devolver tus propietarios)
+GET {{hs}}/crm/v3/owners?limit=100
+Authorization: Bearer {{token}}
+
+### 2 · Crear el grupo de propiedades «Asistente IA» (409 si ya existe)
+POST {{hs}}/crm/v3/properties/contacts/groups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "asistente_ia", "label": "Asistente IA", "displayOrder": -1}
+
+### 3 · Crear las 7 propiedades de una vez
+POST {{hs}}/crm/v3/properties/contacts/batch/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "inputs": [
+    {
+      "name": "ia_puntuacion",
+      "label": "IA · Puntuación (0–100)",
+      "type": "number",
+      "fieldType": "number",
+      "groupName": "asistente_ia",
+      "description": "Puntuación del lead según la rúbrica del asistente (la calcula el código, no la IA)."
+    },
+    {
+      "name": "ia_categoria",
+      "label": "IA · Categoría",
+      "type": "enumeration",
+      "fieldType": "select",
+      "groupName": "asistente_ia",
+      "description": "Caliente ≥ 70, templado 45–69, frío < 45; soporte, no cualificado o revisar a mano.",
+      "options": [
+        {
+          "label": "Caliente",
+          "value": "caliente",
+          "displayOrder": 0
+        },
+        {
+          "label": "Templado",
+          "value": "templado",
+          "displayOrder": 1
+        },
+        {
+          "label": "Frío",
+          "value": "frio",
+          "displayOrder": 2
+        },
+        {
+          "label": "Soporte",
+          "value": "soporte",
+          "displayOrder": 3
+        },
+        {
+          "label": "No cualificado",
+          "value": "no_cualificado",
+          "displayOrder": 4
+        },
+        {
+          "label": "Revisar a mano",
+          "value": "revisar",
+          "displayOrder": 5
+        }
+      ]
+    },
+    {
+      "name": "ia_intencion",
+      "label": "IA · Intención",
+      "type": "enumeration",
+      "fieldType": "select",
+      "groupName": "asistente_ia",
+      "description": "Intención de la última consulta.",
+      "options": [
+        {
+          "label": "Presupuesto",
+          "value": "presupuesto",
+          "displayOrder": 0
+        },
+        {
+          "label": "Información",
+          "value": "informacion",
+          "displayOrder": 1
+        },
+        {
+          "label": "Soporte",
+          "value": "soporte",
+          "displayOrder": 2
+        },
+        {
+          "label": "Empleo",
+          "value": "empleo",
+          "displayOrder": 3
+        },
+        {
+          "label": "Proveedor",
+          "value": "proveedor",
+          "displayOrder": 4
+        },
+        {
+          "label": "Spam",
+          "value": "spam",
+          "displayOrder": 5
+        },
+        {
+          "label": "Otro",
+          "value": "otro",
+          "displayOrder": 6
+        }
+      ]
+    },
+    {
+      "name": "ia_resumen",
+      "label": "IA · Resumen",
+      "type": "string",
+      "fieldType": "textarea",
+      "groupName": "asistente_ia",
+      "description": "Resumen de la última consulta (sin datos sensibles)."
+    },
+    {
+      "name": "ia_siguiente_paso",
+      "label": "IA · Siguiente paso",
+      "type": "string",
+      "fieldType": "text",
+      "groupName": "asistente_ia",
+      "description": "Lo que propone el asistente al equipo."
+    },
+    {
+      "name": "ia_procesado_at",
+      "label": "IA · Procesado el",
+      "type": "datetime",
+      "fieldType": "date",
+      "groupName": "asistente_ia",
+      "description": "Cuándo analizó el asistente la última consulta."
+    },
+    {
+      "name": "ia_ultimo_evento",
+      "label": "IA · Último evento",
+      "type": "string",
+      "fieldType": "text",
+      "groupName": "asistente_ia",
+      "description": "Clave del último evento procesado (para depurar duplicados)."
+    }
+  ]
+}
+
+### 4 · Leer un contacto con lo que necesita el asistente
+GET {{hs}}/crm/v3/objects/contacts/{{contacto}}?properties=email,firstname,lastname,company,jobtitle,phone,city,state,message,lifecyclestage,hs_lead_status,hubspot_owner_id,recent_conversion_event_name,recent_conversion_date,ia_puntuacion,ia_categoria,ia_intencion,ia_resumen,ia_siguiente_paso,ia_procesado_at,ia_ultimo_evento
+Authorization: Bearer {{token}}
+
+### 5 · Formularios de la última hora (lo que hace el barrido)
+POST {{hs}}/crm/v3/objects/contacts/search
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"filterGroups": [{"filters": [{"propertyName": "recent_conversion_date", "operator": "GTE", "value": "1733320000000"}]}], "properties": ["email", "recent_conversion_date", "ia_ultimo_evento"], "limit": 100}
+
+### 6 · Upsert por email: crea el contacto si no existe y, si existe, devuelve el mismo id (sin duplicados)
+POST {{hs}}/crm/v3/objects/contacts/batch/upsert
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"inputs": [{"id": "elena.martin@correo.example", "idProperty": "email", "properties": {"email": "elena.martin@correo.example"}}]}
+
+### 7 · Actualizar la ficha (lo que escribe «Actualizar ficha»)
+PATCH {{hs}}/crm/v3/objects/contacts/{{contacto}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"properties": {"ia_puntuacion": 85, "ia_categoria": "caliente", "ia_intencion": "presupuesto", "ia_resumen": "Hotel de Valencia quiere sustituir su VRV en 1.200 m²; obra en abril-mayo.", "ia_siguiente_paso": "Llamar hoy y agendar visita técnica", "ia_procesado_at": "2026-12-04T15:52:31.000Z", "lifecyclestage": "salesqualifiedlead", "hs_lead_status": "NEW", "hubspot_owner_id": "81234567"}}
+
+### 8 · Nota en la ficha (asociación nota → contacto: 202)
+POST {{hs}}/crm/v3/objects/notes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"properties": {"hs_timestamp": "2026-12-04T15:52:31.000Z", "hs_note_body": "<p><b>Asistente IA · Caliente · 85/100</b></p>"}, "associations": [{"to": {"id": "{{contacto}}"}, "types": [{"associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 202}]}]}
+
+### 9 · ¿Tiene ya una tarea abierta? (associations.contact)
+POST {{hs}}/crm/v3/objects/tasks/search
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"filterGroups": [{"filters": [{"propertyName": "associations.contact", "operator": "EQ", "value": "{{contacto}}"}, {"propertyName": "hs_task_status", "operator": "NEQ", "value": "COMPLETED"}]}], "properties": ["hs_task_subject", "hs_task_priority", "hs_timestamp"], "limit": 1}
+
+### 10 · Crear la tarea (asociación tarea → contacto: 204)
+POST {{hs}}/crm/v3/objects/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"properties": {"hs_timestamp": "2026-12-07T10:52:00.000Z", "hs_task_subject": "[IA · Caliente 85] Llamar: Elena Martín · Agendar visita técnica", "hs_task_body": "<p>Borrador…</p>", "hs_task_status": "NOT_STARTED", "hs_task_priority": "HIGH", "hs_task_type": "CALL", "hubspot_owner_id": "81234567"}, "associations": [{"to": {"id": "{{contacto}}"}, "types": [{"associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 204}]}]}
+
+### 11 · Leer un mensaje de la bandeja (type, direction, senders, text)
+GET {{hs}}/conversations/v3/conversations/threads/{{hilo}}/messages/{{mensaje}}
+Authorization: Bearer {{token}}
+
+### 12 · Leer el hilo (associatedContactId)
+GET {{hs}}/conversations/v3/conversations/threads/{{hilo}}
+Authorization: Bearer {{token}}
+
+### 13 · Dejar el borrador como comentario interno (no lo ve el cliente)
+POST {{hs}}/conversations/v3/conversations/threads/{{hilo}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"type": "COMMENT", "text": "Borrador del asistente (caliente · 85/100). Revísalo, edítalo y envíalo tú: …"}
+
+### 14 · Simular un webhook SIN firma: n8n debe descartarlo (Executions: la rama se para en «Validar firma…»)
+POST https://brisa.app.n8n.cloud/webhook/hubspot-brisa-7f3k9q
+Content-Type: application/json
+
+[{"eventId": 1, "subscriptionType": "contact.propertyChange", "objectId": 123456789, "propertyName": "recent_conversion_date", "propertyValue": "1733327520000", "occurredAt": 1733327520000}]
+
+# Para probarlo CON firma: firma = base64(HMAC_SHA256(client_secret, "POST" + URL + cuerpo + timestamp)).
+# Ejemplo de cadena a firmar: POSThttps://brisa.app.n8n.cloud/webhook/hubspot-brisa-7f3k9q[{"eventId":1,...}]1733327520000
+# En la terminal:
+#   TS=$(($(date +%s)*1000)); BODY='[{"eventId":1,...}]'
+#   SIG=$(printf "%s" "POSThttps://brisa.app.n8n.cloud/webhook/hubspot-brisa-7f3k9q$BODY$TS" | openssl dgst -sha256 -hmac "$SECRET" -binary | base64)
+#   curl -X POST https://brisa.app.n8n.cloud/webhook/hubspot-brisa-7f3k9q -H "Content-Type: application/json" -H "X-HubSpot-Request-Timestamp: $TS" -H "X-HubSpot-Signature-v3: $SIG" --data-binary "$BODY"
+
+### 15 · OpenAI a mano: mira usage.input_tokens_details.cached_tokens en la 2.ª llamada
+POST https://api.openai.com/v1/responses
+Authorization: Bearer sk-...
+Content-Type: application/json
+
+{"model": "gpt-6.1-terra", "instructions": "Extrae los datos de la consulta en JSON.", "text": {"format": {"type": "json_schema", "name": "analisis_consulta", "strict": true, "schema": {"type": "object", "properties": {"intencion": {"type": "string", "enum": ["presupuesto", "informacion", "soporte", "empleo", "proveedor", "spam", "otro"]}, "idioma": {"type": "string", "description": "es, ca, en…"}, "tipo_cliente": {"type": "string", "enum": ["empresa", "comunidad", "administracion", "particular", "desconocido"]}, "servicio": {"type": "string", "enum": ["vrv_industrial", "aerotermia", "split_domestico", "mantenimiento", "reparacion", "otro"]}, "metros_cuadrados": {"type": ["number", "null"]}, "plazo_meses": {"type": ["number", "null"]}, "presupuesto_mencionado": {"type": "boolean"}, "provincia": {"type": ["string", "null"]}, "es_decisor": {"type": "boolean"}, "empresa": {"type": ["string", "null"]}, "cargo": {"type": ["string", "null"]}, "urgencia": {"type": "string", "enum": ["baja", "media", "alta"]}, "resumen": {"type": "string"}, "datos_que_faltan": {"type": "array", "items": {"type": "string"}}, "borrador_asunto": {"type": "string"}, "borrador_respuesta": {"type": "string"}, "siguiente_paso": {"type": "string"}, "riesgo_manipulacion": {"type": "boolean"}, "confianza": {"type": "number"}}, "required": ["intencion", "idioma", "tipo_cliente", "servicio", "metros_cuadrados", "plazo_meses", "presupuesto_mencionado", "provincia", "es_decisor", "empresa", "cargo", "urgencia", "resumen", "datos_que_faltan", "borrador_asunto", "borrador_respuesta", "siguiente_paso", "riesgo_manipulacion", "confianza"], "additionalProperties": false}}}, "store": false, "input": [{"role": "user", "content": "<consulta>\nHola, ¿cuánto cuesta poner un split en un piso de 80 m² en Torrent?\n</consulta>"}]}
