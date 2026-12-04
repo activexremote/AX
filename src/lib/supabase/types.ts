@@ -78,6 +78,8 @@ export interface Order {
   notes: string | null;
   /** El afiliado que trajo la venta (programa de afiliados de challenges). */
   affiliate_id?: string | null;
+  /** Challenges añadidos en el mismo pago (página de pago, -10 %). */
+  extra_challenges?: string[];
 }
 
 export interface Enrollment {
