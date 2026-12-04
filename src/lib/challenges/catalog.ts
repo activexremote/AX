@@ -784,12 +784,18 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 44, slug: "x-respuestas-ia", category: "social", status: "proximamente", level: 3,
+    n: 44, slug: "x-respuestas-ia", category: "social", status: "disponible", level: 3,
     title: "Bot de IA para X: detecta menciones relevantes y propone respuestas con contexto",
     title_en: "AI bot for X: detect relevant mentions and draft contextual replies",
     outcome: "Monitorizar menciones con la API de X, clasificarlas con IA y preparar respuestas que apruebas antes de publicar, dentro de los límites de la API.",
     outcome_en: "Monitor mentions with the X API, classify them with AI and prepare replies you approve before posting, within API limits.",
-    tools: ["X API", "n8n", "OpenAI"],
+    tools: ["X API", "n8n", "OpenAI", "Supabase", "Slack"],
+
+    delivers: {
+      result: "Un bot en n8n que lee tus menciones de X con since_id, las clasifica con IA, redacta respuestas con tu voz y tus datos y no publica nada hasta que una persona lo aprueba.",
+      template: "Workflow de n8n importable (66 nodos), esquema de Supabase, peticiones a la API de X, guía, prompts de clasificación y voz de marca, base de conocimiento y banco de 32 pruebas con costes.",
+      checklist: "Normas de X, app de la marca, Supabase, sondeo, reglas sin IA, clasificación, voz de marca, aprobación humana, pruebas y producción.",
+    },
   },
   {
     n: 45, slug: "linkedin-mensajes-ia", category: "social", status: "disponible", level: 3,
@@ -850,12 +856,18 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 49, slug: "discord-ia", category: "workplace", status: "proximamente", level: 3,
+    n: 49, slug: "discord-ia", category: "workplace", status: "disponible", level: 3,
     title: "Bot de IA para tu comunidad de Discord: bienvenida, respuestas y apoyo a la moderación",
     title_en: "AI bot for your Discord community: welcome, answers and moderation support",
     outcome: "Programar con Node.js y discord.js un bot que da la bienvenida, responde con una base de conocimiento y ayuda a moderar.",
     outcome_en: "Code a Node.js and discord.js bot that welcomes members, answers from a knowledge base and helps moderate.",
-    tools: ["Discord", "discord.js", "Node.js", "OpenAI", "Supabase"],
+    tools: ["Discord", "discord.js", "Node.js", "OpenAI", "Supabase", "Railway"],
+
+    delivers: {
+      result: "Un bot de Discord con IA en producción: bienvenida con roles, /pregunta con fuentes de tu base y respuesta en hilo, y avisos de moderación que decide una persona.",
+      template: "Proyecto Node.js completo (discord.js 14.28.1, 16 pruebas, Railway y Fly), SQL de Supabase, base de ejemplo, guía, prompts y banco de 36 pruebas con costes.",
+      checklist: "Portal e intents, permisos, Supabase, proyecto, comandos, bienvenida, preguntas con fuentes, moderación, límites, pruebas y producción.",
+    },
   },
   {
     n: 50, slug: "telegram-ia", category: "workplace", status: "disponible", level: 2,

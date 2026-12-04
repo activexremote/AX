@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un bot en n8n que lee tus menciones de X con since_id, las clasifica con IA, redacta respuestas con tu voz y tus datos y no publica nada hasta que una persona lo aprueba.",
+    "template": "Workflow de n8n importable (66 nodos), esquema de Supabase, peticiones a la API de X, guía, prompts de clasificación y voz de marca, base de conocimiento y banco de 32 pruebas con costes.",
+    "checklist": "Normas de X, app de la marca, Supabase, sondeo, reglas sin IA, clasificación, voz de marca, aprobación humana, pruebas y producción."
+  },
+  "tools": ["X API", "n8n", "OpenAI", "Supabase", "Slack"]
+}

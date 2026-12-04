@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un bot de Discord con IA en producción: bienvenida con roles, /pregunta con fuentes de tu base y respuesta en hilo, y avisos de moderación que decide una persona.",
+    "template": "Proyecto Node.js completo (discord.js 14.28.1, 16 pruebas, Railway y Fly), SQL de Supabase, base de ejemplo, guía, prompts y banco de 36 pruebas con costes.",
+    "checklist": "Portal e intents, permisos, Supabase, proyecto, comandos, bienvenida, preguntas con fuentes, moderación, límites, pruebas y producción."
+  },
+  "tools": ["Discord", "discord.js", "Node.js", "OpenAI", "Supabase", "Railway"]
+}

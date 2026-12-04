@@ -1,0 +1,46 @@
+### Peticiones a la API de X · bot de menciones (45 MIN CHALLENGE · ActiveXRemote)
+### Comprobado el 2026-12-04 en docs.x.com. Ábrelo con la extensión REST Client (VS Code) o copia cada bloque a curl.
+### Caso de EJEMPLO inventado: @TrazoDemo. El token NUNCA va en este archivo: ponlo en una variable de entorno o en tu gestor.
+### Token de usuario OAuth 2.0 (PKCE) con scopes: tweet.read users.read tweet.write offline.access
+### Lo más fácil para conseguir uno de prueba: la CLI oficial xurl (docs.x.com/tools-and-libraries) → xurl auth oauth2
+
+@token = {{$processEnv X_USER_TOKEN}}
+@yo = 1790000000000000001
+
+### 1 · ¿Quién soy? (copia data.id a «cuentaId» del nodo Config)
+GET https://api.x.com/2/users/me
+Authorization: Bearer {{token}}
+
+### 2 · Primera lectura: últimas 24 h (sin since_id). Owned Read: 0,001 $ por mención si la app es de esta cuenta
+GET https://api.x.com/2/users/{{yo}}/mentions?max_results=100&start_time=2026-12-03T09:00:00Z&tweet.fields=created_at,conversation_id,author_id,in_reply_to_user_id,referenced_tweets,lang,entities&expansions=author_id,referenced_tweets.id&user.fields=username,name,description,public_metrics,verified
+Authorization: Bearer {{token}}
+
+### 3 · Las siguientes: sólo lo nuevo (since_id = meta.newest_id de la respuesta anterior)
+GET https://api.x.com/2/users/{{yo}}/mentions?max_results=100&since_id=1865000000000000000&tweet.fields=created_at,conversation_id,author_id,in_reply_to_user_id,referenced_tweets,lang,entities&expansions=author_id,referenced_tweets.id&user.fields=username,name,description,public_metrics,verified
+Authorization: Bearer {{token}}
+
+### 4 · Siguiente página (si meta.next_token existe)
+GET https://api.x.com/2/users/{{yo}}/mentions?max_results=100&since_id=1865000000000000000&pagination_token=PEGA_AQUI_EL_NEXT_TOKEN
+Authorization: Bearer {{token}}
+
+### 5 · Responder a una mención (sólo si te ha mencionado o citado: respuesta «summoned», 0,010 $)
+###     Sin enlaces: un post con URL cuesta 0,20 $. No empieces con la @: X la añade.
+POST https://api.x.com/2/tweets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "text": "Para una persona, el plan Solo: 9 € al mes, facturas ilimitadas. Pruébalo 14 días sin tarjeta y nos cuentas si te quita el Excel. — A",
+  "reply": { "in_reply_to_tweet_id": "1865000000000000123" }
+}
+
+### 6 · Comprobar el consumo de posts (diario)
+GET https://api.x.com/2/usage/tweets
+Authorization: Bearer {{token}}
+
+### Respuestas que verás
+### 200 con data: [] y meta.result_count = 0 → no hay menciones nuevas (no muevas since_id)
+### 429 Too Many Requests → mira retry-after y x-rate-limit-reset; el endpoint de menciones permite 300 peticiones / 15 min por usuario
+### 403 al responder → la persona no te ha mencionado ni citado: X no deja responder por API (desde el 23/02/2026)
+### 401 → token caducado: n8n lo renueva solo con offline.access; si no, reconecta la credencial
+### 402 / saldo negativo → sin créditos: X bloquea las peticiones hasta que recargues

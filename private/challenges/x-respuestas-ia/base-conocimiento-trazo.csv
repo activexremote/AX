@@ -1,0 +1,11 @@
+﻿id;tema;dato (lo ÚNICO que la IA puede afirmar);tipo;revisado;responsable
+K01;Qué es Trazo;App de facturación para autónomos y pequeñas empresas en España: facturas, presupuestos, gastos con foto del ticket e informe trimestral para tu gestoría.;Producto;2026-11-20;Ana Roldán (ficticia)
+K02;Planes y precios;Plan Solo: 9 € al mes (1 usuario, facturas ilimitadas). Plan Equipo: 19 € al mes (hasta 5 usuarios, roles y aprobación de gastos). IVA no incluido. Prueba gratis de 14 días sin tarjeta.;Precios;2026-11-20;Ana Roldán (ficticia)
+K03;Pago anual;Con pago anual tienes 2 meses gratis: Solo 90 € al año y Equipo 190 € al año. No hay códigos de descuento públicos.;Precios;2026-11-20;Ana Roldán (ficticia)
+K04;Cancelar el plan;Se cancela en Ajustes › Plan, en cualquier momento. Mantienes el acceso hasta el final del periodo pagado y puedes exportar todo en CSV y PDF.;Cuenta;2026-11-20;Ana Roldán (ficticia)
+K05;Soporte;Chat dentro de la app y correo de soporte, de lunes a viernes de 9:00 a 18:00 (hora peninsular). Respondemos en menos de 4 horas laborables.;Soporte;2026-11-20;Ana Roldán (ficticia)
+K06;Gestorías;Tu gestoría puede entrar gratis con acceso de solo lectura y descargar el informe trimestral en Excel o CSV.;Producto;2026-11-20;Ana Roldán (ficticia)
+K07;Bancos;Lectura de movimientos de 12 bancos españoles para conciliar cobros. Nunca pedimos tus claves del banco por X ni por mensaje directo.;Producto;2026-11-20;Ana Roldán (ficticia)
+K08;Incidencia del día (04/12/2026);"Lentitud al subir fotos de tickets desde Android 15. Lo estamos solucionando; mientras, se pueden subir desde la web. Estado en la página de estado de Trazo.";Incidencias;2026-12-04;Ana Roldán (ficticia)
+K09;Datos y privacidad;Servidores en la UE. Nunca pidas en público datos personales, números de factura ni NIF: para mirar una cuenta, mensaje directo o chat de la app.;Privacidad;2026-11-20;Ana Roldán (ficticia)
+K10;Clientes en el extranjero;"Puedes facturar a clientes de otros países, en euros o en otra moneda, con la mención de IVA que corresponda; la decisión fiscal es de tu gestoría.";Producto;2026-11-20;Ana Roldán (ficticia)
