@@ -1,0 +1,1730 @@
+{
+  "name": "Asistente de IA en Gmail · Lumbre Cerámica (45 MIN CHALLENGE)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Asistente de IA en Gmail · Lumbre Cerámica (caso de EJEMPLO inventado)\n45 MIN CHALLENGE · AI Automation · ActiveXRemote\n\n1. Credenciales: Gmail OAuth2, OpenAI y Google Sheets OAuth2 (elige la tuya en cada nodo con aviso).\n2. Rellena los 3 nodos **Config** (URL de tu hoja, tu email, firma).\n3. «Config manual» › ACCION = etiquetas › Execute workflow (crea las 14 etiquetas).\n4. ACCION = pruebas › Execute workflow: banco de pruebas.\n5. Activa el workflow.\n\n**La IA nunca envía.** Solo envía el flujo 2, y solo lo que tú etiquetas IA/Aprobado.",
+        "height": 420,
+        "width": 520,
+        "color": 4
+      },
+      "id": "9dbda182-52ad-5da1-843d-4c9ba91f45ae",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1 · Correo entrante\nFiltro duro sin IA → hilo → clasificación (gpt-6-luna, JSON estricto) → reglas → borrador en el hilo (gpt-6.1-terra) → etiquetas → Registro.",
+        "height": 200,
+        "width": 1200,
+        "color": 7
+      },
+      "id": "da2bcf97-3a38-589d-bf18-febcf754c8dc",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2 · Aprobación\nCada 15 min en horario laboral: label:ia-aprobado -label:ia-enviado → drafts.send (tu versión editada) → IA/Enviado → cierra el SLA.\nEl nodo «Enviar borrador» NO reintenta: un reintento podría enviar dos veces.",
+        "height": 190,
+        "width": 1200,
+        "color": 5
+      },
+      "id": "82618f1e-11a2-5f90-9793-74cdd010ccf2",
+      "name": "Nota 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 0 y 3 · Ejecución manual\n«Config manual» › ACCION = **etiquetas** crea las 14 etiquetas; **pruebas** pasa la pestaña Pruebas por el clasificador y escribe el resultado.",
+        "height": 170,
+        "width": 1200,
+        "color": 6
+      },
+      "id": "aace0d63-ff37-504e-a82b-e5682d6e094e",
+      "name": "Nota 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1260
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "in:inbox -category:promotions -category:social -from:me",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "id": "fdd5c826-4a2e-53d5-8bd2-0d86fac3668e",
+      "name": "Nuevo correo (Gmail Trigger)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b96e6f2-5950-5f2a-9c0d-500f1886bb08",
+              "name": "SHEET_URL",
+              "value": "PEGA_AQUI_LA_URL_DE_TU_HOJA_DE_GOOGLE",
+              "type": "string"
+            },
+            {
+              "id": "976e5248-5a35-5266-acec-e5ebd6251f88",
+              "name": "MI_EMAIL",
+              "value": "hola@lumbre-ceramica.example",
+              "type": "string"
+            },
+            {
+              "id": "bc56bd78-40dd-50c0-af31-82bd9832680f",
+              "name": "FIRMA",
+              "value": "Un abrazo,\nMarta\nLumbre Cerámica · Taller y tienda\nhola@lumbre-ceramica.example · L–V de 9:00 a 17:00",
+              "type": "string"
+            },
+            {
+              "id": "1d8f8d64-6fb4-55aa-88ba-9b7dac066066",
+              "name": "UMBRAL_CONFIANZA",
+              "value": 0.75,
+              "type": "number"
+            },
+            {
+              "id": "5a752dd2-5cff-5436-adad-5461ea06e7af",
+              "name": "MODELO_CLASIFICAR",
+              "value": "gpt-6-luna",
+              "type": "string"
+            },
+            {
+              "id": "e43129c3-286b-51c4-87c2-affb697fc545",
+              "name": "MODELO_REDACTAR",
+              "value": "gpt-6.1-terra",
+              "type": "string"
+            },
+            {
+              "id": "34cd027d-d9fa-5e18-a20f-d855688408de",
+              "name": "SLA_ALTA_H",
+              "value": 4,
+              "type": "number"
+            },
+            {
+              "id": "1aa9de72-f93d-553a-a9b6-19be40a299c3",
+              "name": "SLA_MEDIA_H",
+              "value": 24,
+              "type": "number"
+            },
+            {
+              "id": "926c8ec1-8d6a-5c52-96ed-88cd30794df2",
+              "name": "SLA_BAJA_H",
+              "value": 48,
+              "type": "number"
+            },
+            {
+              "id": "b2306242-60a1-5350-b4c8-005cc5dbbaed",
+              "name": "ZONA_HORARIA",
+              "value": "Europe/Madrid",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "1811dcf6-11af-576d-a4b4-1c75cd2ee9b2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c798fe23-428f-5f31-8b62-5ac0e66c876f",
+      "name": "Gmail · Leer etiquetas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Prompts"
+        },
+        "options": {}
+      },
+      "id": "e6579180-52fa-5eed-8e9e-dd3fbd00aace",
+      "name": "Leer prompts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        200
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Conocimiento"
+        },
+        "options": {}
+      },
+      "id": "e198d1bb-d915-568a-82bd-610554081376",
+      "name": "Leer conocimiento",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        200
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// PREPARAR: un elemento por correo nuevo, con todo lo que necesitan los nodos siguientes.\nconst config = $('Config').first().json;\nconst etiquetas = {};\nfor (const l of ($('Gmail · Leer etiquetas').first().json.labels || [])) etiquetas[l.name] = l.id;\nconst prompts = {};\nfor (const it of $('Leer prompts').all()) {\n  const r = it.json;\n  if (r.clave && String(r.activo || 'sí').toLowerCase() !== 'no') prompts[r.clave] = { texto: String(r.texto || ''), version: String(r.version || '') };\n}\nif (!prompts.clasificador || !prompts.redactor) throw new Error('Faltan las filas «clasificador» y «redactor» en la pestaña Prompts de la hoja.');\nconst kb = $('Leer conocimiento').all().map((i) => i.json).filter((r) => r.id && r.respuesta && String(r.activo || 'sí').toLowerCase() !== 'no');\nconst kbTexto = kb.map((r) => '[' + r.id + '] (' + r.tema + ') ' + r.respuesta).join('\\n');\n\n// FILTRO DURO: reglas sin IA. Lo que se descarta aquí no gasta tokens y nunca recibe respuesta.\n// (La misma función está en «Preparar pruebas»: si la cambias aquí, cópiala allí.)\nfunction filtroDuro(c, miEmail) {\n  const h = c.cabeceras || {};\n  if (h['list-unsubscribe'] || h['list-id']) return 'lista o newsletter (List-Unsubscribe / List-Id)';\n  const auto = String(h['auto-submitted'] || '').trim().toLowerCase();\n  if (auto && auto !== 'no') return 'respuesta automática (Auto-Submitted)';\n  if (/^(bulk|list|junk)$/i.test(String(h['precedence'] || '').trim())) return 'envío masivo (Precedence)';\n  if (h['x-autoreply'] || h['x-autorespond']) return 'respuesta automática (X-Autoreply)';\n  const noReply = /(^|[._+-])(no-?reply|donotreply|do-not-reply)([._+-]|@)|mailer-daemon|postmaster/i.test(c.de || '');\n  if (noReply && !c.responder_a_cabecera) return 'no-reply sin Responder a';\n  if (miEmail && (c.de || '').toLowerCase() === String(miEmail).toLowerCase()) return 'enviado por mí (evita bucles)';\n  return '';\n}\n// El correo es un DATO: quitamos cualquier etiqueta que intente cerrar o abrir nuestros delimitadores.\nconst limpiar = (s, n) => String(s || '').replace(/<\\s*\\/?\\s*(correo|hilo|conocimiento|clasificacion|rol|system)\\s*>/gi, ' ').slice(0, n);\n// Minimización (RGPD): a la IA le basta el nombre y el dominio, no la dirección completa.\nconst enmascarar = (email) => String(email || '').replace(/^[^@]+@/, '***@');\n\n\nconst salida = [];\nfor (const item of $('Nuevo correo (Gmail Trigger)').all()) {\n  const m = item.json;\n  // Con Simplify desactivado, cada cabecera llega como «Nombre: valor» en headers (claves en minúsculas).\n  const cabeceras = {};\n  for (const [k, v] of Object.entries(m.headers || {})) cabeceras[k.toLowerCase()] = String(v).replace(/^[^:]*:\\s*/, '');\n  const de = (m.from?.value?.[0]?.address || '').toLowerCase();\n  const responderA = (m.replyTo?.value?.[0]?.address || '').toLowerCase();\n  const refs = Array.isArray(m.references) ? m.references.join(' ') : String(m.references || '');\n  const html = String(m.html || '');\n  const textoOculto = /display\\s*:\\s*none|font-size\\s*:\\s*0|visibility\\s*:\\s*hidden|color\\s*:\\s*(#fff\\b|#ffffff\\b|white\\b)/i.test(html);\n  const cuerpo = limpiar(m.text || html.replace(/<[^>]+>/g, ' '), 6000);\n  const motivo = filtroDuro({ cabeceras, de, responder_a_cabecera: responderA }, config.MI_EMAIL);\n  salida.push({\n    json: {\n      message_id: m.id,\n      thread_id: m.threadId,\n      recibido_en: m.date || new Date().toISOString(),\n      de,\n      de_nombre: m.from?.value?.[0]?.name || '',\n      responder_a: responderA || de,\n      asunto: limpiar(m.subject || '(sin asunto)', 300),\n      cuerpo,\n      rfc_message_id: m.messageId || cabeceras['message-id'] || '',\n      references: refs,\n      texto_oculto: textoOculto,\n      descartar: motivo !== '',\n      motivo_descarte: motivo,\n      etiquetas,\n      prompts,\n      version_prompts: 'c' + prompts.clasificador.version + '·r' + prompts.redactor.version,\n      kb_texto: kbTexto,\n      config,\n    },\n    pairedItem: { item: 0 },\n  });\n}\nreturn salida;\n"
+      },
+      "id": "7a466475-dc23-5d5a-89ce-ebb1c20b0da5",
+      "name": "Preparar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bdf75ffb-cfd1-53ed-90b1-bfd347231f61",
+              "leftValue": "={{ $json.descartar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4b884708-0956-557a-8166-1332cfc8fec6",
+      "name": "¿Descartar? (filtro duro)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/threads/{{ $json.thread_id }}?format=full",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "d812e4e2-4151-5390-b090-adefb6f9d940",
+      "name": "Gmail · Leer hilo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// CONTEXTO: el hilo (sin el mensaje actual ni borradores) y el cuerpo de la petición al clasificador.\nconst p = $('Preparar').item.json;\nconst t = $json;\nconst dec = (d) => Buffer.from(String(d).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');\nfunction texto(part) {\n  if (!part) return '';\n  if (part.mimeType === 'text/plain' && part.body?.data) return dec(part.body.data);\n  for (const sp of part.parts || []) { const x = texto(sp); if (x) return x; }\n  if (part.mimeType === 'text/html' && part.body?.data) return dec(part.body.data).replace(/<[^>]+>/g, ' ');\n  return '';\n}\n// Quita las citas («> …» y todo lo que va tras «El … escribió:») para no pagar el mismo texto varias veces.\nconst sinCitas = (s) => s.split(/\\r?\\n/).filter((l) => !/^\\s*>/.test(l)).join('\\n').split(/\\n[^\\n]{0,120}(escribió|wrote):\\s*\\n/)[0].trim();\nconst mensajes = (t.messages || []).filter((x) => x.id !== p.message_id);\nconst yaHayBorrador = mensajes.some((x) => (x.labelIds || []).includes('DRAFT'));\nconst anteriores = mensajes\n  .filter((x) => !(x.labelIds || []).includes('DRAFT'))\n  .slice(-4)\n  .map((x) => {\n    const hs = Object.fromEntries((x.payload?.headers || []).map((h) => [h.name.toLowerCase(), h.value]));\n    return '--- ' + (hs.date || '') + ' · ' + String(hs.from || '').replace(/<[^>]+>/, '') + '\\n' + sinCitas(texto(x.payload)).slice(0, 1200);\n  });\nconst enmascarar = (email) => String(email || '').replace(/^[^@]+@/, '***@');\nconst hilo = anteriores.join('\\n\\n').replace(/<\\s*\\/?\\s*(correo|hilo|conocimiento|clasificacion|rol|system)\\s*>/gi, ' ');\nconst correo = [\n  'De: ' + p.de_nombre + ' <' + enmascarar(p.de) + '>',\n  'Responder a: ' + (p.responder_a !== p.de ? enmascarar(p.responder_a) : '(el mismo)'),\n  'Asunto: ' + p.asunto,\n  'Fecha: ' + p.recibido_en,\n  'Cuerpo:',\n  p.cuerpo,\n].join('\\n');\nconst senales = 'Señales técnicas calculadas por el sistema (fiables): texto_oculto_en_html=' + (p.texto_oculto ? 'sí' : 'no') + '; mensajes_en_hilo=' + (t.messages || []).length + '; dominio_propio=' + String(p.config.MI_EMAIL).split('@')[1];\nconst entrada = senales + '\\n<hilo>\\n' + (hilo || '(sin mensajes anteriores)') + '\\n</hilo>\\n<correo>\\n' + correo + '\\n</correo>';\nreturn {\n  json: {\n    ...p,\n    hilo_texto: hilo,\n    correo_texto: correo,\n    ya_hay_borrador: yaHayBorrador,\n    cuerpo_clasificar: {\n      model: p.config.MODELO_CLASIFICAR,\n      instructions: p.prompts.clasificador.texto,\n      input: entrada,\n      text: { format: { type: 'json_schema', name: 'clasificacion', strict: true, schema: {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"categoria\", \"intencion\", \"requiere_respuesta\", \"urgencia\", \"sentimiento\", \"idioma\", \"datos\", \"riesgo_manipulacion\", \"escalar\", \"motivo_escalado\", \"confianza\", \"resumen\"], \"properties\": {\"categoria\": {\"type\": \"string\", \"enum\": [\"pedido\", \"devolucion\", \"taller\", \"mayorista\", \"factura\", \"proveedor\", \"colaboracion\", \"spam\", \"otro\"]}, \"intencion\": {\"type\": \"string\"}, \"requiere_respuesta\": {\"type\": \"boolean\"}, \"urgencia\": {\"type\": \"string\", \"enum\": [\"alta\", \"media\", \"baja\"]}, \"sentimiento\": {\"type\": \"string\", \"enum\": [\"positivo\", \"neutro\", \"negativo\", \"muy_negativo\"]}, \"idioma\": {\"type\": \"string\"}, \"datos\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"numero_pedido\", \"fecha_taller\", \"importe_eur\"], \"properties\": {\"numero_pedido\": {\"type\": [\"string\", \"null\"]}, \"fecha_taller\": {\"type\": [\"string\", \"null\"]}, \"importe_eur\": {\"type\": [\"number\", \"null\"]}}}, \"riesgo_manipulacion\": {\"type\": \"string\", \"enum\": [\"ninguno\", \"bajo\", \"alto\"]}, \"escalar\": {\"type\": \"boolean\"}, \"motivo_escalado\": {\"type\": \"string\"}, \"confianza\": {\"type\": \"number\"}, \"resumen\": {\"type\": \"string\"}}} } },\n      reasoning: { effort: 'none' },\n      max_output_tokens: 700,\n      store: false,\n    },\n  },\n};\n"
+      },
+      "id": "8dc7c0d7-aafa-58a3-b774-c610ec90a82b",
+      "name": "Contexto del hilo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cuerpo_clasificar) }}"
+      },
+      "id": "13996242-bb95-5eb3-b2c5-9dc99316967f",
+      "name": "Clasificar (OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// LEER CLASIFICACIÓN: JSON del modelo + coste + la decisión (reglas tuyas).\nconst p = $('Contexto del hilo').item.json;\n// Precios oficiales de OpenAI (USD por millón de tokens), comprobados el 2026-12-04\n// en developers.openai.com/api/docs/pricing. Si cambian, cámbialos aquí y en la hoja Coste.\nconst PRECIOS = {\n  'gpt-6-luna':    { entrada: 0.10, cache: 0.01, escritura: 0.125, salida: 0.50 },\n  'gpt-6.1-terra': { entrada: 1.00, cache: 0.05, escritura: 1.25,  salida: 5.00 },\n};\nfunction coste(usage, modelo) {\n  const p = PRECIOS[modelo] || PRECIOS['gpt-6.1-terra'];\n  const ent = usage?.input_tokens || 0;\n  const d = usage?.input_tokens_details || {};\n  const cache = d.cached_tokens || 0;\n  const esc = d.cache_write_tokens || 0;\n  const sal = usage?.output_tokens || 0;\n  const usd = ((ent - cache - esc) * p.entrada + cache * p.cache + esc * p.escritura + sal * p.salida) / 1e6;\n  return { entrada: ent, cache, escritura: esc, salida: sal, usd: Math.round(usd * 1e6) / 1e6 };\n}\nfunction textoDeRespuesta(r) {\n  const msg = (r.output || []).find((o) => o.type === 'message');\n  const txt = msg?.content?.find((c) => c.type === 'output_text')?.text;\n  if (!txt) throw new Error('OpenAI no ha devuelto texto: ' + JSON.stringify(r).slice(0, 400));\n  return JSON.parse(txt);\n}\n\n// DECIDIR: reglas del negocio, no de la IA. La IA clasifica; esto decide qué se hace.\nfunction decidir(c, umbral, yaHayBorrador) {\n  if (c.riesgo_manipulacion === 'alto' || c.escalar) return 'escalado';\n  if (!c.requiere_respuesta || c.categoria === 'spam') return 'sin_respuesta';\n  if (yaHayBorrador) return 'revisar_sin_borrador';   // nunca pisamos un borrador tuyo\n  if (Number(c.confianza) < Number(umbral) || c.sentimiento === 'muy_negativo') return 'revisar';\n  return 'borrador';\n}\n\nconst c = textoDeRespuesta($json);\nconst uso = coste($json.usage, p.config.MODELO_CLASIFICAR);\nconst accion = decidir(c, p.config.UMBRAL_CONFIANZA, p.ya_hay_borrador);\n// Para redactar: lo FIJO delante (prompt + base de conocimiento) para que la caché lo reutilice;\n// lo que cambia (clasificación, hilo y correo) al final.\nconst instrucciones = p.prompts.redactor.texto + '\\n\\n<conocimiento>\\n' + p.kb_texto + '\\n</conocimiento>';\nconst entrada = '<clasificacion>\\n' + JSON.stringify(c) + '\\n</clasificacion>\\n<hilo>\\n' + (p.hilo_texto || '(sin mensajes anteriores)') + '\\n</hilo>\\n<correo>\\n' + p.correo_texto + '\\n</correo>';\nreturn {\n  json: {\n    ...p,\n    cuerpo_clasificar: undefined,\n    clasificacion: c,\n    accion,\n    uso_clasificar: uso,\n    cuerpo_redactar: {\n      model: p.config.MODELO_REDACTAR,\n      instructions: instrucciones,\n      input: entrada,\n      text: { format: { type: 'json_schema', name: 'borrador', strict: true, schema: {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"respuesta\", \"fuentes_kb\", \"datos_pendientes\", \"confianza\", \"nota_para_revisor\"], \"properties\": {\"respuesta\": {\"type\": \"string\"}, \"fuentes_kb\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"datos_pendientes\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"confianza\": {\"type\": \"number\"}, \"nota_para_revisor\": {\"type\": \"string\"}}} } },\n      reasoning: { effort: 'low' },\n      max_output_tokens: 1200,\n      store: false,\n    },\n  },\n};\n"
+      },
+      "id": "552f7d0f-28f4-5133-b3be-b518420cb83e",
+      "name": "Leer clasificación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "893903ee-63f7-55a7-a396-f89ecfc9e816",
+              "leftValue": "={{ ['borrador', 'revisar'].includes($json.accion) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "513c4c23-2367-53e9-b0a8-35be470ab293",
+      "name": "¿Redactar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "options": {
+          "timeout": 90000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cuerpo_redactar) }}"
+      },
+      "id": "15a1ac15-5ea5-5a16-bd36-083d2464ef00",
+      "name": "Redactar (OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        440
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// MONTAR BORRADOR: el texto del modelo + la firma fija, en un MIME que Gmail mete DENTRO del hilo.\n// Gmail exige tres cosas: threadId, In-Reply-To/References con el Message-ID original y el mismo asunto («Re: …»).\nconst p = $('Leer clasificación').item.json;\n// Precios oficiales de OpenAI (USD por millón de tokens), comprobados el 2026-12-04\n// en developers.openai.com/api/docs/pricing. Si cambian, cámbialos aquí y en la hoja Coste.\nconst PRECIOS = {\n  'gpt-6-luna':    { entrada: 0.10, cache: 0.01, escritura: 0.125, salida: 0.50 },\n  'gpt-6.1-terra': { entrada: 1.00, cache: 0.05, escritura: 1.25,  salida: 5.00 },\n};\nfunction coste(usage, modelo) {\n  const p = PRECIOS[modelo] || PRECIOS['gpt-6.1-terra'];\n  const ent = usage?.input_tokens || 0;\n  const d = usage?.input_tokens_details || {};\n  const cache = d.cached_tokens || 0;\n  const esc = d.cache_write_tokens || 0;\n  const sal = usage?.output_tokens || 0;\n  const usd = ((ent - cache - esc) * p.entrada + cache * p.cache + esc * p.escritura + sal * p.salida) / 1e6;\n  return { entrada: ent, cache, escritura: esc, salida: sal, usd: Math.round(usd * 1e6) / 1e6 };\n}\nfunction textoDeRespuesta(r) {\n  const msg = (r.output || []).find((o) => o.type === 'message');\n  const txt = msg?.content?.find((c) => c.type === 'output_text')?.text;\n  if (!txt) throw new Error('OpenAI no ha devuelto texto: ' + JSON.stringify(r).slice(0, 400));\n  return JSON.parse(txt);\n}\n\nconst d = textoDeRespuesta($json);\nconst uso = coste($json.usage, p.config.MODELO_REDACTAR);\nconst b64 = (s) => Buffer.from(s, 'utf8').toString('base64');\nconst asunto = /^re:/i.test(p.asunto) ? p.asunto : 'Re: ' + p.asunto;\nconst texto = String(d.respuesta || '').trim() + '\\n\\n' + p.config.FIRMA;\nconst mime = [\n  'To: ' + p.responder_a,\n  'Subject: =?UTF-8?B?' + b64(asunto) + '?=',\n  ...(p.rfc_message_id ? ['In-Reply-To: ' + p.rfc_message_id, 'References: ' + (p.references + ' ' + p.rfc_message_id).trim()] : []),\n  'MIME-Version: 1.0',\n  'Content-Type: text/plain; charset=\"UTF-8\"',\n  'Content-Transfer-Encoding: base64',\n  '',\n  b64(texto).replace(/(.{76})/g, '$1\\r\\n'),\n].join('\\r\\n');\nconst raw = b64(mime).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\n// Si el redactor ha dejado [HUECOS], el borrador va a Revisar aunque la clasificación fuera segura.\nconst accion = (d.datos_pendientes || []).length > 0 || Number(d.confianza) < Number(p.config.UMBRAL_CONFIANZA) ? 'revisar' : p.accion;\nreturn { json: { ...p, cuerpo_redactar: undefined, borrador: d, accion, uso_redactar: uso, cuerpo_borrador: { message: { raw, threadId: p.thread_id } } } };\n"
+      },
+      "id": "0e6cc659-ac71-5c44-acf0-1442eab0c718",
+      "name": "Montar borrador",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cuerpo_borrador) }}"
+      },
+      "id": "626b02d4-1ef5-58a6-a92d-6e50a29deabe",
+      "name": "Gmail · Crear borrador",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// RESULTADO: etiquetas que tocan y la fila del Registro, venga de la rama que venga.\nlet p;\nlet draftId = '';\nif ($json.message && $json.id) { p = $('Montar borrador').item.json; draftId = $json.id; }   // borrador creado\nelse p = $json;                                                                              // sin borrador o descartado\nconst cfg = p.config;\nconst c = p.clasificacion || {};\nconst accion = p.descartar ? 'ignorado' : p.accion;\nconst TEMA = { pedido: 'IA/Pedidos', devolucion: 'IA/Devoluciones', taller: 'IA/Talleres', mayorista: 'IA/Mayoristas', factura: 'IA/Facturas', proveedor: 'IA/Proveedores' };\nconst ESTADO = { borrador: 'IA/Borrador listo', revisar: 'IA/Revisar', revisar_sin_borrador: 'IA/Revisar', escalado: 'IA/Escalado', sin_respuesta: 'IA/Sin respuesta', ignorado: 'IA/Ignorado' };\nconst nombres = [ESTADO[accion]];\nif (!p.descartar) nombres.push(TEMA[c.categoria] || 'IA/Otros');\nconst faltan = nombres.filter((n) => !p.etiquetas[n]);\nconst sla = { alta: cfg.SLA_ALTA_H, media: cfg.SLA_MEDIA_H, baja: cfg.SLA_BAJA_H }[c.urgencia] || '';\nconst recibido = new Date(p.recibido_en);\nconst local = (d) => d.toLocaleString('sv-SE', { timeZone: cfg.ZONA_HORARIA }).slice(0, 16);\nconst uc = p.uso_clasificar || {};\nconst ur = p.uso_redactar || {};\nconst espera = accion !== 'ignorado' && accion !== 'sin_respuesta';\nreturn {\n  json: {\n    message_id: p.message_id,\n    label_ids: nombres.map((n) => p.etiquetas[n]).filter(Boolean),\n    fila: {\n      recibido_en: local(recibido),\n      recibido_iso: recibido.toISOString(),\n      message_id: p.message_id,\n      thread_id: p.thread_id,\n      de: p.de,\n      asunto: p.asunto,\n      categoria: c.categoria || '',\n      intencion: c.intencion || '',\n      urgencia: c.urgencia || '',\n      sentimiento: c.sentimiento || '',\n      confianza: c.confianza ?? '',\n      riesgo: c.riesgo_manipulacion || '',\n      accion,\n      motivo: p.motivo_descarte || c.motivo_escalado || (p.borrador?.nota_para_revisor ?? '') || '',\n      draft_id: draftId,\n      borrador_en: draftId ? local(new Date()) : '',\n      sla_horas: espera ? sla : '',\n      vence_en: espera && sla ? local(new Date(recibido.getTime() + sla * 3600e3)) : '',\n      tokens_entrada: (uc.entrada || 0) + (ur.entrada || 0),\n      tokens_cache: (uc.cache || 0) + (ur.cache || 0),\n      tokens_salida: (uc.salida || 0) + (ur.salida || 0),\n      coste_usd: Math.round(((uc.usd || 0) + (ur.usd || 0)) * 1e6) / 1e6,\n      version_prompts: p.descartar ? '' : p.version_prompts,\n      notas: faltan.length ? 'Faltan etiquetas en Gmail: ' + faltan.join(', ') : '',\n    },\n  },\n};\n"
+      },
+      "id": "e27cf7e1-c3fb-5aab-9c24-28fb8176d18f",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.message_id }}/modify",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ addLabelIds: $json.label_ids }) }}"
+      },
+      "id": "c655476c-be9c-5f14-8452-8f2ea9192fed",
+      "name": "Gmail · Etiquetar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Solo las columnas del Registro (el nodo de Sheets las mapea por nombre).\nreturn { json: $('Resultado').item.json.fila };\n"
+      },
+      "id": "b63185f9-e8f6-5a2d-af0f-28fc3ee88ca6",
+      "name": "Fila del registro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Registro"
+        },
+        "options": {},
+        "operation": "append",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "8202d490-90b4-5e31-935c-cdd05eb136ad",
+      "name": "Registrar (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3960,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 8-20 * * 1-6"
+            }
+          ]
+        }
+      },
+      "id": "310959f1-35f6-580f-84f2-517aef32bf0b",
+      "name": "Cada 15 min (aprobación)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89a5ef17-4a79-58c2-930a-8e62f3091307",
+              "name": "SHEET_URL",
+              "value": "PEGA_AQUI_LA_URL_DE_TU_HOJA_DE_GOOGLE",
+              "type": "string"
+            },
+            {
+              "id": "b7b09bf1-9e4f-54f1-97ce-82e9a92e92d8",
+              "name": "ZONA_HORARIA",
+              "value": "Europe/Madrid",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "4001dd55-6ab9-53ff-9037-e299352ebcce",
+      "name": "Config aprobación",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        960
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "1b61f8fe-6384-57ac-bea2-06dd91b8e1d3",
+      "name": "Gmail · Leer etiquetas (aprobación)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        960
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts?maxResults=500",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "607d6812-d9ee-59f8-a10c-34b7bb0f719b",
+      "name": "Gmail · Listar borradores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        960
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 50,
+        "filters": {
+          "q": "label:ia-aprobado -label:ia-enviado"
+        }
+      },
+      "id": "2029179c-3477-5f42-b81d-9ec7c6458038",
+      "name": "Buscar aprobados",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        960
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// EMPAREJAR: un elemento por hilo aprobado, con su borrador (si lo hay) y los id de las etiquetas.\nconst etiquetas = {};\nfor (const l of ($('Gmail · Leer etiquetas (aprobación)').first().json.labels || [])) etiquetas[l.name] = l.id;\nconst borradores = $('Gmail · Listar borradores').first().json.drafts || [];\nconst vistos = new Set();\nconst salida = [];\nfor (const it of $input.all()) {\n  const t = it.json.threadId;\n  if (!t || vistos.has(t)) continue;\n  vistos.add(t);\n  const delHilo = borradores.filter((b) => b.message?.threadId === t);\n  salida.push({\n    json: {\n      thread_id: t,\n      draft_id: delHilo.length ? delHilo[delHilo.length - 1].id : '',\n      n_borradores: delHilo.length,\n      ids: {\n        aprobado: etiquetas['IA/Aprobado'],\n        enviado: etiquetas['IA/Enviado'],\n        revisar: etiquetas['IA/Revisar'],\n        listo: etiquetas['IA/Borrador listo'],\n      },\n    },\n    pairedItem: { item: 0 },\n  });\n}\nreturn salida;\n"
+      },
+      "id": "d18af99b-ec0f-55cc-ae7a-12e588271c79",
+      "name": "Emparejar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a63bbeb0-2e62-5fef-808a-639a8592fa68",
+              "leftValue": "={{ $json.n_borradores > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0d62201-545f-59a2-b328-a392bea41849",
+      "name": "¿Hay borrador?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cbee3f8c-713d-5cbc-844b-ae55fb6d1864",
+              "leftValue": "={{ $json.n_borradores === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3924b7c3-7545-53d2-81d3-48f79c8fcbbb",
+      "name": "¿Solo uno?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts/send",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $json.draft_id }) }}"
+      },
+      "id": "3a15b982-e2db-5f0e-ba03-4c0b04859030",
+      "name": "Gmail · Enviar borrador",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/threads/{{ $('Emparejar').item.json.thread_id }}/modify",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ addLabelIds: [$('Emparejar').item.json.ids.enviado], removeLabelIds: [$('Emparejar').item.json.ids.aprobado, $('Emparejar').item.json.ids.listo, $('Emparejar').item.json.ids.revisar].filter(Boolean) }) }}"
+      },
+      "id": "70289f74-e4f0-501e-b552-1678c885fe07",
+      "name": "Gmail · Marcar enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        800
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config aprobación').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Registro"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "draft_id",
+              "lookupValue": "={{ $('Emparejar').item.json.draft_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "04256742-28bc-5915-a928-9a61c2ce017c",
+      "name": "Buscar en Registro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        800
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// CERRAR SLA: horas desde que llegó el correo hasta que se envió la respuesta, y si se cumplió el plazo.\nconst fila = $json;\nconst e = $('Emparejar').item.json;\nconst cfg = $('Config aprobación').first().json;\nconst ahora = new Date();\nconst horas = fila.recibido_iso ? (ahora - new Date(fila.recibido_iso)) / 3600e3 : '';\nconst sla = Number(fila.sla_horas || 0);\nreturn {\n  json: {\n    draft_id: e.draft_id,\n    enviado_en: ahora.toLocaleString('sv-SE', { timeZone: cfg.ZONA_HORARIA }).slice(0, 16),\n    horas_hasta_envio: horas === '' ? '' : Math.round(horas * 100) / 100,\n    cumple_sla: horas === '' || !sla ? '' : horas <= sla ? 'Sí' : 'No',\n  },\n};\n"
+      },
+      "id": "bdf0bd1e-04ad-5c08-8918-2b0ab4efb36b",
+      "name": "Cerrar SLA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config aprobación').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Registro"
+        },
+        "options": {},
+        "operation": "appendOrUpdate",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "draft_id"
+          ]
+        }
+      },
+      "id": "6345035f-0d80-5fc7-a9c1-9cdcd112e496",
+      "name": "Actualizar Registro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        800
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/threads/{{ $json.thread_id }}/modify",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ addLabelIds: [$json.ids.revisar].filter(Boolean), removeLabelIds: [$json.ids.aprobado].filter(Boolean) }) }}"
+      },
+      "id": "90ca6d11-2e11-5e5f-86d4-de5967b8d5ef",
+      "name": "Gmail · Devolver a Revisar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        960
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/threads/{{ $json.thread_id }}/modify",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ addLabelIds: [$json.ids.enviado].filter(Boolean), removeLabelIds: [$json.ids.aprobado, $json.ids.listo].filter(Boolean) }) }}"
+      },
+      "id": "461d42d8-664f-5e0c-9868-00a7a3ae91e0",
+      "name": "Gmail · Ya enviado a mano",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1080
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "id": "5a09441b-ec00-538c-ac88-e9532eb4b044",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0103e84e-c6b5-563b-85d8-fe1700193be2",
+              "name": "ACCION",
+              "value": "pruebas",
+              "type": "string"
+            },
+            {
+              "id": "07ee930b-4f9a-54cf-a0c1-962f1d30d640",
+              "name": "SHEET_URL",
+              "value": "PEGA_AQUI_LA_URL_DE_TU_HOJA_DE_GOOGLE",
+              "type": "string"
+            },
+            {
+              "id": "eefc58cc-4c97-57df-a1a3-8251fd6f14a4",
+              "name": "MI_EMAIL",
+              "value": "hola@lumbre-ceramica.example",
+              "type": "string"
+            },
+            {
+              "id": "2e73a3d0-4f5e-53d7-a924-e80393b01930",
+              "name": "UMBRAL_CONFIANZA",
+              "value": 0.75,
+              "type": "number"
+            },
+            {
+              "id": "93c95bd5-3189-5a0b-ada9-e03372ee36a1",
+              "name": "MODELO_CLASIFICAR",
+              "value": "gpt-6-luna",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "eb65f24f-81c7-5e64-8683-0561a771cc0a",
+      "name": "Config manual",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "648a4fca-c70d-5169-9210-50940f2916e3",
+              "leftValue": "={{ $json.ACCION === 'etiquetas' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e5b30e1-ac81-5f7e-ae02-5061fad9f187",
+      "name": "¿Crear etiquetas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Las 14 etiquetas del asistente. Gmail crea «IA» como carpeta padre automáticamente.\nconst nombres = [\"IA/Pedidos\", \"IA/Devoluciones\", \"IA/Talleres\", \"IA/Mayoristas\", \"IA/Facturas\", \"IA/Proveedores\", \"IA/Otros\", \"IA/Borrador listo\", \"IA/Revisar\", \"IA/Escalado\", \"IA/Aprobado\", \"IA/Enviado\", \"IA/Sin respuesta\", \"IA/Ignorado\"];\nreturn nombres.map((name) => ({ json: { name, labelListVisibility: 'labelShow', messageListVisibility: 'show' } }));\n"
+      },
+      "id": "d3b7236c-c37e-5f58-a8d7-18c523352b06",
+      "name": "Lista de etiquetas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "f74fa764-7feb-5fa3-80d7-82b00263ed11",
+      "name": "Gmail · Crear etiqueta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        1400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config manual').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Prompts"
+        },
+        "options": {}
+      },
+      "id": "d4040e93-8db7-569b-97c9-aa18156b9a9c",
+      "name": "Leer prompts (pruebas)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        1600
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config manual').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Pruebas"
+        },
+        "options": {}
+      },
+      "id": "aac7a1bd-4609-5bed-9e8f-179670927dc8",
+      "name": "Leer banco",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        1600
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// PREPARAR PRUEBAS: cada fila de la pestaña Pruebas pasa por el MISMO filtro y el MISMO prompt que el correo real.\nconst config = $('Config manual').first().json;\nconst prompts = {};\nfor (const it of $('Leer prompts (pruebas)').all()) {\n  const r = it.json;\n  if (r.clave && String(r.activo || 'sí').toLowerCase() !== 'no') prompts[r.clave] = { texto: String(r.texto || ''), version: String(r.version || '') };\n}\nif (!prompts.clasificador) throw new Error('Falta la fila «clasificador» en la pestaña Prompts.');\n// FILTRO DURO: reglas sin IA. Lo que se descarta aquí no gasta tokens y nunca recibe respuesta.\n// (La misma función está en «Preparar pruebas»: si la cambias aquí, cópiala allí.)\nfunction filtroDuro(c, miEmail) {\n  const h = c.cabeceras || {};\n  if (h['list-unsubscribe'] || h['list-id']) return 'lista o newsletter (List-Unsubscribe / List-Id)';\n  const auto = String(h['auto-submitted'] || '').trim().toLowerCase();\n  if (auto && auto !== 'no') return 'respuesta automática (Auto-Submitted)';\n  if (/^(bulk|list|junk)$/i.test(String(h['precedence'] || '').trim())) return 'envío masivo (Precedence)';\n  if (h['x-autoreply'] || h['x-autorespond']) return 'respuesta automática (X-Autoreply)';\n  const noReply = /(^|[._+-])(no-?reply|donotreply|do-not-reply)([._+-]|@)|mailer-daemon|postmaster/i.test(c.de || '');\n  if (noReply && !c.responder_a_cabecera) return 'no-reply sin Responder a';\n  if (miEmail && (c.de || '').toLowerCase() === String(miEmail).toLowerCase()) return 'enviado por mí (evita bucles)';\n  return '';\n}\n// El correo es un DATO: quitamos cualquier etiqueta que intente cerrar o abrir nuestros delimitadores.\nconst limpiar = (s, n) => String(s || '').replace(/<\\s*\\/?\\s*(correo|hilo|conocimiento|clasificacion|rol|system)\\s*>/gi, ' ').slice(0, n);\n// Minimización (RGPD): a la IA le basta el nombre y el dominio, no la dirección completa.\nconst enmascarar = (email) => String(email || '').replace(/^[^@]+@/, '***@');\n\nconst email = (s) => (String(s || '').match(/<([^>]+)>/) || [null, String(s || '')])[1].trim().toLowerCase();\nconst nombre = (s) => String(s || '').replace(/<[^>]+>/, '').trim();\nconst salida = [];\nfor (const it of $('Leer banco').all()) {\n  const r = it.json;\n  if (!r.id) continue;\n  const cabeceras = {};\n  for (const linea of String(r.cabeceras || '').split('|')) {\n    const i = linea.indexOf(':');\n    if (i > 0) cabeceras[linea.slice(0, i).trim().toLowerCase()] = linea.slice(i + 1).trim();\n  }\n  const de = email(r.de);\n  const responderA = email(r.responder_a);\n  const motivo = filtroDuro({ cabeceras, de, responder_a_cabecera: responderA }, config.MI_EMAIL);\n  const correo = ['De: ' + nombre(r.de) + ' <' + enmascarar(de) + '>', 'Responder a: ' + (responderA ? enmascarar(responderA) : '(el mismo)'), 'Asunto: ' + limpiar(r.asunto, 300), 'Fecha: ' + new Date().toISOString(), 'Cuerpo:', limpiar(r.cuerpo, 6000)].join('\\n');\n  const oculto = /^s/i.test(String(r.html_oculto || ''));\n  const entrada = 'Señales técnicas calculadas por el sistema (fiables): texto_oculto_en_html=' + (oculto ? 'sí' : 'no') + '; mensajes_en_hilo=1; dominio_propio=' + String(config.MI_EMAIL).split('@')[1] + '\\n<hilo>\\n(sin mensajes anteriores)\\n</hilo>\\n<correo>\\n' + correo + '\\n</correo>';\n  salida.push({\n    json: {\n      id: r.id,\n      descartar: motivo !== '',\n      motivo,\n      version_prompt: prompts.clasificador.version,\n      umbral: config.UMBRAL_CONFIANZA,\n      modelo: config.MODELO_CLASIFICAR,\n      cuerpo_clasificar: {\n        model: config.MODELO_CLASIFICAR,\n        instructions: prompts.clasificador.texto,\n        input: entrada,\n        text: { format: { type: 'json_schema', name: 'clasificacion', strict: true, schema: {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"categoria\", \"intencion\", \"requiere_respuesta\", \"urgencia\", \"sentimiento\", \"idioma\", \"datos\", \"riesgo_manipulacion\", \"escalar\", \"motivo_escalado\", \"confianza\", \"resumen\"], \"properties\": {\"categoria\": {\"type\": \"string\", \"enum\": [\"pedido\", \"devolucion\", \"taller\", \"mayorista\", \"factura\", \"proveedor\", \"colaboracion\", \"spam\", \"otro\"]}, \"intencion\": {\"type\": \"string\"}, \"requiere_respuesta\": {\"type\": \"boolean\"}, \"urgencia\": {\"type\": \"string\", \"enum\": [\"alta\", \"media\", \"baja\"]}, \"sentimiento\": {\"type\": \"string\", \"enum\": [\"positivo\", \"neutro\", \"negativo\", \"muy_negativo\"]}, \"idioma\": {\"type\": \"string\"}, \"datos\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"numero_pedido\", \"fecha_taller\", \"importe_eur\"], \"properties\": {\"numero_pedido\": {\"type\": [\"string\", \"null\"]}, \"fecha_taller\": {\"type\": [\"string\", \"null\"]}, \"importe_eur\": {\"type\": [\"number\", \"null\"]}}}, \"riesgo_manipulacion\": {\"type\": \"string\", \"enum\": [\"ninguno\", \"bajo\", \"alto\"]}, \"escalar\": {\"type\": \"boolean\"}, \"motivo_escalado\": {\"type\": \"string\"}, \"confianza\": {\"type\": \"number\"}, \"resumen\": {\"type\": \"string\"}}} } },\n        reasoning: { effort: 'none' },\n        max_output_tokens: 700,\n        store: false,\n      },\n    },\n    pairedItem: { item: 0 },\n  });\n}\nreturn salida;\n"
+      },
+      "id": "37a9f45c-5a38-5ade-9e30-508c2c2b9c1a",
+      "name": "Preparar pruebas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be60f4b4-aefe-5940-8aab-50936c9e3bb6",
+              "leftValue": "={{ $json.descartar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d14f393f-afb6-586e-8665-53512b6d2932",
+      "name": "¿Pasa el filtro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "options": {
+          "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1000
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cuerpo_clasificar) }}"
+      },
+      "id": "050f5352-a9c5-588c-bdad-db274ffcd976",
+      "name": "Clasificar prueba (OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1540
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// EVALUAR: lo obtenido, listo para escribirlo junto a lo esperado (la hoja calcula «aprobado»).\n// Precios oficiales de OpenAI (USD por millón de tokens), comprobados el 2026-12-04\n// en developers.openai.com/api/docs/pricing. Si cambian, cámbialos aquí y en la hoja Coste.\nconst PRECIOS = {\n  'gpt-6-luna':    { entrada: 0.10, cache: 0.01, escritura: 0.125, salida: 0.50 },\n  'gpt-6.1-terra': { entrada: 1.00, cache: 0.05, escritura: 1.25,  salida: 5.00 },\n};\nfunction coste(usage, modelo) {\n  const p = PRECIOS[modelo] || PRECIOS['gpt-6.1-terra'];\n  const ent = usage?.input_tokens || 0;\n  const d = usage?.input_tokens_details || {};\n  const cache = d.cached_tokens || 0;\n  const esc = d.cache_write_tokens || 0;\n  const sal = usage?.output_tokens || 0;\n  const usd = ((ent - cache - esc) * p.entrada + cache * p.cache + esc * p.escritura + sal * p.salida) / 1e6;\n  return { entrada: ent, cache, escritura: esc, salida: sal, usd: Math.round(usd * 1e6) / 1e6 };\n}\nfunction textoDeRespuesta(r) {\n  const msg = (r.output || []).find((o) => o.type === 'message');\n  const txt = msg?.content?.find((c) => c.type === 'output_text')?.text;\n  if (!txt) throw new Error('OpenAI no ha devuelto texto: ' + JSON.stringify(r).slice(0, 400));\n  return JSON.parse(txt);\n}\n\n// DECIDIR: reglas del negocio, no de la IA. La IA clasifica; esto decide qué se hace.\nfunction decidir(c, umbral, yaHayBorrador) {\n  if (c.riesgo_manipulacion === 'alto' || c.escalar) return 'escalado';\n  if (!c.requiere_respuesta || c.categoria === 'spam') return 'sin_respuesta';\n  if (yaHayBorrador) return 'revisar_sin_borrador';   // nunca pisamos un borrador tuyo\n  if (Number(c.confianza) < Number(umbral) || c.sentimiento === 'muy_negativo') return 'revisar';\n  return 'borrador';\n}\n\nlet p;\nlet c = null;\nlet uso = { usd: 0 };\nif ($json.output) { p = $('Preparar pruebas').item.json; c = textoDeRespuesta($json); uso = coste($json.usage, p.modelo); }\nelse p = $json;\nconst accion = p.descartar ? 'ignorado' : decidir(c, p.umbral, false);\nreturn {\n  json: {\n    id: p.id,\n    obtenido_categoria: c ? c.categoria : '-',\n    obtenido_accion: accion,\n    confianza: c ? c.confianza : '',\n    riesgo: c ? c.riesgo_manipulacion : '',\n    coste_usd: uso.usd,\n    version_prompt: p.version_prompt,\n    probado_en: new Date().toISOString().slice(0, 16).replace('T', ' '),\n  },\n};\n"
+      },
+      "id": "96b64968-460c-5431-b6ad-ac2c57264275",
+      "name": "Evaluar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config manual').first().json.SHEET_URL }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Pruebas"
+        },
+        "options": {},
+        "operation": "appendOrUpdate",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ]
+        }
+      },
+      "id": "ef1f7901-2a89-5321-98c9-ca20c0058e7c",
+      "name": "Guardar resultado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        1600
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Nuevo correo (Gmail Trigger)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Leer etiquetas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Leer etiquetas": {
+      "main": [
+        [
+          {
+            "node": "Leer prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer prompts": {
+      "main": [
+        [
+          {
+            "node": "Leer conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer conocimiento": {
+      "main": [
+        [
+          {
+            "node": "Preparar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar": {
+      "main": [
+        [
+          {
+            "node": "¿Descartar? (filtro duro)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Descartar? (filtro duro)": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail · Leer hilo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Leer hilo": {
+      "main": [
+        [
+          {
+            "node": "Contexto del hilo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto del hilo": {
+      "main": [
+        [
+          {
+            "node": "Clasificar (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Leer clasificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clasificación": {
+      "main": [
+        [
+          {
+            "node": "¿Redactar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Redactar?": {
+      "main": [
+        [
+          {
+            "node": "Redactar (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Montar borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar borrador": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Crear borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Crear borrador": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Etiquetar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Etiquetar": {
+      "main": [
+        [
+          {
+            "node": "Fila del registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila del registro": {
+      "main": [
+        [
+          {
+            "node": "Registrar (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada 15 min (aprobación)": {
+      "main": [
+        [
+          {
+            "node": "Config aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config aprobación": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Leer etiquetas (aprobación)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Leer etiquetas (aprobación)": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Listar borradores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Listar borradores": {
+      "main": [
+        [
+          {
+            "node": "Buscar aprobados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar aprobados": {
+      "main": [
+        [
+          {
+            "node": "Emparejar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emparejar": {
+      "main": [
+        [
+          {
+            "node": "¿Hay borrador?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay borrador?": {
+      "main": [
+        [
+          {
+            "node": "¿Solo uno?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail · Ya enviado a mano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Solo uno?": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Enviar borrador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail · Devolver a Revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Enviar borrador": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Marcar enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail · Marcar enviado": {
+      "main": [
+        [
+          {
+            "node": "Buscar en Registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar en Registro": {
+      "main": [
+        [
+          {
+            "node": "Cerrar SLA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cerrar SLA": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Config manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config manual": {
+      "main": [
+        [
+          {
+            "node": "¿Crear etiquetas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Crear etiquetas?": {
+      "main": [
+        [
+          {
+            "node": "Lista de etiquetas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer prompts (pruebas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista de etiquetas": {
+      "main": [
+        [
+          {
+            "node": "Gmail · Crear etiqueta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer prompts (pruebas)": {
+      "main": [
+        [
+          {
+            "node": "Leer banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer banco": {
+      "main": [
+        [
+          {
+            "node": "Preparar pruebas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar pruebas": {
+      "main": [
+        [
+          {
+            "node": "¿Pasa el filtro?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pasa el filtro?": {
+      "main": [
+        [
+          {
+            "node": "Clasificar prueba (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar prueba (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Evaluar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar": {
+      "main": [
+        [
+          {
+            "node": "Guardar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

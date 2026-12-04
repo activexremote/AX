@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un agente de n8n que clasifica tu Gmail, deja borradores con tu base de conocimiento dentro de cada hilo y envía solo lo que apruebas.",
+    "template": "Workflow de n8n importable, hoja de registro y SLA con base de conocimiento, prompts y banco de 30 pruebas, guía, prompts comentados y diagrama.",
+    "checklist": "Credenciales, OAuth estable, etiquetas, filtro duro, clasificador, conocimiento, borrador en el hilo, aprobación, registro, pruebas y producción."
+  },
+  "tools": ["Gmail", "n8n", "OpenAI", "Google Sheets"]
+}

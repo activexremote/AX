@@ -801,12 +801,18 @@ export const CHALLENGES: readonly Challenge[] = [
   },
   // ── 10. AI Automation · Email ──
   {
-    n: 46, slug: "gmail-ia", category: "email", status: "proximamente", level: 2,
+    n: 46, slug: "gmail-ia", category: "email", status: "disponible", level: 2,
     title: "Tu asistente de IA en Gmail: clasifica, prepara borradores y responde lo que apruebas",
     title_en: "Your AI assistant in Gmail: classify, draft and reply to what you approve",
     outcome: "Montar un agente en n8n que lee el correo entrante, lo etiqueta, detecta peticiones de clientes y deja borradores listos para enviar.",
     outcome_en: "Build an n8n agent that reads incoming mail, labels it, spots customer requests and leaves drafts ready to send.",
     tools: ["Gmail", "n8n", "OpenAI", "Google Sheets"],
+
+    delivers: {
+      result: "Un agente de n8n que clasifica tu Gmail, deja borradores con tu base de conocimiento dentro de cada hilo y envía solo lo que apruebas.",
+      template: "Workflow de n8n importable, hoja de registro y SLA con base de conocimiento, prompts y banco de 30 pruebas, guía, prompts comentados y diagrama.",
+      checklist: "Credenciales, OAuth estable, etiquetas, filtro duro, clasificador, conocimiento, borrador en el hilo, aprobación, registro, pruebas y producción.",
+    },
   },
   {
     n: 47, slug: "outlook-ia", category: "email", status: "disponible", level: 3,
