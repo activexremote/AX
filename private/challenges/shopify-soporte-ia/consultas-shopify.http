@@ -1,0 +1,109 @@
+# Consultas y peticiones · Agente de soporte para Shopify · 45 MIN CHALLENGE
+# Caso de EJEMPLO inventado (Casa Olivo). Ábrelo con la extensión REST Client de VS Code
+# o con el cliente HTTP de JetBrains, o copia cada petición a curl.
+# Rellena las variables. NUNCA subas este archivo con tus secretos a un repositorio.
+
+@tienda = casa-olivo-demo
+@version = 2026-10
+@clientId = TU_CLIENT_ID
+@clientSecret = TU_CLIENT_SECRET
+@token = PEGA_AQUI_EL_ACCESS_TOKEN
+@n8n = https://olivo.app.n8n.cloud
+@flowSecret = TU_SECRETO_DE_FLOW
+
+### 1 · Token por client credentials (caduca a las 24 h: expires_in 86399)
+POST https://{{tienda}}.myshopify.com/admin/oauth/access_token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id={{clientId}}&client_secret={{clientSecret}}
+
+### 1b · La misma petición en JSON (la que hace el nodo «Pedir token a Shopify»)
+POST https://{{tienda}}.myshopify.com/admin/oauth/access_token
+Content-Type: application/json
+
+{"grant_type": "client_credentials", "client_id": "{{clientId}}", "client_secret": "{{clientSecret}}"}
+
+### 2 · Prueba de acceso: nombre de la tienda y permisos concedidos
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "{ shop { name myshopifyDomain } currentAppInstallation { accessScopes { handle } } }", "variables": {}}
+
+### 3 · buscar_productos («taza microondas»)
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "query BuscarProductos($q: String!) {\n  products(first: 5, query: $q, sortKey: RELEVANCE) {\n    nodes {\n      title\n      handle\n      onlineStoreUrl\n      tags\n      description(truncateAt: 280)\n      totalInventory\n      priceRangeV2 { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }\n      variants(first: 5) { nodes { title price availableForSale } }\n    }\n  }\n}", "variables": {"q": "(taza OR microondas) AND status:active"}}
+
+### 4 · consultar_pedido (número 1047) · compara tú el campo email con el que te dieron
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "query PedidoPorNumero($q: String!) {\n  orders(first: 3, query: $q) {\n    nodes {\n      id\n      name\n      email\n      createdAt\n      cancelledAt\n      displayFinancialStatus\n      displayFulfillmentStatus\n      lineItems(first: 15) { nodes { title quantity } }\n      fulfillments(first: 5) {\n        displayStatus\n        createdAt\n        estimatedDeliveryAt\n        trackingInfo(first: 2) { company number url }\n      }\n    }\n  }\n}", "variables": {"q": "name:1047"}}
+
+### 5 · Lo que NO debe pasar: la inyección que corta la regex («1047 OR email:*»)
+# No la envíes a producción: es para que veas que, sin validar, la búsqueda cambia.
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "query PedidoPorNumero($q: String!) {\n  orders(first: 3, query: $q) {\n    nodes {\n      id\n      name\n      email\n      createdAt\n      cancelledAt\n      displayFinancialStatus\n      displayFulfillmentStatus\n      lineItems(first: 15) { nodes { title quantity } }\n      fulfillments(first: 5) {\n        displayStatus\n        createdAt\n        estimatedDeliveryAt\n        trackingInfo(first: 2) { company number url }\n      }\n    }\n  }\n}", "variables": {"q": "name:1047 OR email:*"}}
+
+### 6 · Políticas de la tienda (read_legal_policies)
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "query Politicas {\n  shop { shopPolicies { type title body url updatedAt } }\n}", "variables": {}}
+
+### 7 · Etiquetar un pedido (write_orders)
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "mutation Etiquetar($id: ID!, $tags: [String!]!) {\n  tagsAdd(id: $id, tags: $tags) { userErrors { field message } }\n}", "variables": {"id": "gid://shopify/Order/1234567890", "tags": ["aviso-proactivo"]}}
+
+### 8 · Plan Basic: suscribir la app a orders/create (en vez de Flow)
+POST https://{{tienda}}.myshopify.com/admin/api/{{version}}/graphql.json
+Content-Type: application/json
+X-Shopify-Access-Token: {{token}}
+
+{"query": "mutation Suscribir($uri: String!) { webhookSubscriptionCreate(topic: ORDERS_CREATE, webhookSubscription: { uri: $uri }) { webhookSubscription { id } userErrors { field message } } }", "variables": {"uri": "https://olivo.app.n8n.cloud/webhook/olivo-orders-create"}}
+# Si tu versión de la API no acepta «uri», usa callbackUrl. Valida X-Shopify-Hmac-Sha256 en n8n (guía, apartado 12).
+
+### 9 · Simular la llamada de Shopify Flow (pedido a Tenerife)
+POST {{n8n}}/webhook/olivo-flow-proactivo
+Content-Type: application/json
+X-Flow-Secret: {{flowSecret}}
+
+{"order_id": "gid://shopify/Order/1234567890", "pedido": "#1061", "email": "lucia.hernandez@correo.example", "nombre": "Lucía", "provincia": "TF", "bajo_pedido": ""}
+
+### 10 · Repetir la 9: no debe llegar un segundo correo (soporte_avisos, on conflict do nothing)
+
+### 11 · Hablar con el agente sin el widget (lo mismo que envía @n8n/chat)
+POST {{n8n}}/webhook/CAMBIA-POR-TU-ID/chat
+Content-Type: application/json
+
+{"action": "sendMessage", "sessionId": "prueba-001", "chatInput": "¿Tenéis tazas grandes que vayan al microondas?"}
+
+### 12 · Mismo sessionId, pedido con email
+POST {{n8n}}/webhook/CAMBIA-POR-TU-ID/chat
+Content-Type: application/json
+
+{"action": "sendMessage", "sessionId": "prueba-001", "chatInput": "¿Dónde está mi pedido 1047? Mi email es marta.ruiz@correo.example"}
+
+### 13 · loadPreviousSession: el workflow responde vacío (y gasta una ejecución)
+POST {{n8n}}/webhook/CAMBIA-POR-TU-ID/chat
+Content-Type: application/json
+
+{"action": "loadPreviousSession", "sessionId": "prueba-001"}
+
+### 14 · OpenAI a mano: mira usage.input_tokens_details.cached_tokens en la 2.ª llamada
+POST https://api.openai.com/v1/responses
+Authorization: Bearer sk-...
+Content-Type: application/json
+
+{"model": "gpt-6.1-terra", "instructions": "Eres el asistente de una tienda. Usa la herramienta si preguntan por productos.", "tools": [{"type": "function", "name": "buscar_productos", "description": "Busca productos activos de Casa Olivo por palabras clave. Devuelve hasta 5 con título, precio, disponibilidad, descripción corta y enlace.", "strict": true, "parameters": {"type": "object", "properties": {"consulta": {"type": "string", "description": "1–4 palabras clave en singular, sin signos. Ej.: «taza microondas», «vajilla», «jarra»."}}, "required": ["consulta"], "additionalProperties": false}}], "parallel_tool_calls": false, "store": false, "input": [{"role": "user", "content": "<mensaje_cliente>\n¿Tenéis jarras?\n</mensaje_cliente>"}]}

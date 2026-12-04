@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un asistente en tu Outlook que filtra lo masivo sin IA, clasifica y prioriza cada correo, pone categoría y bandera, deja un borrador en el hilo, crea la tarea y te pide aprobación en Teams.",
+    "template": "Definición del flujo de Power Automate acción por acción, guía, Excel con tablas y panel, prompts con esquemas JSON, tarjeta adaptable de Teams y banco de 24 correos.",
+    "checklist": "Licencias, Azure en la UE, secretos, filtro duro, clasificación, reglas, categorías y banderas, borrador, aprobación y pruebas."
+  },
+  "tools": ["Power Automate", "Microsoft Graph", "Azure OpenAI", "Excel", "Teams", "Microsoft To Do"]
+}

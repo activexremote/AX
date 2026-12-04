@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu agente de IA en WhatsApp con la API oficial: responde FAQ, catálogo y pedidos desde Supabase, y pasa a una persona cuando toca.",
+    "template": "2 workflows de n8n importables, esquema SQL, prompt con plantillas, colección de peticiones, 40 pruebas con coste y guía completa.",
+    "checklist": "App y token, Supabase, webhook y firma, idempotencia, herramientas, plantillas, baja y persona, pruebas, coste y producción."
+  },
+  "tools": ["WhatsApp Business Cloud API", "n8n", "OpenAI", "Supabase"]
+}

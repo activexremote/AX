@@ -1,0 +1,84 @@
+# Peticiones · Asistente de compra para WooCommerce (45 MIN CHALLENGE)
+# Formato .http (REST Client de VS Code / HTTP Client de JetBrains). Cada bloque trae su curl.
+# Caso de ejemplo inventado: https://sendatrail.example. NO subas este archivo con tus claves a ningún repositorio.
+
+@tienda = https://sendatrail.example
+@ck = ck_PON_AQUI_TU_CLAVE_DE_CLIENTE
+@cs = cs_PON_AQUI_TU_CLAVE_SECRETA
+@chat = https://TU-INSTANCIA.app.n8n.cloud/webhook/PEGA-AQUI-EL-ID/chat
+@recarga = https://TU-INSTANCIA.app.n8n.cloud/webhook/senda-recargar-catalogo
+
+### 1. ¿Responde la API? (índice de rutas de WooCommerce; sin clave)
+GET {{tienda}}/wp-json/wc/v3
+# curl -s "$TIENDA/wp-json/wc/v3" | head -c 300
+# rest_no_route → enlaces permanentes en «Simple».
+
+### 2. Productos con la clave de solo lectura (Basic Auth sobre HTTPS)
+GET {{tienda}}/wp-json/wc/v3/products?per_page=5&status=publish&_fields=id,name,type,price,regular_price,on_sale,stock_status
+Authorization: Basic {{ck}} {{cs}}
+# curl -s -u "$CK:$CS" "$TIENDA/wp-json/wc/v3/products?per_page=5&_fields=id,name,type,price,stock_status"
+# Mira las cabeceras X-WP-Total y X-WP-TotalPages (curl -I) para saber cuántas páginas hay.
+
+### 3. Lo mismo con la clave en la query (si el servidor quita la cabecera Authorization)
+GET {{tienda}}/wp-json/wc/v3/products?per_page=5&consumer_key={{ck}}&consumer_secret={{cs}}
+
+### 4. Buscar productos por texto
+GET {{tienda}}/wp-json/wc/v3/products?search=veleta&_fields=id,name,price,stock_status,attributes
+Authorization: Basic {{ck}} {{cs}}
+
+### 5. Variaciones de un producto variable (talla/color con su stock)
+GET {{tienda}}/wp-json/wc/v3/products/101/variations?per_page=100&_fields=id,status,attributes,price,regular_price,on_sale,stock_status,stock_quantity
+Authorization: Basic {{ck}} {{cs}}
+
+### 6. Una variación en directo (lo que hace comprobar_stock)
+GET {{tienda}}/wp-json/wc/v3/products/101/variations/245?_fields=id,price,on_sale,stock_status,stock_quantity
+Authorization: Basic {{ck}} {{cs}}
+
+### 7. Un pedido (lo que lee verificar_pedido; el email se compara en n8n)
+GET {{tienda}}/wp-json/wc/v3/orders/4812?_fields=id,number,status,currency,total,date_created,date_completed,date_completed_gmt,billing,line_items,shipping_lines,meta_data,refunds
+Authorization: Basic {{ck}} {{cs}}
+
+### 8. Comprobar que la clave NO puede escribir (debe fallar con 401/403)
+PUT {{tienda}}/wp-json/wc/v3/products/101
+Authorization: Basic {{ck}} {{cs}}
+Content-Type: application/json
+
+{"name": "esto no debe guardarse"}
+# curl -s -X PUT -u "$CK:$CS" -H "Content-Type: application/json" -d '{"name":"x"}' "$TIENDA/wp-json/wc/v3/products/101"
+# → woocommerce_rest_cannot_edit. Si se guarda, tu clave NO es de solo lectura: revócala.
+
+### 9. Store API pública (sin clave): lo que ve cualquier visitante
+GET {{tienda}}/wp-json/wc/store/v1/products?search=veleta&per_page=5
+# Útil para comparar precios mostrados con IVA. No da pedidos.
+
+### 10. Recargar la caché del catálogo (workflow publicado)
+POST {{recarga}}
+X-Clave-Recarga: PON_AQUI_TU_CLAVE
+
+### 11. Hablar con el asistente como lo hace el widget
+POST {{chat}}
+Content-Type: application/json
+
+{"action": "sendMessage", "sessionId": "prueba-manual-1", "chatInput": "¿Tenéis las Veleta GTX en la 42 naranja?"}
+# curl -s -X POST "$CHAT" -H "Content-Type: application/json" -d '{"action":"sendMessage","sessionId":"prueba-1","chatInput":"¿Enviáis a Tenerife?"}'
+# Respuesta: {"output": "…"}
+
+### 12. Verificación en dos turnos (misma sesión)
+POST {{chat}}
+Content-Type: application/json
+
+{"action": "sendMessage", "sessionId": "prueba-manual-2", "chatInput": "¿Dónde está mi pedido 4790?"}
+
+### 12b.
+POST {{chat}}
+Content-Type: application/json
+
+{"action": "sendMessage", "sessionId": "prueba-manual-2", "chatInput": "iker.sanz@correo.example"}
+
+### 13. Llamada directa a OpenAI (Responses API) para medir tokens
+POST https://api.openai.com/v1/responses
+Authorization: Bearer PON_AQUI_TU_CLAVE_DE_OPENAI
+Content-Type: application/json
+
+{"model": "gpt-6.1-terra", "input": "Di hola en una palabra.", "max_output_tokens": 20}
+# Mira usage.input_tokens, usage.input_tokens_details.cached_tokens y usage.output_tokens.

@@ -1,0 +1,70 @@
+﻿ID,Type,SKU,Name,Published,Is featured?,Visibility in catalog,Short description,Description,Tax status,In stock?,Stock,Backorders allowed?,Sale price,Regular price,Categories,Parent,Upsells,Cross-sells,Attribute 1 name,Attribute 1 value(s),Attribute 1 visible,Attribute 1 global,Attribute 2 name,Attribute 2 value(s),Attribute 2 visible,Attribute 2 global
+,variable,ST-VELETA-GTX,Zapatilla Veleta GTX,1,0,visible,"Zapatilla de trail con membrana impermeable GTX, suela de 5 mm de taco y drop de 6 mm. Horma estándar: si estás entre dos tallas, pide la mayor.","Zapatilla de trail con membrana impermeable GTX, suela de 5 mm de taco y drop de 6 mm. Horma estándar: si estás entre dos tallas, pide la mayor. Producto de ejemplo de un caso inventado.",taxable,,,,,,Zapatillas > Trail,,,"ST-CALC-MERINO, ST-IMPERM",Talla,"38, 39, 40, 41, 42, 43, 44, 45, 46",1,1,Color,"Grafito, Naranja",1,1
+,variation,ST-VELETA-GTX-38-GRAFITO,"Zapatilla Veleta GTX - 38, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,38,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-38-NARANJA,"Zapatilla Veleta GTX - 38, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,38,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-39-GRAFITO,"Zapatilla Veleta GTX - 39, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,39,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-39-NARANJA,"Zapatilla Veleta GTX - 39, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,39,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-40-GRAFITO,"Zapatilla Veleta GTX - 40, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,40,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-40-NARANJA,"Zapatilla Veleta GTX - 40, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,40,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-41-GRAFITO,"Zapatilla Veleta GTX - 41, Grafito",1,,,,,taxable,1,4,0,,139.90,,ST-VELETA-GTX,,,Talla,41,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-41-NARANJA,"Zapatilla Veleta GTX - 41, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,41,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-42-GRAFITO,"Zapatilla Veleta GTX - 42, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,42,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-42-NARANJA,"Zapatilla Veleta GTX - 42, Naranja",1,,,,,taxable,1,2,0,,139.90,,ST-VELETA-GTX,,,Talla,42,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-43-GRAFITO,"Zapatilla Veleta GTX - 43, Grafito",1,,,,,taxable,1,6,0,,139.90,,ST-VELETA-GTX,,,Talla,43,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-43-NARANJA,"Zapatilla Veleta GTX - 43, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,43,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-44-GRAFITO,"Zapatilla Veleta GTX - 44, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,44,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-44-NARANJA,"Zapatilla Veleta GTX - 44, Naranja",1,,,,,taxable,0,0,0,,139.90,,ST-VELETA-GTX,,,Talla,44,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-45-GRAFITO,"Zapatilla Veleta GTX - 45, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,45,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-45-NARANJA,"Zapatilla Veleta GTX - 45, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,45,,1,Color,Naranja,,1
+,variation,ST-VELETA-GTX-46-GRAFITO,"Zapatilla Veleta GTX - 46, Grafito",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,46,,1,Color,Grafito,,1
+,variation,ST-VELETA-GTX-46-NARANJA,"Zapatilla Veleta GTX - 46, Naranja",1,,,,,taxable,1,5,0,,139.90,,ST-VELETA-GTX,,,Talla,46,,1,Color,Naranja,,1
+,variable,ST-MULHACEN-PRO,Zapatilla Mulhacén Pro,1,0,visible,"Zapatilla de larga distancia con placa de protección y amortiguación alta. Drop de 8 mm. Talla justa: si usas calcetín grueso, una talla más.","Zapatilla de larga distancia con placa de protección y amortiguación alta. Drop de 8 mm. Talla justa: si usas calcetín grueso, una talla más. Producto de ejemplo de un caso inventado.",taxable,,,,,,Zapatillas > Trail,,,"ST-CALC-MERINO, ST-PLANT-TERMO",Talla,"38, 39, 40, 41, 42, 43, 44, 45, 46",1,1,Color,"Azul, Negro",1,1
+,variation,ST-MULHACEN-PRO-38-AZUL,"Zapatilla Mulhacén Pro - 38, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,38,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-38-NEGRO,"Zapatilla Mulhacén Pro - 38, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,38,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-39-AZUL,"Zapatilla Mulhacén Pro - 39, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,39,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-39-NEGRO,"Zapatilla Mulhacén Pro - 39, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,39,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-40-AZUL,"Zapatilla Mulhacén Pro - 40, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,40,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-40-NEGRO,"Zapatilla Mulhacén Pro - 40, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,40,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-41-AZUL,"Zapatilla Mulhacén Pro - 41, Azul",1,,,,,taxable,1,3,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,41,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-41-NEGRO,"Zapatilla Mulhacén Pro - 41, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,41,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-42-AZUL,"Zapatilla Mulhacén Pro - 42, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,42,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-42-NEGRO,"Zapatilla Mulhacén Pro - 42, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,42,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-43-AZUL,"Zapatilla Mulhacén Pro - 43, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,43,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-43-NEGRO,"Zapatilla Mulhacén Pro - 43, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,43,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-44-AZUL,"Zapatilla Mulhacén Pro - 44, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,44,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-44-NEGRO,"Zapatilla Mulhacén Pro - 44, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,44,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-45-AZUL,"Zapatilla Mulhacén Pro - 45, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,45,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-45-NEGRO,"Zapatilla Mulhacén Pro - 45, Negro",1,,,,,taxable,0,0,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,45,,1,Color,Negro,,1
+,variation,ST-MULHACEN-PRO-46-AZUL,"Zapatilla Mulhacén Pro - 46, Azul",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,46,,1,Color,Azul,,1
+,variation,ST-MULHACEN-PRO-46-NEGRO,"Zapatilla Mulhacén Pro - 46, Negro",1,,,,,taxable,1,4,0,135.90,159.90,,ST-MULHACEN-PRO,,,Talla,46,,1,Color,Negro,,1
+,variable,ST-ALCAZABA,Zapatilla Alcazaba Road to Trail,1,0,visible,"Zapatilla mixta para asfalto y pista. Ligera (270 g en la 42), drop de 8 mm. Horma ancha.","Zapatilla mixta para asfalto y pista. Ligera (270 g en la 42), drop de 8 mm. Horma ancha. Producto de ejemplo de un caso inventado.",taxable,,,,,,Zapatillas > Mixta,,,ST-CALC-MERINO,Talla,"38, 39, 40, 41, 42, 43, 44, 45, 46",1,1,,,,
+,variation,ST-ALCAZABA-38,Zapatilla Alcazaba Road to Trail - 38,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,38,,1,,,,
+,variation,ST-ALCAZABA-39,Zapatilla Alcazaba Road to Trail - 39,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,39,,1,,,,
+,variation,ST-ALCAZABA-40,Zapatilla Alcazaba Road to Trail - 40,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,40,,1,,,,
+,variation,ST-ALCAZABA-41,Zapatilla Alcazaba Road to Trail - 41,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,41,,1,,,,
+,variation,ST-ALCAZABA-42,Zapatilla Alcazaba Road to Trail - 42,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,42,,1,,,,
+,variation,ST-ALCAZABA-43,Zapatilla Alcazaba Road to Trail - 43,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,43,,1,,,,
+,variation,ST-ALCAZABA-44,Zapatilla Alcazaba Road to Trail - 44,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,44,,1,,,,
+,variation,ST-ALCAZABA-45,Zapatilla Alcazaba Road to Trail - 45,1,,,,,taxable,1,7,0,,109.90,,ST-ALCAZABA,,,Talla,45,,1,,,,
+,variation,ST-ALCAZABA-46,Zapatilla Alcazaba Road to Trail - 46,1,,,,,taxable,0,0,0,,109.90,,ST-ALCAZABA,,,Talla,46,,1,,,,
+,variable,ST-CALC-MERINO,Calcetines técnicos Merino,1,0,visible,"Calcetín de lana merino con refuerzo en talón y puntera. Tallas S (36–39), M (40–43) y L (44–47).","Calcetín de lana merino con refuerzo en talón y puntera. Tallas S (36–39), M (40–43) y L (44–47). Producto de ejemplo de un caso inventado.",taxable,,,,,,Calcetines,,,,Talla,"S, M, L",1,1,,,,
+,variation,ST-CALC-MERINO-S,Calcetines técnicos Merino - S,1,,,,,taxable,1,25,0,,16.90,,ST-CALC-MERINO,,,Talla,S,,1,,,,
+,variation,ST-CALC-MERINO-M,Calcetines técnicos Merino - M,1,,,,,taxable,1,25,0,,16.90,,ST-CALC-MERINO,,,Talla,M,,1,,,,
+,variation,ST-CALC-MERINO-L,Calcetines técnicos Merino - L,1,,,,,taxable,1,25,0,,16.90,,ST-CALC-MERINO,,,Talla,L,,1,,,,
+,variable,ST-PLANT-TERMO,Plantillas Termo,1,0,visible,"Plantillas termoformables con soporte de arco medio. Tallas S, M y L.","Plantillas termoformables con soporte de arco medio. Tallas S, M y L. Producto de ejemplo de un caso inventado.",taxable,,,,,,Accesorios,,,,Talla,"S, M, L",1,1,,,,
+,variation,ST-PLANT-TERMO-S,Plantillas Termo - S,1,,,,,taxable,1,10,0,,34.90,,ST-PLANT-TERMO,,,Talla,S,,1,,,,
+,variation,ST-PLANT-TERMO-M,Plantillas Termo - M,1,,,,,taxable,1,10,0,,34.90,,ST-PLANT-TERMO,,,Talla,M,,1,,,,
+,variation,ST-PLANT-TERMO-L,Plantillas Termo - L,1,,,,,taxable,1,2,0,,34.90,,ST-PLANT-TERMO,,,Talla,L,,1,,,,
+,variable,ST-CHALECO-12,Chaleco de hidratación Sierra 12 L,1,0,visible,Chaleco de 12 litros con dos bidones blandos de 500 ml incluidos. Tallas S/M y M/L.,Chaleco de 12 litros con dos bidones blandos de 500 ml incluidos. Tallas S/M y M/L. Producto de ejemplo de un caso inventado.,taxable,,,,,,Mochilas y chalecos,,,,Talla,"S/M, M/L",1,1,,,,
+,variation,ST-CHALECO-12-SM,Chaleco de hidratación Sierra 12 L - S/M,1,,,,,taxable,1,6,0,,89.90,,ST-CHALECO-12,,,Talla,S/M,,1,,,,
+,variation,ST-CHALECO-12-ML,Chaleco de hidratación Sierra 12 L - M/L,1,,,,,taxable,1,6,0,,89.90,,ST-CHALECO-12,,,Talla,M/L,,1,,,,
+,variable,ST-CORTAV-TAJO,Cortavientos Tajo,1,0,visible,"Cortavientos de 95 g con capucha, repelente al agua (no impermeable). Se guarda en su bolsillo.","Cortavientos de 95 g con capucha, repelente al agua (no impermeable). Se guarda en su bolsillo. Producto de ejemplo de un caso inventado.",taxable,,,,,,Ropa,,,,Talla,"S, M, L, XL",1,1,,,,
+,variation,ST-CORTAV-TAJO-S,Cortavientos Tajo - S,1,,,,,taxable,1,8,0,,74.90,,ST-CORTAV-TAJO,,,Talla,S,,1,,,,
+,variation,ST-CORTAV-TAJO-M,Cortavientos Tajo - M,1,,,,,taxable,1,8,0,,74.90,,ST-CORTAV-TAJO,,,Talla,M,,1,,,,
+,variation,ST-CORTAV-TAJO-L,Cortavientos Tajo - L,1,,,,,taxable,1,8,0,,74.90,,ST-CORTAV-TAJO,,,Talla,L,,1,,,,
+,variation,ST-CORTAV-TAJO-XL,Cortavientos Tajo - XL,1,,,,,taxable,0,0,0,,74.90,,ST-CORTAV-TAJO,,,Talla,XL,,1,,,,
+,simple,ST-BASTONES-C,Bastones plegables Carbono,1,0,visible,"Par de bastones plegables de carbono, 120 cm, 290 g el par.","Par de bastones plegables de carbono, 120 cm, 290 g el par. Producto de ejemplo de un caso inventado.",taxable,1,5,0,,119.00,Accesorios,,,,,,,,,,,
+,simple,ST-FRONTAL-600,Frontal Lince 600,1,0,visible,Linterna frontal de 600 lúmenes recargable por USB-C.,Linterna frontal de 600 lúmenes recargable por USB-C. Producto de ejemplo de un caso inventado.,taxable,0,0,0,,49.90,Accesorios,,,,,,,,,,,
+,simple,ST-IMPERM,Spray impermeabilizante para calzado,1,0,visible,Spray de 200 ml para renovar la repelencia al agua del calzado.,Spray de 200 ml para renovar la repelencia al agua del calzado. Producto de ejemplo de un caso inventado.,taxable,1,30,0,,12.90,Accesorios,,,,,,,,,,,
+,simple,ST-GORRA,Gorra Cumbre,1,0,visible,Gorra ligera con visera flexible y banda antisudor.,Gorra ligera con visera flexible y banda antisudor. Producto de ejemplo de un caso inventado.,taxable,1,15,0,,19.90,Ropa,,,,,,,,,,,
+,simple,ST-POLAINAS,Polainas trail,1,0,visible,Polainas bajas que evitan que entren piedras en la zapatilla.,Polainas bajas que evitan que entren piedras en la zapatilla. Producto de ejemplo de un caso inventado.,taxable,1,9,0,,22.90,Accesorios,,,,,,,,,,,

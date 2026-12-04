@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Asistente de IA en tus DM de Instagram que responde con tu catálogo, recomienda, puntúa leads y pasa a una persona, con todo registrado en Sheets.",
+    "template": "Guía, blueprint de Make, configuración de Manychat, base de conocimiento, prompts con JSON, banco de 40 pruebas con costes y diagrama.",
+    "checklist": "Cuentas, conocimiento, prompt, Make, Manychat, disparadores, leads, paso a persona, pruebas y normas de Meta."
+  },
+  "tools": ["Manychat", "OpenAI", "Make", "Google Sheets"]
+}

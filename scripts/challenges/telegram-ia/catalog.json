@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un bot de Telegram con IA publicado: comandos, memoria en Supabase, respuestas con fuentes de tu base, límites por persona y avisos a recepción.",
+    "template": "Workflow de n8n importable (y dos más), SQL de Supabase, base de conocimiento de ejemplo, guía, prompt y mensajes, y banco de pruebas con costes.",
+    "checklist": "Bots, Supabase, credenciales, comandos, memoria, base de conocimiento, prompt, límites, recepción, pruebas y producción."
+  },
+  "tools": ["Telegram Bot API", "n8n", "OpenAI", "Supabase"]
+}

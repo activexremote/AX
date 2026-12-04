@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Chat con IA en tu web, entrenado con tus páginas y tu FAQ, que responde, recomienda servicios, deja leads puntuados en Sheets y pasa a una persona.",
+    "template": "Guía, configuración de Tidio clic a clic, FAQ en CSV, Guidance y mensajes, hoja de leads y métricas, banco de 40 pruebas y diagrama.",
+    "checklist": "Instalación, conocimiento, Guidance, saludos por página, formulario con consentimiento, Sheets, paso a persona, RGPD, GA4 y pruebas."
+  },
+  "tools": ["Tidio (Lyro)", "WordPress", "ChatGPT", "Zapier", "Google Sheets", "Google Analytics 4"]
+}

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Una app de Slack que responde en el hilo con la documentación de Notion y Drive, cita y enlaza la fuente, respeta permisos y, si no lo sabe, lo dice y escala a una persona.",
+    "template": "Workflow de n8n importable (64 nodos), manifiesto de la app, esquema de Supabase con búsqueda híbrida, guía, prompts con JSON estricto, banco de 28 pruebas y manual de ejemplo.",
+    "checklist": "Supabase, Notion, app de Slack, firma y 3 segundos, indexado, permisos, respuestas con fuente, escalado, pruebas y producción."
+  },
+  "tools": ["Slack API", "n8n", "OpenAI", "Notion", "Google Drive", "Supabase"]
+}

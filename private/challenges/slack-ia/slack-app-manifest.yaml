@@ -1,0 +1,56 @@
+# Manifiesto de la app de Slack «Brújula» (caso de ejemplo: Nubla Studio, ficticia).
+# api.slack.com/apps › Create New App › From a manifest › elige tu workspace › pega esto (pestaña YAML).
+# 1) Cambia request_url por la Production URL de tu webhook de n8n. Al crear la app avisará de que no está verificada: es normal.
+# 2) Install to Workspace › copia el Bot User OAuth Token (xoxb-…) y, en Basic Information, el Signing Secret. Ponlos en n8n,
+#    activa el workflow y vuelve a Event Subscriptions › Retry: tiene que salir Verified.
+# 3) Si cambias scopes más adelante, vuelve a instalar la app (Reinstall to Workspace).
+# Comprobado con la referencia oficial del manifiesto el 2026-12-04.
+#
+# Por qué cada permiso (mínimo necesario):
+#   app_mentions:read  Recibir las menciones @Brújula en canales
+#   chat:write         Responder en el hilo y avisar en #pregunta-a-personas
+#   im:history         Recibir los mensajes directos (evento message.im) y leer su hilo
+#   channels:history   Leer SOLO el hilo donde te mencionan en canales públicos
+#   groups:history     Lo mismo en canales privados a los que invites a Brújula
+#   reactions:read     Recibir el feedback con reacciones (reaction_added)
+#   reactions:write    Poner y quitar la reacción «pensando» (eyes)
+#   usergroups:read    Saber de qué grupos es quien pregunta (permisos)
+
+_metadata:
+  major_version: 2
+  minor_version: 1
+display_information:
+  name: Brújula
+  description: "Responde dudas del equipo con la documentación interna, citando la fuente. Ejemplo: Nubla Studio."
+  background_color: "#3b2a6b"
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: Brújula
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - "app_mentions:read"
+      - "chat:write"
+      - "im:history"
+      - "channels:history"
+      - "groups:history"
+      - "reactions:read"
+      - "reactions:write"
+      - "usergroups:read"
+settings:
+  event_subscriptions:
+    request_url: "https://TU-INSTANCIA.app.n8n.cloud/webhook/slack-brujula"
+    bot_events:
+      - app_mention
+      - message.im
+      - reaction_added
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

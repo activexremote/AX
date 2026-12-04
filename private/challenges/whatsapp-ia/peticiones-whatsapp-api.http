@@ -1,0 +1,90 @@
+# Peticiones · WhatsApp Cloud API (v27.0) y OpenAI · Tostadero Alba (ejemplo inventado)
+# Formato .http (REST Client de VS Code / JetBrains HTTP Client). Cada bloque trae
+# también su equivalente en curl. Rellena las variables y NO subas este archivo
+# con tokens a ningún repositorio.
+
+@graph = https://graph.facebook.com/v27.0
+@token = EAAJ...TOKEN_DEL_USUARIO_DEL_SISTEMA
+@phoneId = TU_PHONE_NUMBER_ID
+@cuentaId = TU_ID_DE_CUENTA_DE_MENSAJERIA
+@yo = 34XXXXXXXXX
+@n8n = https://TU-INSTANCIA.app.n8n.cloud/webhook/whatsapp-alba
+@verify = alba-verifica-7Qm2
+
+### 1 · Simular la verificación de Meta (debe devolver 1158201444)
+GET {{n8n}}?hub.mode=subscribe&hub.verify_token={{verify}}&hub.challenge=1158201444
+# curl "$N8N?hub.mode=subscribe&hub.verify_token=$VERIFY&hub.challenge=1158201444"
+
+### 2 · Con un token de verificación erróneo (debe devolver 403)
+GET {{n8n}}?hub.mode=subscribe&hub.verify_token=otro&hub.challenge=1
+
+### 3 · Números de la cuenta (y su phone_number_id)
+GET {{graph}}/{{cuentaId}}/phone_numbers
+Authorization: Bearer {{token}}
+
+### 4 · Suscribir tu app a la cuenta de mensajería (si no llegan webhooks del número real)
+POST {{graph}}/{{cuentaId}}/subscribed_apps
+Authorization: Bearer {{token}}
+
+### 5 · Enviar la plantilla de prueba hello_world (abre la conversación)
+POST {{graph}}/{{phoneId}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"messaging_product": "whatsapp", "to": "{{yo}}", "type": "template", "template": {"name": "hello_world", "language": {"code": "en_US"}}}
+
+### 6 · Enviar texto (solo dentro de la ventana de 24 h; fuera, error 131047)
+POST {{graph}}/{{phoneId}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"messaging_product": "whatsapp", "recipient_type": "individual", "to": "{{yo}}", "type": "text", "text": {"preview_url": false, "body": "Prueba desde la API · Tostadero Alba"}}
+# curl -X POST "$GRAPH/$PHONE_ID/messages" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+#   -d '{"messaging_product":"whatsapp","to":"'$YO'","type":"text","text":{"body":"Prueba"}}'
+
+### 7 · Marcar como leído y mostrar «escribiendo…» (se quita al responder o a los 25 s)
+POST {{graph}}/{{phoneId}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"messaging_product": "whatsapp", "status": "read", "message_id": "wamid.PEGA_AQUI_UN_WAMID", "typing_indicator": {"type": "text"}}
+
+### 8 · Crear la plantilla pedido_enviado (utility)
+POST {{graph}}/{{cuentaId}}/message_templates
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "pedido_enviado", "language": "es_ES", "category": "UTILITY", "components": [{"type": "BODY", "text": "Hola, {{1}}. Tu pedido {{2}} ya va de camino con {{3}}. Puedes seguirlo aquí: {{4}}. Si tienes cualquier duda, responde a este mensaje.", "example": {"body_text": [["Lucía", "ALB-10482", "Envíos Rayo", "https://tostaderoalba.example/seguimiento/ALB-10482"]]}}]}
+
+### 9 · Crear la plantilla retomar_consulta (utility)
+POST {{graph}}/{{cuentaId}}/message_templates
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "retomar_consulta", "language": "es_ES", "category": "UTILITY", "components": [{"type": "BODY", "text": "Hola, {{1}}. Te escribimos de Tostadero Alba sobre tu consulta del pedido {{2}}. Ya tenemos respuesta: contesta a este mensaje y te la damos por aquí.", "example": {"body_text": [["Marcos", "ALB-10466"]]}}, {"type": "BUTTONS", "buttons": [{"type": "QUICK_REPLY", "text": "Ver la respuesta"}]}]}
+
+### 10 · Estado de tus plantillas (APPROVED, PENDING, REJECTED) y su categoría
+GET {{graph}}/{{cuentaId}}/message_templates?fields=name,status,category,language
+Authorization: Bearer {{token}}
+
+### 11 · Enviar la plantilla pedido_enviado
+POST {{graph}}/{{phoneId}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"messaging_product": "whatsapp", "to": "{{yo}}", "type": "template", "template": {"name": "pedido_enviado", "language": {"code": "es_ES"}, "components": [{"type": "body", "parameters": [{"type": "text", "text": "Lucía"}, {"type": "text", "text": "ALB-10482"}, {"type": "text", "text": "Envíos Rayo"}, {"type": "text", "text": "https://tostaderoalba.example/seguimiento/ALB-10482"}]}]}}
+
+### 12 · Probar la firma: POST firmado como lo haría Meta (bash)
+# BODY='{"object":"whatsapp_business_account","entry":[{"id":"0","changes":[{"field":"messages","value":{"messaging_product":"whatsapp","metadata":{"display_phone_number":"15550000000","phone_number_id":"'$PHONE_ID'"},"contacts":[{"profile":{"name":"Prueba"},"wa_id":"'$YO'"}],"messages":[{"from":"'$YO'","id":"wamid.PRUEBA-'$(date +%s)'","timestamp":"'$(date +%s)'","type":"text","text":{"body":"¿Cuánto cuesta el envío?"}}]}}]}]}'
+# SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$APP_SECRET" | sed 's/^.* //')
+# curl -X POST "$N8N" -H "Content-Type: application/json" -H "X-Hub-Signature-256: sha256=$SIG" --data-binary "$BODY"
+# · Con una firma inventada, la ejecución termina en «Validar firma» sin salida.
+# · Repite el mismo comando con el mismo wamid: «¿Mensaje nuevo?» sale por falso.
+
+### 13 · Llamar a OpenAI a mano (Responses API) para ver tokens y caché
+POST https://api.openai.com/v1/responses
+Authorization: Bearer sk-...
+Content-Type: application/json
+
+{"model": "gpt-6.1-terra", "instructions": "Responde en una frase.", "input": [{"role": "user", "content": "<mensaje_cliente>\nHola\n</mensaje_cliente>"}], "max_output_tokens": 100}
+# Mira usage.input_tokens, usage.input_tokens_details.cached_tokens y usage.output_tokens.
