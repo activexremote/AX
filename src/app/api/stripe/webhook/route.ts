@@ -442,7 +442,14 @@ async function onInvoiceFailed(invoice: Stripe.Invoice) {
  */
 async function abrirAcceso(order: Order, userId: string) {
   const challenge = slugFromOffer(order.offer);
-  if (challenge) return grantChallenge(userId, challenge, order.id);
+  if (challenge) {
+    await grantChallenge(userId, challenge, order.id);
+    // El segundo challenge que se añadió en la página de pago.
+    for (const extra of order.extra_challenges ?? []) {
+      if (challengeBySlug(extra)) await grantChallenge(userId, extra, order.id);
+    }
+    return;
+  }
   return grantEnrollments(userId, order.courses, order.id);
 }
 
@@ -454,7 +461,7 @@ async function cortarAcceso(order: Order, userId: string) {
       .from("challenge_access")
       .delete()
       .eq("user_id", userId)
-      .eq("challenge", challenge)
+      .in("challenge", [challenge, ...(order.extra_challenges ?? [])])
       .eq("order_id", order.id);
     return;
   }

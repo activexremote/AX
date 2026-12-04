@@ -1,0 +1,108 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+
+import { PaginaPago, type DatosPago } from "@/components/challenges/pagina-pago";
+import { challengesCopy } from "@/app/challenges/copy";
+import {
+  CHALLENGES,
+  CHALLENGE_PRICE_CENTS,
+  PASS_OFFER,
+  PASS_PLUS_OFFER,
+  PASS_PRICE_CENTS,
+  PASS_PLUS_PRICE_CENTS,
+  challengeBySlug,
+  isAvailable,
+  isChallengeOffer,
+  isFreeChallenge,
+  slugFromOffer,
+} from "@/lib/challenges/catalog";
+import { getMyChallenges, viaFor } from "@/lib/challenges/access";
+import { proFor } from "@/lib/challenges/videos";
+import { preciosVisita } from "@/lib/moneda/servidor";
+import { getLocale } from "@/lib/i18n/server";
+import "./pagar.scss";
+
+export const viewport: Viewport = { themeColor: "#f6f5fb" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: challengesCopy[locale].checkout.metaTitle, robots: { index: false, follow: false } };
+}
+
+// ══════════════════════════════════════════════════════════
+//  La página de pago de los challenges
+//
+//  El botón «Comprar» trae aquí con ?oferta=<clave>. Resumen del pedido a un
+//  lado, formulario de Stripe al otro, todo en claro. Y una sola sugerencia
+//  con un 10 %: otro challenge o pasar al pase (ver actions.ts, MejoraPago).
+//  El importe lo pone el servidor; esta página sólo lo enseña.
+// ══════════════════════════════════════════════════════════
+
+const DESCUENTO = 10;
+const menos = (cents: number) => Math.round((cents * (100 - DESCUENTO)) / 100);
+
+export default async function PagarChallenge({ searchParams }: { searchParams: Promise<{ oferta?: string }> }) {
+  const { oferta = "" } = await searchParams;
+  if (!isChallengeOffer(oferta)) notFound();
+  const locale = await getLocale();
+  const c = challengesCopy[locale];
+  const k = c.checkout;
+  const P = await preciosVisita(locale);
+  const mine = await getMyChallenges();
+
+  const slug = slugFromOffer(oferta);
+  const ch = slug ? challengeBySlug(slug) : undefined;
+  if (slug && (!ch || !isAvailable(ch) || isFreeChallenge(slug))) notFound();
+
+  const totalFiles = CHALLENGES.reduce((n, x) => n + (proFor(x.slug)?.files.length ?? 0), 0);
+  const fill = (x: string) =>
+    x
+      .replace("{n}", String(CHALLENGES.length))
+      .replace("{files}", String(totalFiles))
+      .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * CHALLENGES.length))
+      .replace("{hours}", String(Math.round((CHALLENGES.length * 45) / 60)))
+      .replace(/\{pct\}/g, String(DESCUENTO));
+  const puntos = (list: readonly { strong?: string; text: string }[]) =>
+    list.map((x) => [x.strong ? fill(x.strong) : "", fill(x.text)].filter(Boolean).join(" "));
+
+  const kind: DatosPago["kind"] = ch ? "single" : oferta === PASS_PLUS_OFFER ? "plus" : "pass";
+  const g = c.graded;
+  const producto =
+    kind === "single"
+      ? { name: locale === "en" ? ch!.title_en : ch!.title, label: k.single, cadence: k.once, price: P.fmt(CHALLENGE_PRICE_CENTS), points: puntos(g.single.points.slice(0, 5)) }
+      : kind === "pass"
+        ? { name: k.pass, label: k.pass, cadence: k.monthly, price: P.fmt(PASS_PRICE_CENTS), points: puntos(g.pass.points) }
+        : { name: k.plus, label: k.plus, cadence: k.monthly, price: P.fmt(PASS_PLUS_PRICE_CENTS), points: puntos(g.plus.points) };
+
+  // Lo que se le sugiere, si no lo tiene ya.
+  const otros =
+    kind === "single"
+      ? CHALLENGES.filter((x) => isAvailable(x) && !isFreeChallenge(x.slug) && x.slug !== slug && !viaFor(mine, x.slug)).map((x) => ({
+          slug: x.slug,
+          title: locale === "en" ? x.title_en : x.title,
+        }))
+      : [];
+  const fmtx = (t: string, p: number, old: number) => fill(t).replace("{p}", P.fmt(p)).replace(/\{old\}/g, P.fmt(old));
+  const mejoraPase =
+    kind === "single"
+      ? { key: PASS_OFFER, name: k.pass, title: fill(k.passTitle), body: fmtx(k.passBody, menos(PASS_PRICE_CENTS), PASS_PRICE_CENTS), then: k.thenMonthly.replace("{p}", P.fmt(PASS_PRICE_CENTS)), points: puntos(g.pass.points) }
+      : kind === "pass"
+        ? { key: PASS_PLUS_OFFER, name: k.plus, title: fill(k.plusTitle), body: fmtx(k.plusBody, menos(PASS_PLUS_PRICE_CENTS), PASS_PLUS_PRICE_CENTS), then: k.thenMonthly.replace("{p}", P.fmt(PASS_PLUS_PRICE_CENTS)), points: puntos(g.plus.points) }
+        : null;
+
+  const datos: DatosPago = {
+    offerKey: oferta,
+    kind,
+    producto,
+    back: ch ? `/challenges/${ch.slug}` : "/challenges",
+    otros: mine.pass ? [] : otros,
+    extra: otros.length && !mine.pass ? { title: fill(k.addTitle), body: fmtx(k.addBody, menos(CHALLENGE_PRICE_CENTS), CHALLENGE_PRICE_CENTS) } : null,
+    mejoraPase: mine.pass ? null : mejoraPase,
+    passThen: kind === "single" ? null : k.thenMonthly.replace("{p}", producto.price),
+    k,
+    pay: c.pay,
+    errors: c.errors,
+    locale,
+  };
+  return <PaginaPago datos={datos} />;
+}

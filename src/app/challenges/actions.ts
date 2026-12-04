@@ -7,13 +7,17 @@ import { getLocale } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
 import { stripe, stripeConfigured, verifiedPriceId, crearSesionCheckout } from "@/lib/stripe/client";
 import { ALL_OFFERS, isOfferAvailable, totalAmount } from "@/lib/stripe/catalog";
-import { attachSession, createPendingOrder } from "@/lib/data/orders";
+import { attachSession, createPendingOrder, getOrderBySession, updateOrder } from "@/lib/data/orders";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { usuarioActual } from "@/lib/data/usuario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import {
+  CHALLENGE_PRICE_CENTS,
   PASS_COURSE,
+  PASS_OFFER,
+  PASS_PLUS_OFFER,
+  challengeOfferKey,
   isPassOffer,
   challengeBySlug,
   isAvailable,
@@ -49,55 +53,126 @@ export type ChallengeCheckoutResult =
 //  resuelve contra el catálogo del servidor.
 // ══════════════════════════════════════════════════════════
 
-export async function startChallengeCheckout(offerKey: string, embedded = false): Promise<ChallengeCheckoutResult> {
+/**
+ * Lo que la página de pago ofrece añadir, con un 10 % (ver pagina-pago.tsx):
+ *  · `extra`: un segundo challenge suelto en el mismo pago, a 26,99 €;
+ *  · `pase`: cambiar la compra por el pase (suelto → pase PC, pase PC →
+ *    PC + móvil) con el primer mes al 10 % menos. Desde el segundo mes, precio normal.
+ */
+export type MejoraPago = { extra?: string | null; pase?: boolean };
+
+/** El descuento de las ofertas de la página de pago, en %. */
+const DESCUENTO_MEJORA = 10;
+const CUPON_PRIMER_MES = "AXR-PRIMER-MES-10";
+
+/** A qué pase se sube desde cada compra. */
+function paseMejora(offerKey: string): string | null {
+  if (offerKey === PASS_OFFER) return PASS_PLUS_OFFER;
+  if (slugFromOffer(offerKey)) return PASS_OFFER;
+  return null;
+}
+
+/** El cupón «primer mes -10 %». Se crea en Stripe la primera vez que hace falta. */
+async function cuponPrimerMes(): Promise<string> {
+  try {
+    return (await stripe().coupons.retrieve(CUPON_PRIMER_MES)).id;
+  } catch {
+    const c = await stripe().coupons.create({
+      id: CUPON_PRIMER_MES,
+      percent_off: DESCUENTO_MEJORA,
+      duration: "once",
+      name: `Primer mes -${DESCUENTO_MEJORA} %`,
+    });
+    return c.id;
+  }
+}
+
+export async function startChallengeCheckout(
+  offerKey: string,
+  embedded = false,
+  mejora: MejoraPago = {},
+  /** El client_secret de la sesión que se está cambiando (página de pago). */
+  anterior?: string,
+): Promise<ChallengeCheckoutResult> {
   const locale = await getLocale();
   if (!stripeConfigured()) return { error: "not_configured" };
   if (!isChallengeOffer(offerKey)) return { error: "missing_offer" };
 
-  const offer = ALL_OFFERS[offerKey];
+  // La oferta que se cobra: la del botón o, si se acepta la mejora, el pase.
+  const efectiva = mejora.pase ? paseMejora(offerKey) : offerKey;
+  if (!efectiva) return { error: "missing_offer" };
+  const offer = ALL_OFFERS[efectiva];
   if (!offer || !isOfferAvailable(offer)) return { error: "missing_offer" };
 
-  const slug = slugFromOffer(offerKey);
+  const slug = slugFromOffer(efectiva);
   const challenge = slug ? challengeBySlug(slug) : undefined;
   if (slug && (!challenge || !isAvailable(challenge))) return { error: "missing_offer" };
+
+  // El segundo challenge: sólo junto a otro suelto, disponible y de pago.
+  const extraSlug = slug && mejora.extra && mejora.extra !== slug ? mejora.extra : null;
+  const extra = extraSlug ? challengeBySlug(extraSlug) : undefined;
+  if (extraSlug && (!extra || !isAvailable(extra) || !ALL_OFFERS[challengeOfferKey(extraSlug)])) return { error: "missing_offer" };
 
   // Pagar dos veces lo mismo es la reclamación más fácil de evitar.
   const mine = await getMyChallenges();
   // Con un pase vivo no se abre otro: pasar de PC a PC + móvil se hace
   // cambiando la suscripción, no sumando una segunda.
-  if (isPassOffer(offerKey) && mine.pass) return { error: mine.staff ? "already_owned" : "pass_active" };
+  if (isPassOffer(efectiva) && mine.pass) return { error: mine.staff ? "already_owned" : "pass_active" };
   if (slug && viaFor(mine, slug)) return { error: "already_owned" };
+  if (extraSlug && viaFor(mine, extraSlug)) return { error: "already_owned" };
 
   const profile = mine.signedIn ? await getCurrentProfile() : null;
   const email = profile?.email ?? null;
   const [first, ...rest] = (profile?.full_name ?? "").split(" ");
+
+  const extraCents = Math.round((CHALLENGE_PRICE_CENTS * (100 - DESCUENTO_MEJORA)) / 100);
+  const base = totalAmount(offer);
+  const amountTotal = mejora.pase ? Math.round((base * (100 - DESCUENTO_MEJORA)) / 100) : base + (extra ? extraCents : 0);
+
+  // Al cambiar lo que se compra en la página de pago se sigue con el MISMO
+  // pedido: si no, cada cambio dejaría un pedido «abandonado».
+  const previa = anterior ? anterior.split("_secret_")[0] : null;
+  const pedidoPrevio = previa ? await getOrderBySession(previa) : null;
+  let orderId: string | null = null;
+  if (pedidoPrevio && pedidoPrevio.status === "iniciado" && !pedidoPrevio.user_id) {
+    orderId = pedidoPrevio.id;
+    await updateOrder(orderId, {
+      offer: offer.key,
+      plan: offer.plan,
+      amount_total: amountTotal,
+      extra_challenges: extra ? [extra.slug] : [],
+    });
+  }
 
   // El afiliado cuyo enlace trajo esta visita (cookie axr_ref). Nunca uno
   // mismo: comprar con tu propio enlace no genera comisión.
   const afiliado = await afiliadoDeLaVisita().catch(() => null);
   const affiliateId = afiliado && afiliado.user_id !== profile?.id ? afiliado.id : null;
 
-  const orderId = await createPendingOrder({
-    affiliateId,
-    email,
-    firstName: first || null,
-    lastName: rest.join(" ") || null,
-    locale,
-    // La columna no admite vacío. El webhook distingue suelto y pase por la
-    // OFERTA, y sólo el pase concede esta matrícula.
-    courses: [PASS_COURSE],
-    plan: offer.plan,
-    offer: offer.key,
-    amountTotal: totalAmount(offer),
-    currency: offer.currency,
-  });
+  if (!orderId) {
+    orderId = await createPendingOrder({
+      affiliateId,
+      email,
+      firstName: first || null,
+      lastName: rest.join(" ") || null,
+      locale,
+      // La columna no admite vacío. El webhook distingue suelto y pase por la
+      // OFERTA, y sólo el pase concede esta matrícula.
+      courses: [PASS_COURSE],
+      plan: offer.plan,
+      offer: offer.key,
+      amountTotal,
+      currency: offer.currency,
+    });
+    if (orderId && extra) await updateOrder(orderId, { extra_challenges: [extra.slug] });
+  }
   if (!orderId) return { error: "db" };
 
   const origin = await getOrigin();
   const back = (path: string) => `${origin}${withLocale(locale, path)}`;
   const description = challenge
-    ? `45 MIN CHALLENGE · ${challenge.title}`
-    : offerKey === "challenges-pass-plus"
+    ? `45 MIN CHALLENGE · ${challenge.title}${extra ? ` + ${extra.title}` : ""}`
+    : efectiva === PASS_PLUS_OFFER
       ? "45 MIN CHALLENGES · Pase mensual · PC + móvil"
       : "45 MIN CHALLENGES · Pase mensual · PC";
 
@@ -105,7 +180,7 @@ export async function startChallengeCheckout(offerKey: string, embedded = false)
     const thanks = `${back("/challenges/gracias")}?session_id={CHECKOUT_SESSION_ID}${slug ? `&c=${slug}` : ""}`;
     // Dos maneras de pagar con la MISMA sesión y el mismo webhook:
     //  · incrustado (ui_mode "elements"): la tarjeta se rellena en nuestra
-    //    página y Stripe vuelve a `return_url` sólo si el banco pide 3DS;
+    //    página de pago y Stripe vuelve a `return_url` al confirmar;
     //  · página de Stripe (por defecto), si falta la clave publicable.
     // El incrustado no pide dirección ni NIF: menos campos, menos abandono.
     const ui = embedded
@@ -116,15 +191,40 @@ export async function startChallengeCheckout(offerKey: string, embedded = false)
           billing_address_collection: "required" as const,
           tax_id_collection: { enabled: true },
         };
+    const lineItems: NonNullable<Parameters<typeof crearSesionCheckout>[0]["line_items"]> = [
+      { price: await verifiedPriceId(offer), quantity: 1 },
+    ];
+    if (extra) {
+      lineItems.push({
+        quantity: 1,
+        price_data: {
+          currency: offer.currency,
+          unit_amount: extraCents,
+          product_data: { name: `45 MIN CHALLENGE · ${locale === "en" ? extra.title_en : extra.title} (-${DESCUENTO_MEJORA} %)` },
+        },
+      });
+    }
+    // Un cupón y los códigos promocionales no van juntos en Stripe: con la
+    // mejora del pase manda el cupón.
+    const descuento = mejora.pase ? { discounts: [{ coupon: await cuponPrimerMes() }] } : { allow_promotion_codes: true };
     const session = await crearSesionCheckout({
       ...ui,
       mode: offer.mode,
-      line_items: [{ price: await verifiedPriceId(offer), quantity: 1 }],
+      line_items: lineItems,
       ...(email ? { customer_email: email } : {}),
       locale: locale === "en" ? "en" : "es",
       client_reference_id: orderId,
       integration_identifier: "axr-challenges-qbnvxw",
-      metadata: { order_id: orderId, offer: offer.key, courses: PASS_COURSE, locale, origen: "challenges", ...(afiliado && affiliateId ? { afiliado: afiliado.code } : {}) },
+      metadata: {
+        order_id: orderId,
+        offer: offer.key,
+        courses: PASS_COURSE,
+        locale,
+        origen: "challenges",
+        ...(extra ? { extra: extra.slug } : {}),
+        ...(mejora.pase ? { mejora: "pase-primer-mes-10" } : {}),
+        ...(afiliado && affiliateId ? { afiliado: afiliado.code } : {}),
+      },
       ...(offer.mode === "subscription"
         ? { subscription_data: { metadata: { order_id: orderId, plan: "mensual" }, description } }
         : {
@@ -132,10 +232,12 @@ export async function startChallengeCheckout(offerKey: string, embedded = false)
             customer_creation: "always" as const,
           }),
       expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
-      allow_promotion_codes: true,
+      ...descuento,
     });
     await attachSession(orderId, session.id);
-    await logEvent(slug, offer.mode === "subscription" ? "pass_click" : "buy_click");
+    // La sesión anterior ya no sirve: se cierra para que no se pueda pagar dos veces.
+    if (previa && previa !== session.id) await stripe().checkout.sessions.expire(previa).catch(() => null);
+    if (!anterior) await logEvent(slug, offer.mode === "subscription" ? "pass_click" : "buy_click");
     if (embedded) {
       if (!session.client_secret) return { error: "stripe" };
       return { clientSecret: session.client_secret, needsEmail: !email };
