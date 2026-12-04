@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un asistente de n8n que lee tus reseñas de Google, detecta sentimiento y temas, redacta una respuesta personal y la publica solo cuando la apruebas.",
+    "template": "Workflow de n8n importable, hoja con reseñas, ficha, playbook por estrellas, banco de 30 pruebas, métricas y coste, guía, prompts y diagrama.",
+    "checklist": "Acceso a la API, credenciales, solo lo nuevo, análisis, playbook, ficha, validador, aprobación, publicación, informe semanal y producción."
+  },
+  "tools": ["Google Business Profile", "n8n", "OpenAI", "Google Sheets", "Slack"]
+}

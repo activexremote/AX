@@ -792,12 +792,18 @@ export const CHALLENGES: readonly Challenge[] = [
     tools: ["X API", "n8n", "OpenAI"],
   },
   {
-    n: 45, slug: "linkedin-mensajes-ia", category: "social", status: "proximamente", level: 3,
+    n: 45, slug: "linkedin-mensajes-ia", category: "social", status: "disponible", level: 3,
     title: "Asistente de IA para tus conversaciones de LinkedIn: clasifica, redacta y registra en tu CRM",
     title_en: "AI assistant for your LinkedIn conversations: classify, draft and log in your CRM",
     outcome: "Clasificar conversaciones comerciales, preparar respuestas que tú envías y registrar cada oportunidad en HubSpot, sin scraping ni mensajes automáticos.",
     outcome_en: "Classify sales conversations, draft replies you send yourself and log each opportunity in HubSpot, with no scraping or automated messages.",
     tools: ["LinkedIn", "HubSpot CRM", "n8n", "OpenAI"],
+
+    delivers: {
+      result: "Un asistente que clasifica tus conversaciones de LinkedIn (intención, etapa y urgencia), te prepara la respuesta con tu voz para que la envíes tú y registra contacto, negocio, nota y tarea en HubSpot.",
+      template: "Workflow de n8n importable (formulario, CSV de la exportación oficial, webhook y propiedades), guía, prompts con 10 playbooks, banco de 30 pruebas con costes, peticiones de HubSpot y CSV de ejemplo.",
+      checklist: "Normas de LinkedIn, HubSpot, n8n, taxonomía, voz y tarifa, clasificación, borradores validados, CRM, pruebas y producción.",
+    },
   },
   // ── 10. AI Automation · Email ──
   {
@@ -895,20 +901,32 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 53, slug: "seguimiento-pedidos-ia", category: "ecommerce", status: "proximamente", level: 3,
+    n: 53, slug: "seguimiento-pedidos-ia", category: "ecommerce", status: "disponible", level: 3,
     title: "Asistente de IA para el «¿dónde está mi pedido?»: seguimiento y entregas automáticas",
     title_en: "AI assistant for «where is my order?»: automatic tracking and delivery updates",
     outcome: "Identificar el pedido, consultar su envío en AfterShip y responder al cliente con el estado real y el siguiente paso.",
     outcome_en: "Identify the order, check its shipment in AfterShip and reply with the real status and the next step.",
-    tools: ["Shopify", "AfterShip", "n8n", "OpenAI"],
+    tools: ["Shopify", "WooCommerce", "AfterShip", "n8n", "OpenAI", "WhatsApp", "Google Sheets"],
+
+    delivers: {
+      result: "Tu asistente del «¿dónde está mi pedido?»: verifica al cliente, lee el envío en AfterShip y responde con el estado real, avisa de los retrasos antes de que pregunten y abre las incidencias.",
+      template: "Workflow de n8n de 3 carriles, simulador de webhooks firmado, prompt y plantillas, estados por transportista, 36 casos con coste y WISMO, peticiones y guía completa.",
+      checklist: "AfterShip, verificación, seguimiento, estados, fecha estimada, webhooks firmados, reglas de retraso, avisos, incidencias, pruebas, coste y WISMO.",
+    },
   },
   {
-    n: 54, slug: "resenas-ia", category: "ecommerce", status: "proximamente", level: 2,
+    n: 54, slug: "resenas-ia", category: "ecommerce", status: "disponible", level: 2,
     title: "Responde a tus reseñas de Google con IA: sentimiento, respuesta personal y tu aprobación",
     title_en: "Reply to your Google reviews with AI: sentiment, personal reply and your approval",
     outcome: "Leer las reseñas de Google Business Profile, detectar el sentimiento, redactar una respuesta personal y publicarla tras tu aprobación.",
     outcome_en: "Read Google Business Profile reviews, detect sentiment, draft a personal reply and publish it after you approve.",
-    tools: ["Google Business Profile", "n8n", "OpenAI", "Google Sheets"],
+    tools: ["Google Business Profile", "n8n", "OpenAI", "Google Sheets", "Slack"],
+
+    delivers: {
+      result: "Un asistente de n8n que lee tus reseñas de Google, detecta sentimiento y temas, redacta una respuesta personal y la publica solo cuando la apruebas.",
+      template: "Workflow de n8n importable, hoja con reseñas, ficha, playbook por estrellas, banco de 30 pruebas, métricas y coste, guía, prompts y diagrama.",
+      checklist: "Acceso a la API, credenciales, solo lo nuevo, análisis, playbook, ficha, validador, aprobación, publicación, informe semanal y producción.",
+    },
   },
   // ── 13. AI Automation · Website & Support ──
   {
@@ -926,20 +944,32 @@ export const CHALLENGES: readonly Challenge[] = [
     },
   },
   {
-    n: 56, slug: "zendesk-ia", category: "support", status: "proximamente", level: 3,
+    n: 56, slug: "zendesk-ia", category: "support", status: "disponible", level: 3,
     title: "Agente de IA para Zendesk: clasifica tickets, busca en tu documentación y propone la solución",
     title_en: "AI agent for Zendesk: classify tickets, search your docs and propose the fix",
     outcome: "Procesar cada ticket nuevo con IA: categoría, prioridad, artículo de ayuda relevante y respuesta propuesta como nota interna.",
     outcome_en: "Process each new ticket with AI: category, priority, relevant help article and a proposed reply as an internal note.",
-    tools: ["Zendesk", "n8n", "OpenAI"],
+    tools: ["Zendesk", "n8n", "OpenAI", "Supabase"],
+
+    delivers: {
+      result: "Tu agente de IA en Zendesk: clasifica y prioriza cada ticket nuevo, busca en tu Help Center y deja la solución como nota interna.",
+      template: "Workflow de n8n importable, esquema SQL con pgvector, peticiones a la API de Zendesk, prompts, Help Center de ejemplo, 40 pruebas y guía.",
+      checklist: "Token, campos, webhook firmado, disparador, Help Center indexado, búsqueda híbrida, reglas y SLA, nota segura, pruebas y modo sombra.",
+    },
   },
   {
-    n: 57, slug: "hubspot-soporte-ia", category: "support", status: "proximamente", level: 2,
+    n: 57, slug: "hubspot-soporte-ia", category: "support", status: "disponible", level: 2,
     title: "Asistente de IA conectado a HubSpot: responde, actualiza fichas, cualifica y crea tareas",
     title_en: "AI assistant connected to HubSpot: answer, update records, qualify and create tasks",
     outcome: "Conectar HubSpot con n8n para responder consultas, actualizar el contacto, puntuar el lead y crear la tarea de seguimiento.",
     outcome_en: "Connect HubSpot to n8n to answer enquiries, update the contact, score the lead and create the follow-up task.",
-    tools: ["HubSpot", "n8n", "OpenAI"],
+    tools: ["HubSpot", "n8n", "OpenAI", "Supabase"],
+
+    delivers: {
+      result: "Tu asistente de IA en HubSpot: cada consulta llega puntuada, con la ficha al día, la tarea con su plazo y el borrador listo para enviar.",
+      template: "Workflow de n8n importable, app de HubSpot, esquema SQL, prompt con rúbrica y plantillas, 36 pruebas con coste y guía completa.",
+      checklist: "App y permisos, propiedades, webhooks con firma, idempotencia, rúbrica en código, ficha, tareas laborables, bandeja, pruebas y producción.",
+    },
   },
   // ── 14. AI Automation · Advanced Communication ──
   {

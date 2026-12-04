@@ -1,0 +1,105 @@
+### Peticiones de HubSpot y del webhook de Relevo (45 MIN CHALLENGE · ejemplo ficticio)
+### Para VS Code + extensión REST Client, o cópialas como curl.
+### La Service Key va en un archivo .env (HUBSPOT_SERVICE_KEY=…), NUNCA aquí.
+### API con fecha 2026-09: las rutas /crm/v3/ dejan de tener soporte en septiembre de 2027.
+### Comprobado el 2026-12-04 en developers.hubspot.com.
+
+@base = https://api.hubapi.com
+@token = {{$dotenv HUBSPOT_SERVICE_KEY}}
+
+### 1 · ¿Funciona la clave? (tiene que devolver 200)
+GET {{base}}/crm/objects/2026-09/contacts?limit=1
+Authorization: Bearer {{token}}
+
+### 2 · Tus etapas de negocio y sus IDs internos (cópialos a Config · etapasHubspot)
+GET {{base}}/crm/pipelines/2026-09/0-3
+Authorization: Bearer {{token}}
+
+### 3 · Buscar un contacto por URL de LinkedIn o email (lo que hace «HubSpot · buscar contacto»)
+POST {{base}}/crm/objects/2026-09/contacts/search
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "filterGroups": [
+    { "filters": [{ "propertyName": "relevo_linkedin_url", "operator": "EQ", "value": "linkedin.com/in/marcos-pineda-ejemplo" }] },
+    { "filters": [{ "propertyName": "email", "operator": "EQ", "value": "marcos@ceramicas-albar.example" }] }
+  ],
+  "properties": ["email", "firstname", "lastname", "relevo_etapa", "relevo_hash", "relevo_no_contactar", "relevo_deal_id"],
+  "limit": 2
+}
+
+### 4 · Crear el contacto (ejemplo ficticio)
+POST {{base}}/crm/objects/2026-09/contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "properties": {
+    "firstname": "Marcos", "lastname": "Pineda", "company": "Cerámicas Albar",
+    "relevo_linkedin_url": "linkedin.com/in/marcos-pineda-ejemplo",
+    "relevo_intencion": "pide_precio", "relevo_etapa": "interes", "relevo_urgencia": "alta",
+    "relevo_resumen": "Informes de producción a mano; pide caso en cerámica y precio. Decide en enero.",
+    "relevo_hash": "a91f03c2"
+  }
+}
+
+### 5 · Crear el negocio asociado al contacto (asociación 3: negocio → contacto)
+POST {{base}}/crm/objects/2026-09/0-3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "properties": { "dealname": "Cerámicas Albar · LinkedIn", "pipeline": "default", "dealstage": "appointmentscheduled", "relevo_playbook": "P02",
+                  "relevo_senales": "autoridad: Director de Operaciones · necesidad: medio lunes en Excel · plazo: enero" },
+  "associations": [{ "to": { "id": "ID_DEL_CONTACTO" }, "types": [{ "associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 3 }] }]
+}
+
+### 6 · Nota en el contacto (202) y en el negocio (214)
+POST {{base}}/crm/objects/2026-09/notes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "properties": { "hs_timestamp": "2026-12-04T09:15:00Z", "hs_note_body": "<p><strong>Relevo · LinkedIn</strong></p><p>Resumen: …</p>" },
+  "associations": [
+    { "to": { "id": "ID_DEL_CONTACTO" }, "types": [{ "associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 202 }] },
+    { "to": { "id": "ID_DEL_NEGOCIO" }, "types": [{ "associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 214 }] }
+  ]
+}
+
+### 7 · Tarea con fecha (204 contacto, 216 negocio). hs_timestamp = vencimiento
+POST {{base}}/crm/objects/2026-09/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "properties": {
+    "hs_timestamp": "2026-12-07T08:00:00Z", "hs_task_subject": "Responder a Marcos Pineda (Cerámicas Albar)",
+    "hs_task_status": "NOT_STARTED", "hs_task_priority": "HIGH", "hs_task_type": "TODO",
+    "hs_task_body": "Borrador (lo envías tú desde LinkedIn): …"
+  },
+  "associations": [
+    { "to": { "id": "ID_DEL_CONTACTO" }, "types": [{ "associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 204 }] },
+    { "to": { "id": "ID_DEL_NEGOCIO" }, "types": [{ "associationCategory": "HUBSPOT_DEFINED", "associationTypeId": 216 }] }
+  ]
+}
+
+### 8 · Lanzar Relevo por el webhook (para el banco de pruebas o un Atajo de iOS/macOS que ejecutas tú)
+### Credencial Header Auth en n8n: nombre X-Relevo-Clave, valor = tu secreto largo.
+POST https://TU-INSTANCIA.app.n8n.cloud/webhook/relevo-conversacion
+X-Relevo-Clave: {{$dotenv RELEVO_CLAVE}}
+Content-Type: application/json
+
+{
+  "perfil": "linkedin.com/in/joel-benet-ejemplo",
+  "nombre": "Joel Benet",
+  "empresa": "Hormigones Riera",
+  "conversacion": "Irene Soler · 2 dic.\nHola Joel, ¿te encaja que lo veamos 20 minutos la semana que viene?\n\nJoel Benet · 08:55\nMe cuadra. ¿Te va el jueves a las 10?"
+}
+
+### 9 · Lo mismo sin cabecera: tiene que devolver 403
+POST https://TU-INSTANCIA.app.n8n.cloud/webhook/relevo-conversacion
+Content-Type: application/json
+
+{ "perfil": "linkedin.com/in/prueba", "conversacion": "hola" }

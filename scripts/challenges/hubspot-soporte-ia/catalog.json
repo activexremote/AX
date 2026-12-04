@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu asistente de IA en HubSpot: cada consulta llega puntuada, con la ficha al día, la tarea con su plazo y el borrador listo para enviar.",
+    "template": "Workflow de n8n importable, app de HubSpot, esquema SQL, prompt con rúbrica y plantillas, 36 pruebas con coste y guía completa.",
+    "checklist": "App y permisos, propiedades, webhooks con firma, idempotencia, rúbrica en código, ficha, tareas laborables, bandeja, pruebas y producción."
+  },
+  "tools": ["HubSpot", "n8n", "OpenAI", "Supabase"]
+}

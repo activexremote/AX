@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu asistente del «¿dónde está mi pedido?»: verifica al cliente, lee el envío en AfterShip y responde con el estado real, avisa de los retrasos antes de que pregunten y abre las incidencias.",
+    "template": "Workflow de n8n de 3 carriles, simulador de webhooks firmado, prompt y plantillas, estados por transportista, 36 casos con coste y WISMO, peticiones y guía completa.",
+    "checklist": "AfterShip, verificación, seguimiento, estados, fecha estimada, webhooks firmados, reglas de retraso, avisos, incidencias, pruebas, coste y WISMO."
+  },
+  "tools": ["Shopify", "WooCommerce", "AfterShip", "n8n", "OpenAI", "WhatsApp", "Google Sheets"]
+}

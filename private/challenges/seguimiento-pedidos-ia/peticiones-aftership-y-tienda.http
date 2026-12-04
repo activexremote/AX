@@ -1,0 +1,139 @@
+# Peticiones · Asistente «¿Dónde está mi pedido?» (45 MIN CHALLENGE · AI Automation)
+# Caso de EJEMPLO inventado (Lienzo & Lino). Formato .http (REST Client de VS Code / JetBrains) con su curl debajo.
+# AfterShip Tracking API fijada en 2026-07: cabecera as-api-key. Límites por endpoint (p. ej. GET /trackings 6 req/s); 429 con X-RateLimit-Reset.
+# Nunca pegues claves reales en este archivo si lo compartes: usa variables.
+
+@as_key = PEGA_TU_CLAVE_DE_AFTERSHIP
+@tracking_id = ID_DE_AFTERSHIP
+@client_id = CLIENT_ID_DE_TU_APP
+@client_secret = CLIENT_SECRET_DE_TU_APP
+@shopify_token = TOKEN_DE_LA_PETICION_09
+@woo_basic = BASE64_DE_ck_xxx:cs_xxx
+@firma_base64 = CALCULALA_CON_EL_COMANDO_DE_LA_PETICION_12
+@phone_number_id = TU_PHONE_NUMBER_ID
+@wa_token = TOKEN_DE_USUARIO_DEL_SISTEMA
+@chat_id = ID_DEL_CHAT_TRIGGER
+@openai_key = TU_CLAVE_DE_OPENAI
+
+### 01 · Detectar el transportista de un número
+POST https://api.aftership.com/tracking/2026-07/couriers/detect
+as-api-key: {{as_key}}
+Content-Type: application/json
+
+{"tracking_number": "GLS-ES-58201937"}
+
+# curl -s -X POST "https://api.aftership.com/tracking/2026-07/couriers/detect" -H "as-api-key: {{as_key}}" -H "Content-Type: application/json" -d '{"tracking_number": "GLS-ES-58201937"}'
+
+### 02 · Leer envíos por número (hasta 50, separados por comas)
+GET https://api.aftership.com/tracking/2026-07/trackings?tracking_numbers=GLS-ES-58201937,GLS-ES-58201938
+as-api-key: {{as_key}}
+
+# curl -s -X GET "https://api.aftership.com/tracking/2026-07/trackings?tracking_numbers=GLS-ES-58201937,GLS-ES-58201938" -H "as-api-key: {{as_key}}"
+
+### 03 · Buscar por texto (pedido, nombre, email…; confirma el email exacto)
+GET https://api.aftership.com/tracking/2026-07/trackings?keyword=2471
+as-api-key: {{as_key}}
+
+# curl -s -X GET "https://api.aftership.com/tracking/2026-07/trackings?keyword=2471" -H "as-api-key: {{as_key}}"
+
+### 04 · Leer un envío por id de AfterShip
+GET https://api.aftership.com/tracking/2026-07/trackings/{{tracking_id}}
+as-api-key: {{as_key}}
+
+# curl -s -X GET "https://api.aftership.com/tracking/2026-07/trackings/{{tracking_id}}" -H "as-api-key: {{as_key}}"
+
+### 05 · Crear un seguimiento (si AfterShip aún no lo conoce)
+POST https://api.aftership.com/tracking/2026-07/trackings
+as-api-key: {{as_key}}
+Content-Type: application/json
+
+{"tracking_number": "GLS-ES-58201937", "slug": "gls-spain", "order_number": "#2471", "title": "Pedido #2471"}
+
+# curl -s -X POST "https://api.aftership.com/tracking/2026-07/trackings" -H "as-api-key: {{as_key}}" -H "Content-Type: application/json" -d '{"tracking_number": "GLS-ES-58201937", "slug": "gls-spain", "order_number": "#2471", "title": "Pedido #2471"}'
+
+### 06 · Envíos activos para el barrido (máx. 200 por página)
+GET https://api.aftership.com/tracking/2026-07/trackings?limit=200
+as-api-key: {{as_key}}
+
+# curl -s -X GET "https://api.aftership.com/tracking/2026-07/trackings?limit=200" -H "as-api-key: {{as_key}}"
+
+### 07 · Reintentar un envío caducado (solo Expired, hasta 3 veces)
+POST https://api.aftership.com/tracking/2026-07/trackings/{{tracking_id}}/retrack
+as-api-key: {{as_key}}
+
+# curl -s -X POST "https://api.aftership.com/tracking/2026-07/trackings/{{tracking_id}}/retrack" -H "as-api-key: {{as_key}}"
+
+### 08 · Lista de transportistas activados en tu cuenta
+GET https://api.aftership.com/tracking/2026-07/couriers
+as-api-key: {{as_key}}
+
+# curl -s -X GET "https://api.aftership.com/tracking/2026-07/couriers" -H "as-api-key: {{as_key}}"
+
+### 09 · Shopify: token con client credentials (caduca a las 24 h)
+POST https://lienzo-y-lino.myshopify.com/admin/oauth/access_token
+Content-Type: application/json
+
+{"client_id": "{{client_id}}", "client_secret": "{{client_secret}}", "grant_type": "client_credentials"}
+
+# curl -s -X POST "https://lienzo-y-lino.myshopify.com/admin/oauth/access_token" -H "Content-Type: application/json" -d '{"client_id": "{{client_id}}", "client_secret": "{{client_secret}}", "grant_type": "client_credentials"}'
+
+### 10 · Shopify: pedido por nombre con envíos y seguimiento
+POST https://lienzo-y-lino.myshopify.com/admin/api/2026-10/graphql.json
+X-Shopify-Access-Token: {{shopify_token}}
+Content-Type: application/json
+
+{"query": "query Pedido($q: String!) {\n  orders(first: 1, query: $q) {\n    nodes {\n      id name email createdAt cancelledAt displayFulfillmentStatus\n      shippingAddress { zip firstName phone }\n      customAttributes { key value }\n      fulfillments(first: 10) { status displayStatus estimatedDeliveryAt trackingInfo { number company url } }\n    }\n  }\n}", "variables": {"q": "name:#2471"}}
+
+# curl -s -X POST "https://lienzo-y-lino.myshopify.com/admin/api/2026-10/graphql.json" -H "X-Shopify-Access-Token: {{shopify_token}}" -H "Content-Type: application/json" -d '{"query": "query Pedido($q: String!) {\n  orders(first: 1, query: $q) {\n    nodes {\n      id name email createdAt cancelledAt displayFulfillmentStatus\n      shippingAddress { zip firstName phone }\n      customAttributes { key value }\n      fulfillments(first: 10) { status displayStatus estimatedDeliveryAt trackingInfo { number company url } }\n    }\n  }\n}", "variables": {"q": "name:#2471"}}'
+
+### 11 · WooCommerce: pedido por id (clave de SOLO LECTURA)
+GET https://lienzoylino.example/wp-json/wc/v3/orders/2471?_fields=id,number,status,date_created,billing,shipping,meta_data
+Authorization: Basic {{woo_basic}}
+
+# curl -s -X GET "https://lienzoylino.example/wp-json/wc/v3/orders/2471?_fields=id,number,status,date_created,billing,shipping,meta_data" -H "Authorization: Basic {{woo_basic}}"
+
+### 12 · Webhook firmado de prueba contra tu n8n (firma calculada abajo)
+POST https://lienzo.app.n8n.cloud/webhook/aftership-lino
+aftership-hmac-sha256: {{firma_base64}}
+Content-Type: application/json
+
+{"event":"tracking_update","event_id":"sim-e1-2471","msg":{"id":"sim-GLS-ES-58201937","tracking_number":"GLS-ES-58201937","slug":"gls-spain","tag":"InTransit","subtag":"InTransit_002","subtag_message":"En tránsito","order_number":"#2471","customers":[{"name":"Ana Beltrán","email":"ana.beltran@correo.example","phone_number":"+34600000001"}],"first_estimated_delivery":{"datetime":"2026-12-04"},"latest_estimated_delivery":{"datetime":"2026-12-09"},"courier_estimated_delivery_date":{"estimated_delivery_date":"2026-12-09"},"checkpoints":[{"checkpoint_time":"2026-12-03T21:14:00+01:00","message":"En tránsito","tag":"InTransit"}],"created_at":"2026-12-01T10:00:00+01:00"}}
+
+# curl -s -X POST "https://lienzo.app.n8n.cloud/webhook/aftership-lino" -H "aftership-hmac-sha256: {{firma_base64}}" -H "Content-Type: application/json" -d '{"event":"tracking_update","event_id":"sim-e1-2471","msg":{"id":"sim-GLS-ES-58201937","tracking_number":"GLS-ES-58201937","slug":"gls-spain","tag":"InTransit","subtag":"InTransit_002","subtag_message":"En tránsito","order_number":"#2471","customers":[{"name":"Ana Beltrán","email":"ana.beltran@correo.example","phone_number":"+34600000001"}],"first_estimated_delivery":{"datetime":"2026-12-04"},"latest_estimated_delivery":{"datetime":"2026-12-09"},"courier_estimated_delivery_date":{"estimated_delivery_date":"2026-12-09"},"checkpoints":[{"checkpoint_time":"2026-12-03T21:14:00+01:00","message":"En tránsito","tag":"InTransit"}],"created_at":"2026-12-01T10:00:00+01:00"}}'
+# Firma (macOS/Linux): printf '%s' "$CUERPO" | openssl dgst -sha256 -hmac "$SECRETO" -binary | base64
+# El cuerpo debe ser EXACTAMENTE el mismo texto que envías (sin saltos de línea añadidos).
+
+### 13 · Webhook con firma falsa (debe dar 401)
+POST https://lienzo.app.n8n.cloud/webhook/aftership-lino
+aftership-hmac-sha256: firma-falsa
+Content-Type: application/json
+
+{"event":"tracking_update","event_id":"falso","msg":{}}
+
+# curl -s -X POST "https://lienzo.app.n8n.cloud/webhook/aftership-lino" -H "aftership-hmac-sha256: firma-falsa" -H "Content-Type: application/json" -d '{"event":"tracking_update","event_id":"falso","msg":{}}'
+
+### 14 · WhatsApp: plantilla Utility aprobada
+POST https://graph.facebook.com/v26.0/{{phone_number_id}}/messages
+Authorization: Bearer {{wa_token}}
+Content-Type: application/json
+
+{"messaging_product": "whatsapp", "to": "34600000001", "type": "template", "template": {"name": "aviso_retraso_envio", "language": {"code": "es"}, "components": [{"type": "body", "parameters": [{"type": "text", "text": "Ana"}, {"type": "text", "text": "#2471"}, {"type": "text", "text": "GLS"}, {"type": "text", "text": "miércoles 9 de diciembre"}, {"type": "text", "text": "https://lienzoylino.example/pages/seguimiento"}]}]}}
+
+# curl -s -X POST "https://graph.facebook.com/v26.0/{{phone_number_id}}/messages" -H "Authorization: Bearer {{wa_token}}" -H "Content-Type: application/json" -d '{"messaging_product": "whatsapp", "to": "34600000001", "type": "template", "template": {"name": "aviso_retraso_envio", "language": {"code": "es"}, "components": [{"type": "body", "parameters": [{"type": "text", "text": "Ana"}, {"type": "text", "text": "#2471"}, {"type": "text", "text": "GLS"}, {"type": "text", "text": "miércoles 9 de diciembre"}, {"type": "text", "text": "https://lienzoylino.example/pages/seguimiento"}]}]}}'
+
+### 15 · Chat: un mensaje al Chat Trigger como lo manda el widget
+POST https://lienzo.app.n8n.cloud/webhook/{{chat_id}}/chat
+Content-Type: application/json
+
+{"action": "sendMessage", "sessionId": "prueba-1", "chatInput": "¿Dónde está mi pedido 2471?"}
+
+# curl -s -X POST "https://lienzo.app.n8n.cloud/webhook/{{chat_id}}/chat" -H "Content-Type: application/json" -d '{"action": "sendMessage", "sessionId": "prueba-1", "chatInput": "¿Dónde está mi pedido 2471?"}'
+
+### 16 · OpenAI: redactar con JSON estricto (Responses API)
+POST https://api.openai.com/v1/responses
+Authorization: Bearer {{openai_key}}
+Content-Type: application/json
+
+{"model": "gpt-6-luna", "instructions": "(prompt de sistema de prompt-estados-y-plantillas.md)", "input": [{"role": "user", "content": "<hechos>{\"pedido\":\"#2471\",\"envios\":[{\"estado\":\"en_camino\",\"transportista\":\"GLS\",\"fecha_prevista\":\"miércoles 9 de diciembre\"}]}</hechos>\n<mensaje_cliente>¿Dónde está?</mensaje_cliente>"}], "text": {"format": {"type": "json_schema", "name": "respuesta_wismo", "strict": true, "schema": {"type": "object", "properties": {"respuesta": {"type": "string", "description": "Texto para el cliente, máximo 4 frases."}, "idioma": {"type": "string", "description": "Código ISO 639-1 del idioma de la respuesta."}, "escalar": {"type": "boolean"}, "motivo_escalado": {"type": ["string", "null"]}, "confianza": {"type": "number"}}, "required": ["respuesta", "idioma", "escalar", "motivo_escalado", "confianza"], "additionalProperties": false}}}, "max_output_tokens": 400, "store": false}
+
+# curl -s -X POST "https://api.openai.com/v1/responses" -H "Authorization: Bearer {{openai_key}}" -H "Content-Type: application/json" -d '{"model": "gpt-6-luna", "instructions": "(prompt de sistema de prompt-estados-y-plantillas.md)", "input": [{"role": "user", "content": "<hechos>{\"pedido\":\"#2471\",\"envios\":[{\"estado\":\"en_camino\",\"transportista\":\"GLS\",\"fecha_prevista\":\"miércoles 9 de diciembre\"}]}</hechos>\n<mensaje_cliente>¿Dónde está?</mensaje_cliente>"}], "text": {"format": {"type": "json_schema", "name": "respuesta_wismo", "strict": true, "schema": {"type": "object", "properties": {"respuesta": {"type": "string", "description": "Texto para el cliente, máximo 4 frases."}, "idioma": {"type": "string", "description": "Código ISO 639-1 del idioma de la respuesta."}, "escalar": {"type": "boolean"}, "motivo_escalado": {"type": ["string", "null"]}, "confianza": {"type": "number"}}, "required": ["respuesta", "idioma", "escalar", "motivo_escalado", "confianza"], "additionalProperties": false}}}, "max_output_tokens": 400, "store": false}'

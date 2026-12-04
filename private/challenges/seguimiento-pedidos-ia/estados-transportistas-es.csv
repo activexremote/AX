@@ -1,0 +1,35 @@
+tag_aftership,motivo (subtag / subtag_message),estado_cliente,nombre_estado,texto_para_el_cliente,siguiente_paso,regla,aviso,como_lo_muestran_los_transportistas (ilustrativo)
+Pending,sin datos del transportista todavía,preparando,Preparando,Lo estamos preparando o el transportista aún no lo ha recogido.,Te llegará el número de seguimiento por correo cuando salga.,R3 si > 48 h laborables,interno,"«Envío registrado», «Pendiente de admisión»"
+InfoReceived,"etiqueta creada, sin recoger",preparando,Preparando,Lo estamos preparando o el transportista aún no lo ha recogido.,Te llegará el número de seguimiento por correo cuando salga.,R3 si > 48 h laborables,interno,"«Datos recibidos», «Pre-admisión»"
+InTransit,aceptado por el transportista,en_camino,En camino,Tu pedido está en camino con {transportista}.,"No tienes que hacer nada. Si la fecha cambia, te avisamos.",—,no,"«Admitido», «Recogido en origen»"
+InTransit,en tránsito / en plataforma,en_camino,En camino,Tu pedido está en camino con {transportista}.,"No tienes que hacer nada. Si la fecha cambia, te avisamos.",R1 si la fecha se mueve,cliente,"«En tránsito», «En plataforma de destino»"
+InTransit,llegada a delegación de destino,en_camino,En camino,Tu pedido está en camino con {transportista}.,"No tienes que hacer nada. Si la fecha cambia, te avisamos.",—,no,"«En delegación», «En centro de reparto»"
+InTransit,sin checkpoint nuevo > 72 h laborables,sin_noticias,Sin noticias,El transportista lleva tiempo sin actualizar el envío.,Lo estamos revisando con el transportista y te avisamos hoy.,R2,cliente + revisión,(sin escaneos)
+InTransit,retraso declarado por el transportista,en_camino,En camino,Tu pedido está en camino con {transportista}.,"No tienes que hacer nada. Si la fecha cambia, te avisamos.",R1,cliente,"«Retraso en la red», «Incidencia meteorológica»"
+OutForDelivery,en reparto,en_reparto,En reparto hoy,Tu pedido está hoy en reparto con {transportista}.,Ten el teléfono a mano: el repartidor puede llamarte.,—,no (lo avisa AfterShip),"«En reparto», «En proceso de entrega», «Out for delivery»"
+OutForDelivery,cliente contactado / franja,en_reparto,En reparto hoy,Tu pedido está hoy en reparto con {transportista}.,Ten el teléfono a mano: el repartidor puede llamarte.,—,no,«Entrega concertada»
+AttemptFail,destinatario ausente,intento_fallido,Intento fallido,{transportista} intentó entregarlo y no pudo.,Normalmente lo reintentan el siguiente día laborable o lo dejan en un punto de recogida; te decimos cuál.,R4,cliente,"«Ausente», «Entrega ausente – 1ª visita»"
+AttemptFail,dirección incorrecta o incompleta,intento_fallido,Intento fallido,{transportista} intentó entregarlo y no pudo.,Normalmente lo reintentan el siguiente día laborable o lo dejan en un punto de recogida; te decimos cuál.,R4 + R6,cliente + persona,"«Dirección incorrecta», «Falta número/piso»"
+AttemptFail,negocio cerrado / fuera de horario,intento_fallido,Intento fallido,{transportista} intentó entregarlo y no pudo.,Normalmente lo reintentan el siguiente día laborable o lo dejan en un punto de recogida; te decimos cuál.,R4,cliente,«Establecimiento cerrado»
+AvailableForPickup,en oficina o punto de recogida,listo_recoger,Listo para recoger,Tu pedido te espera en un punto de recogida de {transportista}.,Llévate el DNI y el número de seguimiento. Recógelo antes de que termine el plazo que indique el transportista.,R5,cliente,"«Disponible en oficina», «En punto Pack»"
+AvailableForPickup,en taquilla / locker,listo_recoger,Listo para recoger,Tu pedido te espera en un punto de recogida de {transportista}.,Llévate el DNI y el número de seguimiento. Recógelo antes de que termine el plazo que indique el transportista.,R5,cliente,«Depositado en taquilla»
+Delivered,entregado al destinatario,entregado,Entregado,{transportista} lo marca como entregado el {fecha}.,"Si no lo encuentras, revisa buzón, portería y vecinos; si en 24 h no aparece, escríbenos y abrimos la reclamación.",R7 si dice que no lo tiene,no,«Entregado»
+Delivered,entregado a vecino / portería,entregado,Entregado,{transportista} lo marca como entregado el {fecha}.,"Si no lo encuentras, revisa buzón, portería y vecinos; si en 24 h no aparece, escríbenos y abrimos la reclamación.",R7,no,«Entregado a tercero»
+Delivered,entregado en punto de recogida o buzón,entregado,Entregado,{transportista} lo marca como entregado el {fecha}.,"Si no lo encuentras, revisa buzón, portería y vecinos; si en 24 h no aparece, escríbenos y abrimos la reclamación.",R7,no,«Entregado en buzón»
+Exception,dirección incorrecta / devolución en curso,incidencia,Incidencia,El envío tiene una incidencia con {transportista}.,Ya lo estamos gestionando y te escribimos en cuanto tengamos solución.,R6,persona,"«Dirección errónea», «En devolución»"
+Exception,dañado,incidencia,Incidencia,El envío tiene una incidencia con {transportista}.,Ya lo estamos gestionando y te escribimos en cuanto tengamos solución.,R6,persona,«Envío dañado»
+Exception,perdido / extraviado,incidencia,Incidencia,El envío tiene una incidencia con {transportista}.,Ya lo estamos gestionando y te escribimos en cuanto tengamos solución.,R6,persona,«Extraviado»
+Exception,rechazado por el destinatario,incidencia,Incidencia,El envío tiene una incidencia con {transportista}.,Ya lo estamos gestionando y te escribimos en cuanto tengamos solución.,R6,persona,«Rehusado»
+Exception,"retenido (aduana, pago pendiente)",incidencia,Incidencia,El envío tiene una incidencia con {transportista}.,Ya lo estamos gestionando y te escribimos en cuanto tengamos solución.,R6,persona,«Retenido en aduana»
+Exception,devuelto al remitente,incidencia,Incidencia,El envío tiene una incidencia con {transportista}.,Ya lo estamos gestionando y te escribimos en cuanto tengamos solución.,R6,persona,«Devuelto a origen»
+Expired,sin actualizaciones durante mucho tiempo,sin_noticias,Sin noticias,El transportista lleva tiempo sin actualizar el envío.,Lo estamos revisando con el transportista y te avisamos hoy.,R2,persona,(sin escaneos)
+
+# slugs de AfterShip para transportistas en España (confírmalos con POST /couriers/detect)
+Correos de España,spain-correos-es
+Correos Express,correosexpress
+SEUR,spanish-seur (o spanish-seur-api con integración de cuenta)
+GLS Spain,gls-spain
+MRW,mrw-spain
+Nacex,nacex-spain
+CTT Express,tourline
+# Los textos de transportista son ejemplos ilustrativos; el estado canónico es el tag de AfterShip. Lista oficial de tags y subtags: aftership.com/docs/tracking

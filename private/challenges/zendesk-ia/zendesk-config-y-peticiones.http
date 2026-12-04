@@ -1,0 +1,217 @@
+# ══════════════════════════════════════════════════════════
+#  Agente de IA para Zendesk · peticiones listas (REST Client de VS Code o similar)
+#  45 MIN CHALLENGE · ActiveXRemote · comprobado el 2026-12-04
+#  Caso de EJEMPLO inventado: «Lumen» (lumen-demo.zendesk.com). Cambia las variables.
+#  Autenticación por token: usuario = TU_EMAIL/token, contraseña = el token (Basic).
+#  Documentación: developer.zendesk.com/api-reference
+# ══════════════════════════════════════════════════════════
+
+@zd = https://lumen-demo.zendesk.com
+@email = asistente-ia@lumen.example
+@token = PEGA_AQUI_TU_TOKEN
+@auth = Basic {{$base64 {{email}}/token:{{token}}}}
+# Si tu cliente no tiene $base64, calcula: printf '%s' 'TU_EMAIL/token:TU_TOKEN' | base64
+
+### 1 · Probar el token: ¿quién soy? (role debe ser agent o admin)
+GET {{zd}}/api/v2/users/me.json
+Authorization: {{auth}}
+
+### 2 · Campo «Categoría IA» (desplegable: cada valor crea su etiqueta)
+POST {{zd}}/api/v2/ticket_fields.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "ticket_field": { "type": "tagger", "title": "Categoría IA",
+  "description": "La rellena el agente de IA. Corrígela si no acierta: es un caso de prueba nuevo.",
+  "custom_field_options": [
+      { "name": "Uso del producto (cómo se hace)", "value": "cat_ia_como_hacer" },
+      { "name": "Importar datos", "value": "cat_ia_importar" },
+      { "name": "Emitir y enviar facturas", "value": "cat_ia_emitir" },
+      { "name": "Cobros y suscripción de Lumen", "value": "cat_ia_cobros_lumen" },
+      { "name": "Acceso y seguridad", "value": "cat_ia_acceso" },
+      { "name": "Bancos e integraciones", "value": "cat_ia_integraciones" },
+      { "name": "Error técnico o caída", "value": "cat_ia_error" },
+      { "name": "Dudas fiscales", "value": "cat_ia_fiscal" },
+      { "name": "Baja o cancelación", "value": "cat_ia_baja" }
+  ] } }
+
+### 3 · Campo «Confianza IA» (decimal)
+POST {{zd}}/api/v2/ticket_fields.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "ticket_field": { "type": "decimal", "title": "Confianza IA", "description": "0 a 1. La rellena el agente de IA." } }
+
+### 4 · Campo «Acción IA» (desplegable)
+POST {{zd}}/api/v2/ticket_fields.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "ticket_field": { "type": "tagger", "title": "Acción IA",
+  "custom_field_options": [
+      { "name": "Nota interna", "value": "ia_accion_nota" },
+      { "name": "Respuesta automática", "value": "ia_accion_auto" },
+      { "name": "Revisar con atención", "value": "ia_accion_revisar" }
+  ] } }
+
+### 5 · Campo «Propuesta IA» (lo rellena el AGENTE al resolver: es tu feedback)
+POST {{zd}}/api/v2/ticket_fields.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "ticket_field": { "type": "tagger", "title": "Propuesta IA",
+  "description": "¿Qué hiciste con la propuesta de la IA?",
+  "custom_field_options": [
+      { "name": "Usada tal cual", "value": "ia_fb_usada" },
+      { "name": "Editada", "value": "ia_fb_editada" },
+      { "name": "Descartada", "value": "ia_fb_descartada" }
+  ] } }
+
+### 6 · Webhook para disparadores (después: detalles › Mostrar secreto, o GET …/webhooks/ID/signing_secret)
+POST {{zd}}/api/v2/webhooks
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "webhook": { "name": "n8n · agente IA Lumen", "status": "active",
+  "endpoint": "https://TU-INSTANCIA.app.n8n.cloud/webhook/zendesk-lumen-ia",
+  "http_method": "POST", "request_format": "json",
+  "subscriptions": ["conditional_ticket_events"] } }
+
+### 7 · Disparador «IA · Ticket nuevo → n8n» (pon el id del webhook de la respuesta anterior)
+#  OJO: {{ticket.id}} es un marcador de Zendesk. Si tu cliente REST lo toma por una variable suya, lanza esta petición con curl o crea el disparador en la interfaz.
+POST {{zd}}/api/v2/triggers.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "trigger": { "title": "IA · Ticket nuevo → n8n",
+  "conditions": { "all": [
+    { "field": "update_type", "operator": "is", "value": "Create" },
+    { "field": "current_tags", "operator": "not_includes", "value": "ia_procesado ia_excluir" }
+  ] },
+  "actions": [
+    { "field": "notification_webhook", "value": ["ID_DEL_WEBHOOK", "{\"evento\": \"ticket_creado\", \"ticket_id\": \"{{ticket.id}}\"}"] }
+  ] } }
+
+### 8 · Leer un ticket con usuarios, organización y SLA (lo que hace el workflow)
+GET {{zd}}/api/v2/tickets/4817.json?include=users,organizations,slas
+Authorization: {{auth}}
+
+### 9 · Buscar en el Help Center (palabras)
+GET {{zd}}/api/v2/help_center/articles/search.json?query=fechas%20importar&locale=es&per_page=5
+Authorization: {{auth}}
+
+### 10 · Exportación incremental de artículos (indexado nocturno). start_time = Unix
+GET {{zd}}/api/v2/help_center/incremental/articles.json?start_time=0
+Authorization: {{auth}}
+
+### 11 · Nota interna + campos + etiquetas, sin pisar a nadie (safe_update → 409 si alguien lo cambió)
+#  OJO: "tags" REEMPLAZA la lista entera. Manda las que había + las nuevas.
+PUT {{zd}}/api/v2/tickets/4817.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{ "ticket": {
+  "comment": { "html_body": "<p><strong>[IA] Propuesta para revisar</strong></p><p>…</p>", "public": false },
+  "priority": "normal",
+  "custom_fields": [
+    { "id": 41000001, "value": "cat_ia_importar" },
+    { "id": 41000002, "value": 0.91 },
+    { "id": 41000003, "value": "ia_accion_nota" } ],
+  "tags": ["cliente_pro", "ia_procesado", "ia_accion_nota", "cat_ia_importar"],
+  "safe_update": true,
+  "updated_stamp": "2026-12-04T09:12:01Z" } }
+
+### 12 · Crear tickets de prueba de una vez (hasta 100). Los 40 están en help-center-lumen-ejemplo.zip › tickets-prueba.json
+#  Consejo: hazlo en un sandbox o desactiva antes las notificaciones al solicitante.
+POST {{zd}}/api/v2/tickets/create_many.json
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "tickets": [
+    {
+      "subject": "Fechas mal al importar clientes",
+      "comment": {
+        "body": "Hola. Al importar mis clientes desde un Excel las fechas de alta salen cambiadas (el 03/04 me lo pone como 4 de marzo) y 12 clientes se quedan sin NIF. ¿Qué estoy haciendo mal? Gracias, Sergio"
+      },
+      "requester": {
+        "name": "Prueba Z01",
+        "email": "z01@correo.example"
+      },
+      "tags": [
+        "prueba_ia"
+      ]
+    },
+    {
+      "subject": "Productos con IVA",
+      "comment": {
+        "body": "¿Puedo importar mis productos desde un CSV con el precio con IVA incluido?"
+      },
+      "requester": {
+        "name": "Prueba Z02",
+        "email": "z02@correo.example"
+      },
+      "tags": [
+        "prueba_ia"
+      ]
+    },
+    {
+      "subject": "Separador no válido",
+      "comment": {
+        "body": "Me sale «separador no válido» al subir el CSV de clientes."
+      },
+      "requester": {
+        "name": "Prueba Z03",
+        "email": "z03@correo.example"
+      },
+      "tags": [
+        "prueba_ia"
+      ]
+    }
+  ]
+}
+
+### 13 · Lo que lee el informe de los lunes
+GET {{zd}}/api/v2/search.json?query=type%3Aticket%20tags%3Aia_procesado%20status%3Asolved%20solved%3E7days&per_page=100
+Authorization: {{auth}}
+
+### 14 · Simular una llamada firmada de Zendesk contra tu n8n (secreto y firma de EJEMPLO)
+#  firma = base64(HMAC_SHA256(secreto, timestamp + cuerpo)). Con TU secreto, calcula:
+#  printf '%s' '2026-12-04T09:12:03Z{"evento":"ticket_creado","ticket_id":"4817"}' | openssl dgst -sha256 -hmac 'TU_SECRETO' -binary | base64
+#  Con el secreto de ejemplo «secreto-de-EJEMPLO-no-es-real» la firma es la de abajo; tu n8n la rechazará (401) salvo que uses ese secreto.
+#  El timestamp tiene que tener menos de 5 minutos: cámbialo por la hora actual (UTC) y recalcula.
+POST https://TU-INSTANCIA.app.n8n.cloud/webhook/zendesk-lumen-ia
+Content-Type: application/json
+X-Zendesk-Webhook-Signature-Timestamp: 2026-12-04T09:12:03Z
+X-Zendesk-Webhook-Signature: svjeg/rel/VAuJZ/vaMixoWg5ak8m9df4kJ6uvntDzs=
+
+{"evento":"ticket_creado","ticket_id":"4817"}
+
+### 15 · (Extra) La llamada a OpenAI que hace el workflow, para probar el prompt a mano
+POST https://api.openai.com/v1/responses
+Authorization: Bearer TU_CLAVE_DE_OPENAI
+Content-Type: application/json
+
+{
+  "model": "gpt-6.1-terra",
+  "store": false,
+  "input": [
+    {
+      "role": "system",
+      "content": "<SYSTEM_PROMPT de prompts-agente-zendesk.md>"
+    },
+    {
+      "role": "user",
+      "content": "<USER_TEMPLATE relleno>"
+    }
+  ],
+  "text": {
+    "format": {
+      "type": "json_schema",
+      "name": "triaje_lumen",
+      "strict": true,
+      "schema": "<SCHEMA>"
+    }
+  },
+  "max_output_tokens": 900
+}
