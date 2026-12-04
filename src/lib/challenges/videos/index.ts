@@ -38,6 +38,28 @@ import * as C_CONTRATO_REMOTO from "@/lib/challenges/videos/contrato-remoto";
 import * as C_COBRA_MULTIDIVISA from "@/lib/challenges/videos/cobra-multidivisa";
 import * as C_NOMADA_DIGITAL from "@/lib/challenges/videos/nomada-digital";
 import * as C_PRIMEROS_90_DIAS from "@/lib/challenges/videos/primeros-90-dias";
+import * as C_INSTAGRAM_DM_IA from "@/lib/challenges/videos/instagram-dm-ia";
+import * as C_MESSENGER_IA from "@/lib/challenges/videos/messenger-ia";
+import * as C_WHATSAPP_IA from "@/lib/challenges/videos/whatsapp-ia";
+import * as C_X_RESPUESTAS_IA from "@/lib/challenges/videos/x-respuestas-ia";
+import * as C_LINKEDIN_MENSAJES_IA from "@/lib/challenges/videos/linkedin-mensajes-ia";
+import * as C_GMAIL_IA from "@/lib/challenges/videos/gmail-ia";
+import * as C_OUTLOOK_IA from "@/lib/challenges/videos/outlook-ia";
+import * as C_SLACK_IA from "@/lib/challenges/videos/slack-ia";
+import * as C_DISCORD_IA from "@/lib/challenges/videos/discord-ia";
+import * as C_TELEGRAM_IA from "@/lib/challenges/videos/telegram-ia";
+import * as C_SHOPIFY_SOPORTE_IA from "@/lib/challenges/videos/shopify-soporte-ia";
+import * as C_WOOCOMMERCE_IA from "@/lib/challenges/videos/woocommerce-ia";
+import * as C_SEGUIMIENTO_PEDIDOS_IA from "@/lib/challenges/videos/seguimiento-pedidos-ia";
+import * as C_RESENAS_IA from "@/lib/challenges/videos/resenas-ia";
+import * as C_CHAT_WEB_IA from "@/lib/challenges/videos/chat-web-ia";
+import * as C_ZENDESK_IA from "@/lib/challenges/videos/zendesk-ia";
+import * as C_HUBSPOT_SOPORTE_IA from "@/lib/challenges/videos/hubspot-soporte-ia";
+import * as C_SMS_IA from "@/lib/challenges/videos/sms-ia";
+import * as C_VOZ_IA from "@/lib/challenges/videos/voz-ia";
+import * as C_OMNICANAL_IA from "@/lib/challenges/videos/omnicanal-ia";
+import * as C_GOOGLE_DRIVE_IA from "@/lib/challenges/videos/google-drive-ia";
+import * as C_DROPBOX_IA from "@/lib/challenges/videos/dropbox-ia";
 import { chapterStarts, durationOf, type Deliverables, type DeliversLine, type Pro, type VideoScript } from "@/lib/challenges/videos/types";
 
 type Module = { VIDEO: VideoScript; DELIVERABLES: Deliverables; DELIVERS: DeliversLine; PRO?: Pro };
@@ -84,6 +106,29 @@ const MODULES: Record<string, Module> = {
   "cobra-multidivisa": C_COBRA_MULTIDIVISA,
   "nomada-digital": C_NOMADA_DIGITAL,
   "primeros-90-dias": C_PRIMEROS_90_DIAS,
+  // AI Automation (41–62)
+  "instagram-dm-ia": C_INSTAGRAM_DM_IA,
+  "messenger-ia": C_MESSENGER_IA,
+  "whatsapp-ia": C_WHATSAPP_IA,
+  "x-respuestas-ia": C_X_RESPUESTAS_IA,
+  "linkedin-mensajes-ia": C_LINKEDIN_MENSAJES_IA,
+  "gmail-ia": C_GMAIL_IA,
+  "outlook-ia": C_OUTLOOK_IA,
+  "slack-ia": C_SLACK_IA,
+  "discord-ia": C_DISCORD_IA,
+  "telegram-ia": C_TELEGRAM_IA,
+  "shopify-soporte-ia": C_SHOPIFY_SOPORTE_IA,
+  "woocommerce-ia": C_WOOCOMMERCE_IA,
+  "seguimiento-pedidos-ia": C_SEGUIMIENTO_PEDIDOS_IA,
+  "resenas-ia": C_RESENAS_IA,
+  "chat-web-ia": C_CHAT_WEB_IA,
+  "zendesk-ia": C_ZENDESK_IA,
+  "hubspot-soporte-ia": C_HUBSPOT_SOPORTE_IA,
+  "sms-ia": C_SMS_IA,
+  "voz-ia": C_VOZ_IA,
+  "omnicanal-ia": C_OMNICANAL_IA,
+  "google-drive-ia": C_GOOGLE_DRIVE_IA,
+  "dropbox-ia": C_DROPBOX_IA,
 };
 
 /** Un vídeo sólo cuenta si ya tiene guion de verdad (los esbozos no tienen checkpoints). */

@@ -16,6 +16,7 @@ import {
   isChallengeOffer,
   isPassOffer,
   slugFromOffer,
+  nDisponibles,
 } from "@/lib/challenges/catalog";
 import { siguienteDe } from "@/lib/challenges/recursos";
 import { videoFor, videoMeta } from "@/lib/challenges/videos";
@@ -369,7 +370,7 @@ export function ejemplo(flujo: FlujoId, paso: number, locale: "es" | "en") {
     precio: formatAmount(CHALLENGE_PRICE_CENTS, locale),
     pase: formatAmount(PASS_PRICE_CENTS, locale),
     pasePlus: formatAmount(PASS_PLUS_PRICE_CENTS, locale),
-    total20: formatAmount(CHALLENGE_PRICE_CENTS * CHALLENGES.length, locale),
+    total20: formatAmount(CHALLENGE_PRICE_CENTS * nDisponibles(), locale),
     n: CHALLENGES.filter(isAvailable).length,
     programa: "Remote Founder",
   };

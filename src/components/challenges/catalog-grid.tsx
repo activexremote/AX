@@ -13,8 +13,11 @@ import "./jewel.scss";
 export type GridItem = {
   slug: string;
   n: number;
-  /** Founder (negocio) o Professional (empleo remoto). */
-  track: "founder" | "professional";
+  /** Founder (negocio), Professional (empleo remoto) o AI Automation. */
+  track: string;
+  /** Dificultad 1–3 y su nombre. */
+  level: number;
+  levelLabel: string;
   category: string;
   categoryLabel: string;
   color: string;
@@ -44,21 +47,25 @@ export function CatalogGrid({
   buy,
   price,
   tracks,
+  levels,
 }: {
   items: GridItem[];
-  categories: { key: string; label: string; color: string; track: "founder" | "professional" }[];
+  categories: { key: string; label: string; color: string; track: string }[];
   /** Las dos líneas del catálogo, con su nombre y su subtítulo. */
-  tracks?: { key: "founder" | "professional"; label: string; sub: string }[];
-  labels: { all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; preview: string; toolsLabel: string; facts: string; files: string; freeBadge: string; freePrice: string };
+  tracks?: { key: string; label: string; sub: string }[];
+  /** Los niveles de dificultad, para filtrar. */
+  levels?: { key: number; label: string; hint: string }[];
+  labels: { levelLabel: string; allLevels: string; all: string; available: string; soon: string; launch: string; owned: string; see: string; enter: string; inPass: string; with: string; details: string; preview: string; toolsLabel: string; facts: string; files: string; freeBadge: string; freePrice: string };
   /** Precio de un challenge suelto, ya formateado. */
   price?: string;
   /** Botón de compra por slug (sólo los disponibles que no son tuyos). */
   buy: Record<string, ReactNode>;
 }) {
   const [cat, setCat] = useState<string>("all");
-  const [track, setTrack] = useState<"all" | "founder" | "professional">("all");
+  const [track, setTrack] = useState<string>("all");
+  const [level, setLevel] = useState<number>(0);
   const enLinea = items.filter((i) => track === "all" || i.track === track);
-  const shown = enLinea.filter((i) => cat === "all" || i.category === cat);
+  const shown = enLinea.filter((i) => (cat === "all" || i.category === cat) && (!level || i.level === level));
   const cats = categories.filter((c) => track === "all" || c.track === track);
   const [hover, setHover] = useState<string | null>(null);
   const [spot, setSpot] = useState(0);
@@ -89,7 +96,7 @@ export function CatalogGrid({
     );
     el.querySelectorAll<HTMLElement>("[data-i]").forEach((n) => io.observe(n));
     return () => io.disconnect();
-  }, [cat, track]);
+  }, [cat, track, level]);
   useEffect(() => {
     if (hover !== null || !shown.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -105,7 +112,7 @@ export function CatalogGrid({
     <>
       {tracks?.length ? (
         <div className="axr-ch-tracks" role="tablist">
-          {[{ key: "all" as const, label: labels.all, sub: "" }, ...tracks].map((t) => (
+          {[{ key: "all", label: labels.all, sub: "" }, ...tracks].map((t) => (
             <button
               key={t.key}
               type="button"
@@ -146,6 +153,29 @@ export function CatalogGrid({
           </button>
         ))}
       </div>
+      {levels?.length ? (
+        <div className="axr-ch-levels" role="tablist" aria-label={labels.levelLabel}>
+          <span>{labels.levelLabel}</span>
+          {[{ key: 0, label: labels.allLevels, hint: "" }, ...levels].map((l) => (
+            <button
+              key={l.key}
+              type="button"
+              role="tab"
+              aria-selected={level === l.key}
+              className={level === l.key ? "is-on" : undefined}
+              title={l.hint || undefined}
+              onClick={() => {
+                setLevel(l.key);
+                setSpot(0);
+              }}
+            >
+              {l.key ? <i data-l={l.key} /> : null}
+              {l.label}
+              <small>{l.key ? enLinea.filter((x) => x.level === l.key && (cat === "all" || x.category === cat)).length : enLinea.filter((x) => cat === "all" || x.category === cat).length}</small>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {/* Cada tarjeta, una pieza: el negro y oro del pase de la cabecera,
           con el color del tema sólo dentro de la ventana de la ilustración.
@@ -169,6 +199,12 @@ export function CatalogGrid({
               <div className="axr-jw__top">
                 <span className="axr-jw__mark">
                   45 <i>MIN</i>
+                </span>
+                <span className="axr-jw__lvl" data-l={i.level} title={i.levelLabel}>
+                  <i />
+                  <i />
+                  <i />
+                  {i.levelLabel}
                 </span>
                 <span className="axr-jw__no">Nº {String(i.n).padStart(2, "0")}</span>
               </div>

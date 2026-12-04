@@ -15,6 +15,7 @@ import {
   isChallengeOffer,
   isFreeChallenge,
   slugFromOffer,
+  nDisponibles,
 } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { proFor } from "@/lib/challenges/videos";
@@ -57,10 +58,10 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
   const totalFiles = CHALLENGES.reduce((n, x) => n + (proFor(x.slug)?.files.length ?? 0), 0);
   const fill = (x: string) =>
     x
-      .replace("{n}", String(CHALLENGES.length))
+      .replace("{n}", String(nDisponibles()))
       .replace("{files}", String(totalFiles))
-      .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * CHALLENGES.length))
-      .replace("{hours}", String(Math.round((CHALLENGES.length * 45) / 60)))
+      .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * nDisponibles()))
+      .replace("{hours}", String(Math.round((nDisponibles() * 45) / 60)))
       .replace(/\{pct\}/g, String(DESCUENTO));
   const puntos = (list: readonly { strong?: string; text: string }[]) =>
     list.map((x) => [x.strong ? fill(x.strong) : "", fill(x.text)].filter(Boolean).join(" "));

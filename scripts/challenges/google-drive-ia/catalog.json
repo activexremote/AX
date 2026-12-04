@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Un gestor documental en Google Drive que lee cada PDF (también escaneado), lo renombra y archiva, detecta duplicados, avisa de preavisos y responde preguntas citando el documento.",
+    "template": "Workflow de n8n importable con 4 flujos, guía de implementación, panel en Sheets, prompts con esquema JSON estricto, banco de 20 pruebas, 12 PDF de ejemplo y alternativa en Apps Script.",
+    "checklist": "Carpetas, credenciales, workflow, extracción, reglas, índice, duplicados, avisos, preguntas y pruebas."
+  },
+  "tools": ["Google Drive", "n8n", "OpenAI", "Google Sheets", "Gmail"]
+}
