@@ -56,24 +56,32 @@ export async function piezaAfiliado({
     QRCode.toDataURL(enlace, { margin: 1, width: 360, color: { dark: "#07060D", light: "#FFFFFF" }, errorCorrectionLevel: "M" }),
   ]);
 
-  const kicker = destino.tipo === "challenge" ? "45 MIN CHALLENGE" : "45 MIN CHALLENGES";
+  const kicker =
+    destino.tipo === "challenge"
+      ? `45 MIN CHALLENGE · Nº ${String(ch.n).padStart(2, "0")}`
+      : destino.tipo === "pase"
+        ? en ? "45 MIN PASS" : "PASE 45 MIN"
+        : `${total} CHALLENGES · 45 MIN`;
+  // Titulares concretos: un resultado que se ve, no una idea abstracta.
   const titulo =
     destino.tipo === "challenge"
       ? challengeTitle(ch, locale)
       : destino.tipo === "pase"
-        ? en ? `All ${total} challenges, one monthly pass` : `Los ${total} challenges con un solo pase`
-        : en ? "Learn it. Build it. In 45 minutes." : "Aprende algo. Constrúyelo. En 45 minutos.";
+        ? en ? `All ${total} challenges for less than 3 singles` : `Los ${total} challenges por menos de lo que cuestan 3 sueltos`
+        : en ? "Your landing page live. Your first 100 leads. Your AI agent." : "Tu landing publicada. Tus primeros 100 leads. Tu agente de IA.";
   const sub =
     destino.tipo === "challenge"
-      ? en ? "Animated video with «Your turn» pauses, working files and a checklist." : "Vídeo animado con pausas «Tu turno», archivos de trabajo y checklist."
-      : en ? "Business, growth, AI and remote: you finish each one with something real." : "Negocio, growth, IA y remote: cada uno acaba con algo real hecho.";
+      ? `${en ? "In 45 minutes:" : "En 45 minutos:"} ${(en ? ch.outcome_en : ch.outcome).replace(/\.$/, "").replace(/^./, (x) => x.toLowerCase())}.`
+      : destino.tipo === "pase"
+        ? en ? "Landing page, Meta Ads, AI agent, LinkedIn B2B… and every new one. No commitment." : "Landing, Meta Ads, agente de IA, LinkedIn B2B… y los nuevos que salgan. Sin permanencia."
+        : en ? "45 minutes each, and you finish with it working. The first one is free." : "45 minutos cada uno, y acabas con ello funcionando. El primero, gratis.";
   const precio =
     destino.tipo === "challenge"
       ? formatoEuros(CHALLENGE_PRICE_CENTS, locale)
       : destino.tipo === "pase"
         ? `${formatoEuros(PASS_PRICE_CENTS, locale)}${en ? "/month" : "/mes"}`
         : en ? `from ${formatoEuros(CHALLENGE_PRICE_CENTS, locale)}` : `desde ${formatoEuros(CHALLENGE_PRICE_CENTS, locale)}`;
-  const precioNota = destino.tipo === "challenge" ? (en ? "one-off" : "pago único") : destino.tipo === "pase" ? (en ? "cancel any time" : "cancela cuando quieras") : en ? "first one free" : "el primero, gratis";
+  const precioNota = destino.tipo === "challenge" ? (en ? "one-off · yours forever" : "pago único · tuyo para siempre") : destino.tipo === "pase" ? (en ? "cancel any time" : "cancela cuando quieras") : en ? "first one free" : "el primero, gratis";
   const cta = en ? "Scan or use the link" : "Escanea o entra con el enlace";
   const codigoTxt = en ? `Code ${codigo.toUpperCase()}` : `Código ${codigo.toUpperCase()}`;
 
@@ -95,7 +103,7 @@ export async function piezaAfiliado({
   const textos = (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 * s }}>
       <span style={{ display: "flex", alignSelf: "flex-start", padding: `${8 * s}px ${18 * s}px`, borderRadius: 999, border: `2px solid ${ORO}`, color: ORO, fontSize: 24 * s, fontWeight: 800, letterSpacing: 4 * s }}>{kicker}</span>
-      <span style={{ fontSize: (vertical ? 86 : 70) * s, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 * s, color: "#fff" }}>{titulo}</span>
+      <span style={{ fontSize: (vertical ? 86 : 70) * s * (titulo.length > 50 ? 0.8 : 1), fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 * s, color: "#fff" }}>{titulo}</span>
       <span style={{ fontSize: (vertical ? 38 : 32) * s, fontWeight: 500, lineHeight: 1.3, color: "rgba(255,255,255,0.72)" }}>{sub}</span>
     </div>
   );

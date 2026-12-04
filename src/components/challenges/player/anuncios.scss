@@ -169,6 +169,8 @@ $violet: #5b4bf5;
   &__btn { display: inline-flex; align-items: center; min-height: 5cqw; padding: 0 2.4cqw; border-radius: 1.4cqw; font-size: 1.7cqw; font-weight: 800; text-decoration: none; transition: transform 0.15s ease; &:hover { transform: translateY(-2px); } &--gold { background: linear-gradient(135deg, $gold-2, $gold 55%, #c79b4e); color: $ink; box-shadow: 0 2cqw 4cqw -1.5cqw rgba($gold, 0.9); } &--ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); } }
   &__close { margin-top: 0.4cqw; padding: 0.6cqw 1.2cqw; border: 0; background: none; color: rgba(255, 255, 255, 0.6); font: inherit; font-size: 1.4cqw; text-decoration: underline; cursor: pointer; &:hover { color: #fff; } }
 
+  &__sound { position: absolute; top: 2.4cqh; right: 2cqw; z-index: 6; display: grid; place-items: center; width: max(30px, 4cqw); height: max(30px, 4cqw); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba($ink, 0.5); color: #fff; cursor: pointer; svg { width: 55%; height: 55%; } &:hover { background: #fff; color: $ink; } }
+  &--end &__sound { right: calc(2cqw + max(30px, 4cqw) + 1cqw); }
   &__x { position: absolute; top: 2.4cqh; right: 2cqw; z-index: 6; display: grid; place-items: center; width: max(28px, 4cqw); height: max(28px, 4cqw); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: max(16px, 2.2cqw); line-height: 1; cursor: pointer; &:hover { background: #fff; color: $ink; } }
 
   // Vídeo pequeño (móvil): menos texto, todo legible.

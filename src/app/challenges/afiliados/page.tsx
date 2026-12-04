@@ -52,9 +52,15 @@ export default async function AfiliadosPublico() {
   const [a, user] = await Promise.all([ajustes(), usuarioActual()]);
   const eur = (cents: number) => formatoEuros(cents, locale);
   const total = CHALLENGES.filter(isAvailable).length;
-  const r = (t: string) => rellenar(t, a, locale).replaceAll("{n}", String(total)).replaceAll("{price}", eur(CHALLENGE_PRICE_CENTS)).replaceAll("{pass}", eur(PASS_PRICE_CENTS));
   const fee = (cents: number) => Math.round((cents * a.first_rate) / 100);
   const feeR = (cents: number) => Math.round((cents * a.renewal_rate) / 100);
+  const r = (t: string) =>
+    rellenar(t, a, locale)
+      .replaceAll("{n}", String(total))
+      .replaceAll("{price}", eur(CHALLENGE_PRICE_CENTS))
+      .replaceAll("{pass}", eur(PASS_PRICE_CENTS))
+      .replaceAll("{feePass}", eur(fee(PASS_PRICE_CENTS)))
+      .replaceAll("{feeRenewal}", eur(feeR(PASS_PRICE_CENTS)));
   const precios = [CHALLENGE_PRICE_CENTS, PASS_PRICE_CENTS, PASS_PLUS_PRICE_CENTS];
   const panel = user ? "/afiliados" : `/login?redirect=${encodeURIComponent("/afiliados")}`;
   const cta = `${user ? c.ctaPanel : c.ctaJoin} →`;
@@ -76,7 +82,7 @@ export default async function AfiliadosPublico() {
           <div className="axr-afl-hero__copy">
             <span className="axr-afl-kicker">{c.kicker}</span>
             <h1>
-              {L.heroTitle[0]} <em>{L.heroTitle[1]}</em>
+              {r(L.heroTitle[0])} <em>{r(L.heroTitle[1])}</em>
             </h1>
             <p>{r(c.lead)}</p>
             <div className="axr-afl-hero__cta">

@@ -45,11 +45,11 @@ export const kitCopy = {
     ] satisfies Plantilla[],
     disclosure: "Si publicas en redes, indica que es un enlace de afiliado (por ejemplo «enlace de afiliado» o #afiliado). Es lo que piden la ley de publicidad y las propias plataformas.",
     sell: [
-      ["Resultado, no teoría", "Cada challenge acaba con algo hecho: una landing publicada, un plan de negocio, un sistema de ventas, tus primeros leads. Es lo que la gente quiere comprar."],
-      ["45 minutos de verdad", "Un vídeo animado de 8-9 minutos que se para en cada «Tu turno» para que construyas a la vez. Cabe en una tarde, no en un trimestre."],
-      ["Todo incluido para terminarlo", "Archivos de trabajo (hojas con fórmulas, plantillas web, frameworks y prompts), tres herramientas por paso con plan gratis y una checklist final."],
-      ["Riesgo bajo", "El primer challenge es gratis con cuenta. Los sueltos son de pago único y quedan para siempre. El pase se cancela cuando se quiera, sin permanencia."],
-      ["Precio fácil de decir que sí", "{price} un challenge suelto. Con el pase, {pass}/mes por los {n} y los nuevos que salgan."],
+      ["Se vende el resultado, no el curso", "Una landing publicada, 100 leads, un agente de IA funcionando: cada challenge acaba con algo hecho que se puede enseñar."],
+      ["45 minutos, no 45 horas", "Un vídeo de 8-9 minutos con pausas «Tu turno» para construir a la vez. Se termina en una tarde."],
+      ["Todo listo para terminarlo", "Hojas con fórmulas, plantillas, prompts, herramientas con plan gratis y una checklist final."],
+      ["Cero riesgo para quien compra", "El primero es gratis con cuenta. Los sueltos son para siempre. El pase se cancela cuando se quiera."],
+      ["Un precio de impulso", "{price} un challenge. El pase, {pass}/mes por los {n}: menos de lo que cuestan tres sueltos."],
     ] as [string, string][],
     objections: [
       ["«No tengo tiempo»", "Justo por eso: son 45 minutos y acabas con el resultado. No hay módulos pendientes."],
@@ -110,11 +110,11 @@ export const kitCopy = {
     ] satisfies Plantilla[],
     disclosure: "If you post on social media, say it's an affiliate link (for example «affiliate link» or #ad). Advertising law and the platforms themselves require it.",
     sell: [
-      ["Results, not theory", "Every challenge ends with something done: a published landing page, a business plan, a sales system, your first leads. That's what people want to buy."],
-      ["Truly 45 minutes", "An 8–9 minute animated video that stops at each «Your turn» so you build along. It fits in an afternoon, not a quarter."],
-      ["Everything needed to finish", "Working files (spreadsheets with formulas, web templates, frameworks and prompts), three tools per step with free plans, and a final checklist."],
-      ["Low risk", "The first challenge is free with an account. Singles are a one-off payment and yours forever. The pass can be cancelled any time, no commitment."],
-      ["An easy yes", "{price} for a single challenge. With the pass, {pass}/month for all {n} and every new one."],
+      ["You sell the result, not a course", "A published landing page, 100 leads, a working AI agent: every challenge ends with something done you can show."],
+      ["45 minutes, not 45 hours", "An 8–9 minute video with «Your turn» pauses to build along. Done in an afternoon."],
+      ["Everything ready to finish it", "Spreadsheets with formulas, templates, prompts, tools with free plans and a final checklist."],
+      ["Zero risk for the buyer", "The first one is free with an account. Singles are yours forever. The pass can be cancelled any time."],
+      ["An impulse price", "{price} for a challenge. The pass, {pass}/month for all {n}: less than three singles."],
     ] as [string, string][],
     objections: [
       ["«I don't have time»", "That's the point: it's 45 minutes and you finish with the result. No modules left pending."],
