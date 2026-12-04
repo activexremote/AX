@@ -1,0 +1,107 @@
+// ══════════════════════════════════════════════════════════
+//  Entradilla de marca · 6,4 s, todo en unidades del contenedor
+// ══════════════════════════════════════════════════════════
+$gold: #e3c27a;
+$gold-2: #fff4d6;
+
+@keyframes in-cam { from { transform: scale(1.16) rotateX(8deg); } to { transform: scale(1) rotateX(0); } }
+@keyframes in-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes in-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+@keyframes in-snap { 0% { transform: translateY(-14%) scale(1.15); } 60% { transform: translateY(1%) scale(0.98); } 100% { transform: none; } }
+@keyframes in-ring { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 6% { opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+@keyframes in-flash { 0% { opacity: 0; } 12% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes in-sweep-text { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes in-sweep { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(220%) skewX(-18deg); } }
+@keyframes in-letter { from { opacity: 0; filter: blur(1.2cqw); transform: translateY(1.2cqw) scale(1.25); letter-spacing: 1.6cqw; } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes in-claim { from { opacity: 0; letter-spacing: 1.6cqw; filter: blur(0.6cqw); } to { opacity: 1; letter-spacing: 0.62cqw; filter: blur(0); } }
+@keyframes in-dust { 0% { transform: translate(0, 0); } 100% { transform: translate(3cqw, -9cqh); } }
+@keyframes in-beam { 0%, 100% { transform: rotate(var(--r)) scaleY(1); opacity: 0.18; } 50% { transform: rotate(calc(var(--r) * 0.6)) scaleY(1.06); opacity: 0.3; } }
+@keyframes in-glow { 0%, 100% { filter: drop-shadow(0 0 0.6cqw rgba($gold, 0.55)); } 50% { filter: drop-shadow(0 0 1.6cqw rgba($gold, 0.9)); } }
+@keyframes in-out { to { opacity: 0; transform: scale(1.03); } }
+
+.axr-intro {
+  z-index: 31;
+  perspective: 900px;
+  background: radial-gradient(70% 70% at 50% 46%, #151131 0%, #07060d 60%, #000 100%);
+
+  &.is-out .axr-intro__cam, &.is-out .axr-intro__beams, &.is-out .axr-intro__dust { animation: in-out 0.7s ease forwards; }
+
+  &__beams i {
+    position: absolute;
+    bottom: -20cqh;
+    width: 22cqw;
+    height: 150cqh;
+    transform-origin: 50% 100%;
+    background: linear-gradient(0deg, rgba($gold, 0.55), rgba($gold, 0) 75%);
+    filter: blur(2.4cqw);
+    animation: in-beam 6s ease-in-out infinite;
+    &:nth-child(1) { left: 22cqw; --r: -24deg; }
+    &:nth-child(2) { right: 22cqw; --r: 24deg; animation-delay: -3s; }
+  }
+  &__dust i { position: absolute; width: 0.25cqw; height: 0.25cqw; min-width: 2px; min-height: 2px; border-radius: 50%; background: $gold-2; box-shadow: 0 0 0.6cqw $gold; animation: in-dust linear infinite alternate; }
+  &__vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.75) 100%); }
+
+  &__cam {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2.2cqh;
+    transform-style: preserve-3d;
+    animation: in-cam 6.4s cubic-bezier(.16, .84, .3, 1) both;
+  }
+
+  &__logo {
+    position: relative;
+    width: 15cqw;
+    height: auto;
+    overflow: visible;
+    animation: in-glow 3s 2.1s ease-in-out infinite;
+    path {
+      fill: url(#axr-intro-oro);
+      fill-opacity: 0;
+      stroke: url(#axr-intro-oro);
+      stroke-width: 0.9;
+      stroke-linejoin: miter;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .is-a { animation: in-draw 1.1s 0.4s cubic-bezier(.6, .05, .3, 1) forwards, in-fill 0.5s 1.95s ease forwards; }
+    .is-x1, .is-x2 { transform-box: fill-box; transform-origin: center; }
+    .is-x1 { animation: in-draw 0.8s 0.9s cubic-bezier(.6, .05, .3, 1) forwards, in-snap 0.45s 1.5s cubic-bezier(.3, 1.4, .5, 1) both, in-fill 0.5s 1.95s ease forwards; }
+    .is-x2 { animation: in-draw 0.8s 1.05s cubic-bezier(.6, .05, .3, 1) forwards, in-snap 0.45s 1.6s cubic-bezier(.3, 1.4, .5, 1) both, in-fill 0.5s 1.95s ease forwards; }
+  }
+  // Destello y onda del golpe
+  &__ring { position: absolute; left: 50%; top: 40%; width: 24cqw; height: 24cqw; border-radius: 50%; border: 0.3cqw solid rgba($gold-2, 0.8); opacity: 0; animation: in-ring 1.3s 1.95s cubic-bezier(.1, .7, .3, 1) both; }
+  &__flash { position: absolute; inset: 0; background: radial-gradient(35% 35% at 50% 40%, rgba($gold-2, 0.7), transparent 70%); opacity: 0; animation: in-flash 1s 1.95s ease-out both; pointer-events: none; }
+
+  // Barrido de luz sobre la marca
+  &__word {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 4.4cqw;
+    font-weight: 800;
+    letter-spacing: 0.9cqw;
+    padding: 0.4cqh 0.4cqw;
+    span { display: inline-block; opacity: 0; animation: in-letter 0.9s cubic-bezier(.2, .8, .2, 1) both; }
+    .is-remote { opacity: 0.82; }
+    // El barrido de luz va dentro de las letras: un degradado recortado al texto.
+    background: linear-gradient(100deg, #fff 0%, #fff 42%, $gold-2 48%, #fff 50%, $gold 52%, #fff 58%, #fff 100%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: in-sweep-text 1.4s 2.9s ease-in-out both;
+  }
+  &__claim { font-family: Inter, system-ui, sans-serif; font-size: 1.45cqw; font-weight: 700; color: $gold; letter-spacing: 0.62cqw; opacity: 0; animation: in-claim 1.3s 3.7s cubic-bezier(.2, .8, .2, 1) both; }
+
+  &__skip { position: absolute; right: 0; bottom: 6cqh; z-index: 6; padding: 1cqw 1.8cqw; border: 1px solid rgba(255, 255, 255, 0.2); border-right: 0; background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.7); font: inherit; font-size: max(11px, 1.3cqw); font-weight: 600; cursor: pointer; &:hover { background: #fff; color: #000; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+  }
+}

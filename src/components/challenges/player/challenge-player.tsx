@@ -14,6 +14,8 @@ import { panelCopy } from "@/lib/challenges/panel-copy";
 import { useI18n } from "@/lib/i18n/provider";
 import { EndRoll, PreRoll, preRollPendiente } from "@/components/challenges/player/anuncios";
 import "@/components/challenges/player/anuncios.scss";
+import { Entradilla } from "@/components/challenges/player/entradilla";
+import "@/components/challenges/player/entradilla.scss";
 import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
 
 /** Narración con speechSynthesis. Apagada: suena robótica. */
@@ -105,7 +107,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const [copied, setCopied] = useState(false);
   const [timer, setTimer] = useState<number | null>(null);
   // Los anuncios: antes de empezar desde el principio y al terminar.
-  const [anuncio, setAnuncio] = useState<"pre" | "fin" | null>(null);
+  const [anuncio, setAnuncio] = useState<"pre" | "intro" | "fin" | null>(null);
   const finVisto = useRef(false);
   const recursos = useMemo(() => (checkpoint ? recursosDe(slug, checkpoint) : null), [checkpoint, slug]);
   // El fotograma se pinta sólo en el navegador: las animaciones son decimales
@@ -322,8 +324,9 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const play = useCallback(() => {
     if (checkpoint || atLimit || anuncio) return;
     // Primera vez desde el principio: antes, el anuncio de los programas.
-    if (!started && timeRef.current === 0 && preRollPendiente(slug)) {
-      setAnuncio("pre");
+    // Y siempre, al empezar desde el principio, la entradilla de marca.
+    if (!started && timeRef.current === 0) {
+      setAnuncio(preRollPendiente(slug) ? "pre" : "intro");
       return;
     }
     if (ended) {
@@ -337,8 +340,9 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     setPlaying(true);
   }, [checkpoint, atLimit, ended, started, mode, slug, anuncio]);
 
-  /** Al acabar el anuncio de inicio, empieza el vídeo. */
-  const trasAnuncio = useCallback(() => {
+  /** Tras el anuncio, la entradilla; tras la entradilla, el vídeo. */
+  const trasAnuncio = useCallback(() => setAnuncio("intro"), []);
+  const trasIntro = useCallback(() => {
     setAnuncio(null);
     setStarted(true);
     if (mode === "preview" && !previewLogged.current) void trackPreview(slug, "preview_play").catch(() => {});
@@ -589,6 +593,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
         {atLimit && locked && <div className="axr-vid__over axr-vid__lock">{locked}</div>}
         {ended && finished && anuncio !== "fin" && <div className="axr-vid__over axr-vid__end">{finished}</div>}
         {anuncio === "pre" && <PreRoll slug={slug} en={en} onDone={trasAnuncio} />}
+        {anuncio === "intro" && <Entradilla en={en} onDone={trasIntro} />}
         {anuncio === "fin" && <EndRoll en={en} onClose={() => setAnuncio(null)} />}
 
         {/* ── Controles ── */}
