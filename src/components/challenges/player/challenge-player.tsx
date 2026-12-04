@@ -12,6 +12,8 @@ import { recursosDe } from "@/lib/challenges/recursos";
 import { abrirAyuda } from "@/components/challenges/panel/abrir-ayuda";
 import { panelCopy } from "@/lib/challenges/panel-copy";
 import { useI18n } from "@/lib/i18n/provider";
+import { EndRoll, PreRoll, preRollPendiente } from "@/components/challenges/player/anuncios";
+import "@/components/challenges/player/anuncios.scss";
 import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
 
 /** Narración con speechSynthesis. Apagada: suena robótica. */
@@ -102,6 +104,9 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const [full, setFull] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timer, setTimer] = useState<number | null>(null);
+  // Los anuncios: antes de empezar desde el principio y al terminar.
+  const [anuncio, setAnuncio] = useState<"pre" | "fin" | null>(null);
+  const finVisto = useRef(false);
   const recursos = useMemo(() => (checkpoint ? recursosDe(slug, checkpoint) : null), [checkpoint, slug]);
   // El fotograma se pinta sólo en el navegador: las animaciones son decimales
   // largos y el servidor los redondea distinto, lo que daría avisos de
@@ -315,7 +320,12 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
 
   // ── Acciones ──
   const play = useCallback(() => {
-    if (checkpoint || atLimit) return;
+    if (checkpoint || atLimit || anuncio) return;
+    // Primera vez desde el principio: antes, el anuncio de los programas.
+    if (!started && timeRef.current === 0 && preRollPendiente(slug)) {
+      setAnuncio("pre");
+      return;
+    }
     if (ended) {
       setTime(0);
       setEnded(false);
@@ -325,7 +335,23 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       if (mode === "preview" && !previewLogged.current) void trackPreview(slug, "preview_play").catch(() => {});
     }
     setPlaying(true);
-  }, [checkpoint, atLimit, ended, started, mode, slug]);
+  }, [checkpoint, atLimit, ended, started, mode, slug, anuncio]);
+
+  /** Al acabar el anuncio de inicio, empieza el vídeo. */
+  const trasAnuncio = useCallback(() => {
+    setAnuncio(null);
+    setStarted(true);
+    if (mode === "preview" && !previewLogged.current) void trackPreview(slug, "preview_play").catch(() => {});
+    setPlaying(true);
+  }, [mode, slug]);
+
+  // Al terminar el vídeo completo, una vez: el programa de afiliados.
+  useEffect(() => {
+    if (ended && mode === "full" && !finVisto.current) {
+      finVisto.current = true;
+      setAnuncio("fin");
+    }
+  }, [ended, mode]);
 
   const pause = useCallback(() => {
     setPlaying(false);
@@ -561,7 +587,9 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
         )}
 
         {atLimit && locked && <div className="axr-vid__over axr-vid__lock">{locked}</div>}
-        {ended && finished && <div className="axr-vid__over axr-vid__end">{finished}</div>}
+        {ended && finished && anuncio !== "fin" && <div className="axr-vid__over axr-vid__end">{finished}</div>}
+        {anuncio === "pre" && <PreRoll slug={slug} en={en} onDone={trasAnuncio} />}
+        {anuncio === "fin" && <EndRoll en={en} onClose={() => setAnuncio(null)} />}
 
         {/* ── Controles ── */}
         <div className="axr-vid__ctrl" onClick={(e) => e.stopPropagation()}>
