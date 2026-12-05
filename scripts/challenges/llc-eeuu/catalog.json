@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu LLC de EE. UU. en regla: estado elegido, constitución, EIN, cuenta en USD y el 5472 calendarizado, sabiendo cómo tributa en España.",
+    "template": "Hoja de costes y plazos con matriz de estados, guía senior, documentos modelo, calendario .ics/.csv y prompts.",
+    "checklist": "Diagnóstico, estado, agente, Articles, Operating Agreement, EIN, banco, 5472, obligaciones anuales y España."
+  },
+  "tools": ["Firstbase", "IRS", "Mercury", "Wyoming SOS", "FinCEN"]
+}

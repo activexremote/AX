@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu Ltd británica planificada: identidad verificada, constitución lista en Companies House, HMRC en plazo, cuenta en libras y coste anual cerrado.",
+    "template": "Hoja de costes, Corporation Tax, cronograma y comparativa; guía senior; documentos modelo y checklist; calendario .ics/.csv y prompts.",
+    "checklist": "Encaje, identidad, domicilio, constitución, registros, HMRC, impuesto, IVA, calendario y dos asesores."
+  },
+  "tools": ["Companies House", "GOV.UK One Login", "HMRC", "1st Formations", "Wise Business"]
+}

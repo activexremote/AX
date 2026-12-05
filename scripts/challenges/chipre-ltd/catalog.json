@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu Ltd en Chipre planificada: pasos con plazos, coste del año 1 y siguientes, contador de 60 días y números tras la reforma de 2026.",
+    "template": "Hoja de costes y plazos, guía senior, documentos modelo, calendario .ics y CSV, comparativa ponderada y prompts para asesores.",
+    "checklist": "Salida de España, nombre, apostillas, registro, TIC e IVA, días, vivienda, banca, calendario y dos asesores."
+  },
+  "tools": ["Registrar of Companies", "Tax Department", "Legarithm", "Revolut Business"]
+}

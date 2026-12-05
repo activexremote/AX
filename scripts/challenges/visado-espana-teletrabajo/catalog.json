@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Expediente de residencia por teletrabajo listo para la UGE-CE o el consulado y el modelo 149 del régimen Beckham con su fecha límite.",
+    "template": "Hoja de costes y plazos con umbral, cronograma y Beckham, guía senior, documentos modelo, checklist de apostillas, calendario .ics y prompts.",
+    "checklist": "Vía, relación y empresa, límite del 20 %, título, umbral, carta, Seguridad Social, seguro, apostillas y modelo 149."
+  },
+  "tools": ["UGE-CE", "Consulados", "DGSFP", "Traductores jurados", "AEAT"]
+}

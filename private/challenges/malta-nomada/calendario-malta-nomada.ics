@@ -1,0 +1,240 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE Malta//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Malta Nomad Residence Permit (caso de ejemplo)
+BEGIN:VEVENT
+UID:malta-nomada-0@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Pedir antecedentes penales y traducción
+DESCRIPTION:Responsable: Tú. Fuente: Checklist Residency Malta: original de menos de 6 meses al enviar.. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Pedir antecedentes penales y traducción
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-1@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Revisar la carpeta con el prompt de revisión
+DESCRIPTION:Responsable: Tú. Fuente: prompts-malta-nomada.md. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Revisar la carpeta con el prompt de revisión
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-2@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Enviar la solicitud en el portal
+DESCRIPTION:Responsable: Tú. Fuente: https://portal.residencymalta.gov.mt/. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Enviar la solicitud en el portal
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-3@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Pagar 300 € desde tu cuenta
+DESCRIPTION:Responsable: Tú. Fuente: FAQ Residency Malta. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Pagar 300 € desde tu cuenta
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-4@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:Previsto: Letter of Approval in Principle
+DESCRIPTION:Responsable: Residency Malta. Fuente: 30 días hábiles desde el pago (FAQ). Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Previsto: Letter of Approval in Principle
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-5@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:Contratar seguro anual prepagado (≥ 100.000 € UE + Reino Unido)
+DESCRIPTION:Responsable: Tú. Fuente: FAQ: tabla de coberturas mínimas. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Contratar seguro anual prepagado (≥ 100.000 € UE + Reino Unido)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-6@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270406
+DTEND;VALUE=DATE:20270407
+SUMMARY:Límite para entregar seguro y alojamiento
+DESCRIPTION:Responsable: Tú. Fuente: 30 días hábiles desde la aprobación (FAQ). Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Límite para entregar seguro y alojamiento
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-7@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Llegada a Malta con alojamiento temporal
+DESCRIPTION:Responsable: Tú. Fuente: 15 días a 1 mes, prepagado. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Llegada a Malta con alojamiento temporal
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-8@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Firmar contrato de 12 meses y pedir registro en la Housing Authority
+DESCRIPTION:Responsable: Tú + propietario. Fuente: https://housingauthority.gov.mt/mt/services/rent-registration/. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Firmar contrato de 12 meses y pedir registro en la Housing Authority
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-9@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Biometría y pago de 100 € de tarjeta
+DESCRIPTION:Responsable: Tú. Fuente: nomad.residencymalta@gov.mt. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Biometría y pago de 100 € de tarjeta
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:Previsto: recoger la tarjeta de residencia
+DESCRIPTION:Responsable: Tú. Fuente: 3-4 semanas (FAQ). Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Previsto: recoger la tarjeta de residencia
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-11@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270512
+DTEND;VALUE=DATE:20270513
+SUMMARY:Confirmar tu registro fiscal en Malta con la MTCA
+DESCRIPTION:Responsable: Tú + asesoría. Fuente: https://mtca.gov.mt/. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Confirmar tu registro fiscal en Malta con la MTCA
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-12@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271201
+DTEND;VALUE=DATE:20271202
+SUMMARY:Revisión anual: días en tu país de origen y residencia fiscal
+DESCRIPTION:Responsable: Tú + asesoría. Fuente: Convenio y reglas de tu país. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Revisión anual: días en tu país de origen y residencia fiscal
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-13@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280111
+DTEND;VALUE=DATE:20280112
+SUMMARY:Abrir ventana de renovación (prueba de 5 meses en Malta)
+DESCRIPTION:Responsable: Tú. Fuente: FAQ: 2-3 meses antes de caducar. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Abrir ventana de renovación (prueba de 5 meses en Malta)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-14@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280211
+DTEND;VALUE=DATE:20280212
+SUMMARY:Cerrar ventana de renovación
+DESCRIPTION:Responsable: Tú. Fuente: FAQ. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Cerrar ventana de renovación
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280411
+DTEND;VALUE=DATE:20280412
+SUMMARY:Fin de la exención de 12 meses: desde mañana, 10 %
+DESCRIPTION:Responsable: Tú + asesoría. Fuente: https://legislation.mt/eli/sl/123.210/eng. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Fin de la exención de 12 meses: desde mañana, 10 %
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-16@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20290301
+DTEND;VALUE=DATE:20290302
+SUMMARY:Preparar declaración en Malta del año anterior (plazo: confírmalo con la MTCA)
+DESCRIPTION:Responsable: Tú + asesoría. Fuente: https://mtca.gov.mt/. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Preparar declaración en Malta del año anterior (plazo: confírmalo con la MTCA)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-nomada-17@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20290111
+DTEND;VALUE=DATE:20290112
+SUMMARY:2.ª renovación: pedir declaración de cumplimiento fiscal a un profesional local
+DESCRIPTION:Responsable: Asesoría. Fuente: Checklist v11: segunda y tercera renovación. Caso de ejemplo: cambia las fechas por las de tu hoja.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:2.ª renovación: pedir declaración de cumplimiento fiscal a un profesional local
+END:VALARM
+END:VEVENT
+END:VCALENDAR

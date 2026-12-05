@@ -42,6 +42,26 @@ import { ARTE as C_VOZ_IA } from "@/components/challenges/arte-pro/voz-ia";
 import { ARTE as C_OMNICANAL_IA } from "@/components/challenges/arte-pro/omnicanal-ia";
 import { ARTE as C_GOOGLE_DRIVE_IA } from "@/components/challenges/arte-pro/google-drive-ia";
 import { ARTE as C_DROPBOX_IA } from "@/components/challenges/arte-pro/dropbox-ia";
+import { ARTE as C_DUBAI_FREE_ZONE } from "@/components/challenges/arte-pro/dubai-free-zone";
+import { ARTE as C_SINGAPUR_PTE } from "@/components/challenges/arte-pro/singapur-pte";
+import { ARTE as C_HONG_KONG_LTD } from "@/components/challenges/arte-pro/hong-kong-ltd";
+import { ARTE as C_ESTONIA_OU } from "@/components/challenges/arte-pro/estonia-ou";
+import { ARTE as C_IRLANDA_LTD } from "@/components/challenges/arte-pro/irlanda-ltd";
+import { ARTE as C_CHIPRE_LTD } from "@/components/challenges/arte-pro/chipre-ltd";
+import { ARTE as C_MALTA_LTD } from "@/components/challenges/arte-pro/malta-ltd";
+import { ARTE as C_ANDORRA_SL } from "@/components/challenges/arte-pro/andorra-sl";
+import { ARTE as C_LLC_EEUU } from "@/components/challenges/arte-pro/llc-eeuu";
+import { ARTE as C_UK_LTD } from "@/components/challenges/arte-pro/uk-ltd";
+import { ARTE as C_GEORGIA_IE } from "@/components/challenges/arte-pro/georgia-ie";
+import { ARTE as C_BULGARIA_EOOD } from "@/components/challenges/arte-pro/bulgaria-eood";
+import { ARTE as C_VISADO_ESPANA_TELETRABAJO } from "@/components/challenges/arte-pro/visado-espana-teletrabajo";
+import { ARTE as C_PORTUGAL_D8 } from "@/components/challenges/arte-pro/portugal-d8";
+import { ARTE as C_TAILANDIA_DTV } from "@/components/challenges/arte-pro/tailandia-dtv";
+import { ARTE as C_EMIRATOS_RESIDENCIA } from "@/components/challenges/arte-pro/emiratos-residencia";
+import { ARTE as C_MALTA_NOMADA } from "@/components/challenges/arte-pro/malta-nomada";
+import { ARTE as C_CROACIA_NOMADA } from "@/components/challenges/arte-pro/croacia-nomada";
+import { ARTE as C_GRECIA_NOMADA } from "@/components/challenges/arte-pro/grecia-nomada";
+import { ARTE as C_SALIR_ESPANA } from "@/components/challenges/arte-pro/salir-espana";
 
 /** Las ilustraciones de los challenges de Professional (21–40). */
 export const ART_PRO: Record<string, (c: string) => ReactNode> = {
@@ -87,4 +107,24 @@ export const ART_PRO: Record<string, (c: string) => ReactNode> = {
   "omnicanal-ia": C_OMNICANAL_IA,
   "google-drive-ia": C_GOOGLE_DRIVE_IA,
   "dropbox-ia": C_DROPBOX_IA,
+  "dubai-free-zone": C_DUBAI_FREE_ZONE,
+  "singapur-pte": C_SINGAPUR_PTE,
+  "hong-kong-ltd": C_HONG_KONG_LTD,
+  "estonia-ou": C_ESTONIA_OU,
+  "irlanda-ltd": C_IRLANDA_LTD,
+  "chipre-ltd": C_CHIPRE_LTD,
+  "malta-ltd": C_MALTA_LTD,
+  "andorra-sl": C_ANDORRA_SL,
+  "llc-eeuu": C_LLC_EEUU,
+  "uk-ltd": C_UK_LTD,
+  "georgia-ie": C_GEORGIA_IE,
+  "bulgaria-eood": C_BULGARIA_EOOD,
+  "visado-espana-teletrabajo": C_VISADO_ESPANA_TELETRABAJO,
+  "portugal-d8": C_PORTUGAL_D8,
+  "tailandia-dtv": C_TAILANDIA_DTV,
+  "emiratos-residencia": C_EMIRATOS_RESIDENCIA,
+  "malta-nomada": C_MALTA_NOMADA,
+  "croacia-nomada": C_CROACIA_NOMADA,
+  "grecia-nomada": C_GRECIA_NOMADA,
+  "salir-espana": C_SALIR_ESPANA,
 };

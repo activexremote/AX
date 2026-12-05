@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Sabes si Malta te compensa: 35 % con devolución frente al 15 % final, coste real de dos sociedades y punto de equilibrio con tu beneficio.",
+    "template": "Hoja de costes y devoluciones, guía senior, documentos modelo, calendario .ics y CSV, comparativa ponderada y prompts para asesores.",
+    "checklist": "Residencia, estructura, CSP, diligencia debida, capital, registro, alta fiscal, banca, calendario y dos asesores."
+  },
+  "tools": ["Malta Business Registry", "MTCA (antes CFR)", "Binderr", "Revolut Business"]
+}

@@ -60,6 +60,26 @@ import * as C_VOZ_IA from "@/lib/challenges/videos/voz-ia";
 import * as C_OMNICANAL_IA from "@/lib/challenges/videos/omnicanal-ia";
 import * as C_GOOGLE_DRIVE_IA from "@/lib/challenges/videos/google-drive-ia";
 import * as C_DROPBOX_IA from "@/lib/challenges/videos/dropbox-ia";
+import * as C_DUBAI_FREE_ZONE from "@/lib/challenges/videos/dubai-free-zone";
+import * as C_SINGAPUR_PTE from "@/lib/challenges/videos/singapur-pte";
+import * as C_HONG_KONG_LTD from "@/lib/challenges/videos/hong-kong-ltd";
+import * as C_ESTONIA_OU from "@/lib/challenges/videos/estonia-ou";
+import * as C_IRLANDA_LTD from "@/lib/challenges/videos/irlanda-ltd";
+import * as C_CHIPRE_LTD from "@/lib/challenges/videos/chipre-ltd";
+import * as C_MALTA_LTD from "@/lib/challenges/videos/malta-ltd";
+import * as C_ANDORRA_SL from "@/lib/challenges/videos/andorra-sl";
+import * as C_LLC_EEUU from "@/lib/challenges/videos/llc-eeuu";
+import * as C_UK_LTD from "@/lib/challenges/videos/uk-ltd";
+import * as C_GEORGIA_IE from "@/lib/challenges/videos/georgia-ie";
+import * as C_BULGARIA_EOOD from "@/lib/challenges/videos/bulgaria-eood";
+import * as C_VISADO_ESPANA_TELETRABAJO from "@/lib/challenges/videos/visado-espana-teletrabajo";
+import * as C_PORTUGAL_D8 from "@/lib/challenges/videos/portugal-d8";
+import * as C_TAILANDIA_DTV from "@/lib/challenges/videos/tailandia-dtv";
+import * as C_EMIRATOS_RESIDENCIA from "@/lib/challenges/videos/emiratos-residencia";
+import * as C_MALTA_NOMADA from "@/lib/challenges/videos/malta-nomada";
+import * as C_CROACIA_NOMADA from "@/lib/challenges/videos/croacia-nomada";
+import * as C_GRECIA_NOMADA from "@/lib/challenges/videos/grecia-nomada";
+import * as C_SALIR_ESPANA from "@/lib/challenges/videos/salir-espana";
 import { chapterStarts, durationOf, type Deliverables, type DeliversLine, type Pro, type VideoScript } from "@/lib/challenges/videos/types";
 
 type Module = { VIDEO: VideoScript; DELIVERABLES: Deliverables; DELIVERS: DeliversLine; PRO?: Pro };
@@ -129,6 +149,27 @@ const MODULES: Record<string, Module> = {
   "omnicanal-ia": C_OMNICANAL_IA,
   "google-drive-ia": C_GOOGLE_DRIVE_IA,
   "dropbox-ia": C_DROPBOX_IA,
+  // Global (63–82)
+  "dubai-free-zone": C_DUBAI_FREE_ZONE,
+  "singapur-pte": C_SINGAPUR_PTE,
+  "hong-kong-ltd": C_HONG_KONG_LTD,
+  "estonia-ou": C_ESTONIA_OU,
+  "irlanda-ltd": C_IRLANDA_LTD,
+  "chipre-ltd": C_CHIPRE_LTD,
+  "malta-ltd": C_MALTA_LTD,
+  "andorra-sl": C_ANDORRA_SL,
+  "llc-eeuu": C_LLC_EEUU,
+  "uk-ltd": C_UK_LTD,
+  "georgia-ie": C_GEORGIA_IE,
+  "bulgaria-eood": C_BULGARIA_EOOD,
+  "visado-espana-teletrabajo": C_VISADO_ESPANA_TELETRABAJO,
+  "portugal-d8": C_PORTUGAL_D8,
+  "tailandia-dtv": C_TAILANDIA_DTV,
+  "emiratos-residencia": C_EMIRATOS_RESIDENCIA,
+  "malta-nomada": C_MALTA_NOMADA,
+  "croacia-nomada": C_CROACIA_NOMADA,
+  "grecia-nomada": C_GRECIA_NOMADA,
+  "salir-espana": C_SALIR_ESPANA,
 };
 
 /** Un vídeo sólo cuenta si ya tiene guion de verdad (los esbozos no tienen checkpoints). */

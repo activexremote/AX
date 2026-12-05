@@ -1,0 +1,305 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE andorra-sl//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Andorra · obligaciones 2027
+BEGIN:VEVENT
+UID:andorra-sl-0-2027-01-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-1-2027-01-20@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Pedir el certificado de residencia fiscal andorrano
+DESCRIPTION:Para tu dossier ante la AEAT y para tus clientes. Confírmalo con el Departament de Tributs i de Fronteres. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Pedir el certificado de residencia fiscal andorrano
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-2-2027-01-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:CASS: declaración anual de la base de cotización
+DESCRIPTION:Del 1 al 31 de enero. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: declaración anual de la base de cotización
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-3-2027-01-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:IGI 2.º semestre 2026 (facturación < 250.000 €)
+DESCRIPTION:Formulario 900 durante enero. Fuente: calendario fiscal CCIS. Confírmalo con tu gestoría. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:IGI 2.º semestre 2026 (facturación < 250.000 €)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-4-2027-02-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-5-2027-03-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-6-2027-04-01@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Abre el IRPF andorrano del año anterior
+DESCRIPTION:Formulario 300\, del 1 de abril al 30 de septiembre. Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Abre el IRPF andorrano del año anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-7-2027-04-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-8-2027-05-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-9-2027-06-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-10-2027-06-30@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Formular y firmar las cuentas anuales
+DESCRIPTION:Ejercicios cerrados a 31/12. Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Formular y firmar las cuentas anuales
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-11-2027-07-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270716
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-12-2027-07-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:Depósito de cuentas de la sociedad
+DESCRIPTION:Formulario 805A/805B durante julio. Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Depósito de cuentas de la sociedad
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-13-2027-07-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:IGI 1.er semestre (facturación < 250.000 €)
+DESCRIPTION:Formulario 900 durante julio. Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:IGI 1.er semestre (facturación < 250.000 €)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-14-2027-07-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:Impuesto sobre sociedades
+DESCRIPTION:Declaración durante julio (ejercicio cerrado a 31/12). Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Impuesto sobre sociedades
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-15-2027-08-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270815
+DTEND;VALUE=DATE:20270816
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-16-2027-09-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-17-2027-09-30@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Cierra el IRPF andorrano
+DESCRIPTION:Último día del formulario 300. Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cierra el IRPF andorrano
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-18-2027-09-30@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Pago a cuenta del impuesto sobre sociedades
+DESCRIPTION:Formulario 810 durante septiembre. Fuente: CCIS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Pago a cuenta del impuesto sobre sociedades
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-19-2027-10-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20271015
+DTEND;VALUE=DATE:20271016
+SUMMARY:CASS: ajuste de la base adaptativa (si procede)
+DESCRIPTION:Lo facturado hasta el 30/09 × 1\,3333. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: ajuste de la base adaptativa (si procede)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-20-2027-10-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20271015
+DTEND;VALUE=DATE:20271016
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-21-2027-11-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20271115
+DTEND;VALUE=DATE:20271116
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:andorra-sl-22-2027-12-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20271215
+DTEND;VALUE=DATE:20271216
+SUMMARY:CASS: último día para cotizar el mes anterior
+DESCRIPTION:Declaración y pago del 1 al 15 del mes siguiente con el certificado digital CASS. Fuente: CASS. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CASS: último día para cotizar el mes anterior
+END:VALARM
+END:VEVENT
+END:VCALENDAR

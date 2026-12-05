@@ -1,0 +1,10 @@
+{
+  "title": "Croacia: residencia de nómada digital con tu sueldo extranjero exento del impuesto croata",
+  "title_en": "Croatia: digital nomad residence with your foreign salary exempt from Croatian income tax",
+  "delivers": {
+    "result": "Tu solicitud de nómada digital en Croacia lista, con umbral familiar, cronograma de 18 meses, costes y rentas exentas separadas.",
+    "template": "Hoja .xlsx de 8 pestañas, guía senior, carpeta de documentos modelo, calendario .ics, comparativa ponderada y prompts.",
+    "checklist": "Vía, trabajo elegible, umbral, carpeta, solicitud, seguro, domicilio y OIB, familia, impuestos y salida."
+  },
+  "tools": ["MUP", "Porezna uprava", "SafetyWing", "Njuškalo"]
+}

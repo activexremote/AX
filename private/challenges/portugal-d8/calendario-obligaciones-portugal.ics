@@ -1,0 +1,188 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE portugal-d8//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Portugal D8 · obligaciones (caso de ejemplo)
+BEGIN:VEVENT
+UID:axr-pt-d8-0@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:Pedir NIF portugués
+DESCRIPTION:e-balcão con representante\, oficina de Finanças o un servicio (Bordr: 150 $ con 12 meses de representación). · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pedir NIF portugués
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-1@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:Pedir antecedentes y certificado de residencia fiscal (AEAT)
+DESCRIPTION:Antecedentes apostillados\; con fecha reciente para la cita. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pedir antecedentes y certificado de residencia fiscal (AEAT)
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-2@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Cita en el consulado de Portugal: visado de residencia (D8)
+DESCRIPTION:110 € de emolumentos. Carpeta en el orden del checklist. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cita en el consulado de Portugal: visado de residencia (D8)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-3@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Últimas declaraciones trimestrales en España como autónomo (4T 2026)
+DESCRIPTION:Modelos 130/303 si te aplican. Confírmalo con tu gestoría. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Últimas declaraciones trimestrales en España como autónomo (4T 2026)
+TRIGGER:-P5D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-4@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:Visado de residencia emitido (caso): 4 meses y 2 entradas
+DESCRIPTION:Cuenta los 4 meses desde la fecha que figure en tu visado. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Visado de residencia emitido (caso): 4 meses y 2 entradas
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-5@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Baja de actividad en España (036/037) y en el RETA
+DESCRIPTION:Fecha de efectos el día anterior a tu salida. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Baja de actividad en España (036/037) y en el RETA
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-6@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Entrada en Portugal · pedir cita a la AIMA el mismo día
+DESCRIPTION:Por los canales oficiales de la AIMA\, como titular de visado consular. Guarda justificantes. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Entrada en Portugal · pedir cita a la AIMA el mismo día
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-7@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:Pedir el NISS
+DESCRIPTION:En línea en la web de la Segurança Social con pasaporte y NIF. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pedir el NISS
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-8@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Finanças: domicilio en Portugal e início de atividade
+DESCRIPTION:Pregunta por la exención de cotización del primer año (confírmalo). · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Finanças: domicilio en Portugal e início de atividade
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-9@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:España: modelo 030 de cambio de domicilio al extranjero
+DESCRIPTION:Y guarda pruebas de tu salida (contrato de alquiler en Lisboa\, fin del de Valencia). · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:España: modelo 030 de cambio de domicilio al extranjero
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:España: campaña de renta 2026 (eras residente en 2026)
+DESCRIPTION:Fechas exactas en la AEAT. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:España: campaña de renta 2026 (eras residente en 2026)
+TRIGGER:-P10D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-11@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Fin aproximado del visado (4 meses): AIMA ya pedida
+DESCRIPTION:Si la cita llega tarde\, guarda la prueba de haberla pedido en plazo. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Fin aproximado del visado (4 meses): AIMA ya pedida
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-12@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280115
+DTEND;VALUE=DATE:20280116
+SUMMARY:IFICI: último día de inscripción (si encajas)
+DESCRIPTION:Portal das Finanças › Benefícios Fiscais › Inscrição no IFICI. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:IFICI: último día de inscripción (si encajas)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-pt-d8-13@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280401
+DTEND;VALUE=DATE:20280402
+SUMMARY:Portugal: declaración de IRS de 2027
+DESCRIPTION:Plazo de entrega en primavera: confírmalo en el Portal das Finanças. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Portugal: declaración de IRS de 2027
+TRIGGER:-P15D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

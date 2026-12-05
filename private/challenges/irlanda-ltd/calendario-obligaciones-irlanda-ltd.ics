@@ -1,0 +1,201 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//irlanda-ltd//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:LTD Irlanda (caso inventado)
+BEGIN:VEVENT
+UID:irlanda-ltd-0@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Consejo trimestral en Cork (acta)
+DESCRIPTION:Sustancia: lugar\, hora\, asistentes y decisiones. Fuente: Caso inventado. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Consejo trimestral en Cork (acta)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-1@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:IVA: declaración bimestral ene.–feb. (confírmalo con tu contable)
+DESCRIPTION:Periodo bimestral\; día 23 por ROS. Fuente: https://www.revenue.ie/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:IVA: declaración bimestral ene.–feb. (confírmalo con tu contable)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-2@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270523
+DTEND;VALUE=DATE:20270524
+SUMMARY:IVA: declaración bimestral mar.–abr. (confírmalo con tu contable)
+DESCRIPTION:Periodo bimestral\; día 23 por ROS. Fuente: https://www.revenue.ie/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:IVA: declaración bimestral mar.–abr. (confírmalo con tu contable)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-3@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Consejo trimestral en Cork (acta)
+DESCRIPTION:Sustancia. Fuente: Caso inventado. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Consejo trimestral en Cork (acta)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-4@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270625
+DTEND;VALUE=DATE:20270626
+SUMMARY:RBO: fin del plazo para registrar titulares reales
+DESCRIPTION:5 meses desde la incorporación (gratis\, online). Fuente: https://rbo.gov.ie/faqs/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:RBO: fin del plazo para registrar titulares reales
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-5@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270725
+DTEND;VALUE=DATE:20270726
+SUMMARY:B1: fecha del primer annual return
+DESCRIPTION:6 meses desde la incorporación\; sin estados financieros. Fuente: https://cro.ie/annual-return/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:B1: fecha del primer annual return
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-6@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+SUMMARY:Consejo trimestral en Cork (acta)
+DESCRIPTION:Sustancia. Fuente: Caso inventado. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Consejo trimestral en Cork (acta)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-7@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270919
+DTEND;VALUE=DATE:20270920
+SUMMARY:B1: último día para presentarlo (20 €)
+DESCRIPTION:56 días desde la fecha del B1\; tarde: 100 € + 3 €/día hasta 1.200 €. Fuente: https://cro.ie/annual-return/missed-deadlines/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:B1: último día para presentarlo (20 €)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-8@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20271215
+DTEND;VALUE=DATE:20271216
+SUMMARY:Consejo trimestral en Cork (acta) · decidir reparto (s.441)
+DESCRIPTION:Recargo si no se reparte en 18 meses. Fuente: https://www.revenue.ie/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Consejo trimestral en Cork (acta) · decidir reparto (s.441)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-9@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Cierre del primer ejercicio
+DESCRIPTION:Fecha de cierre del caso. Fuente: Caso inventado. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cierre del primer ejercicio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-10@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280725
+DTEND;VALUE=DATE:20280726
+SUMMARY:B1: fecha del segundo annual return (con estados financieros)
+DESCRIPTION:12 meses después del anterior. Fuente: https://cro.ie/annual-return/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:B1: fecha del segundo annual return (con estados financieros)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-11@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280919
+DTEND;VALUE=DATE:20280920
+SUMMARY:B1: último día para presentar el segundo
+DESCRIPTION:56 días. Fuente: https://cro.ie/annual-return/missed-deadlines/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:B1: último día para presentar el segundo
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-12@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280923
+DTEND;VALUE=DATE:20280924
+SUMMARY:CT1 del ejercicio 2027: presentar y pagar por ROS
+DESCRIPTION:Día 23 del noveno mes tras el cierre. Fuente: https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-38/38-02-07.pdf. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CT1 del ejercicio 2027: presentar y pagar por ROS
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-13@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20281123
+DTEND;VALUE=DATE:20281124
+SUMMARY:Impuesto a cuenta del ejercicio 2028 (si aplica)
+DESCRIPTION:Un mes antes del cierre\, día 23 por ROS. Fuente: https://www.revenue.ie/en/companies-and-charities/corporation-tax-for-companies/corporation-tax-payment-and-filing/preliminary-ct.aspx. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Impuesto a cuenta del ejercicio 2028 (si aplica)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:irlanda-ltd-14@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20290125
+DTEND;VALUE=DATE:20290126
+SUMMARY:Renovación del bono s.137 (solo si lo usas)
+DESCRIPTION:Los proveedores lo venden por 2 años. Fuente: https://www.companyformations.ie/corporate-secretarial-services/irish-non-resident-director-bond/. Caso inventado: adapta la fecha a tu incorporación. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Renovación del bono s.137 (solo si lo usas)
+END:VALARM
+END:VEVENT
+END:VCALENDAR

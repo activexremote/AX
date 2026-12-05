@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu free zone elegida con precio publicado o presupuesto cerrado, coste a 3 años, alta, visado, banco e impuestos planificados.",
+    "template": "Hoja con fórmulas (costes, matriz, impuestos, cronograma), guía senior, 8 documentos modelo, calendario .ics y prompts.",
+    "checklist": "Residencia real, actividades, presupuestos, matriz, alta, visado y Emirates ID, banco, sociedades, IVA y calendario."
+  },
+  "tools": ["RAKEZ", "Meydan Free Zone", "SPC Free Zone", "Wio Business", "EmaraTax"]
+}

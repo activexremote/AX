@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "DTV pedido con las reglas de 2026, estancias de 180 días planificadas y un plan de remesas con el impuesto tailandés estimado.",
+    "template": "Hoja de costes y plazos .xlsx, guía senior con fuentes, documentos modelo, calendario .ics/.csv, comparativa ponderada y prompts.",
+    "checklist": "Categoría y misión, fondos, actividad, antecedentes, solicitud, estancias, TM30 y 90 días, residencia fiscal, remesas y asesorías."
+  },
+  "tools": ["Thai e-Visa", "Wise", "Genki", "Revenue Department", "Inmigración (TM47)"]
+}

@@ -1,0 +1,521 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE bulgaria-eood//ES
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:bulgaria-eood-0@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270107
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-1@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270114
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-2@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270125
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-3@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270207
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-4@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270214
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-5@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270225
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-6@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270307
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-7@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270314
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-8@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270325
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-9@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270407
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270414
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-11@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270425
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-12@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270430
+SUMMARY:EOOD · Retención del 5 % de dividendos acordados el trimestre anterior (si hubo)
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-13@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270430
+SUMMARY:EOOD · Tu declaración anual del impuesto personal
+DESCRIPTION:Responsable: Tú + contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-14@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270507
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270514
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-16@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270525
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-17@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270607
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-18@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270614
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-19@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270625
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-20@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270707
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-21@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270714
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-22@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270725
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-23@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270731
+SUMMARY:EOOD · Retención del 5 % de dividendos acordados el trimestre anterior (si hubo)
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-24@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270807
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-25@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270814
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-26@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270825
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-27@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270907
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-28@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270914
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-29@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270925
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-30@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271007
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-31@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271014
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-32@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271025
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-33@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271031
+SUMMARY:EOOD · Retención del 5 % de dividendos acordados el trimestre anterior (si hubo)
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-34@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271107
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-35@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271114
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-36@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271125
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-37@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271207
+SUMMARY:EOOD · Enviar facturas y recibos del mes anterior al contable
+DESCRIPTION:Responsable: Tú.  · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-38@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271214
+SUMMARY:EOOD · IVA y declaración VIES del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-39@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271225
+SUMMARY:EOOD · Declaraciones de cotización (1 y 6) y pago del mes anterior
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-40@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280131
+SUMMARY:EOOD · Retención del 5 % de dividendos acordados el trimestre anterior (si hubo)
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-41@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280331
+SUMMARY:EOOD · Impuesto de sociedades del ejercicio 2027 (declaración y pago)
+DESCRIPTION:Responsable: Contable. https://nra.bg/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:bulgaria-eood-42@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280630
+SUMMARY:EOOD · Cuentas anuales 2027 al Registro Mercantil
+DESCRIPTION:Responsable: Contable + gerente. https://portal.registryagency.bg/en/ · Modelo del challenge: confirma fechas con tu contable.
+BEGIN:VALARM
+TRIGGER:-P3D
+ACTION:DISPLAY
+DESCRIPTION:Recordatorio
+END:VALARM
+END:VEVENT
+END:VCALENDAR

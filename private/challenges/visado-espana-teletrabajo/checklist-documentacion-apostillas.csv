@@ -1,0 +1,17 @@
+﻿Nº,Documento,Requisito,Quién lo emite,Apostilla,Traducción,Nota / caducidad,Estado (caso)
+01,Formulario MIT firmado,Solicitud,Tú,No,No,Usa la versión vigente de la web de la UGE-CE,Tengo
+02,Pasaporte completo (todas las páginas),Art. 62.3 a),Tú,No,No,En vigor,Tengo
+03,Justificante de la tasa 790-038,Art. 62.3 g),Tú / banco,No,No,El importe sale al rellenar el modelo,Pendiente
+04,Contrato de trabajo (≥ 3 meses),Art. 74 ter c),Empresa,No (privado),Jurada si no está en castellano,,Tengo
+05,3 nóminas + certificado bancario sellado con los cobros marcados,Art. 62.3 f),Empresa / banco,No,Jurada recomendada,Los 3 meses anteriores a la solicitud,Pedido
+06,Título universitario (o prueba de 3 años de experiencia),Art. 74 bis.2,Universidad,Sí,Jurada,,Tengo
+07,Currículum,Art. 74 bis.2,Tú,No,Simple,,Tengo
+08,"Carta de la empresa (puesto, funciones, sueldo en €, telemático, autorización)",Art. 74 ter b) c),Empresa,No,Jurada si no está en castellano,Fecha reciente,Pedido
+09,Certificado del registro mercantil de la empresa (≥ 1 año),Art. 74 ter a),Registro del país (Texas: Secretary of State),Sí,Jurada,Reciente,Falta
+10,Registro de la empresa en la TGSS + compromiso de alta (o certificado de legislación aplicable),Art. 62.5 · guía UGE-CE,Empresa / TGSS,Según documento,Según documento,No valen solicitudes en trámite,Pedido
+11,Antecedentes penales de los países de residencia de los 2 últimos años,Art. 62.3 c),México (FGR),Sí,Jurada,Pídelo el último: caduca,Falta
+12,Declaración responsable de no tener antecedentes en 5 años,Art. 62.3 c),Tú,No,No,,Tengo
+13,Seguro sin copagos ni carencias (si no hay alta en la SS),Art. 62.3 e),Aseguradora DGSFP,No,No,Desde la fecha de inicio,No aplica
+14,Escrito explicativo con índice,Recomendación UGE-CE,Tú,No,No,,Falta
+15,Familiar: certificado de matrimonio o pareja registrada,Ley 14/2013 · familiares,Registro civil,Sí,Jurada,,Pedido
+16,"Prueba de presencia en España al presentar (tarjeta de embarque, sello)",Puede pedirla la UGE-CE,Tú,No,No,Guárdala,Tengo

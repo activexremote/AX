@@ -1,0 +1,188 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE tailandia-dtv//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Obligaciones DTV (caso de ejemplo)
+BEGIN:VEVENT
+UID:dtv-0-20270108@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:[ES] Solicitud DTV en Thai e-Visa (misión: Madrid)
+DESCRIPTION:Fuente: Thai e-Visa. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Solicitud DTV en Thai e-Visa (misión: Madrid)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-1-20270201@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:[ES] Asesoría fiscal en España: residencia, modelo 030, autónomos e IVA
+DESCRIPTION:Fuente: AEAT · LIRPF. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Asesoría fiscal en España: residencia, modelo 030, autónomos e IVA
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-2-20270301@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:[TH] Llegada a Tailandia con DTV (estancia 1)
+DESCRIPTION:Fuente: MFA. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Llegada a Tailandia con DTV (estancia 1)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-3-20270302@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:[TH] Resguardo del TM30 de tu alojamiento
+DESCRIPTION:Fuente: Inmigración. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Resguardo del TM30 de tu alojamiento
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-4-20270529@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270529
+DTEND;VALUE=DATE:20270530
+SUMMARY:[TH] Aviso de 90 días (TM47) · estancia 1
+DESCRIPTION:Fuente: Inmigración. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Aviso de 90 días (TM47) · estancia 1
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-5-20270809@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270809
+DTEND;VALUE=DATE:20270810
+SUMMARY:[TH] Salida a España (antes del último día, 27/08)
+DESCRIPTION:Fuente: MFA. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Salida a España (antes del último día, 27/08)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-6-20270827@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270827
+DTEND;VALUE=DATE:20270828
+SUMMARY:[TH] Último día permitido de la estancia 1 (si no hubieras salido)
+DESCRIPTION:Fuente: MFA. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Último día permitido de la estancia 1 (si no hubieras salido)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-7-20270831@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:[TH] Entrada 2 con el mismo DTV: nuevo reloj de 180 días
+DESCRIPTION:Fuente: MFA. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Entrada 2 con el mismo DTV: nuevo reloj de 180 días
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-8-20271128@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271128
+DTEND;VALUE=DATE:20271129
+SUMMARY:[TH] Aviso de 90 días (TM47) · estancia 2
+DESCRIPTION:Fuente: Inmigración. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Aviso de 90 días (TM47) · estancia 2
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-9-20271231@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:[TH/ES] Cierre de año: extractos de saldo A y saldo B guardados en PDF
+DESCRIPTION:Fuente: RD P.161/2566. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cierre de año: extractos de saldo A y saldo B guardados en PDF
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-10-20280226@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280226
+DTEND;VALUE=DATE:20280227
+SUMMARY:[TH] Último día permitido de la estancia 2: sal o pide prórroga antes
+DESCRIPTION:Fuente: MFA. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Último día permitido de la estancia 2: sal o pide prórroga antes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-11-20280331@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:[TH] Declaración tailandesa de 2027 (último día de marzo) si remitiste ingresos de 2027
+DESCRIPTION:Fuente: Revenue Department. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración tailandesa de 2027 (último día de marzo) si remitiste ingresos de 2027
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-12-20280401@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280401
+DTEND;VALUE=DATE:20280402
+SUMMARY:[ES] España: confirma con tu asesoría si debes declarar el IRPF de 2027 (campaña abril–junio)
+DESCRIPTION:Fuente: AEAT. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:España: confirma con tu asesoría si debes declarar el IRPF de 2027 (campaña abril–junio)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dtv-13-20311201@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20311201
+DTEND;VALUE=DATE:20311202
+SUMMARY:[TH] El DTV caduca a los 5 años de su emisión: revisa la fecha exacta en tu visado
+DESCRIPTION:Fuente: MFA. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:El DTV caduca a los 5 años de su emisión: revisa la fecha exacta en tu visado
+END:VALARM
+END:VEVENT
+END:VCALENDAR

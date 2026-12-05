@@ -1,0 +1,148 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE malta-ltd//ES
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:malta-ltd-0@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:IVA · primera declaración (confirma régimen y fecha)
+DESCRIPTION:MTCA · Contabilidad · Confírmalo con tu contable · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:IVA · primera declaración (confirma régimen y fecha)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-1@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Cierre del primer ejercicio de las dos sociedades
+DESCRIPTION:Contable · — · Ejercicio natural en el caso · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cierre del primer ejercicio de las dos sociedades
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-2@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280115
+DTEND;VALUE=DATE:20280116
+SUMMARY:Pedir presupuestos de renovación de domicilio, secretaría y auditoría
+DESCRIPTION:CSP · — · Por escrito · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Pedir presupuestos de renovación de domicilio, secretaría y auditoría
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-3@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280325
+DTEND;VALUE=DATE:20280326
+SUMMARY:Declaración anual de la holding al Registro
+DESCRIPTION:MBR · 85 € + preparación · Confírmala en MBR · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración anual de la holding al Registro
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-4@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280328
+DTEND;VALUE=DATE:20280329
+SUMMARY:Declaración anual de la operativa al Registro (42 días tras su fecha)
+DESCRIPTION:MBR · 85 € + preparación · Plazo: vivid.money · tasa: confírmala en MBR · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración anual de la operativa al Registro (42 días tras su fecha)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-5@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:Cuentas de 2027 enviadas al auditor
+DESCRIPTION:Contable · auditor · Auditoría · Plan interno · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cuentas de 2027 enviadas al auditor
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-6@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Revisar si conviene el 15 % final y su plazo de elección
+DESCRIPTION:Asesor · MTCA · — · LN 188/2025 · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisar si conviene el 15 % final y su plazo de elección
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-7@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280930
+DTEND;VALUE=DATE:20281001
+SUMMARY:Declaración del impuesto de 2027 (9 meses tras el cierre; confirma)
+DESCRIPTION:MTCA · Contabilidad · vivid.money · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración del impuesto de 2027 (9 meses tras el cierre; confirma)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-8@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280930
+DTEND;VALUE=DATE:20281001
+SUMMARY:Pagar el impuesto de la operativa y reclamar la devolución de 6/7
+DESCRIPTION:MTCA · CSP · Reclamación · Confirma plazos con tu asesor · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Pagar el impuesto de la operativa y reclamar la devolución de 6/7
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-9@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20281031
+DTEND;VALUE=DATE:20281101
+SUMMARY:Cuentas aprobadas (10 meses tras el cierre)
+DESCRIPTION:Junta · — · vivid.money · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cuentas aprobadas (10 meses tras el cierre)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:malta-ltd-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20281212
+DTEND;VALUE=DATE:20281213
+SUMMARY:Depósito de cuentas en el Registro (42 días después)
+DESCRIPTION:MBR · — · vivid.money · Caso inventado: ajusta las fechas a tus sociedades. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Depósito de cuentas en el Registro (42 días después)
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,10 @@
+{
+  "delivers": {
+    "result": "Tu EOOD inscrita con contable, cuenta e IVA intracomunitario, y el reparto entre nómina y dividendo calculado.",
+    "template": "Hoja de costes, plazos y reparto, guía senior, modelos de constitución, calendario .ics y .csv, comparativa y prompts.",
+    "checklist": "Residencia, nombre, documentos, registro, contable, banco, IVA, impuestos, cotización y asesores."
+  },
+  "tools": ["Commercial Register", "NRA", "Wise Business"],
+  "title": "Bulgaria: EOOD al 10 %, dividendo al 5 % y cotización con base máxima mensual",
+  "title_en": "Bulgaria: EOOD at 10 %, 5 % dividends and social security with a monthly cap"
+}

@@ -66,6 +66,27 @@ import { SCENES as C_OMNICANAL_IA } from "@/components/challenges/videos/omnican
 import { SCENES as C_GOOGLE_DRIVE_IA } from "@/components/challenges/videos/google-drive-ia";
 import { SCENES as C_DROPBOX_IA } from "@/components/challenges/videos/dropbox-ia";
 
+import { SCENES as C_DUBAI_FREE_ZONE } from "@/components/challenges/videos/dubai-free-zone";
+import { SCENES as C_SINGAPUR_PTE } from "@/components/challenges/videos/singapur-pte";
+import { SCENES as C_HONG_KONG_LTD } from "@/components/challenges/videos/hong-kong-ltd";
+import { SCENES as C_ESTONIA_OU } from "@/components/challenges/videos/estonia-ou";
+import { SCENES as C_IRLANDA_LTD } from "@/components/challenges/videos/irlanda-ltd";
+import { SCENES as C_CHIPRE_LTD } from "@/components/challenges/videos/chipre-ltd";
+import { SCENES as C_MALTA_LTD } from "@/components/challenges/videos/malta-ltd";
+import { SCENES as C_ANDORRA_SL } from "@/components/challenges/videos/andorra-sl";
+import { SCENES as C_LLC_EEUU } from "@/components/challenges/videos/llc-eeuu";
+import { SCENES as C_UK_LTD } from "@/components/challenges/videos/uk-ltd";
+import { SCENES as C_GEORGIA_IE } from "@/components/challenges/videos/georgia-ie";
+import { SCENES as C_BULGARIA_EOOD } from "@/components/challenges/videos/bulgaria-eood";
+import { SCENES as C_VISADO_ESPANA_TELETRABAJO } from "@/components/challenges/videos/visado-espana-teletrabajo";
+import { SCENES as C_PORTUGAL_D8 } from "@/components/challenges/videos/portugal-d8";
+import { SCENES as C_TAILANDIA_DTV } from "@/components/challenges/videos/tailandia-dtv";
+import { SCENES as C_EMIRATOS_RESIDENCIA } from "@/components/challenges/videos/emiratos-residencia";
+import { SCENES as C_MALTA_NOMADA } from "@/components/challenges/videos/malta-nomada";
+import { SCENES as C_CROACIA_NOMADA } from "@/components/challenges/videos/croacia-nomada";
+import { SCENES as C_GRECIA_NOMADA } from "@/components/challenges/videos/grecia-nomada";
+import { SCENES as C_SALIR_ESPANA } from "@/components/challenges/videos/salir-espana";
+
 /** Cómo se pinta cada escena de cada vídeo. El guion está en lib/challenges/videos. */
 export const SCENES: Record<string, Record<string, (p: SceneProps) => ReactNode>> = {
   "landing-page": LANDING_SCENES,
@@ -132,4 +153,25 @@ export const SCENES: Record<string, Record<string, (p: SceneProps) => ReactNode>
   "omnicanal-ia": C_OMNICANAL_IA,
   "google-drive-ia": C_GOOGLE_DRIVE_IA,
   "dropbox-ia": C_DROPBOX_IA,
+  // Global (63–82)
+  "dubai-free-zone": C_DUBAI_FREE_ZONE,
+  "singapur-pte": C_SINGAPUR_PTE,
+  "hong-kong-ltd": C_HONG_KONG_LTD,
+  "estonia-ou": C_ESTONIA_OU,
+  "irlanda-ltd": C_IRLANDA_LTD,
+  "chipre-ltd": C_CHIPRE_LTD,
+  "malta-ltd": C_MALTA_LTD,
+  "andorra-sl": C_ANDORRA_SL,
+  "llc-eeuu": C_LLC_EEUU,
+  "uk-ltd": C_UK_LTD,
+  "georgia-ie": C_GEORGIA_IE,
+  "bulgaria-eood": C_BULGARIA_EOOD,
+  "visado-espana-teletrabajo": C_VISADO_ESPANA_TELETRABAJO,
+  "portugal-d8": C_PORTUGAL_D8,
+  "tailandia-dtv": C_TAILANDIA_DTV,
+  "emiratos-residencia": C_EMIRATOS_RESIDENCIA,
+  "malta-nomada": C_MALTA_NOMADA,
+  "croacia-nomada": C_CROACIA_NOMADA,
+  "grecia-nomada": C_GRECIA_NOMADA,
+  "salir-espana": C_SALIR_ESPANA,
 };

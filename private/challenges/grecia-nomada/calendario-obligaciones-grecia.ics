@@ -1,0 +1,162 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE grecia-nomada//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Obligaciones Grecia nómada (caso de ejemplo)
+BEGIN:VEVENT
+UID:gr-0-20261214@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
+SUMMARY:[ES] Correo al consulado: lista de documentos y traducciones
+DESCRIPTION:Fuente: Art. 68. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Correo al consulado: lista de documentos y traducciones
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-1-20270111@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:[ES] Solicitud del visado de nómada en el consulado (tasa 75 €)
+DESCRIPTION:Fuente: Art. 68.2. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Solicitud del visado de nómada en el consulado (tasa 75 €)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-2-20270121@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:[ES] Fin del plazo legal de respuesta del consulado (10 días)
+DESCRIPTION:Fuente: Art. 68.2. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Fin del plazo legal de respuesta del consulado (10 días)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-3-20270201@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:[ES] Asesoría en España: residencia fiscal, 030 y autorización de residencia
+DESCRIPTION:Fuente: LIRPF · AEAT. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Asesoría en España: residencia fiscal, 030 y autorización de residencia
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-4-20270301@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:[GR] Llegada a Grecia con visado nacional
+DESCRIPTION:Fuente: Art. 68.1. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Llegada a Grecia con visado nacional
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-5-20270304@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:[GR] AFM (número fiscal)
+DESCRIPTION:Fuente: AADE. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:AFM (número fiscal)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-6-20270311@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:[GR] AMKA
+DESCRIPTION:Fuente: amka.gr. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:AMKA
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-7-20270331@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:[GR] Si encajas: solicitud del 5C (plazo exacto: confírmalo en AADE)
+DESCRIPTION:Fuente: AADE. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Si encajas: solicitud del 5C (plazo exacto: confírmalo en AADE)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-8-20270415@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:[GR] Solicitud del permiso I.8 (no esperes a que caduque el visado)
+DESCRIPTION:Fuente: Art. 68.4. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Solicitud del permiso I.8 (no esperes a que caduque el visado)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-9-20271231@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:[GR] Cierre de 2027: días en Grecia (> 183 → residente fiscal)
+DESCRIPTION:Fuente: AADE. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cierre de 2027: días en Grecia (> 183 → residente fiscal)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-10-20280228@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280228
+DTEND;VALUE=DATE:20280229
+SUMMARY:[GR] Caducidad del visado si se emitió por 12 meses desde el 01/03/2027: el I.8 debe estar pedido
+DESCRIPTION:Fuente: Art. 68. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Caducidad del visado si se emitió por 12 meses desde el 01/03/2027: el I.8 debe estar pedido
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-11-20280630@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:[GR] Declaración griega de 2027 (plazo habitual: confírmalo cada año)
+DESCRIPTION:Fuente: AADE. Caso de ejemplo: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración griega de 2027 (plazo habitual: confírmalo cada año)
+END:VALARM
+END:VEVENT
+END:VCALENDAR

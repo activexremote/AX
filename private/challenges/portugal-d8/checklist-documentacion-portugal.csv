@@ -1,0 +1,13 @@
+﻿Nº,Documento,Quién lo emite,Apostilla,Traducción,Nota,Estado (caso)
+01,Formulario de visado nacional firmado (firma igual a la del pasaporte),Tú,No,No,,Tengo
+02,2 fotografías 3×4 recientes,Tú,No,No,,Tengo
+03,Pasaporte (validez 3 meses más que la estancia) + copia de la hoja de datos,Tú,No,No,,Tengo
+04,Prueba de situación regular donde lo pides (TIE española en vigor),Policía (España),No,No,Válida más allá del fin del visado,Tengo
+05,Seguro con asistencia médica urgente y repatriación,Aseguradora,No,No,Cubriendo el periodo del visado,Pedido
+06,Antecedentes penales (país de nacionalidad o de residencia de más de 1 año),Argentina / España,Sí,Según idioma,Mayores de 16 años; con fecha reciente,Falta
+07,Contratos de prestación de servicios o documentos de servicios prestados,Clientes,Según consulado,Según idioma,Freelance,Tengo
+08,Ingresos medios de los 3 últimos meses ≥ 4 × RMMG (facturas + extractos),Tú / banco,No,No,Que cuadren entre sí,Tengo
+09,Documento que acredite tu residencia fiscal (certificado de la AEAT),AEAT,Según consulado,Según idioma,,Falta
+10,Alojamiento en Portugal y medios de subsistencia (según consulado),Tú,No,No,Contrato o reserva,Pedido
+11,NIF portugués,AT / Bordr,No,No,Antes del visado,Pedido
+12,Declaración de servicios de cada cliente (modelo del zip),Clientes,No,Según idioma,Refuerza la 07,Pedido
