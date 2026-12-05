@@ -402,7 +402,9 @@ function PayForm({ labels, needsEmail, secret }: { labels: PayLabels; needsEmail
         </label>
       </div>
       {checkout.currencyOptions?.length ? <CurrencySelectorElement /> : null}
-      <PaymentElement options={{ layout: { type: "tabs" } }} />
+      {/* Sin el alta de Link: pediría otra vez email, móvil y nombre, que ya
+          están arriba, y alarga mucho el formulario en el móvil. */}
+      <PaymentElement options={{ layout: { type: "tabs" }, wallets: { link: "never" } }} />
       {error && (
         <p className="axr-pago__err" role="alert">
           {error}
