@@ -57,8 +57,9 @@ $line: #e7e5f0;
     color: #fff;
     background: radial-gradient(120% 80% at 50% 0%, #1d1840 0%, $night 50%, $ink 100%);
     &__grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+    // El texto de la cabecera es el LCP: se pinta en el primer fotograma, sin
+    // entrada animada (con opacidad 0 al inicio el LCP se iba a 8-12 s).
     &__copy {
-      animation: afl-in 0.8s cubic-bezier(.2, .8, .2, 1) both;
       h1 { margin: 0.8rem 0 1rem; font-size: clamp(2.2rem, 5.4vw, 4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; em { display: block; font-style: normal; background: linear-gradient(90deg, $gold-2, $gold, #fff, $gold); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: afl-shine 8s linear infinite; } }
       > p { margin: 0 0 1.6rem; max-width: 54ch; font-size: 1.1rem; line-height: 1.6; color: rgba(255, 255, 255, 0.75); }
       > small { display: block; margin-top: 0.9rem; color: rgba(255, 255, 255, 0.55); font-size: 0.85rem; }
@@ -69,10 +70,13 @@ $line: #e7e5f0;
       position: absolute;
       inset: 0;
       pointer-events: none;
-      i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; animation: afl-orb 18s ease-in-out infinite; }
-      i:nth-child(1) { width: 520px; height: 520px; top: -160px; right: -120px; background: rgba($gold, 0.35); }
-      i:nth-child(2) { width: 600px; height: 600px; bottom: -280px; left: -200px; background: rgba($violet, 0.55); animation-delay: -6s; }
-      i:nth-child(3) { width: 300px; height: 300px; top: 40%; left: 45%; background: rgba(#8f7bff, 0.3); animation-delay: -12s; }
+      // Degradado radial en vez de filter: blur(60px): el desenfoque de tres
+      // capas de 600 px animadas se recalculaba en cada fotograma y retrasaba
+      // el primer pintado. El aspecto es el mismo y solo se anima transform.
+      i { position: absolute; border-radius: 50%; opacity: 0.55; animation: afl-orb 18s ease-in-out infinite; will-change: transform; }
+      i:nth-child(1) { width: 640px; height: 640px; top: -220px; right: -180px; background: radial-gradient(closest-side, rgba($gold, 0.35), rgba($gold, 0)); }
+      i:nth-child(2) { width: 720px; height: 720px; bottom: -340px; left: -260px; background: radial-gradient(closest-side, rgba($violet, 0.55), rgba($violet, 0)); animation-delay: -6s; }
+      i:nth-child(3) { width: 420px; height: 420px; top: calc(40% - 60px); left: calc(45% - 60px); background: radial-gradient(closest-side, rgba(#8f7bff, 0.3), rgba(#8f7bff, 0)); animation-delay: -12s; }
     }
   }
   .axr-afl-facts {
@@ -82,7 +86,7 @@ $line: #e7e5f0;
     margin: 2.2rem 0 0;
     padding: 0;
     list-style: none;
-    li { padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(6px); }
+    li { padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; background: rgba(255, 255, 255, 0.05); }
     b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; color: $gold; }
     span { font-size: 0.82rem; line-height: 1.4; color: rgba(255, 255, 255, 0.7); }
   }
@@ -93,8 +97,9 @@ $line: #e7e5f0;
     padding: 1.1rem;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 24px;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
-    backdrop-filter: blur(14px);
+    // Sin backdrop-filter: con la flotación animada obligaba a desenfocar el
+    // fondo en cada fotograma. Un poco más de opacidad da el mismo cristal.
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05)), rgba(17, 14, 34, 0.55);
     box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     transform: perspective(1200px) rotateY(-6deg) rotateX(3deg);
     animation: afl-float 7s ease-in-out infinite;
@@ -113,14 +118,17 @@ $line: #e7e5f0;
     &__feed {
       display: grid;
       gap: 0.5rem;
-      min-height: 150px;
+      // Alto fijo para tres ventas: el feed se vacía y se llena en bucle y, sin
+      // esto, todo lo que va debajo saltaba arriba y abajo cada dos segundos.
+      align-content: start;
+      min-height: calc(3 * 2.75rem + 1rem);
       margin: 0;
       padding: 0;
       list-style: none;
-      li { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: rgba(255, 255, 255, 0.07); font-size: 0.85rem; animation: afl-in 0.45s cubic-bezier(.2, .8, .2, 1) both; &:first-child { background: rgba(255, 255, 255, 0.12); } }
-      b { margin-left: auto; color: #7de2a8; font-variant-numeric: tabular-nums; }
+      li { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: rgba(255, 255, 255, 0.07); font-size: 0.85rem; line-height: 1.25; > span:not(.axr-afl-demo__dot) { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } animation: afl-in 0.45s cubic-bezier(.2, .8, .2, 1) both; &:first-child { background: rgba(255, 255, 255, 0.12); } }
+      b { flex: none; margin-left: auto; color: #7de2a8; font-variant-numeric: tabular-nums; white-space: nowrap; }
     }
-    &__dot { width: 8px; height: 8px; border-radius: 50%; background: $gold; animation: afl-pulse 1.6s infinite; }
+    &__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: $gold; animation: afl-pulse 1.6s infinite; }
     &__note { display: block; margin-top: 0.8rem; font-size: 0.7rem; color: rgba(255, 255, 255, 0.45); }
   }
 
@@ -134,7 +142,7 @@ $line: #e7e5f0;
     padding: 0;
     list-style: none;
     &::before { content: ""; position: absolute; top: 26px; left: 8%; right: 8%; height: 2px; background: linear-gradient(90deg, $violet, $gold); transform-origin: left; animation: afl-line 1.6s 0.3s ease both; }
-    li { position: relative; padding: 0 0.4rem; b { display: block; margin: 1rem 0 0.35rem; font-size: 1.08rem; color: $ink; } p { margin: 0; color: $muted; font-size: 0.92rem; line-height: 1.55; } }
+    li { position: relative; padding: 0 0.4rem; b { display: block; margin: 1rem 0 0.35rem; font-size: 1.08rem; font-weight: 700; color: $ink; } p { margin: 0; color: $muted; font-size: 0.92rem; line-height: 1.55; } }
     &__n { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: $ink; color: $gold; font-size: 1.3rem; font-weight: 800; box-shadow: 0 14px 30px -14px rgba($ink, 0.8); }
   }
 
@@ -153,15 +161,22 @@ $line: #e7e5f0;
       display: grid;
       gap: 0.7rem;
       > span { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
-      b { font-size: 1.4rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; small { font-size: 0.78rem; font-weight: 500; color: rgba(255, 255, 255, 0.55); } }
+      b { flex: none; white-space: nowrap; font-size: 1.4rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; small { font-size: 0.78rem; font-weight: 500; color: rgba(255, 255, 255, 0.55); } }
       input[type="range"] {
         -webkit-appearance: none;
         appearance: none;
         width: 100%;
-        height: 8px;
-        border-radius: 99px;
-        background: linear-gradient(90deg, $gold var(--p, 50%), rgba(255, 255, 255, 0.15) var(--p, 50%));
+        // Pista de 8 px, zona táctil de 40 px: el relleno amplía la caja y el
+        // fondo se recorta a la pista.
+        box-sizing: border-box;
+        height: 40px;
+        padding: 16px 0;
+        margin: -12px 0;
+        border-radius: 20px;
+        background: linear-gradient(90deg, $gold var(--p, 50%), rgba(255, 255, 255, 0.15) var(--p, 50%)) content-box;
+        cursor: pointer;
         outline: none;
+        &:focus-visible { outline: 2px solid $gold-2; outline-offset: -8px; }
         &::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 4px solid $gold; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); cursor: pointer; transition: transform 0.15s; }
         &::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid $gold; cursor: pointer; }
         &:active::-webkit-slider-thumb { transform: scale(1.15); }
@@ -189,7 +204,7 @@ $line: #e7e5f0;
       background: #fff;
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.7s ease;
       &:hover { transform: translateY(-4px); border-color: #d8d2fb; box-shadow: 0 24px 44px -28px rgba($violet, 0.45); }
-      b { display: block; margin: 0.9rem 0 0.4rem; font-size: 1.05rem; color: $ink; }
+      b { display: block; margin: 0.9rem 0 0.4rem; font-size: 1.05rem; font-weight: 700; color: $ink; }
       p { margin: 0; color: $muted; font-size: 0.9rem; line-height: 1.55; }
     }
     &__ico { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #f1efff, #fff6e3); color: $violet; }
@@ -208,7 +223,7 @@ $line: #e7e5f0;
       padding: 0;
       list-style: none;
       li { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 1rem; border-radius: 16px; background: #fff; border: 1px solid $line; }
-      b { display: block; color: $ink; font-size: 0.98rem; }
+      b { display: block; color: $ink; font-size: 0.98rem; font-weight: 700; }
       small { display: block; margin-top: 0.15rem; color: $muted; font-size: 0.86rem; line-height: 1.5; }
     }
     &__ico { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: $ink; color: $gold; }
@@ -226,8 +241,8 @@ $line: #e7e5f0;
     box-shadow: 0 40px 70px -35px rgba($ink, 0.8);
     animation: afl-float 8s ease-in-out infinite;
     b { font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-    &__brand { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.18em; color: $gold; }
-    &__chip { align-self: flex-start; padding: 0.2rem 0.55rem; border: 1px solid $gold; border-radius: 99px; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.12em; color: $gold; }
+    &__brand { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.1em; white-space: nowrap; color: $gold; }
+    &__chip { align-self: flex-start; padding: 0.2rem 0.55rem; border: 1px solid $gold; border-radius: 99px; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; color: $gold; }
     &__art { flex: 1; min-height: 120px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); background: linear-gradient(135deg, rgba($violet, 0.6), rgba(255, 255, 255, 0.04)), repeating-linear-gradient(0deg, transparent 0 14px, rgba(255, 255, 255, 0.05) 14px 15px); }
     &__foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.6rem; border-radius: 12px; background: rgba(255, 255, 255, 0.07); b { font-size: 1.1rem; } small { font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); } }
     &__qr { width: 44px; height: 44px; border-radius: 8px; background: #fff repeating-conic-gradient($ink 0 25%, #fff 0 50%) 0 0 / 11px 11px; border: 4px solid #fff; }
@@ -257,10 +272,10 @@ $line: #e7e5f0;
       small { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: $muted; }
       b { font-size: clamp(2.6rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.04em; color: $ink; line-height: 1; margin-top: 0.4rem; }
       p { margin: 0.3rem 0 0; color: $muted; font-size: 0.9rem; line-height: 1.5; }
-      &.is-hi { color: #fff; border-color: transparent; background: radial-gradient(circle at 100% 0%, rgba($gold, 0.35), transparent 50%), linear-gradient(160deg, #1d1840, $ink); small, p { color: rgba(255, 255, 255, 0.65); } b { color: $gold-2; } .axr-afl-earn__price { color: #fff; } }
+      &.is-hi { color: #fff; border-color: transparent; background: radial-gradient(circle at 100% 0%, rgba($gold, 0.35), transparent 50%), linear-gradient(160deg, #1d1840, $ink); small, p { color: rgba(255, 255, 255, 0.65); } b { color: $gold-2; } .axr-afl-earn__price { color: #fff; } .axr-afl-earn__extra { color: $gold-2; background: rgba($gold, 0.16); } }
     }
     &__price { font-size: 0.95rem; font-weight: 700; color: $text; }
-    &__extra { margin-top: 0.6rem; justify-self: start; padding: 0.3rem 0.7rem; border-radius: 99px; background: rgba($gold, 0.18); color: #8a5a00; font-size: 0.8rem; font-weight: 700; .is-hi & { color: $gold-2; } }
+    &__extra { margin-top: 0.6rem; justify-self: start; padding: 0.3rem 0.7rem; border-radius: 99px; background: rgba($gold, 0.18); color: #8a5a00; font-size: 0.8rem; font-weight: 700; }
   }
 
   // ── Cómo cobras ──
@@ -273,7 +288,7 @@ $line: #e7e5f0;
     padding: 0;
     list-style: none;
     &::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: repeating-linear-gradient(90deg, #cfc9ef 0 8px, transparent 8px 14px); }
-    li { position: relative; padding-top: 2rem; b { display: block; color: $ink; font-size: 1.02rem; } p { margin: 0.3rem 0 0; color: $muted; font-size: 0.9rem; line-height: 1.5; } }
+    li { position: relative; padding-top: 2rem; b { display: block; color: $ink; font-size: 1.02rem; font-weight: 700; } p { margin: 0.3rem 0 0; color: $muted; font-size: 0.9rem; line-height: 1.5; } }
     &__dot { position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 5px solid $violet; }
     li:last-child .axr-afl-time__dot { border-color: $gold; animation: afl-pulse 1.8s infinite; }
   }
@@ -299,11 +314,16 @@ $line: #e7e5f0;
   @media (max-width: 560px) {
     .axr-afl-facts { grid-template-columns: minmax(0, 1fr); }
     .axr-afl-flow, .axr-afl-time { grid-template-columns: minmax(0, 1fr); }
-    .axr-afl-kit__visual { min-height: 440px; }
-    .axr-afl-mock--story { width: 190px; height: 350px; left: 0; }
-    .axr-afl-mock--post { width: 190px; height: 200px; top: 40px; right: 0; }
-    .axr-afl-mock--text { width: 230px; right: 4%; }
+    // Collage más contenido: las tres piezas se solapan solo en el borde y no
+    // se tapan el titular ni el precio.
+    .axr-afl-kit__visual { min-height: 500px; }
+    .axr-afl-mock--story { width: 172px; height: 340px; left: 2px; b { font-size: 1.15rem; } }
+    .axr-afl-mock--post { width: 168px; height: 210px; top: 36px; right: 2px; b { font-size: 1rem; } }
+    .axr-afl-mock--text { width: 220px; right: 2px; }
     .axr-afl-demo__kpis { grid-template-columns: 1fr 1fr; .is-hi { grid-column: 1 / -1; } }
+    // Dos líneas por venta en móvil: el hueco del feed se reserva para ese caso.
+    .axr-afl-demo__feed { min-height: calc(3 * 3.55rem + 1rem); }
+    .axr-afl-hero__cta .axr-afl-btn { flex: 1 1 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; }

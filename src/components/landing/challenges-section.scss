@@ -277,6 +277,7 @@ $ink: #07060d;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 44px;
     gap: 0.45rem;
     color: #fff;
     font-size: 0.9rem;
@@ -368,6 +369,11 @@ $ink: #07060d;
   &__all-link {
     display: inline-flex;
     align-items: center;
+    // En 360 px partía en dos renglones con la flecha suelta a la derecha:
+    // el enlace no se parte y cede sitio la etiqueta de la izquierda.
+    flex: none;
+    white-space: nowrap;
+    min-height: 44px;
     gap: 0.4rem;
     color: $gold-2;
     font-weight: 800;
@@ -410,12 +416,20 @@ $ink: #07060d;
   &__mini-art {
     border-radius: 16px;
     overflow: hidden;
+    // El carril lleva todo el catálogo (más de 80 tarjetas, cada una con su
+    // ilustración SVG animada) y en pantalla caben dos o cuatro. Con
+    // `content-visibility` el navegador no maqueta ni pinta las que están
+    // fuera; el `aspect-ratio` (el del lienzo, 320 × 240) reserva su hueco
+    // exacto, así que al entrar en pantalla no se mueve nada.
+    aspect-ratio: 4 / 3;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px auto 180px;
     background: radial-gradient(70% 70% at 50% 55%, color-mix(in srgb, var(--c) 40%, transparent), transparent 80%), #0c0a17;
     svg { display: block; width: 100%; height: auto; }
   }
   &__mini-meta {
     margin: 0.2rem 0.2rem 0;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -429,7 +443,7 @@ $ink: #07060d;
     padding: 0.25rem 0.65rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 800;
     color: rgba(255, 255, 255, 0.8);
     &.is-live { background: rgba(25, 192, 138, 0.16); color: #8fe3cf; }
@@ -466,7 +480,7 @@ $ink: #07060d;
 @keyframes axr-hc-grow { 0%, 10% { transform: scaleX(0); } 45%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0.6; } }
 
 @media (max-width: 600px) {
-  .axr-hc__eyebrow { letter-spacing: 0.1em; font-size: 0.62rem; }
+  .axr-hc__eyebrow { letter-spacing: 0.08em; font-size: 0.6875rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -476,3 +490,10 @@ $ink: #07060d;
 // Quieta cuando no se ve (art-governor.tsx).
 .axr-hc.is-still *, .axr-hc.is-still *::before, .axr-hc.is-still *::after { animation-play-state: paused !important; }
 @media (max-width: 760px) { .axr-hc__aurora, .axr-hc h2 span:nth-child(2) { animation: none !important; } }
+
+// Hasta que hidrata <ArtGovernor/> (que marca cada SVG con `data-watch` y
+// pausa los que no se ven), las ilustraciones del carril arrancaban TODAS a
+// la vez, justo mientras se pinta el héroe. Quietas hasta entonces: la
+// sección está por debajo del pliegue y nadie ve la diferencia.
+.axr-hc .axr-art:not([data-watch]),
+.axr-hc .axr-art:not([data-watch]) * { animation-play-state: paused !important; }

@@ -5,7 +5,7 @@ import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Appearance, Stripe } from "@stripe/stripe-js";
 import { CheckoutElementsProvider, CurrencySelectorElement, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 
-import { startChallengeCheckout, type MejoraPago } from "@/app/challenges/actions";
+import { guardarContactoPago, startChallengeCheckout, type MejoraPago } from "@/app/challenges/actions";
 import type { PayLabels } from "@/components/challenges/buy-button";
 import { BrandMark } from "@/components/brand-mark";
 import type { challengesCopy } from "@/app/challenges/copy";
@@ -77,16 +77,20 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
   useEffect(() => {
     if (abierta.current) return;
     abierta.current = true;
-    startChallengeCheckout(datos.offerKey, true).then((r) => {
-      if ("error" in r) setError(r.error);
-      else if ("clientSecret" in r) setSesion(r);
-    });
+    // Si la red falla, se enseña el error con «Volver a intentarlo» en vez
+    // de dejar «Cargando» para siempre.
+    startChallengeCheckout(datos.offerKey, true)
+      .then((r) => {
+        if ("error" in r) setError(r.error);
+        else if ("clientSecret" in r) setSesion(r);
+      })
+      .catch(() => setError("stripe"));
   }, [datos.offerKey]);
 
   async function cambiar(m: MejoraPago) {
     if (!sesion || cambiando) return;
     setCambiando(true);
-    const r = await startChallengeCheckout(datos.offerKey, true, m, sesion.clientSecret);
+    const r = await startChallengeCheckout(datos.offerKey, true, m, sesion.clientSecret).catch(() => ({ error: "stripe" }) as const);
     setCambiando(false);
     if ("error" in r) {
       setError(r.error);
@@ -117,85 +121,99 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
     </header>
   );
 
-  const resumen = (totales: React.ReactNode) => (
-    <section className="axr-pago__resumen" aria-label={k.summary}>
-      <h1>{k.summary}</h1>
-      <div className="axr-pago__item">
-        <div>
-          <small>{producto.label}</small>
-          <b>{producto.name}</b>
-          <span>{producto.cadence}</span>
+  // Tres bloques en la rejilla: el pedido (con el total), el formulario y lo
+  // demás (sugerencias, qué incluye, garantías). En escritorio el formulario
+  // va a la derecha, fijo; en el móvil va justo después del total, para que
+  // el resumen no lo empuje fuera de la primera pantalla.
+  const layout = (totales: React.ReactNode, form: React.ReactNode) => (
+    <div className="axr-pago__grid">
+      <section className="axr-pago__resumen" aria-label={k.summary}>
+        <h1>{k.summary}</h1>
+        <div className="axr-pago__item">
+          <div>
+            <small>{producto.label}</small>
+            <b>{producto.name}</b>
+            <span>{producto.cadence}</span>
+          </div>
         </div>
-      </div>
-      <h2>{k.included}</h2>
-      <ul className="axr-pago__points">
-        {producto.points.map((p) => (
-          <li key={p}>
-            <Check /> {p}
-          </li>
-        ))}
-      </ul>
+        {totales}
+      </section>
 
-      {(datos.extra || datos.mejoraPase) && (
-        <div className={`axr-pago__ofertas${cambiando ? " is-busy" : ""}`}>
-          <span className="axr-pago__kicker">{k.offerKicker}</span>
-          {datos.extra && !conPase && (
-            <div className={`axr-pago__oferta${mejora.extra ? " is-on" : ""}`}>
-              <b>{datos.extra.title}</b>
-              <p>{datos.extra.body}</p>
-              <div className="axr-pago__oferta-row">
-                <select
-                  aria-label={k.addPick}
-                  value={mejora.extra ?? elegido}
-                  disabled={cambiando || !sesion}
-                  onChange={(e) => {
-                    setElegido(e.target.value);
-                    if (mejora.extra) cambiar({ extra: e.target.value });
-                  }}
-                >
-                  {datos.otros.map((o) => (
-                    <option key={o.slug} value={o.slug}>
-                      {o.title}
-                    </option>
-                  ))}
-                </select>
-                <button type="button" disabled={cambiando || !sesion} onClick={() => cambiar(mejora.extra ? {} : { extra: elegido })}>
-                  {mejora.extra ? k.remove : k.add}
-                </button>
+      <section className="axr-pago__form">{form}</section>
+
+      <div className="axr-pago__extra">
+        {(datos.extra || datos.mejoraPase) && (
+          <div className={`axr-pago__ofertas${cambiando ? " is-busy" : ""}`} aria-busy={cambiando}>
+            <span className="axr-pago__kicker">{k.offerKicker}</span>
+            {datos.extra && !conPase && (
+              <div className={`axr-pago__oferta${mejora.extra ? " is-on" : ""}`}>
+                <b>{datos.extra.title}</b>
+                <p>{datos.extra.body}</p>
+                <div className="axr-pago__oferta-row">
+                  <select
+                    aria-label={k.addPick}
+                    value={mejora.extra ?? elegido}
+                    disabled={cambiando || !sesion}
+                    onChange={(e) => {
+                      setElegido(e.target.value);
+                      if (mejora.extra) cambiar({ extra: e.target.value });
+                    }}
+                  >
+                    {datos.otros.map((o) => (
+                      <option key={o.slug} value={o.slug}>
+                        {o.title}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" disabled={cambiando || !sesion} onClick={() => cambiar(mejora.extra ? {} : { extra: elegido })}>
+                    {mejora.extra ? k.remove : k.add}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-          {datos.mejoraPase && (
-            <div className={`axr-pago__oferta${conPase ? " is-on" : ""}`}>
-              <b>{datos.mejoraPase.title}</b>
-              <p>{datos.mejoraPase.body}</p>
-              <div className="axr-pago__oferta-row">
-                <button type="button" disabled={cambiando || !sesion} onClick={() => cambiar(conPase ? {} : { pase: true })}>
-                  {conPase ? k.remove : k.add}
-                </button>
+            )}
+            {datos.mejoraPase && (
+              <div className={`axr-pago__oferta${conPase ? " is-on" : ""}`}>
+                <b>{datos.mejoraPase.title}</b>
+                <p>{datos.mejoraPase.body}</p>
+                <div className="axr-pago__oferta-row">
+                  <button type="button" disabled={cambiando || !sesion} onClick={() => cambiar(conPase ? {} : { pase: true })}>
+                    {conPase ? k.remove : k.add}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-          {cambiando && <small className="axr-pago__updating">{k.updating}</small>}
-        </div>
-      )}
-
-      {totales}
-
-      <ul className="axr-pago__trust">
-        {k.trust.map((t) => (
-          <li key={t}>
-            <Candado /> {t}
-          </li>
-        ))}
-        {esPase && (
-          <li>
-            <Check /> {k.passTrust}
-          </li>
+            )}
+            {cambiando && (
+              <small className="axr-pago__updating" role="status">
+                {k.updating}
+              </small>
+            )}
+          </div>
         )}
-      </ul>
-      <p className="axr-pago__help">{k.help}</p>
-    </section>
+
+        <h2>{k.included}</h2>
+        <ul className="axr-pago__points">
+          {producto.points.map((p) => (
+            <li key={p}>
+              <Check /> {p}
+            </li>
+          ))}
+        </ul>
+
+        <ul className="axr-pago__trust">
+          {k.trust.map((t) => (
+            <li key={t}>
+              <Candado /> {t}
+            </li>
+          ))}
+          {esPase && (
+            <li>
+              <Check /> {k.passTrust}
+            </li>
+          )}
+        </ul>
+        <p className="axr-pago__help">{k.help}</p>
+      </div>
+    </div>
   );
 
   if (error) {
@@ -231,50 +249,43 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
             adaptivePricing: { allowed: true },
           }}
         >
-          <Contenido resumen={resumen} labels={datos.pay} k={k} needsEmail={sesion.needsEmail} then={conPase ? datos.mejoraPase!.then : datos.passThen} />
+          <Contenido layout={layout} labels={datos.pay} k={k} needsEmail={sesion.needsEmail} secret={sesion.clientSecret} then={conPase ? datos.mejoraPase!.then : datos.passThen} />
         </CheckoutElementsProvider>
       ) : (
-        <div className="axr-pago__grid">
-          {resumen(null)}
-          <section className="axr-pago__form">
-            <p className="axr-pago__loading">{datos.pay.loading}</p>
-          </section>
-        </div>
+        layout(null, <p className="axr-pago__loading">{datos.pay.loading}</p>)
       )}
     </main>
   );
 }
 
 function Contenido({
-  resumen,
+  layout,
   labels,
   k,
   needsEmail,
+  secret,
   then,
 }: {
-  resumen: (totales: React.ReactNode) => React.ReactNode;
+  layout: (totales: React.ReactNode, form: React.ReactNode) => React.ReactNode;
   labels: PayLabels;
   k: Copy;
   needsEmail: boolean;
+  secret: string;
   then: string | null;
 }) {
   const state = useCheckoutElements();
   if (state.type !== "success") {
-    return (
-      <div className="axr-pago__grid">
-        {resumen(null)}
-        <section className="axr-pago__form">
-          {state.type === "error" ? <p className="axr-pago__err">{state.error.message}</p> : <p className="axr-pago__loading">{labels.loading}</p>}
-        </section>
-      </div>
-    );
+    return layout(null, state.type === "error" ? <p className="axr-pago__err">{state.error.message}</p> : <p className="axr-pago__loading">{labels.loading}</p>);
   }
   const { checkout } = state;
   const descuento = checkout.total.discount.minorUnitsAmount > 0;
+  // Con una sola línea y sin descuento, el desglose repetiría el nombre que
+  // ya está en la tarjeta del pedido: basta con el total.
+  const desglose = checkout.lineItems.length > 1 || descuento;
 
   const totales = (
     <div className="axr-pago__totales" aria-label={k.lines}>
-      {checkout.lineItems.map((li) => (
+      {desglose && checkout.lineItems.map((li) => (
         <div key={li.id} className="axr-pago__linea">
           <span>{li.name}</span>
           <span>{li.subtotal.amount}</span>
@@ -286,7 +297,7 @@ function Contenido({
           <span>−{checkout.total.discount.amount}</span>
         </div>
       )}
-      <div className="axr-pago__linea is-total">
+      <div className={`axr-pago__linea is-total${desglose ? "" : " is-solo"}`}>
         <span>
           {k.total}
           <small>{k.vat}</small>
@@ -297,21 +308,37 @@ function Contenido({
     </div>
   );
 
-  return (
-    <div className="axr-pago__grid">
-      {resumen(totales)}
-      <section className="axr-pago__form">
-        <PayForm labels={labels} needsEmail={needsEmail} />
-      </section>
-    </div>
-  );
+  return layout(totales, <PayForm labels={labels} needsEmail={needsEmail} secret={secret} />);
 }
 
-function PayForm({ labels, needsEmail }: { labels: PayLabels; needsEmail: boolean }) {
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function PayForm({ labels, needsEmail, secret }: { labels: PayLabels; needsEmail: boolean; secret: string }) {
   const state = useCheckoutElements();
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guardado = useRef("");
+
+  // El contacto se guarda en el pedido en cuanto es válido (sin esperar al
+  // pago): si la persona no termina, podemos escribirle para retomarlo.
+  function guardar(m = email, t = phone) {
+    const mail = needsEmail && EMAIL_OK.test(m.trim()) ? m.trim() : "";
+    const tel = t.replace(/\D/g, "").length >= 6 ? t.trim() : "";
+    const clave = `${mail}|${tel}`;
+    if ((!mail && !tel) || clave === guardado.current) return;
+    guardado.current = clave;
+    guardarContactoPago(secret, mail, tel).catch(() => {
+      guardado.current = "";
+    });
+  }
+  useEffect(() => {
+    const t = setTimeout(() => guardar(), 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [email, phone, secret]);
+
   if (state.type !== "success") return null;
   const { checkout } = state;
   const total = checkout.total.total.amount;
@@ -320,6 +347,7 @@ function PayForm({ labels, needsEmail }: { labels: PayLabels; needsEmail: boolea
     e.preventDefault();
     setBusy(true);
     setError(null);
+    guardar();
     // Stripe cobra y vuelve a la página de gracias (return_url); si el banco
     // pide 3DS, lo enseña antes.
     const r = await checkout.confirm(needsEmail ? { email } : undefined);
@@ -337,13 +365,42 @@ function PayForm({ labels, needsEmail }: { labels: PayLabels; needsEmail: boolea
         </b>
         <span>{total}</span>
       </div>
-      {needsEmail && (
+      <div className="axr-pago__contacto">
+        {needsEmail && (
+          <label className="axr-pago__email">
+            <span>{labels.email}</span>
+            <input
+              type="email"
+              required
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => guardar()}
+              placeholder={labels.emailPlaceholder ?? "tu@email.com"}
+            />
+            <small>{labels.emailHint}</small>
+          </label>
+        )}
         <label className="axr-pago__email">
-          <span>{labels.email}</span>
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={labels.emailPlaceholder ?? "tu@email.com"} />
-          <small>{labels.emailHint}</small>
+          <span>
+            {labels.phone ?? "Teléfono"} <em>({labels.phoneOptional ?? "opcional"})</em>
+          </span>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={32}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            onBlur={() => guardar()}
+            placeholder="+34 600 000 000"
+          />
+          {labels.phoneHint ? <small>{labels.phoneHint}</small> : null}
         </label>
-      )}
+      </div>
       {checkout.currencyOptions?.length ? <CurrencySelectorElement /> : null}
       <PaymentElement options={{ layout: { type: "tabs" } }} />
       {error && (

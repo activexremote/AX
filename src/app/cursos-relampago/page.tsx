@@ -123,6 +123,7 @@ export default async function FlashIndexPage() {
                   video={destacado.demoVideo}
                   alt={destacado.title}
                   badge={`${ds.hours} h`}
+                  priority
                 />
               </LocaleLink>
             )}

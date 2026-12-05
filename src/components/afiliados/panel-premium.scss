@@ -81,7 +81,7 @@ $line: #e7e5f0;
     &-bg { stroke: rgba(255, 255, 255, 0.1); }
     &-fg { stroke: $gold; stroke-linecap: round; animation: afp-ring 1.4s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 0 8px rgba($gold, 0.5)); }
     > div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 0.1rem; }
-    small { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+    small { font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
     b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
     span { font-size: 0.75rem; color: $gold; font-weight: 700; }
   }
@@ -207,7 +207,7 @@ $line: #e7e5f0;
     @for $i from 1 through 30 { &:nth-child(#{$i}) i { animation-delay: #{0.015 * $i}s; } }
     &:hover i:not(.is-zero) { background: $ink; }
   }
-  &__dot { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: $gold; color: $ink; font-size: 0.65rem; font-weight: 800; }
+  &__dot { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: $gold; color: $ink; font-size: 0.6875rem; font-weight: 800; }
   &__axis { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; color: $muted; }
   &__empty { display: grid; gap: 0.7rem; margin-top: 1rem; padding: 1rem; border-radius: 14px; background: #f6f5fb; p { margin: 0; color: $text; } div { display: flex; flex-wrap: wrap; gap: 0.5rem; } }
 
@@ -349,6 +349,11 @@ $line: #e7e5f0;
     &__hero-money { flex-wrap: wrap; }
     &__bars li { grid-template-columns: 5.5rem minmax(0, 1fr) 2rem; }
     &__chart { gap: 2px; }
+    // Móvil: 16 px en los campos (iOS no hace zoom) y objetivos táctiles de 40 px o más.
+    &__field select, &__field input { font-size: 1rem; min-height: 44px; }
+    &__btn, &__tabs button, &__share a { min-height: 44px; }
+    &__chips button { min-height: 40px; }
+    &__link:not(&__link--light) { min-height: 40px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -311,7 +311,7 @@ $coral: #e4462f;
   &__time { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: #d9d5f5; }
   &__chap { font-size: 0.8rem; color: #b9b2ff; margin-left: 0.4rem; @media (max-width: 560px) { display: none; } }
   &__spacer { flex: 1; }
-  @media (max-width: 560px) { &__icon.is-voice { display: none; } }
+  @media (max-width: 560px) { &__icon.is-voice { display: none; } &__icon { min-width: 40px; height: 40px; } &__row { gap: 0.2rem; } }
 }
 
 @keyframes axr-vid-cc { from { opacity: 0; transform: translate(-50%, 6px); } }

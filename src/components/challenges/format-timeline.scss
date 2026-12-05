@@ -40,7 +40,7 @@ $green: #19c08a;
     overflow: hidden;
     transition: background 0.3s ease, color 0.3s ease;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-    small { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+    small { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
     b { font-size: 0.92rem; font-weight: 800; white-space: nowrap; }
     &:hover { background: rgba(255, 255, 255, 0.08); }
     &.is-on { color: #fff; background: rgba($violet, 0.16); box-shadow: inset 0 0 0 1px rgba($violet, 0.55), 0 18px 40px -24px $violet; }
@@ -140,7 +140,7 @@ $green: #19c08a;
 .axr-ft-l { display: block; height: 8px; border-radius: 4px; background: #e7e4f5; animation: axr-ft-grow 0.7s ease both 0.4s; transform-origin: left; &--h { height: 16px; width: 80%; background: #161326; animation-delay: 0.2s; } }
 .axr-ft-btn { justify-self: start; padding: 0.45rem 0.8rem; border-radius: 8px; background: #5b4bf5; color: #fff; font-size: 0.75rem; font-weight: 800; animation: axr-ft-pop 0.5s ease both 0.8s; }
 .axr-ft-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; i { height: 44px; border-radius: 8px; background: #f1effb; animation: axr-ft-pop 0.5s ease both; &:nth-child(1) { animation-delay: 1s; } &:nth-child(2) { animation-delay: 1.15s; } &:nth-child(3) { animation-delay: 1.3s; } } }
-.axr-ft-badge { position: absolute; right: 0.7rem; top: 2.4rem; padding: 0.3rem 0.6rem; border-radius: 999px; background: $green; color: #06281c; font-size: 0.68rem; font-weight: 800; animation: axr-ft-pop 0.5s ease both 1.6s; }
+.axr-ft-badge { position: absolute; right: 0.7rem; top: 2.4rem; padding: 0.3rem 0.6rem; border-radius: 999px; background: $green; color: #06281c; font-size: 0.72rem; font-weight: 800; animation: axr-ft-pop 0.5s ease both 1.6s; }
 .axr-ft-tools {
   display: flex;
   gap: 0.5rem;

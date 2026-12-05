@@ -74,7 +74,7 @@ export async function getChallengesDashboard(days = 30) {
   const [o, v, e, dv] = await Promise.all([
     admin
       .from("orders")
-      .select("id, created_at, email, first_name, last_name, status, offer, amount_total, instalments_paid, user_id")
+      .select("id, created_at, email, phone, first_name, last_name, status, offer, amount_total, instalments_paid, user_id")
       .like("offer", "challenge%")
       .order("created_at", { ascending: false })
       .limit(5000),
@@ -228,6 +228,7 @@ export async function getChallengesDashboard(days = 30) {
     created_at: x.created_at,
     who: [x.first_name, x.last_name].filter(Boolean).join(" ") || x.email || "—",
     email: x.email,
+    phone: (x as { phone?: string | null }).phone ?? null,
     userId: x.user_id,
     offer: x.offer,
     /** Plan del pase, o null si es un suelto. La página pone el nombre. */

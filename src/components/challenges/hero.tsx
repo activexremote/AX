@@ -98,7 +98,7 @@ export function ChallengesHero({ eyebrow, title, lead, facts, ringLabel, primary
             </div>
             <div className="axr-chx__card-foot">
               <span>{card.foot}</span>
-              <span className="axr-chx__card-n">01 — 20</span>
+              <span className="axr-chx__card-n">01 — {String(ticker.length).padStart(2, "0")}</span>
             </div>
             <i className="axr-chx__sheen" />
           </div>
@@ -106,7 +106,8 @@ export function ChallengesHero({ eyebrow, title, lead, facts, ringLabel, primary
       </div>
 
       <div className="axr-chx__ticker" aria-hidden>
-        <div>
+        {/* Velocidad de lectura constante (~40 px/s), sea cual sea el número de títulos. */}
+        <div style={{ ["--axr-ticker-dur" as string]: `${Math.round(ticker.reduce((n, t) => n + t.length * 8.6 + 58, 0) / 40)}s` }}>
           {[...ticker, ...ticker].map((t, i) => (
             <span key={i}>
               {t}

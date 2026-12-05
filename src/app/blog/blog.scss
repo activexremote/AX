@@ -7,8 +7,10 @@
   &__inner {
     max-width: 900px;
     margin: 0 auto;
+    // La nav es pegajosa y ya ocupa su alto en el flujo: sumarle otra vez
+    // --lp-nav-h dejaba un hueco en blanco de casi 120 px bajo la cabecera.
     padding:
-      calc(var(--lp-nav-h) + 1.5rem)
+      clamp(1.25rem, 4vw, 2.75rem)
       var(--lp-pad-r)
       var(--lp-section)
       var(--lp-pad-l);
@@ -128,11 +130,25 @@
   &__inner {
     max-width: 720px;
     margin: 0 auto;
+    // La nav es pegajosa y ya ocupa su alto en el flujo: sumarle otra vez
+    // --lp-nav-h dejaba un hueco en blanco de casi 120 px bajo la cabecera.
     padding:
-      calc(var(--lp-nav-h) + 1.5rem)
+      clamp(1.25rem, 4vw, 2.75rem)
       var(--lp-pad-r)
       var(--lp-section)
       var(--lp-pad-l);
+  }
+
+  // Imagen de cabecera del artículo. Sin esto la imagen salía a su ancho
+  // intrínseco (800 px): se salía de la columna y en móvil se cortaba.
+  &__art {
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--lp-border);
+    border-radius: var(--lp-radius);
+    overflow: hidden;
+    background: var(--lp-soft);
+
+    img { display: block; width: 100%; height: auto; }
   }
 
   &__crumbs {
@@ -146,7 +162,8 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--lp-muted);
-    a { color: var(--lp-accent); }
+    // Zona táctil de 40 px sin cambiar el alto visible de la miga.
+    a { display: inline-flex; align-items: center; min-height: 40px; margin-block: -12px; color: var(--lp-accent); }
   }
 
   &__head {
@@ -590,8 +607,10 @@
     ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
     li { margin: 0; }
     a {
-      display: inline-block;
-      padding: 0.4rem 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0.4rem 0.9rem;
       border-radius: 999px;
       background: var(--lp-soft);
       border: 1px solid var(--lp-border);
@@ -603,7 +622,7 @@
   }
 
   &__sources ul { display: grid; gap: 0.4rem; }
-  &__sources a { display: block; }
+  &__sources a { display: flex; align-items: center; min-height: 40px; }
 
   &__cta {
     margin-top: 2.5rem;
@@ -625,6 +644,8 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 0;
+  // Separada de la raya de la cabecera: antes la tocaba.
+  margin-top: 1.75rem;
   margin-bottom: 2.25rem;
   border: 1px solid var(--lp-border);
   border-radius: var(--lp-radius);

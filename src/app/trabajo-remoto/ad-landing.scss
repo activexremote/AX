@@ -207,6 +207,9 @@
     align-items: center;
     gap: 0.6rem;
     flex: none;
+    // En el móvil queda sólo el símbolo ΔX (33 × 20): el alto de dedo se lo da
+    // la propia caja del enlace, sin tocar el dibujo.
+    min-height: 44px;
     color: #fff;
     text-decoration: none;
 
@@ -227,7 +230,7 @@
     }
     em {
       font-style: normal;
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
       font-weight: 500;
       letter-spacing: 0.04em;
       color: rgba(255, 255, 255, 0.6);
@@ -412,7 +415,7 @@
     gap: 0.5rem;
 
     &-label {
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.13em;
       text-transform: uppercase;
@@ -450,7 +453,7 @@
   }
 
   dt {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -527,7 +530,7 @@
   gap: 0.4rem 0.7rem;
 
   &-label {
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -561,7 +564,7 @@
   }
   em {
     font-style: normal;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     color: rgba(255, 255, 255, 0.58);
   }
 }
@@ -591,7 +594,7 @@
     position: relative;
     z-index: 3;
     flex: none;
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -788,7 +791,7 @@
     background: #fff;
 
     &-tag {
-      font-size: 0.5625rem;
+      font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -803,8 +806,14 @@
 
     &-note {
       font-size: 0.75rem;
+      line-height: 1.35;
       color: var(--ad-muted);
+      // En 360 px la nota partía dejando «caso» solo en un tercer renglón,
+      // pegado al borde redondo de la píldora.
+      text-wrap: balance;
     }
+
+    @media (max-width: 479px) { border-radius: 22px; padding-inline: 1.15rem; }
   }
 
   // El conector: un tallo, una barra y dos bajadas. Cada pieza crece con su
@@ -893,7 +902,7 @@
 
   &-tag {
     display: block;
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -924,7 +933,7 @@
     }
     span {
       display: block;
-      font-size: 0.5625rem;
+      font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -942,7 +951,13 @@
 }
 
 // ── Cronograma ──────────────────────────────────────────
-.axr-ad__timeline { background: #fff; }
+.axr-ad__timeline {
+  background: #fff;
+  // `.axr-ad h2 { margin: 0 }` pesa más que `.axr-ad__h2` y le quitaba el
+  // margen: el primer hito («Hoy») quedaba pegado al titular, con el punto
+  // de la línea tocando sus descendentes.
+  .axr-ad__h2 { margin-bottom: clamp(1.5rem, 4vw, 2.25rem); }
+}
 
 .axr-ad__rail {
   position: relative;
@@ -1004,7 +1019,7 @@
   em {
     display: block;
     font-style: normal;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1048,7 +1063,7 @@
   &-label {
     display: block;
     margin: 1.35rem 0 0.6rem;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.13em;
     text-transform: uppercase;
@@ -1141,7 +1156,7 @@
     em {
       display: block;
       font-style: normal;
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -1326,7 +1341,7 @@
 .axr-ad__proof-label {
   display: block;
   margin: 1.5rem 0 0.7rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1547,6 +1562,9 @@
   }
 
   .axr-cookie-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font: inherit;
     padding: 0;
     background: none;
@@ -2238,7 +2256,7 @@
     strong { font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
     em {
       font-style: normal;
-      font-size: 0.5625rem;
+      font-size: 0.6875rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--ad-muted);
@@ -2290,7 +2308,7 @@
 
   &__legal {
     margin: 0;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 1.45;
     color: var(--ad-muted);
   }
@@ -2413,7 +2431,7 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.3rem 0.7rem;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -2583,7 +2601,7 @@
 
   dt {
     grid-area: key;
-    font-size: 0.5625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -2642,7 +2660,7 @@
     dl { margin: 0; display: grid; gap: 1rem; padding: 1.25rem 1.35rem 1.35rem; }
 
     dt {
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.13em;
       text-transform: uppercase;
@@ -2734,12 +2752,17 @@
 
     // Sobre la banda, apoyado abajo. Por debajo de 760 px la banda mide 135 px
     // y ahí no cabe un titular: se queda en el flujo, justo debajo.
+    // Centrado con `left/right: 0` + `margin: auto` y NO con
+    // `left: 50%; transform: translateX(-50%)`: la cabecera lleva
+    // `data-reveal`, y la animación de entrada pisa su `transform` (al
+    // terminar queda en `none`). Con el centrado por transform, la cabecera
+    // acababa desplazada media pantalla a la derecha y cortada por el borde.
     @media (min-width: 760px) {
       position: absolute;
-      left: 50%;
+      left: 0;
+      right: 0;
       bottom: clamp(1.25rem, 3vw, 2.25rem);
-      transform: translateX(-50%);
-      width: 100%;
+      margin: 0 auto;
       padding-top: 0;
     }
 
@@ -2784,7 +2807,7 @@
   &-label {
     display: block;
     margin-bottom: 0.8rem;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.13em;
     text-transform: uppercase;
@@ -2813,7 +2836,7 @@
     }
 
     thead th {
-      font-size: 0.625rem;
+      font-size: 0.6875rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -2835,6 +2858,10 @@
     thead th:first-child { text-align: left; padding-left: 0; }
     tbody tr:last-child th,
     tbody tr:last-child td { border-bottom: 0; }
+
+    // La cifra y su moneda no se separan: «45.000» arriba y «€» solo en
+    // la línea de abajo se leía como dos datos.
+    td { white-space: nowrap; }
 
     td a {
       font-size: clamp(0.9375rem, 2.2vw, 1.0625rem);
@@ -2859,10 +2886,10 @@
   &-note {
     margin-top: 0.6rem;
     max-width: 72ch;
-    // 10 px. Es el suelo que defendería: por debajo, un texto de dos líneas
+    // 11 px. Es el suelo que defendería: por debajo, un texto de dos líneas
     // sobre fondo oscuro deja de leerse cómodamente, y esta nota es
     // precisamente la que sostiene que las cifras de arriba son ciertas.
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 1.45;
     letter-spacing: 0.005em;
     color: rgba(255, 255, 255, 0.42);

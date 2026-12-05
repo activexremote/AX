@@ -71,9 +71,9 @@ $ink: #07060d;
     display: grid;
     gap: 0.1rem;
     min-width: 0;
-    small { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.16em; color: #8a86a0; }
+    small { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; color: #77738c; }
     b { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.01em; }
-    span { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; color: #8a86a0; font-variant-numeric: tabular-nums; }
+    span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: #77738c; font-variant-numeric: tabular-nums; }
   }
   &__grade {
     display: grid;
@@ -85,7 +85,7 @@ $ink: #07060d;
     color: $gold-2;
     text-align: center;
     b { font-size: 1.7rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
-    small { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.14em; margin-top: 0.15rem; color: rgba(255, 255, 255, 0.7); }
+    small { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; margin-top: 0.15rem; color: rgba(255, 255, 255, 0.75); }
   }
 
   // La carta

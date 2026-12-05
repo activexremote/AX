@@ -22,7 +22,11 @@ export function ToolLogo({ tool }: { tool: Tool }) {
   if (tool.logo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={`/logos/${tool.logo}`} alt="" className="axr-tools__img" aria-hidden />
+      // Prioridad baja: sin ella React los convierte en <link rel=preload> en
+      // la cabecera, y eran 16 logos de una banda de debajo del pliegue
+      // compitiendo con la tipografía y el CSS del héroe. No van `lazy`: no
+      // llevan tamaño fijo y, al llegar tarde, movían la página.
+      <img src={`/logos/${tool.logo}`} alt="" className="axr-tools__img" aria-hidden fetchPriority="low" decoding="async" />
     );
   }
 

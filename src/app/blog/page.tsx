@@ -63,7 +63,7 @@ export default async function BlogHub() {
           <LocaleLink href={`/blog/${featured.slug}`} className="axr-blog__featured">
             {featured.hero ? (
               <span className="axr-blog__featured-art">
-                <Image src={featured.hero.file} alt="" width={800} height={450} priority />
+                <Image src={featured.hero.file} alt="" width={800} height={450} sizes="(max-width: 900px) 100vw, 900px" priority />
               </span>
             ) : null}
             <span className="axr-blog__featured-body">
@@ -87,7 +87,7 @@ export default async function BlogHub() {
                   // dice a dónde lleva, así que un alt repetido sólo haría que
                   // un lector de pantalla oyese dos veces lo mismo.
                   <LocaleLink href={`/blog/${p.slug}`} className="axr-blog__card-art" tabIndex={-1} aria-hidden>
-                    <Image src={p.hero.file} alt="" width={800} height={450} />
+                    <Image src={p.hero.file} alt="" width={800} height={450} sizes="(max-width: 720px) 100vw, 440px" />
                   </LocaleLink>
                 ) : null}
                 <span className="axr-blog__cluster">{c.clusters[p.cluster]}</span>

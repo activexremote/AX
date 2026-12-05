@@ -346,6 +346,7 @@ export default async function ChallengesAdminPage() {
                     <td>
                       {r.userId ? <Link href={`/admin/respuestas/alumnos/${r.userId}`} title={c.openFile}>{r.who}</Link> : r.who}
                       {r.email && r.who !== r.email ? <small className="axr-chad__mail">{r.email}</small> : null}
+                      {r.phone ? <small className="axr-chad__mail"><a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>{r.phone}</a></small> : null}
                     </td>
                     <td>{r.passPlan ? (r.passPlan === "pc_movil" ? c.passPlus : c.passPc) : r.challenge ? challengeTitle(r.challenge, locale) : r.offer}</td>
                     <td>

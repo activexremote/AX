@@ -87,9 +87,9 @@ $ink: #07060d;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    i { font-style: normal; font-size: 0.62rem; letter-spacing: 0.22em; margin-left: 0.15rem; }
+    i { font-style: normal; font-size: 0.7rem; letter-spacing: 0.22em; margin-left: 0.15rem; }
   }
-  &__no { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.28em; color: rgba($gold, 0.85); font-variant-numeric: tabular-nums; }
+  &__no { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.24em; white-space: nowrap; color: rgba($gold, 0.85); font-variant-numeric: tabular-nums; }
 
   // La ventana: lo único con color.
   &__window {
@@ -124,7 +124,7 @@ $ink: #07060d;
     padding: 0.28rem 0.65rem;
     border-radius: 999px;
     background: rgba(7, 6, 13, 0.82);
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -138,7 +138,7 @@ $ink: #07060d;
     border-radius: 999px;
     background: #19c08a;
     color: #06281c;
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     font-weight: 800;
   }
 
@@ -166,7 +166,7 @@ $ink: #07060d;
   }
   &__who {
     display: grid;
-    small { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+    small { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
     b { font-size: 0.95rem; color: $gold-2; font-weight: 800; }
   }
   &__price {
@@ -202,7 +202,12 @@ $ink: #07060d;
   }
   &__more {
     justify-self: center;
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.7);
     text-decoration: none;
@@ -214,7 +219,7 @@ $ink: #07060d;
 .axr-jw__stack {
   display: grid;
   gap: 0.4rem;
-  small { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+  small { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
   > span { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 }
 .axr-jw__tool {
@@ -225,10 +230,10 @@ $ink: #07060d;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.88);
-  .axr-tb { border-radius: 6px; b { font-size: 0.52rem; } }
+  .axr-tb { border-radius: 6px; b { font-size: 0.6rem; } }
 }
 .axr-tb {
   display: inline-grid;
@@ -255,8 +260,8 @@ $ink: #07060d;
     grid-template-columns: 18px 1fr;
     align-items: start;
     gap: 0.45rem;
-    font-size: 0.8rem;
-    line-height: 1.35;
+    font-size: 0.84rem;
+    line-height: 1.4;
     color: rgba(255, 255, 255, 0.84);
     svg { margin-top: 1px; padding: 2px; border-radius: 50%; box-sizing: content-box; background: rgba(25, 192, 138, 0.18); color: #6fe0bd; }
   }
@@ -265,7 +270,7 @@ $ink: #07060d;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.8rem;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.62);
   > span { display: inline-flex; align-items: center; gap: 0.35rem; }
@@ -277,7 +282,7 @@ $ink: #07060d;
   border-radius: 5px;
   background: rgba(227, 194, 122, 0.14);
   color: #f6e2b0;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }

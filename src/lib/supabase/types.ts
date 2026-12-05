@@ -80,6 +80,8 @@ export interface Order {
   affiliate_id?: string | null;
   /** Challenges añadidos en el mismo pago (página de pago, -10 %). */
   extra_challenges?: string[];
+  /** Teléfono opcional que se deja en la página de pago (recuperar compras). */
+  phone?: string | null;
 }
 
 export interface Enrollment {
