@@ -235,6 +235,7 @@ $green: #0c8a4d;
     h2 { margin: 0 2rem 0.2rem 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
     > p, form > p { margin: 0 0 0.3rem; font-size: 0.95rem; line-height: 1.5; color: $muted; }
     > .axr-pago__cta { margin-top: 0.6rem; }
+    > .axr-pago__aviso-sec { display: block; width: 100%; margin-top: 0.4rem; text-align: center; }
   }
   &__aviso-x {
     position: absolute;
