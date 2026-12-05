@@ -1,0 +1,162 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE visado-espana-teletrabajo//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Teletrabajo España · obligaciones (caso de ejemplo)
+BEGIN:VEVENT
+UID:axr-esp-tel-0@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:Pedir antecedentes\, títulos y registro mercantil
+DESCRIPTION:Empieza por lo que tarda. Antecedentes\, el último dentro de su plazo. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pedir antecedentes\, títulos y registro mercantil
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-1@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Carta de la empresa y registro en la TGSS
+DESCRIPTION:Envía la carta modelo a RR. HH. y pide el registro como empresa sin establecimiento. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Carta de la empresa y registro en la TGSS
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-2@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Seguro (si no habrá alta en la SS) y traducciones juradas
+DESCRIPTION:Comprueba la aseguradora en la DGSFP. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Seguro (si no habrá alta en la SS) y traducciones juradas
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-3@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Llegada a España (estancia regular)
+DESCRIPTION:Guarda tarjeta de embarque y sello de entrada. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Llegada a España (estancia regular)
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-4@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Presentar la solicitud en la UGE-CE
+DESCRIPTION:Tasa 790-038 pagada\, PDF numerados y escrito explicativo. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Presentar la solicitud en la UGE-CE
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-5@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Fin del plazo de resolución de la UGE-CE (20 días hábiles aprox.)
+DESCRIPTION:Si no hay resolución\, silencio positivo (art. 76.1). Calcula tu fecha exacta con tu calendario de festivos. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Fin del plazo de resolución de la UGE-CE (20 días hábiles aprox.)
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-6@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Alta en la Seguridad Social antes de empezar a trabajar
+DESCRIPTION:Régimen General (empresa) o RETA (profesional). · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Alta en la Seguridad Social antes de empezar a trabajar
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-7@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Pedir cita para la TIE
+DESCRIPTION:La autorización dura más de 6 meses. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Pedir cita para la TIE
+TRIGGER:-P2D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-8@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Presentar el modelo 149 (régimen Beckham)
+DESCRIPTION:Objetivo: el mes del alta. Adjunta carta\, resolución y alta. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Presentar el modelo 149 (régimen Beckham)
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-9@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:LÍMITE modelo 149 (6 meses desde el alta)
+DESCRIPTION:Fuera de plazo no hay régimen para este desplazamiento. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:LÍMITE modelo 149 (6 meses desde el alta)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280401
+DTEND;VALUE=DATE:20280402
+SUMMARY:Campaña de renta 2027: declaración del régimen especial (modelo 151) o IRPF
+DESCRIPTION:Confirma fechas de campaña en la AEAT. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Campaña de renta 2027: declaración del régimen especial (modelo 151) o IRPF
+TRIGGER:-P15D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:axr-esp-tel-11@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20291201
+DTEND;VALUE=DATE:20291202
+SUMMARY:Revisar renovación de la autorización (3 años desde la concesión)
+DESCRIPTION:Renovación por 2 años\, en línea\, antes de que caduque. · Caso de ejemplo: cambia las fechas por las tuyas. Información general.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar renovación de la autorización (3 años desde la concesión)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

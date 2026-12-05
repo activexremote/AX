@@ -1,0 +1,188 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE dubai-free-zone//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Obligaciones free zone (caso ficticio)
+BEGIN:VEVENT
+UID:dfz-0-2027-01-08@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Baja en el padrón y modelo 030 (cambio de domicilio) antes de salir
+DESCRIPTION:AEAT / ayuntamiento · Sede AEAT, modelo 030 · Fuente: https://sede.agenciatributaria.gob.es/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Baja en el padrón y modelo 030 (cambio de domicilio) antes de salir
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-1-2027-01-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Constitución: licencia, certificado y estatutos
+DESCRIPTION:Free zone · Portal de la free zone · Fuente: https://rakez.com/Join-Us/Getting-Started · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Constitución: licencia, certificado y estatutos
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-2-2027-02-01@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Seguro médico en vigor (antes de la prueba médica)
+DESCRIPTION:Aseguradora · Póliza válida en el emirato donde vives · Fuente: https://www.dha.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Seguro médico en vigor (antes de la prueba médica)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-3-2027-02-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:Registro de titulares reales (UBO) presentado
+DESCRIPTION:Free zone · Modelo 03 del zip · Fuente: https://mof.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Registro de titulares reales (UBO) presentado
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-4-2027-04-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:Límite para registrar el impuesto de sociedades (3 meses desde la constitución)
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Límite para registrar el impuesto de sociedades (3 meses desde la constitución)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-5-2027-04-30@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Revisión del contador de IVA (12 meses móviles); registro en 30 días si superas 375.000 AED
+DESCRIPTION:FTA · EmaraTax · Fuente: https://mof.gov.ae/en/public-finance/tax/vat/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Revisión del contador de IVA (12 meses móviles); registro en 30 días si superas 375.000 AED
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-6-2027-07-28@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270728
+DTEND;VALUE=DATE:20270729
+SUMMARY:Declaración de IVA del trimestre (si la FTA te asigna trimestres naturales)
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Declaración de IVA del trimestre (si la FTA te asigna trimestres naturales)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-7-2027-10-28@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271028
+DTEND;VALUE=DATE:20271029
+SUMMARY:Declaración de IVA del trimestre
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Declaración de IVA del trimestre
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-8-2028-01-14@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280114
+DTEND;VALUE=DATE:20280115
+SUMMARY:Renovación de la licencia (RAKEZ: precio de renovación garantizado)
+DESCRIPTION:Free zone · Portal de la free zone · Fuente: https://rakez.com/en/promotions/sme-business-setup · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Renovación de la licencia (RAKEZ: precio de renovación garantizado)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-9-2028-01-28@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280128
+DTEND;VALUE=DATE:20280129
+SUMMARY:Declaración de IVA del trimestre
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Declaración de IVA del trimestre
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-10-2028-01-31@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:Renovación del seguro médico
+DESCRIPTION:Aseguradora · — · Fuente: https://www.dha.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Renovación del seguro médico
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-11-2028-06-30@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Revisar la lista española de jurisdicciones no cooperativas
+DESCRIPTION:AEAT · Manual de no residentes · Fuente: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-tributacion-no-residentes/anexos/jurisdicciones-no-cooperativas.html · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Revisar la lista española de jurisdicciones no cooperativas
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-12-2028-09-30@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280930
+DTEND;VALUE=DATE:20281001
+SUMMARY:Declaración y pago del impuesto de sociedades 2027 (9 meses tras el cierre) · elegir Small Business Relief
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Declaración y pago del impuesto de sociedades 2027 (9 meses tras el cierre) · elegir Small Business Relief
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dfz-13-2029-01-31@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20290131
+DTEND;VALUE=DATE:20290201
+SUMMARY:Renovación del visado de residencia: confirma su caducidad en tu Emirates ID
+DESCRIPTION:ICP / GDRFA · Free zone · Fuente: https://smartservices.icp.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Renovación del visado de residencia: confirma su caducidad en tu Emirates ID
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu LTD irlandesa planificada: requisito del EEE resuelto, A1 listo en CORE, RBO y Revenue en plazo, coste anual cerrado y sustancia documentada.",
+    "template": "Hoja de costes, impuesto, cronograma y comparativa; guía senior; documentos modelo y checklist; calendario .ics/.csv y prompts.",
+    "checklist": "Encaje, s.137, cargos, constitución y A1, RBO, Revenue, impuesto y recargo s.441, sustancia, calendario y dos asesores."
+  },
+  "tools": ["CRO (CORE)", "Revenue", "Company Formations Ireland", "Wise Business"]
+}

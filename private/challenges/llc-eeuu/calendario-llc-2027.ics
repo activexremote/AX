@@ -1,0 +1,147 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//llc-eeuu//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:llc-eeuu-0-20270331@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Modelo 720 (si las cuentas en el extranjero superan 50.000 €)
+DESCRIPTION:AEAT · Modelo 720 · Sede electrónica de la AEAT · Fuente:
+  https://sede.agenciatributaria.gob.es/Sede/procedimientoini/GI34.shtml 
+ · Caso ficticio\; confirma las fechas con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Modelo 720 (si las cuentas en el extranjero superan 50.000 
+ €)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-1-20270401@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Preparar 5472 + 1120: enviar movimientos al preparador
+DESCRIPTION:Tú · Pestaña Movimientos · Correo al preparador · Fuente
+ : https://www.irs.gov/instructions/i5472 · Caso ficticio\; confirma las
+  fechas con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar 5472 + 1120: enviar movimientos al preparador
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-2-20270415@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:Form 5472 + 1120 pro forma (o Form 7004 de prórroga antes de hoy)
+DESCRIPTION:IRS · 5472 + 1120 / 7004 · Fax 855-887-7737 o correo a Ogde
+ n (no e-file) · Fuente: https://www.irs.gov/instructions/i5472 · Caso 
+ ficticio\; confirma las fechas con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Form 5472 + 1120 pro forma (o Form 7004 de prórroga antes de
+  hoy)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-3-20270601@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Campaña de la renta en curso: declarar la renta atribuida de la 
+ LLC (fechas: confírmalas con tu asesor)
+DESCRIPTION:AEAT · Modelo 100 · Renta Web · Fuente: https://sede.agenc
+ iatributaria.gob.es/ · Caso ficticio\; confirma las fechas con tu aseso
+ r.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Campaña de la renta en curso: declarar la renta atribuida de
+  la LLC (fechas: confírmalas con tu asesor)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-4-20270901@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Revisar el estado del BOI en FinCEN
+DESCRIPTION:FinCEN · BOI · fincen.gov/boi · Fuente: https://www.fincen
+ .gov/boi · Caso ficticio\; confirma las fechas con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisar el estado del BOI en FinCEN
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-5-20271015@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271015
+DTEND;VALUE=DATE:20271016
+SUMMARY:Form 5472 + 1120 si pediste prórroga con el 7004
+DESCRIPTION:IRS · 5472 + 1120 · Fax o correo · Fuente: https://www.irs
+ .gov/instructions/i5472 · Caso ficticio\; confirma las fechas con tu as
+ esor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Form 5472 + 1120 si pediste prórroga con el 7004
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-6-20271101@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271101
+DTEND;VALUE=DATE:20271102
+SUMMARY:Renovar el agente registrado (un mes antes)
+DESCRIPTION:Firstbase · Agente registrado · Panel de Firstbase · Fuent
+ e: https://www.firstbase.io/pricing · Caso ficticio\; confirma las fech
+ as con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Renovar el agente registrado (un mes antes)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-7-20271201@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271201
+DTEND;VALUE=DATE:20271202
+SUMMARY:Informe anual de Wyoming (mes de aniversario\; cambia la fecha a 
+ la tuya)
+DESCRIPTION:Wyoming SOS · Annual Report · wyobiz.wyo.gov · Fuente: htt
+ ps://sos.wyo.gov/faqs.aspx?root=BUS · Caso ficticio\; confirma las fech
+ as con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Informe anual de Wyoming (mes de aniversario\; cambia la fech
+ a a la tuya)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:llc-eeuu-8-20271215@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271215
+DTEND;VALUE=DATE:20271216
+SUMMARY:Revisión anual con tu asesor en España y cierre de Movimientos
+DESCRIPTION:Tú + asesor · Reunión · Videollamada · Fuente: https://w
+ ww.boe.es/diario_boe/txt.php?id=BOE-A-2020-2108 · Caso ficticio\; confi
+ rma las fechas con tu asesor.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisión anual con tu asesor en España y cierre de Movimien
+ tos
+END:VALARM
+END:VEVENT
+END:VCALENDAR

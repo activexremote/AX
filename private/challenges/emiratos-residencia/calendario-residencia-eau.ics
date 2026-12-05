@@ -1,0 +1,162 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE emiratos-residencia//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Residencia en los EAU (caso ficticio)
+BEGIN:VEVENT
+UID:eau-0-2027-01-05@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Solicitud del visado de trabajo virtual
+DESCRIPTION:GDRFA · Web, app o centro Amer · Fuente: https://www.gdrfad.gov.ae/en/node/13898 · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Solicitud del visado de trabajo virtual
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-1-2027-01-25@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Modelo 030: domicilio en el extranjero · seguro médico en vigor desde el 01/02
+DESCRIPTION:AEAT / aseguradora · Sede AEAT · Fuente: https://sede.agenciatributaria.gob.es/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Modelo 030: domicilio en el extranjero · seguro médico en vigor desde el 01/02
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-2-2027-02-01@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Llegada a Dubái · empieza el contador de días
+DESCRIPTION:— · Pestaña Días · Fuente: https://www.gdrfad.gov.ae/en/node/13898 · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Llegada a Dubái · empieza el contador de días
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-3-2027-02-03@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:Alquiler de 12 meses registrado en Ejari
+DESCRIPTION:DLD · Web o app Dubai REST · Fuente: https://dubailand.gov.ae/en/eservices/register-renew-tenancy-contract · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Alquiler de 12 meses registrado en Ejari
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-4-2027-02-08@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:Permiso de residencia de trabajo virtual: prueba médica, biometría y solicitud
+DESCRIPTION:GDRFA / ICP · Web, app o centro Amer · Fuente: https://gdrfad.gov.ae/en/node/13964 · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Permiso de residencia de trabajo virtual: prueba médica, biometría y solicitud
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-5-2027-03-03@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:Registro de matrícula consular y baja en el padrón
+DESCRIPTION:Consulado de España · Cita · Fuente: https://www.exteriores.gob.es/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Registro de matrícula consular y baja en el padrón
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-6-2027-05-16@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270516
+DTEND;VALUE=DATE:20270517
+SUMMARY:90 días en los EAU (caso): certificado de 12 meses si lo necesitas
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: 90 días en los EAU (caso): certificado de 12 meses si lo necesitas
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-7-2027-06-30@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Revisar la lista española de jurisdicciones no cooperativas
+DESCRIPTION:AEAT · Manual de no residentes · Fuente: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-tributacion-no-residentes/anexos/jurisdicciones-no-cooperativas.html · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Revisar la lista española de jurisdicciones no cooperativas
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-8-2027-09-07@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270907
+DTEND;VALUE=DATE:20270908
+SUMMARY:183 días en los EAU (caso)
+DESCRIPTION:— · Pestaña Días · Fuente: https://mof.gov.ae/en/news/following-cabinet-decision-85-of-2022 · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: 183 días en los EAU (caso)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-9-2028-01-05@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280105
+DTEND;VALUE=DATE:20280106
+SUMMARY:Certificado de residencia fiscal del año natural 2027
+DESCRIPTION:FTA · EmaraTax · Fuente: https://eservices.tax.gov.ae/ · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Certificado de residencia fiscal del año natural 2027
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-10-2028-01-15@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280115
+DTEND;VALUE=DATE:20280116
+SUMMARY:Renovación del seguro y del permiso de residencia (caduca en febrero)
+DESCRIPTION:GDRFA / aseguradora · Web, app o centro Amer · Fuente: https://gdrfad.gov.ae/en/node/13934 · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Renovación del seguro y del permiso de residencia (caduca en febrero)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eau-11-2028-02-03@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280203
+DTEND;VALUE=DATE:20280204
+SUMMARY:Renovación del alquiler y del Ejari
+DESCRIPTION:DLD · Web o app Dubai REST · Fuente: https://dubailand.gov.ae/en/eservices/register-renew-tenancy-contract · Caso ficticio: cambia la fecha por la tuya.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:En 7 días: Renovación del alquiler y del Ejari
+END:VALARM
+END:VEVENT
+END:VCALENDAR

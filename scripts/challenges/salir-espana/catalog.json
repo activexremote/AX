@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu salida de España planificada: test de residencia, días contados, 030 preparado, exit tax y TFI revisados y dossier de pruebas.",
+    "template": "Plan de salida .xlsx (días, test, exit tax, TFI, lista), guía senior, cartas modelo, checklist de pruebas, calendario y prompts.",
+    "checklist": "Hecho y no trámite, días, intereses, 030, certificado, lista no cooperativa, exit tax, sociedades, rentas en España y asesor."
+  },
+  "tools": ["AEAT", "Modelo 030", "Certificado de residencia", "Cl@ve", "Google Sheets"]
+}

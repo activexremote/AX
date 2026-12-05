@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu solicitud del Nomad Residence Permit lista, con cronograma fechado, costes de cada año e impuesto del 10 % calculado.",
+    "template": "Hoja .xlsx de 8 pestañas, guía senior, carpeta de documentos modelo, calendario .ics, comparativa ponderada y prompts.",
+    "checklist": "Vía, trabajo elegible, ingresos, carpeta, cronograma, seguro, vivienda, impuestos, costes y renovación."
+  },
+  "tools": ["Residency Malta", "Identità", "MTCA", "Housing Authority", "Cigna Global"]
+}

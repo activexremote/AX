@@ -20,10 +20,10 @@
 //  (reutilizable) y un CHECKLIST (para implementarlo).
 // ══════════════════════════════════════════════════════════
 
-export type ChallengeCategory = "business" | "growth" | "ai" | "remote" | "career" | "visibility" | "hiring" | "remotelife" | "social" | "email" | "workplace" | "ecommerce" | "support" | "comms" | "documents";
+export type ChallengeCategory = "business" | "growth" | "ai" | "remote" | "career" | "visibility" | "hiring" | "remotelife" | "social" | "email" | "workplace" | "ecommerce" | "support" | "comms" | "documents" | "incorporate" | "residency";
 
 /** Las dos líneas: Founder (crear y hacer crecer un negocio) y Professional (conseguir empleo en remoto). */
-export type ChallengeTrack = "founder" | "professional" | "agents";
+export type ChallengeTrack = "founder" | "professional" | "agents" | "global";
 export const TRACK_OF: Record<ChallengeCategory, ChallengeTrack> = {
   business: "founder",
   growth: "founder",
@@ -40,10 +40,12 @@ export const TRACK_OF: Record<ChallengeCategory, ChallengeTrack> = {
   support: "agents",
   comms: "agents",
   documents: "agents",
+  incorporate: "global",
+  residency: "global",
 };
 
 export type Challenge = {
-  /** Número en el catálogo: 1..20 Founder, 21..40 Professional, 41..62 AI Automation. */
+  /** Número en el catálogo: 1..20 Founder, 21..40 Professional, 41..62 AI Automation, 63..82 Global. */
   n: number;
   /** Segmento de URL y clave en Supabase (`challenge_access.challenge`). */
   slug: string;
@@ -146,6 +148,9 @@ export const CATEGORIES: Record<ChallengeCategory, { label: string; short: strin
   support: { label: "Website & Customer Support", short: "Atención al cliente", short_en: "Support", color: "#f59e0b" },
   comms: { label: "Advanced Communication", short: "Voz, SMS y omnicanal", short_en: "Voice & SMS", color: "#14b8a6" },
   documents: { label: "AI Document Management", short: "Documentos", short_en: "Documents", color: "#6366f1" },
+  // Global: constituir empresa en otro país y visados de nómada digital.
+  incorporate: { label: "Company Formation Abroad", short: "Constituir empresa", short_en: "Incorporate", color: "#ca8a04" },
+  residency: { label: "Visas & Tax Residency", short: "Visados y residencia", short_en: "Visas & residency", color: "#0d9488" },
 };
 
 /**
@@ -1053,6 +1058,288 @@ export const CHALLENGES: readonly Challenge[] = [
       result: "Un gestor documental en Dropbox que clasifica, renombra y archiva cada documento, extrae sus datos a un índice, avisa de los preavisos y responde preguntas con fuentes.",
       template: "Workflow de n8n importable, guía de implementación, índice con panel, banco de pruebas, prompts con esquema JSON y 14 documentos de ejemplo.",
       checklist: "Carpetas, app de Dropbox, credenciales, webhook, duplicados, esquema estricto, revisión humana, avisos, pruebas, RGPD y costes.",
+    },
+  },
+  // ── 16. Global · Constituir empresa ──
+  {
+    n: 63, slug: "dubai-free-zone", category: "incorporate", status: "disponible", level: 2,
+    title: "Dubái: tu empresa en una free zone con licencia, visado de inversor y Emirates ID",
+    title_en: "Dubai: your free zone company with licence, investor visa and Emirates ID",
+    outcome: "Elegir la free zone adecuada, constituir con precio cerrado, sacar visado y Emirates ID, abrir banco y entender el impuesto de sociedades del 9 %.",
+    outcome_en: "Choose the right free zone, incorporate at a fixed price, get the visa and Emirates ID, open a bank account and understand the 9 % corporate tax.",
+    tools: ["RAKEZ", "Meydan Free Zone", "SPC Free Zone", "Wio Business", "EmaraTax"],
+
+    delivers: {
+      result: "Tu free zone elegida con precio publicado o presupuesto cerrado, coste a 3 años, alta, visado, banco e impuestos planificados.",
+      template: "Hoja con fórmulas (costes, matriz, impuestos, cronograma), guía senior, 8 documentos modelo, calendario .ics y prompts.",
+      checklist: "Residencia real, actividades, presupuestos, matriz, alta, visado y Emirates ID, banco, sociedades, IVA y calendario.",
+    },
+  },
+  {
+    n: 64, slug: "singapur-pte", category: "incorporate", status: "disponible", level: 2,
+    title: "Singapur: Pte Ltd con director residente, cuenta corporativa y exenciones de startup",
+    title_en: "Singapore: Pte Ltd with a resident director, corporate account and startup exemptions",
+    outcome: "Constituir en ACRA con un proveedor de precio cerrado, cumplir el director residente, abrir cuenta y planificar el calendario fiscal con IRAS.",
+    outcome_en: "Incorporate with ACRA through a fixed-price provider, meet the resident director rule, open an account and plan the IRAS tax calendar.",
+    tools: ["ACRA", "Osome", "Aspire", "MOM", "IRAS"],
+
+    delivers: {
+      result: "Tu Pte Ltd planificada: proveedor con precio cerrado, director residente resuelto, cuenta elegida y calendario de ACRA e IRAS.",
+      template: "Hoja de costes y plazos con fórmulas, guía senior, documentos modelo, calendario .ics y prompts para revisar y preguntar.",
+      checklist: "Residencia y dirección, director, presupuesto, documentos, secretario, banco, impuesto, calendario, costes y asesores.",
+    },
+  },
+  {
+    n: 65, slug: "hong-kong-ltd", category: "incorporate", status: "disponible", level: 2,
+    title: "Hong Kong: Limited, territorialidad y offshore claim sobre los beneficios de fuera",
+    title_en: "Hong Kong: Limited company, territorial taxation and the offshore claim",
+    outcome: "Constituir una Limited, entender cuándo un beneficio no es de fuente local, preparar el offshore claim y evitar los problemas bancarios típicos.",
+    outcome_en: "Incorporate a Limited, understand when profit is not locally sourced, prepare the offshore claim and avoid typical banking issues.",
+    tools: ["Companies Registry", "Statrys", "Airwallex", "IRD"],
+
+    delivers: {
+      result: "Tu Limited planificada: proveedor con precio cerrado, test de fuente del beneficio, cuenta elegida y calendario de CR e IRD.",
+      template: "Hoja de costes, impuesto y test de fuente con fórmulas, guía senior, expediente de offshore claim, calendario .ics y prompts.",
+      checklist: "Residencia, test de fuente, presupuesto y TCSP, documentos, secretario y SCR, banco, impuesto, expediente, calendario y asesores.",
+    },
+  },
+  {
+    n: 66, slug: "estonia-ou", category: "incorporate", status: "disponible", level: 2,
+    title: "Estonia: OÜ 100 % online con e-Residency y 0 % sobre beneficios que no repartes",
+    title_en: "Estonia: a 100 % online OÜ with e-Residency and 0 % on retained profits",
+    outcome: "Pedir la e-Residency, constituir la OÜ con un proveedor de paquete cerrado, abrir cuenta y llevar la contabilidad mensual sin pisar Estonia.",
+    outcome_en: "Apply for e-Residency, incorporate the OÜ through a fixed-package provider, open an account and run monthly bookkeeping without visiting.",
+    tools: ["e-Residency", "Xolo", "1Office", "Wise Business"],
+
+    delivers: {
+      result: "Tu OÜ en marcha con e-Residency, proveedor de precio cerrado, cuenta, IVA decidido y un semáforo de residencia hecho.",
+      template: "Hoja de costes y plazos, guía senior, carpeta de documentos modelo, calendario .ics y .csv, comparativa y prompts.",
+      checklist: "Triaje, e-Residency, proveedor, capital, registro, banca, IVA, costes, calendario y asesor.",
+    },
+  },
+  {
+    n: 67, slug: "irlanda-ltd", category: "incorporate", status: "disponible", level: 2,
+    title: "Irlanda: Ltd al 12,5 % con sustancia real para facturar a toda la UE",
+    title_en: "Ireland: a 12.5 % Ltd with real substance to invoice across the EU",
+    outcome: "Constituir en el CRO, cumplir el requisito de residente en el EEE o el bono, registrarse en Revenue y montar la sustancia que pide la ley.",
+    outcome_en: "Incorporate with the CRO, meet the EEA resident director or bond rule, register with Revenue and build the substance the law requires.",
+    tools: ["CRO (CORE)", "Revenue", "Company Formations Ireland", "Wise Business"],
+
+    delivers: {
+      result: "Tu LTD irlandesa planificada: requisito del EEE resuelto, A1 listo en CORE, RBO y Revenue en plazo, coste anual cerrado y sustancia documentada.",
+      template: "Hoja de costes, impuesto, cronograma y comparativa; guía senior; documentos modelo y checklist; calendario .ics/.csv y prompts.",
+      checklist: "Encaje, s.137, cargos, constitución y A1, RBO, Revenue, impuesto y recargo s.441, sustancia, calendario y dos asesores.",
+    },
+  },
+  {
+    n: 68, slug: "chipre-ltd", category: "incorporate", status: "disponible", level: 2,
+    title: "Chipre: Ltd, estatus non-dom y residencia fiscal con la regla de los 60 días",
+    title_en: "Cyprus: Ltd, non-dom status and tax residency under the 60-day rule",
+    outcome: "Constituir la Ltd, entender el tipo vigente de sociedades, el non-dom sobre dividendos y los requisitos exactos de la regla de 60 días.",
+    outcome_en: "Incorporate the Ltd, understand the current corporate rate, non-dom on dividends and the exact 60-day rule requirements.",
+    tools: ["Registrar of Companies", "Tax Department", "Legarithm", "Revolut Business"],
+
+    delivers: {
+      result: "Tu Ltd en Chipre planificada: pasos con plazos, coste del año 1 y siguientes, contador de 60 días y números tras la reforma de 2026.",
+      template: "Hoja de costes y plazos, guía senior, documentos modelo, calendario .ics y CSV, comparativa ponderada y prompts para asesores.",
+      checklist: "Salida de España, nombre, apostillas, registro, TIC e IVA, días, vivienda, banca, calendario y dos asesores.",
+    },
+  },
+  {
+    n: 69, slug: "malta-ltd", category: "incorporate", status: "disponible", level: 2,
+    title: "Malta: Ltd y el sistema de devoluciones que baja el tipo efectivo cerca del 5 %",
+    title_en: "Malta: Ltd and the refund system that brings the effective rate near 5 %",
+    outcome: "Constituir en el MBR, entender la imputación total y la devolución de 6/7, los costes reales de mantener la estructura y quién la necesita.",
+    outcome_en: "Incorporate with the MBR, understand full imputation and the 6/7 refund, the real cost of keeping the structure and who needs it.",
+    tools: ["Malta Business Registry", "MTCA (antes CFR)", "Binderr", "Revolut Business"],
+
+    delivers: {
+      result: "Sabes si Malta te compensa: 35 % con devolución frente al 15 % final, coste real de dos sociedades y punto de equilibrio con tu beneficio.",
+      template: "Hoja de costes y devoluciones, guía senior, documentos modelo, calendario .ics y CSV, comparativa ponderada y prompts para asesores.",
+      checklist: "Residencia, estructura, CSP, diligencia debida, capital, registro, alta fiscal, banca, calendario y dos asesores.",
+    },
+  },
+  {
+    n: 70, slug: "andorra-sl", category: "incorporate", status: "disponible", level: 2,
+    title: "Andorra: SL, residencia activa y el 10 % de sociedades e IRPF",
+    title_en: "Andorra: SL, active residency and 10 % corporate and personal tax",
+    outcome: "Pedir la autorización de inversión extranjera, constituir la SL, obtener la residencia activa y cumplir la estancia mínima y el capital.",
+    outcome_en: "Get the foreign investment authorisation, incorporate the SL, obtain active residency and meet minimum stay and capital requirements.",
+    tools: ["Govern d'Andorra", "CASS", "ProGestió", "MoraBanc", "Andbank"],
+
+    delivers: {
+      result: "Tu plan para Andorra: requisitos comprobados, cronograma con fechas, costes del año 1 y siguientes, y salida de España preparada.",
+      template: "Hoja de costes y plazos, guía senior, documentos modelo, checklist de apostillas, calendario .ics/.csv, matriz y prompts.",
+      checklist: "Cuándo no sirve, inversión extranjera, cupo, apostillas, SL, comerç, residencia, CASS, salida de España y calendario.",
+    },
+  },
+  {
+    n: 71, slug: "llc-eeuu", category: "incorporate", status: "disponible", level: 2,
+    title: "LLC en EE. UU. para no residentes: estado, EIN, banco y formularios 5472 sin multas",
+    title_en: "US LLC for non-residents: state, EIN, bank and Form 5472 without penalties",
+    outcome: "Elegir Wyoming, Delaware o New Mexico, constituir con agente registrado, sacar el EIN, abrir banco y presentar el 5472 y el 1120 pro forma.",
+    outcome_en: "Choose Wyoming, Delaware or New Mexico, incorporate with a registered agent, get the EIN, open a bank and file Form 5472 and pro forma 1120.",
+    tools: ["Firstbase", "IRS", "Mercury", "Wyoming SOS", "FinCEN"],
+
+    delivers: {
+      result: "Tu LLC de EE. UU. en regla: estado elegido, constitución, EIN, cuenta en USD y el 5472 calendarizado, sabiendo cómo tributa en España.",
+      template: "Hoja de costes y plazos con matriz de estados, guía senior, documentos modelo, calendario .ics/.csv y prompts.",
+      checklist: "Diagnóstico, estado, agente, Articles, Operating Agreement, EIN, banco, 5472, obligaciones anuales y España.",
+    },
+  },
+  {
+    n: 72, slug: "uk-ltd", category: "incorporate", status: "disponible", level: 2,
+    title: "Reino Unido: Ltd en 24 horas desde fuera, Companies House y cuenta en libras",
+    title_en: "United Kingdom: a Ltd in 24 hours from abroad, Companies House and a GBP account",
+    outcome: "Constituir en Companies House con verificación de identidad, domicilio y secretaría, alta en HMRC, cuenta y obligaciones anuales.",
+    outcome_en: "Incorporate at Companies House with identity verification, registered address and secretarial service, HMRC registration, account and annual filings.",
+    tools: ["Companies House", "GOV.UK One Login", "HMRC", "1st Formations", "Wise Business"],
+
+    delivers: {
+      result: "Tu Ltd británica planificada: identidad verificada, constitución lista en Companies House, HMRC en plazo, cuenta en libras y coste anual cerrado.",
+      template: "Hoja de costes, Corporation Tax, cronograma y comparativa; guía senior; documentos modelo y checklist; calendario .ics/.csv y prompts.",
+      checklist: "Encaje, identidad, domicilio, constitución, registros, HMRC, impuesto, IVA, calendario y dos asesores.",
+    },
+  },
+  {
+    n: 73, slug: "georgia-ie", category: "incorporate", status: "disponible", level: 2,
+    title: "Georgia: autónomo con estatus de pequeño negocio al 1 % y cuenta en Tiflis",
+    title_en: "Georgia: Individual Entrepreneur with small business status at 1 %",
+    outcome: "Registrarte como Individual Entrepreneur, pedir el estatus de pequeño negocio, abrir cuenta y declarar cada mes sin errores.",
+    outcome_en: "Register as an Individual Entrepreneur, apply for small business status, open an account and file monthly without mistakes.",
+    tools: ["Public Service Hall", "Revenue Service", "ExpatHub", "TBC Bank", "Bank of Georgia"],
+
+    delivers: {
+      result: "Tu IE en Georgia con estatus de pequeño negocio, cuenta y declaración mensual en marcha, sabiendo cuándo deja de servirte.",
+      template: "Hoja de costes, plazos y control del umbral, guía senior, documentos modelo, calendario .ics/.csv y prompts.",
+      checklist: "Residencia, actividad admitida, domicilio, registro, rs.ge, estatus, banco, declaración mensual, umbral y España.",
+    },
+  },
+  {
+    n: 74, slug: "bulgaria-eood", category: "incorporate", status: "disponible", level: 2,
+    title: "Bulgaria: EOOD al 10 %, dividendo al 5 % y cotización con base máxima mensual",
+    title_en: "Bulgaria: EOOD at 10 %, 5 % dividends and social security with a monthly cap",
+    outcome: "Constituir la EOOD en el Registro Mercantil, contratar contabilidad, registrarte a efectos de IVA intracomunitario y pagarte con nómina o dividendo.",
+    outcome_en: "Incorporate the EOOD at the Commercial Register, hire bookkeeping, register for intra-EU VAT and pay yourself by salary or dividend.",
+    tools: ["Commercial Register", "NRA", "Wise Business"],
+
+    delivers: {
+      result: "Tu EOOD inscrita con contable, cuenta e IVA intracomunitario, y el reparto entre nómina y dividendo calculado.",
+      template: "Hoja de costes, plazos y reparto, guía senior, modelos de constitución, calendario .ics y .csv, comparativa y prompts.",
+      checklist: "Residencia, nombre, documentos, registro, contable, banco, IVA, impuestos, cotización y asesores.",
+    },
+  },
+  // ── 17. Global · Visados y residencia ──
+  {
+    n: 75, slug: "visado-espana-teletrabajo", category: "residency", status: "disponible", level: 2,
+    title: "España: visado de teletrabajo internacional y régimen Beckham al 24 %",
+    title_en: "Spain: international telework visa and the 24 % Beckham regime",
+    outcome: "Preparar la solicitud de la Ley de Startups (consulado o UGE), cumplir ingresos y seguro, y optar al régimen de impatriados en plazo.",
+    outcome_en: "Prepare the Startup Law application (consulate or UGE), meet income and insurance, and opt into the inbound worker regime on time.",
+    tools: ["UGE-CE", "Consulados", "DGSFP", "Traductores jurados", "AEAT"],
+
+    delivers: {
+      result: "Expediente de residencia por teletrabajo listo para la UGE-CE o el consulado y el modelo 149 del régimen Beckham con su fecha límite.",
+      template: "Hoja de costes y plazos con umbral, cronograma y Beckham, guía senior, documentos modelo, checklist de apostillas, calendario .ics y prompts.",
+      checklist: "Vía, relación y empresa, límite del 20 %, título, umbral, carta, Seguridad Social, seguro, apostillas y modelo 149.",
+    },
+  },
+  {
+    n: 76, slug: "portugal-d8", category: "residency", status: "disponible", level: 1,
+    title: "Portugal: visado D8 de nómada digital y el IFICI, sucesor del NHR",
+    title_en: "Portugal: D8 digital nomad visa and IFICI, the NHR successor",
+    outcome: "Pedir el D8 temporal o de residencia, cumplir el ingreso mínimo, sacar NIF y NISS, y ver si encajas en el IFICI.",
+    outcome_en: "Apply for the temporary or residence D8, meet the minimum income, get NIF and NISS, and check whether you fit IFICI.",
+    tools: ["Vistos MNE", "Bordr", "AIMA", "Portal das Finanças", "AEAT"],
+
+    delivers: {
+      result: "Visado D8 elegido con el umbral comprobado, expediente para el consulado, llegada a la AIMA planificada y veredicto sobre el IFICI.",
+      template: "Hoja de costes y plazos con umbral, cronograma y test IFICI, guía senior, documentos modelo, checklist de apostillas, calendario .ics y prompts.",
+      checklist: "Necesidad, tipo de visado, umbral, documentos, NIF, AIMA, NISS y Finanças, residencia fiscal, salida de España e IFICI.",
+    },
+  },
+  {
+    n: 77, slug: "tailandia-dtv", category: "residency", status: "disponible", level: 1,
+    title: "Tailandia: DTV, el visado de 5 años para nómadas, y la regla de remesas",
+    title_en: "Thailand: DTV, the 5-year nomad visa, and the remittance rule",
+    outcome: "Pedir el Destination Thailand Visa en línea, acreditar fondos y actividad, y entender cuándo tributas en Tailandia por lo que traes.",
+    outcome_en: "Apply for the Destination Thailand Visa online, prove funds and activity, and understand when money you bring in is taxable.",
+    tools: ["Thai e-Visa", "Wise", "Genki", "Revenue Department", "Inmigración (TM47)"],
+
+    delivers: {
+      result: "DTV pedido con las reglas de 2026, estancias de 180 días planificadas y un plan de remesas con el impuesto tailandés estimado.",
+      template: "Hoja de costes y plazos .xlsx, guía senior con fuentes, documentos modelo, calendario .ics/.csv, comparativa ponderada y prompts.",
+      checklist: "Categoría y misión, fondos, actividad, antecedentes, solicitud, estancias, TM30 y 90 días, residencia fiscal, remesas y asesorías.",
+    },
+  },
+  {
+    n: 78, slug: "emiratos-residencia", category: "residency", status: "disponible", level: 2,
+    title: "Emiratos: visado de trabajo remoto de Dubái, golden visa y certificado de residencia fiscal",
+    title_en: "UAE: Dubai remote work visa, golden visa and tax residency certificate",
+    outcome: "Elegir entre visado de trabajo remoto, golden visa o visado de inversor, y obtener el certificado de residencia fiscal que pide tu país.",
+    outcome_en: "Choose between remote work visa, golden visa or investor visa, and get the tax residency certificate your home country asks for.",
+    tools: ["GDRFA Dubai", "ICP", "EmaraTax", "Dubai Land Department"],
+
+    delivers: {
+      result: "Tu vía de residencia en los Emiratos elegida, visado y Emirates ID planificados, contador de días y certificado de residencia fiscal preparado.",
+      template: "Hoja con fórmulas (vías, tasas, días 90/183, cronograma), guía senior, 8 documentos modelo, calendario .ics y prompts.",
+      checklist: "Salida de España, vía, carta del empleador, seguro, visado, Ejari, días, certificado fiscal, asesor y calendario.",
+    },
+  },
+  {
+    n: 79, slug: "malta-nomada", category: "residency", status: "disponible", level: 1,
+    title: "Malta: Nomad Residence Permit con tributación del 10 % y renovación",
+    title_en: "Malta: Nomad Residence Permit with 10 % tax and renewal",
+    outcome: "Pedir el permiso en Residency Malta, cumplir ingresos, seguro y vivienda, y entender cómo tributas como nómada.",
+    outcome_en: "Apply through Residency Malta, meet income, insurance and housing, and understand how you are taxed as a nomad.",
+    tools: ["Residency Malta", "Identità", "MTCA", "Housing Authority", "Cigna Global"],
+
+    delivers: {
+      result: "Tu solicitud del Nomad Residence Permit lista, con cronograma fechado, costes de cada año e impuesto del 10 % calculado.",
+      template: "Hoja .xlsx de 8 pestañas, guía senior, carpeta de documentos modelo, calendario .ics, comparativa ponderada y prompts.",
+      checklist: "Vía, trabajo elegible, ingresos, carpeta, cronograma, seguro, vivienda, impuestos, costes y renovación.",
+    },
+  },
+  {
+    n: 80, slug: "croacia-nomada", category: "residency", status: "disponible", level: 1,
+    title: "Croacia: residencia de nómada digital con tu sueldo extranjero exento del impuesto croata",
+    title_en: "Croatia: digital nomad residence with your foreign salary exempt from Croatian income tax",
+    outcome: "Solicitar la residencia temporal de nómada, acreditar ingresos y seguro, registrar tu domicilio y renovar sin perder la exención.",
+    outcome_en: "Apply for temporary nomad residence, prove income and insurance, register your address and renew without losing the exemption.",
+    tools: ["MUP", "Porezna uprava", "SafetyWing", "Njuškalo"],
+
+    delivers: {
+      result: "Tu solicitud de nómada digital en Croacia lista, con umbral familiar, cronograma de 18 meses, costes y rentas exentas separadas.",
+      template: "Hoja .xlsx de 8 pestañas, guía senior, carpeta de documentos modelo, calendario .ics, comparativa ponderada y prompts.",
+      checklist: "Vía, trabajo elegible, umbral, carpeta, solicitud, seguro, domicilio y OIB, familia, impuestos y salida.",
+    },
+  },
+  {
+    n: 81, slug: "grecia-nomada", category: "residency", status: "disponible", level: 1,
+    title: "Grecia: visado de nómada digital y la rebaja del 50 % del impuesto durante 7 años",
+    title_en: "Greece: digital nomad visa and the 50 % tax break for 7 years",
+    outcome: "Pedir el visado o la residencia de nómada, sacar el AFM, y ver si cumples para el régimen 5C de rebaja del 50 %.",
+    outcome_en: "Apply for the nomad visa or residence, get your AFM, and check whether you qualify for the 5C 50 % tax break.",
+    tools: ["Consulado de Grecia", "myAADE", "AMKA", "Genki", "Deel"],
+
+    delivers: {
+      result: "Visado de nómada preparado para el consulado, llegada y permiso I.8 en el calendario y el régimen 5C resuelto: encajas, no, o pregunta escrita.",
+      template: "Hoja de costes y plazos .xlsx con cálculo del 5C, guía senior con fuentes, documentos modelo, calendario .ics/.csv, comparativa ponderada y prompts.",
+      checklist: "Vía, umbral, declaración responsable, carpeta, solicitud, AFM y AMKA, permiso I.8, residencia fiscal, árbol del 5C y asesorías.",
+    },
+  },
+  {
+    n: 82, slug: "salir-espana", category: "residency", status: "disponible", level: 2,
+    title: "Salir de España bien: residencia fiscal, exit tax, paraísos y transparencia fiscal internacional",
+    title_en: "Leaving Spain properly: tax residency, exit tax, tax havens and CFC rules",
+    outcome: "Dejar de ser residente fiscal sin sorpresas: criterios, certificado, regla de los paraísos, exit tax, TFI y qué puede reclamar Hacienda.",
+    outcome_en: "Stop being a Spanish tax resident without surprises: criteria, certificate, tax haven rule, exit tax, CFC and what the tax office can claim.",
+    tools: ["AEAT", "Modelo 030", "Certificado de residencia", "Cl@ve", "Google Sheets"],
+
+    delivers: {
+      result: "Tu salida de España planificada: test de residencia, días contados, 030 preparado, exit tax y TFI revisados y dossier de pruebas.",
+      template: "Plan de salida .xlsx (días, test, exit tax, TFI, lista), guía senior, cartas modelo, checklist de pruebas, calendario y prompts.",
+      checklist: "Hecho y no trámite, días, intereses, 030, certificado, lista no cooperativa, exit tax, sociedades, rentas en España y asesor.",
     },
   },
 ];

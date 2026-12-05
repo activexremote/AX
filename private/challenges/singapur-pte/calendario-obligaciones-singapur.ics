@@ -1,0 +1,188 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Arce Analytics Pte. Ltd. · cumplimiento (caso)
+BEGIN:VEVENT
+UID:singapur-pte-0@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Constitución de Arce Analytics Pte. Ltd. (caso)
+DESCRIPTION:ACRA · Bizfile · tasa 300 SGD. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Constitución de Arce Analytics Pte. Ltd. (caso)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-1@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:Solicitud del Employment Pass
+DESCRIPTION:MOM · mom.gov.sg · tasa 105 SGD · unos 10 días hábiles. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Solicitud del Employment Pass
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-2@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Traslado a Singapur\, emisión del EP y dimisión del director nominal
+DESCRIPTION:MOM / ACRA · Emisión 225 SGD · Letter of Consent antes de ser director. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Traslado a Singapur\, emisión del EP y dimisión del director nominal
+TRIGGER:-P21D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-3@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Comunicar cambio de domicilio fiscal en España (consulta a tu asesor)
+DESCRIPTION:AEAT · Residencia fiscal: art. 9 Ley 35/2006 (IRPF). Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Comunicar cambio de domicilio fiscal en España (consulta a tu asesor)
+TRIGGER:-P14D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-4@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270915
+DTEND;VALUE=DATE:20270916
+SUMMARY:Límite para nombrar secretario (6 meses)
+DESCRIPTION:ACRA · Companies Act · multa de hasta 1.000 SGD. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Límite para nombrar secretario (6 meses)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-5@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Revisión trimestral del GST (acumulado 12 meses vs 1 M SGD)
+DESCRIPTION:IRAS · Umbral 1 M SGD retrospectivo/prospectivo. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisión trimestral del GST (acumulado 12 meses vs 1 M SGD)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-6@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Revisión trimestral del GST
+DESCRIPTION:IRAS · Umbral 1 M SGD. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisión trimestral del GST
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-7@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Cierre del primer ejercicio
+DESCRIPTION:Sociedad · Primer ejercicio: máx. 18 meses desde la constitución. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cierre del primer ejercicio
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-8@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280130
+DTEND;VALUE=DATE:20280131
+SUMMARY:Si superaste 1 M SGD en el año natural: solicitar GST (1–30 ene.)
+DESCRIPTION:IRAS · Registro retrospectivo. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Si superaste 1 M SGD en el año natural: solicitar GST (1–30 ene.)
+TRIGGER:-P14D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-9@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:ECI · Estimated Chargeable Income (3 meses tras el cierre)
+DESCRIPTION:IRAS · Dispensa sólo si ingresos ≤ 5 M SGD y ECI cero. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ECI · Estimated Chargeable Income (3 meses tras el cierre)
+TRIGGER:-P21D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-10@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Junta general anual (6 meses tras el cierre)
+DESCRIPTION:ACRA · Ejemplo de ACRA para cierre a 31 dic.. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Junta general anual (6 meses tras el cierre)
+TRIGGER:-P21D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-11@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:IRPF del año de salida en España (si te corresponde)
+DESCRIPTION:AEAT · Plazo habitual de la campaña de renta: confírmalo. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:IRPF del año de salida en España (si te corresponde)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-12@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280731
+DTEND;VALUE=DATE:20280801
+SUMMARY:Annual return en ACRA (7 meses tras el cierre)
+DESCRIPTION:ACRA · Tasa 60 SGD · tarde: 300 SGD (≤ 3 meses)\, 600 SGD después. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Annual return en ACRA (7 meses tras el cierre)
+TRIGGER:-P21D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:singapur-pte-13@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20281130
+DTEND;VALUE=DATE:20281201
+SUMMARY:Form C-S del YA 2028
+DESCRIPTION:IRAS · C-S si ingresos ≤ 5 M SGD\; C-S (Lite) si ≤ 200.000 SGD. Plazo habitual 30 nov.: confírmalo en myTax. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Form C-S del YA 2028
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

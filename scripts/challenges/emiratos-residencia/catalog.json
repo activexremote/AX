@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu vía de residencia en los Emiratos elegida, visado y Emirates ID planificados, contador de días y certificado de residencia fiscal preparado.",
+    "template": "Hoja con fórmulas (vías, tasas, días 90/183, cronograma), guía senior, 8 documentos modelo, calendario .ics y prompts.",
+    "checklist": "Salida de España, vía, carta del empleador, seguro, visado, Ejari, días, certificado fiscal, asesor y calendario."
+  },
+  "tools": ["GDRFA Dubai", "ICP", "EmaraTax", "Dubai Land Department"]
+}

@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu OÜ en marcha con e-Residency, proveedor de precio cerrado, cuenta, IVA decidido y un semáforo de residencia hecho.",
+    "template": "Hoja de costes y plazos, guía senior, carpeta de documentos modelo, calendario .ics y .csv, comparativa y prompts.",
+    "checklist": "Triaje, e-Residency, proveedor, capital, registro, banca, IVA, costes, calendario y asesor."
+  },
+  "tools": ["e-Residency", "Xolo", "1Office", "Wise Business"]
+}

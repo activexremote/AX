@@ -1,0 +1,15 @@
+fecha,obligacion,organismo,norma_o_fuente,aviso_dias_antes
+2027-03-15,Constitución de Arce Analytics Pte. Ltd. (caso),ACRA,Bizfile · tasa 300 SGD,7
+2027-03-22,Solicitud del Employment Pass,MOM,mom.gov.sg · tasa 105 SGD · unos 10 días hábiles,3
+2027-06-01,"Traslado a Singapur, emisión del EP y dimisión del director nominal",MOM / ACRA,Emisión 225 SGD · Letter of Consent antes de ser director,21
+2027-06-01,Comunicar cambio de domicilio fiscal en España (consulta a tu asesor),AEAT,Residencia fiscal: art. 9 Ley 35/2006 (IRPF),14
+2027-09-15,Límite para nombrar secretario (6 meses),ACRA,Companies Act · multa de hasta 1.000 SGD,30
+2027-09-30,Revisión trimestral del GST (acumulado 12 meses vs 1 M SGD),IRAS,Umbral 1 M SGD retrospectivo/prospectivo,7
+2027-12-31,Revisión trimestral del GST,IRAS,Umbral 1 M SGD,7
+2027-12-31,Cierre del primer ejercicio,Sociedad,Primer ejercicio: máx. 18 meses desde la constitución,30
+2028-01-30,Si superaste 1 M SGD en el año natural: solicitar GST (1–30 ene.),IRAS,Registro retrospectivo,14
+2028-03-31,ECI · Estimated Chargeable Income (3 meses tras el cierre),IRAS,Dispensa sólo si ingresos ≤ 5 M SGD y ECI cero,21
+2028-06-30,Junta general anual (6 meses tras el cierre),ACRA,Ejemplo de ACRA para cierre a 31 dic.,21
+2028-06-30,IRPF del año de salida en España (si te corresponde),AEAT,Plazo habitual de la campaña de renta: confírmalo,30
+2028-07-31,Annual return en ACRA (7 meses tras el cierre),ACRA,"Tasa 60 SGD · tarde: 300 SGD (≤ 3 meses), 600 SGD después",21
+2028-11-30,Form C-S del YA 2028,IRAS,C-S si ingresos ≤ 5 M SGD; C-S (Lite) si ≤ 200.000 SGD. Plazo habitual 30 nov.: confírmalo en myTax,30

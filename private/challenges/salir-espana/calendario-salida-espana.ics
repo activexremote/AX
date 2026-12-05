@@ -1,0 +1,162 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE salir-espana//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Salida de España · 2027
+BEGIN:VEVENT
+UID:salir-espana-0-2027-01-29@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Avisar a los bancos: no residente y dirección nueva
+DESCRIPTION:Pide el certificado de no residente que te indique cada banco. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Avisar a los bancos: no residente y dirección nueva
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-1-2027-01-29@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Baja de actividad (036/037) y en autónomos, si procede
+DESCRIPTION:Antes de salir. Confírmalo con tu asesor. Fuente: AEAT (036). Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Baja de actividad (036/037) y en autónomos, si procede
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-2-2027-02-01@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Salida de España (caso)
+DESCRIPTION:Apunta la fecha en la pestaña Días y guarda el billete. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Salida de España (caso)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-3-2027-03-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Contador de días · revisión T1
+DESCRIPTION:Pestaña Días: ¿cuántos llevas? Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Contador de días · revisión T1
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-4-2027-04-01@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Campaña de la Renta 2026 (último IRPF como residente)
+DESCRIPTION:Fechas exactas: las publica la AEAT. Confírmalas. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Campaña de la Renta 2026 (último IRPF como residente)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-5-2027-04-30@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Límite para el modelo 030
+DESCRIPTION:3 meses desde el cambio (personas fuera del censo de empresarios). Fuente: AEAT\, procedimiento G321. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Límite para el modelo 030
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-6-2027-06-30@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Contador de días · revisión T2 y cierre habitual de la Renta
+DESCRIPTION:Confirma con la AEAT la fecha final de la campaña. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Contador de días · revisión T2 y cierre habitual de la Renta
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-7-2027-09-30@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Contador de días · revisión T3
+DESCRIPTION:Si te acercas a 150\, replanifica los viajes. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Contador de días · revisión T3
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-8-2027-12-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20271215
+DTEND;VALUE=DATE:20271216
+SUMMARY:Contador de días · revisión anual
+DESCRIPTION:Antes de las fiestas: ¿cuántos días te quedan? Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Contador de días · revisión anual
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-9-2027-12-31@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Cerrar el dossier 2027
+DESCRIPTION:Carpeta del año completa: certificado (cuando llegue)\, alquiler\, registro\, sanidad\, extractos\, billetes. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cerrar el dossier 2027
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-10-2028-01-15@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20280115
+DTEND;VALUE=DATE:20280116
+SUMMARY:Pedir el certificado de residencia fiscal de 2027
+DESCRIPTION:A la administración fiscal del nuevo país. Confirma allí el procedimiento. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Pedir el certificado de residencia fiscal de 2027
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:salir-espana-11-2028-01-20@activexremote
+DTSTAMP:20261204T120000Z
+DTSTART;VALUE=DATE:20280120
+DTEND;VALUE=DATE:20280121
+SUMMARY:Revisar con tu asesor el IRNR del alquiler de 2027 (modelo 210)
+DESCRIPTION:Plazos según la AEAT. Fuente: AEAT\, no residentes. Caso de ejemplo\; información general\, no asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisar con tu asesor el IRNR del alquiler de 2027 (modelo 210)
+END:VALARM
+END:VEVENT
+END:VCALENDAR

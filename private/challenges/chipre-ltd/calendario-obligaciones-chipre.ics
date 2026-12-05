@@ -1,0 +1,161 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE chipre-ltd//ES
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:chipre-ltd-0@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:Límite para el número fiscal (TIC) de la Ltd
+DESCRIPTION:Tax Department · Incluido en el paquete · Plazo publicado por Legarithm: 60 días desde la constitución · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Límite para el número fiscal (TIC) de la Ltd
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-1@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+SUMMARY:Registro de titulares reales
+DESCRIPTION:Registrar of Companies · Incluido en el paquete · Plazo publicado por Legarithm: 90 días · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Registro de titulares reales
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-2@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Declaración de IVA · 1.er trimestre (confirma la fecha)
+DESCRIPTION:Tax Department · Contabilidad · Confírmala con tu contable · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración de IVA · 1.er trimestre (confirma la fecha)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-3@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270731
+DTEND;VALUE=DATE:20270801
+SUMMARY:Impuesto provisional · 1.er plazo
+DESCRIPTION:Tax Department · Según beneficio estimado · Confírmalo con tu asesor · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Impuesto provisional · 1.er plazo
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-4@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:Declaración de IVA · 2.º trimestre (confirma la fecha)
+DESCRIPTION:Tax Department · Contabilidad · Confírmala con tu contable · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración de IVA · 2.º trimestre (confirma la fecha)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-5@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Revisar el contador de días (pestaña Dias60)
+DESCRIPTION:Tú · 0 € · Regla de los 60 días · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisar el contador de días (pestaña Dias60)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-6@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271110
+DTEND;VALUE=DATE:20271111
+SUMMARY:Declaración de IVA · 3.er trimestre (confirma la fecha)
+DESCRIPTION:Tax Department · Contabilidad · Confírmala con tu contable · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Declaración de IVA · 3.er trimestre (confirma la fecha)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-7@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Impuesto provisional · 2.º plazo
+DESCRIPTION:Tax Department · Según beneficio estimado · Confírmalo con tu asesor · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Impuesto provisional · 2.º plazo
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-8@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Fin del año: ≥ 60 días en Chipre, ≤ 183 en otro Estado, cargo y vivienda vigentes
+DESCRIPTION:Tú · 0 € · Regla de los 60 días · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Fin del año: ≥ 60 días en Chipre, ≤ 183 en otro Estado, cargo y vivienda vigentes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-9@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:Cuentas de 2027 cerradas y enviadas al auditor
+DESCRIPTION:Contable · auditor · Auditoría · Plan interno · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Cuentas de 2027 cerradas y enviadas al auditor
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-10@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280630
+DTEND;VALUE=DATE:20280701
+SUMMARY:Revisión del presupuesto anual y renovación de domicilio y secretaría
+DESCRIPTION:Proveedor · Renovación · Pide precio por escrito · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisión del presupuesto anual y renovación de domicilio y secretaría
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:chipre-ltd-11@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280719
+DTEND;VALUE=DATE:20280720
+SUMMARY:Primera declaración anual HE32 (18 meses desde la constitución)
+DESCRIPTION:Registrar of Companies · 20 € · companies.gov.cy · Legarithm · Caso inventado: ajusta las fechas a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Primera declaración anual HE32 (18 meses desde la constitución)
+END:VALARM
+END:VEVENT
+END:VCALENDAR

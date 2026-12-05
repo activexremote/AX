@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu Pte Ltd planificada: proveedor con precio cerrado, director residente resuelto, cuenta elegida y calendario de ACRA e IRAS.",
+    "template": "Hoja de costes y plazos con fórmulas, guía senior, documentos modelo, calendario .ics y prompts para revisar y preguntar.",
+    "checklist": "Residencia y dirección, director, presupuesto, documentos, secretario, banco, impuesto, calendario, costes y asesores."
+  },
+  "tools": ["ACRA", "Osome", "Aspire", "MOM", "IRAS"]
+}

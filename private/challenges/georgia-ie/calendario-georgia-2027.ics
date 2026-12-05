@@ -1,0 +1,267 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//georgia-ie//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:georgia-ie-0-20270201@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Llegada a Tiflis: empieza el registro de días
+DESCRIPTION:Tú · Pestaña Días · Guarda tarjeta de embarque · Fuente
+ : https://matsne.gov.ge/en/document/view/1043717 · Caso ficticio\; conf
+ írmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Llegada a Tiflis: empieza el registro de días
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-1-20270310@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Preparar la declaración de febrero (presentar y pagar antes del 
+ 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de febrero (presentar y pagar antes 
+ del 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-2-20270410@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:Preparar la declaración de marzo (presentar y pagar antes del 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de marzo (presentar y pagar antes de
+ l 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-3-20270510@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Preparar la declaración de abril (presentar y pagar antes del 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de abril (presentar y pagar antes de
+ l 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-4-20270601@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Campaña de la renta en España: último IRPF como residente si a
+ plica (fechas: confírmalas con tu asesor)
+DESCRIPTION:AEAT · Modelo 100 · Renta Web · Fuente: https://sede.agenc
+ iatributaria.gob.es/ · Caso ficticio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Campaña de la renta en España: último IRPF como residente 
+ si aplica (fechas: confírmalas con tu asesor)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-5-20270610@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:Preparar la declaración de mayo (presentar y pagar antes del 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de mayo (presentar y pagar antes del
+  15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-6-20270630@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Revisión semestral del umbral (acumulado frente a 500.000 GEL)
+DESCRIPTION:Tú + contable · Pestaña Ingresos · Hoja · Fuente: https:
+ //matsne.gov.ge/en/document/view/1043717 · Caso ficticio\; confírmalo 
+ con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisión semestral del umbral (acumulado frente a 500.000 GE
+ L)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-7-20270710@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:Preparar la declaración de junio (presentar y pagar antes del 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de junio (presentar y pagar antes de
+ l 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-8-20270803@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270803
+DTEND;VALUE=DATE:20270804
+SUMMARY:183 días en Georgia (si llegaste el 1 feb.): pide el certificado
+  de residencia fiscal
+DESCRIPTION:Revenue Service · Certificado de residencia · rs.ge · Fuen
+ te: https://matsne.gov.ge/en/document/view/1043717 · Caso ficticio\; co
+ nfírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:183 días en Georgia (si llegaste el 1 feb.): pide el certifi
+ cado de residencia fiscal
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-9-20270810@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:Preparar la declaración de julio (presentar y pagar antes del 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de julio (presentar y pagar antes de
+ l 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-10-20270910@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270911
+SUMMARY:Preparar la declaración de agosto (presentar y pagar antes del 1
+ 5)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de agosto (presentar y pagar antes d
+ el 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-11-20271010@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271010
+DTEND;VALUE=DATE:20271011
+SUMMARY:Preparar la declaración de septiembre (presentar y pagar antes d
+ el 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de septiembre (presentar y pagar ant
+ es del 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-12-20271110@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271110
+DTEND;VALUE=DATE:20271111
+SUMMARY:Preparar la declaración de octubre (presentar y pagar antes del 
+ 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de octubre (presentar y pagar antes 
+ del 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-13-20271201@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271201
+DTEND;VALUE=DATE:20271202
+SUMMARY:Revisión anual: umbral\, IVA (100.000 GEL en 12 meses) y renovac
+ ión del domicilio legal
+DESCRIPTION:Tú + contable · Revisión · Hoja · Fuente: https://matsne
+ .gov.ge/en/document/view/1043717 · Caso ficticio\; confírmalo con tu c
+ ontable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Revisión anual: umbral\, IVA (100.000 GEL en 12 meses) y ren
+ ovación del domicilio legal
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-14-20271210@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20271210
+DTEND;VALUE=DATE:20271211
+SUMMARY:Preparar la declaración de noviembre (presentar y pagar antes de
+ l 15)
+DESCRIPTION:Revenue Service · Declaración mensual de pequeño negocio 
+ · rs.ge · Fuente: https://www.rs.ge/VideoInstructions-en · Caso ficti
+ cio\; confírmalo con tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de noviembre (presentar y pagar ante
+ s del 15)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgia-ie-15-20280110@activexremote
+DTSTAMP:20261204T090000Z
+DTSTART;VALUE=DATE:20280110
+DTEND;VALUE=DATE:20280111
+SUMMARY:Preparar la declaración de diciembre (antes del 15 de enero)
+DESCRIPTION:Revenue Service · Declaración mensual · rs.ge · Fuente: h
+ ttps://www.rs.ge/VideoInstructions-en · Caso ficticio\; confírmalo con
+  tu contable.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar la declaración de diciembre (antes del 15 de enero)
+END:VALARM
+END:VEVENT
+END:VCALENDAR

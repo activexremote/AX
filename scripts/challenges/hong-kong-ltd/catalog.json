@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu Limited planificada: proveedor con precio cerrado, test de fuente del beneficio, cuenta elegida y calendario de CR e IRD.",
+    "template": "Hoja de costes, impuesto y test de fuente con fórmulas, guía senior, expediente de offshore claim, calendario .ics y prompts.",
+    "checklist": "Residencia, test de fuente, presupuesto y TCSP, documentos, secretario y SCR, banco, impuesto, expediente, calendario y asesores."
+  },
+  "tools": ["Companies Registry", "Statrys", "Airwallex", "IRD"]
+}

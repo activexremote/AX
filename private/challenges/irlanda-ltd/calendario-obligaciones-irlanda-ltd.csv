@@ -1,0 +1,16 @@
+Subject,Start Date,All Day Event,Description,Regla,Fuente
+Consejo trimestral en Cork (acta),03/15/2027,True,Caso inventado: adapta la fecha.,"Sustancia: lugar, hora, asistentes y decisiones",Caso inventado
+IVA: declaración bimestral ene.–feb. (confírmalo con tu contable),03/23/2027,True,Caso inventado: adapta la fecha.,Periodo bimestral; día 23 por ROS,https://www.revenue.ie/
+IVA: declaración bimestral mar.–abr. (confírmalo con tu contable),05/23/2027,True,Caso inventado: adapta la fecha.,Periodo bimestral; día 23 por ROS,https://www.revenue.ie/
+Consejo trimestral en Cork (acta),06/15/2027,True,Caso inventado: adapta la fecha.,Sustancia,Caso inventado
+RBO: fin del plazo para registrar titulares reales,06/25/2027,True,Caso inventado: adapta la fecha.,"5 meses desde la incorporación (gratis, online)",https://rbo.gov.ie/faqs/
+B1: fecha del primer annual return,07/25/2027,True,Caso inventado: adapta la fecha.,6 meses desde la incorporación; sin estados financieros,https://cro.ie/annual-return/
+Consejo trimestral en Cork (acta),09/15/2027,True,Caso inventado: adapta la fecha.,Sustancia,Caso inventado
+B1: último día para presentarlo (20 €),09/19/2027,True,Caso inventado: adapta la fecha.,56 días desde la fecha del B1; tarde: 100 € + 3 €/día hasta 1.200 €,https://cro.ie/annual-return/missed-deadlines/
+Consejo trimestral en Cork (acta) · decidir reparto (s.441),12/15/2027,True,Caso inventado: adapta la fecha.,Recargo si no se reparte en 18 meses,https://www.revenue.ie/
+Cierre del primer ejercicio,12/31/2027,True,Caso inventado: adapta la fecha.,Fecha de cierre del caso,Caso inventado
+B1: fecha del segundo annual return (con estados financieros),07/25/2028,True,Caso inventado: adapta la fecha.,12 meses después del anterior,https://cro.ie/annual-return/
+B1: último día para presentar el segundo,09/19/2028,True,Caso inventado: adapta la fecha.,56 días,https://cro.ie/annual-return/missed-deadlines/
+CT1 del ejercicio 2027: presentar y pagar por ROS,09/23/2028,True,Caso inventado: adapta la fecha.,Día 23 del noveno mes tras el cierre,https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-38/38-02-07.pdf
+Impuesto a cuenta del ejercicio 2028 (si aplica),11/23/2028,True,Caso inventado: adapta la fecha.,"Un mes antes del cierre, día 23 por ROS",https://www.revenue.ie/en/companies-and-charities/corporation-tax-for-companies/corporation-tax-payment-and-filing/preliminary-ct.aspx
+Renovación del bono s.137 (solo si lo usas),01/25/2029,True,Caso inventado: adapta la fecha.,Los proveedores lo venden por 2 años,https://www.companyformations.ie/corporate-secretarial-services/irish-non-resident-director-bond/

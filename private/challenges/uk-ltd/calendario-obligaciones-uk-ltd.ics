@@ -1,0 +1,149 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//uk-ltd//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Ltd Reino Unido (caso inventado)
+BEGIN:VEVENT
+UID:uk-ltd-0@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Comprobar que ha llegado el UTR (cartas escaneadas)
+DESCRIPTION:Unos 15 días tras el alta\; más si vives fuera. Fuente: https://www.gov.uk/find-utr-number. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Comprobar que ha llegado el UTR (cartas escaneadas)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-1@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:HMRC: último día para el alta en Corporation Tax
+DESCRIPTION:3 meses desde que empieza a operar (el caso empieza el día de la constitución). Fuente: https://www.gov.uk/guidance/corporation-tax-trading-and-non-trading. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:HMRC: último día para el alta en Corporation Tax
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-2@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20271212
+DTEND;VALUE=DATE:20271213
+SUMMARY:Renovación de domicilios y servicio de cumplimiento del proveedor
+DESCRIPTION:Revisa precio y cancela o renueva. Fuente: https://www.1stformations.co.uk/package/non-residents/. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Renovación de domicilios y servicio de cumplimiento del proveedor
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-3@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280126
+DTEND;VALUE=DATE:20280127
+SUMMARY:Confirmation statement (50 £)
+DESCRIPTION:12 meses desde la constitución + 14 días. Fuente: https://www.gov.uk/guidance/confirmation-statement-guidance. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Confirmation statement (50 £)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-4@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:Fin del primer periodo contable (accounting reference date)
+DESCRIPTION:Último día del mes del primer aniversario. Fuente: https://www.gov.uk/government/publications/life-of-a-company-annual-requirements/life-of-a-company-part-1-accounts. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Fin del primer periodo contable (accounting reference date)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-5@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280301
+DTEND;VALUE=DATE:20280302
+SUMMARY:Preparar el cambio: cuentas solo por software desde el 1 abr. 2028
+DESCRIPTION:Elige accountant o programa. Fuente: https://www.gov.uk/government/news/companies-house-update-to-accounts-filing-from-april-2028. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Preparar el cambio: cuentas solo por software desde el 1 abr. 2028
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-6@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20281012
+DTEND;VALUE=DATE:20281013
+SUMMARY:Pago del Corporation Tax · periodo 1
+DESCRIPTION:9 meses y 1 día tras el fin del periodo (12 ene. 2027 – 11 ene. 2028). Fuente: https://www.gov.uk/pay-corporation-tax. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Pago del Corporation Tax · periodo 1
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-7@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20281012
+DTEND;VALUE=DATE:20281013
+SUMMARY:Primeras cuentas en Companies House
+DESCRIPTION:21 meses desde la constitución (o 3 meses desde la ARD si es más tarde). Fuente: https://www.gov.uk/government/publications/life-of-a-company-annual-requirements/life-of-a-company-part-1-accounts. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Primeras cuentas en Companies House
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-8@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20290111
+DTEND;VALUE=DATE:20290112
+SUMMARY:CT600 · periodo 1
+DESCRIPTION:12 meses tras el fin del periodo. Fuente: https://www.gov.uk/company-tax-returns. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:CT600 · periodo 1
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-9@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20290126
+DTEND;VALUE=DATE:20290127
+SUMMARY:Confirmation statement (2.º)
+DESCRIPTION:12 meses después del anterior + 14 días. Fuente: https://www.gov.uk/guidance/confirmation-statement-guidance. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Confirmation statement (2.º)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-ltd-10@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20291031
+DTEND;VALUE=DATE:20291101
+SUMMARY:Segundas cuentas
+DESCRIPTION:9 meses tras la segunda ARD. Fuente: https://www.gov.uk/government/publications/life-of-a-company-annual-requirements/life-of-a-company-part-1-accounts. Caso inventado: adapta la fecha a tu constitución. No es asesoramiento.
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Segundas cuentas
+END:VALARM
+END:VEVENT
+END:VCALENDAR

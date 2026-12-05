@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu plan para Andorra: requisitos comprobados, cronograma con fechas, costes del año 1 y siguientes, y salida de España preparada.",
+    "template": "Hoja de costes y plazos, guía senior, documentos modelo, checklist de apostillas, calendario .ics/.csv, matriz y prompts.",
+    "checklist": "Cuándo no sirve, inversión extranjera, cupo, apostillas, SL, comerç, residencia, CASS, salida de España y calendario."
+  },
+  "tools": ["Govern d'Andorra", "CASS", "ProGestió", "MoraBanc", "Andbank"]
+}

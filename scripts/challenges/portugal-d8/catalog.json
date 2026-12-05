@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Visado D8 elegido con el umbral comprobado, expediente para el consulado, llegada a la AIMA planificada y veredicto sobre el IFICI.",
+    "template": "Hoja de costes y plazos con umbral, cronograma y test IFICI, guía senior, documentos modelo, checklist de apostillas, calendario .ics y prompts.",
+    "checklist": "Necesidad, tipo de visado, umbral, documentos, NIF, AIMA, NISS y Finanças, residencia fiscal, salida de España e IFICI."
+  },
+  "tools": ["Vistos MNE", "Bordr", "AIMA", "Portal das Finanças", "AEAT"]
+}

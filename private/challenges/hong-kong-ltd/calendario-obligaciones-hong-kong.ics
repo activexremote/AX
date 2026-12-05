@@ -1,0 +1,175 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ActiveXRemote//45 MIN CHALLENGE//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Ortiz Product Studio Limited · cumplimiento (caso)
+BEGIN:VEVENT
+UID:hong-kong-ltd-0@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Constitución de Ortiz Product Studio Limited + Business Registration (caso)
+DESCRIPTION:Companies Registry / IRD · 1.545 + 2.350 HKD. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Constitución de Ortiz Product Studio Limited + Business Registration (caso)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-1@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Registro de controladores y representante designado listos
+DESCRIPTION:Sociedad · cr.gov.hk/en/scr/faq.htm. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Registro de controladores y representante designado listos
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-2@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Traslado a Hong Kong y comunicación de cambio de domicilio fiscal en España (consulta a tu asesor)
+DESCRIPTION:ImmD / AEAT · Residencia fiscal: art. 9 Ley 35/2006 (IRPF). Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Traslado a Hong Kong y comunicación de cambio de domicilio fiscal en España (consulta a tu asesor)
+TRIGGER:-P21D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-3@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Primera factura de la sociedad (no antes del traslado)
+DESCRIPTION:Sociedad · Sede de dirección en Hong Kong. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Primera factura de la sociedad (no antes del traslado)
+TRIGGER:-P3D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-4@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:IRPF del último año completo en España (si te corresponde)
+DESCRIPTION:AEAT · Plazo habitual de la campaña de renta: confírmalo. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:IRPF del último año completo en España (si te corresponde)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-5@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Revisión trimestral del expediente de fuente (dónde se trabajó)
+DESCRIPTION:Sociedad · Registro mensual del zip. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisión trimestral del expediente de fuente (dónde se trabajó)
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-6@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Revisión trimestral del expediente de fuente
+DESCRIPTION:Sociedad · Registro mensual del zip. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisión trimestral del expediente de fuente
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-7@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Revisión trimestral del expediente de fuente
+DESCRIPTION:Sociedad · Registro mensual del zip. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisión trimestral del expediente de fuente
+TRIGGER:-P7D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-8@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280131
+DTEND;VALUE=DATE:20280201
+SUMMARY:Renovar el Business Registration (antes de que caduque)
+DESCRIPTION:IRD · Tasa y levy del año: ird.gov.hk/eng/pdf/brfee_table.pdf. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Renovar el Business Registration (antes de que caduque)
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-9@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280314
+DTEND;VALUE=DATE:20280315
+SUMMARY:Annual return: 42 días tras el aniversario de la constitución
+DESCRIPTION:Companies Registry · 105 HKD a tiempo\; 870 a 3.480 si llega tarde. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Annual return: 42 días tras el aniversario de la constitución
+TRIGGER:-P21D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-10@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:Cierre del primer ejercicio
+DESCRIPTION:Sociedad · Primer ejercicio de 14 meses. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Cierre del primer ejercicio
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-11@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280415
+DTEND;VALUE=DATE:20280416
+SUMMARY:Encargar la auditoría a un CPA de Hong Kong
+DESCRIPTION:CPA · Estados financieros auditados con la declaración (ird.gov.hk/eng/tax/bus_cpt.htm). Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Encargar la auditoría a un CPA de Hong Kong
+TRIGGER:-P30D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hong-kong-ltd-12@activexremote
+DTSTAMP:20261204T000000Z
+DTSTART;VALUE=DATE:20280801
+DTEND;VALUE=DATE:20280802
+SUMMARY:Llega la primera declaración de beneficios (BIR51)\, unos 18 meses tras constituir
+DESCRIPTION:IRD · gov.hk · profits tax · plazo de presentación: el que indique la carta. Caso de ejemplo: ajusta la fecha a tu sociedad.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Llega la primera declaración de beneficios (BIR51)\, unos 18 meses tras constituir
+TRIGGER:-P14D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

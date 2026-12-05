@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Visado de nómada preparado para el consulado, llegada y permiso I.8 en el calendario y el régimen 5C resuelto: encajas, no, o pregunta escrita.",
+    "template": "Hoja de costes y plazos .xlsx con cálculo del 5C, guía senior con fuentes, documentos modelo, calendario .ics/.csv, comparativa ponderada y prompts.",
+    "checklist": "Vía, umbral, declaración responsable, carpeta, solicitud, AFM y AMKA, permiso I.8, residencia fiscal, árbol del 5C y asesorías."
+  },
+  "tools": ["Consulado de Grecia", "myAADE", "AMKA", "Genki", "Deel"]
+}

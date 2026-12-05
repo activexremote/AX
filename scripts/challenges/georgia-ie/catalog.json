@@ -1,0 +1,8 @@
+{
+  "delivers": {
+    "result": "Tu IE en Georgia con estatus de pequeño negocio, cuenta y declaración mensual en marcha, sabiendo cuándo deja de servirte.",
+    "template": "Hoja de costes, plazos y control del umbral, guía senior, documentos modelo, calendario .ics/.csv y prompts.",
+    "checklist": "Residencia, actividad admitida, domicilio, registro, rs.ge, estatus, banco, declaración mensual, umbral y España."
+  },
+  "tools": ["Public Service Hall", "Revenue Service", "ExpatHub", "TBC Bank", "Bank of Georgia"]
+}
