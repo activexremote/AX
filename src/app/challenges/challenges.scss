@@ -362,7 +362,7 @@
   border-radius: 16px;
   background: #fff;
   text-align: left;
-  b { font-size: 1rem; color: var(--lp-ink, #161326); }
+  b { font-size: 1rem; font-weight: 700; color: var(--lp-ink, #161326); }
   p { margin: 0; font-size: 0.9rem; line-height: 1.5; max-width: none; }
   &--ok { justify-items: center; text-align: center; font-weight: 700; color: #0c8a4d; }
   &__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.3rem; }
