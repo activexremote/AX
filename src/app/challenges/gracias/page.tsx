@@ -5,6 +5,7 @@ import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LocaleLink } from "@/components/locale-link";
 import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
+import { TelefonoGracias } from "@/components/challenges/telefono-gracias";
 import { challengesCopy } from "@/app/challenges/copy";
 import { challengeBySlug, isPassOffer } from "@/lib/challenges/catalog";
 import { getOrderBySession } from "@/lib/data/orders";
@@ -69,6 +70,7 @@ export default async function ChallengeThanks({
               </LocaleLink>
             )}
           </div>
+          {order && sessionId && !order.phone ? <TelefonoGracias sessionId={sessionId} t={t} /> : null}
         </div>
       </section>
       {/* Recién comprado es cuando más ganas hay de recomendarlo. */}

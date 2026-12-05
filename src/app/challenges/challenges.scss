@@ -351,6 +351,52 @@
   .axr-ch-detail__buy { justify-content: center; }
 }
 
+// Después de pagar: teléfono opcional
+.axr-ch-tel {
+  width: min(460px, 100%);
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--lp-border, #e7e4f5);
+  border-radius: 16px;
+  background: #fff;
+  text-align: left;
+  b { font-size: 1rem; color: var(--lp-ink, #161326); }
+  p { margin: 0; font-size: 0.9rem; line-height: 1.5; max-width: none; }
+  &--ok { justify-items: center; text-align: center; font-weight: 700; color: #0c8a4d; }
+  &__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.3rem; }
+  label { flex: 1 1 200px; min-width: 0; }
+  input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #d9d6e8;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--lp-ink, #161326);
+    font: inherit;
+    font-size: 1rem;
+    &:focus { outline: none; border-color: #0c8a4d; box-shadow: 0 0 0 3px rgba(12, 138, 77, 0.15); }
+  }
+  button {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 0.7rem 1.3rem;
+    border: 0;
+    border-radius: 10px;
+    background: #0c8a4d;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    &:disabled { opacity: 0.5; cursor: default; }
+  }
+  &__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  &__err { color: #c0362c; font-size: 0.82rem; }
+  @media (max-width: 480px) { button { flex: 1 1 100%; } }
+}
+
 // Cambio de plan
 .axr-ch-up { display: inline-grid; justify-items: center; gap: 0.35rem; }
 .axr-ch-up__done { margin: 0; font-weight: 700; color: #8fe3cf; }

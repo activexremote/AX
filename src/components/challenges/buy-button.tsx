@@ -22,9 +22,6 @@ export type PayLabels = {
   email: string;
   emailHint: string;
   emailPlaceholder?: string;
-  phone?: string;
-  phoneOptional?: string;
-  phoneHint?: string;
   cta: string;
   processing: string;
   cancel: string;

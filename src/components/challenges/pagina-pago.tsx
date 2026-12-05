@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Appearance, Stripe } from "@stripe/stripe-js";
 import { CheckoutElementsProvider, CurrencySelectorElement, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
@@ -73,6 +73,44 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
   const [elegido, setElegido] = useState(datos.otros[0]?.slug ?? "");
   const abierta = useRef(false);
 
+  // Aviso al salir sin pagar (sólo sin sesión: con sesión ya tenemos el email).
+  const [salida, setSalida] = useState<Salida | null>(null);
+  const avisado = useRef(false);
+  const pagando = useRef(false);
+  const emailEscrito = useRef("");
+  const avisos = useRef<Avisos>({ onEmail: (v) => (emailEscrito.current = v), onPaying: (v) => (pagando.current = v) }).current;
+  const puedeAvisar = Boolean(sesion?.needsEmail);
+  const avisar = (destino: Salida["destino"]) => {
+    if (!puedeAvisar || avisado.current || pagando.current) return false;
+    avisado.current = true;
+    setSalida({ destino });
+    return true;
+  };
+  const cerrarAviso = useCallback(() => setSalida(null), []);
+  useEffect(() => {
+    if (!puedeAvisar) return;
+    // Atrás en el móvil: una entrada más en el historial para poder avisar antes de irse.
+    window.history.pushState({ axrPago: 1 }, "");
+    const atras = () => {
+      if (avisar("atras")) window.history.pushState({ axrPago: 1 }, "");
+      else if (!pagando.current) window.history.back();
+    };
+    // Ordenador: el ratón sale por arriba (hacia las pestañas o la barra).
+    const raton = (e: MouseEvent) => {
+      if (!e.relatedTarget && e.clientY <= 0) avisar(null);
+    };
+    window.addEventListener("popstate", atras);
+    document.addEventListener("mouseout", raton);
+    return () => {
+      window.removeEventListener("popstate", atras);
+      document.removeEventListener("mouseout", raton);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [puedeAvisar]);
+  const alSalir = (destino: string) => (e: React.MouseEvent) => {
+    if (avisar(destino)) e.preventDefault();
+  };
+
   // Una sola sesión al entrar (en desarrollo React monta dos veces).
   useEffect(() => {
     if (abierta.current) return;
@@ -108,14 +146,14 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
 
   const top = (
     <header className="axr-pago__top">
-      <a href={href("/challenges")} className="axr-pago__brand" aria-label="ActiveXRemote">
+      <a href={href("/challenges")} onClick={alSalir(href("/challenges"))} className="axr-pago__brand" aria-label="ActiveXRemote">
         <BrandMark size={20} />
         <span>ACTIVEXREMOTE</span>
       </a>
       <span className="axr-pago__lock">
         <Candado /> {k.secure}
       </span>
-      <a href={href(datos.back)} className="axr-pago__back">
+      <a href={href(datos.back)} onClick={alSalir(href(datos.back))} className="axr-pago__back">
         ← {k.back}
       </a>
     </header>
@@ -249,11 +287,12 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
             adaptivePricing: { allowed: true },
           }}
         >
-          <Contenido layout={layout} labels={datos.pay} k={k} needsEmail={sesion.needsEmail} secret={sesion.clientSecret} then={conPase ? datos.mejoraPase!.then : datos.passThen} />
+          <Contenido layout={layout} labels={datos.pay} k={k} needsEmail={sesion.needsEmail} avisos={avisos} then={conPase ? datos.mejoraPase!.then : datos.passThen} />
         </CheckoutElementsProvider>
       ) : (
         layout(null, <p className="axr-pago__loading">{datos.pay.loading}</p>)
       )}
+      {salida && sesion && <AvisoSalida k={k} secret={sesion.clientSecret} email={emailEscrito.current} salida={salida} cerrar={cerrarAviso} />}
     </main>
   );
 }
@@ -263,14 +302,14 @@ function Contenido({
   labels,
   k,
   needsEmail,
-  secret,
+  avisos,
   then,
 }: {
   layout: (totales: React.ReactNode, form: React.ReactNode) => React.ReactNode;
   labels: PayLabels;
   k: Copy;
   needsEmail: boolean;
-  secret: string;
+  avisos: Avisos;
   then: string | null;
 }) {
   const state = useCheckoutElements();
@@ -308,37 +347,18 @@ function Contenido({
     </div>
   );
 
-  return layout(totales, <PayForm labels={labels} needsEmail={needsEmail} secret={secret} />);
+  return layout(totales, <PayForm labels={labels} needsEmail={needsEmail} avisos={avisos} />);
 }
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function PayForm({ labels, needsEmail, secret }: { labels: PayLabels; needsEmail: boolean; secret: string }) {
+type Avisos = { onEmail: (email: string) => void; onPaying: (paying: boolean) => void };
+
+function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail: boolean; avisos: Avisos }) {
   const state = useCheckoutElements();
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const guardado = useRef("");
-
-  // El contacto se guarda en el pedido en cuanto es válido (sin esperar al
-  // pago): si la persona no termina, podemos escribirle para retomarlo.
-  function guardar(m = email, t = phone) {
-    const mail = needsEmail && EMAIL_OK.test(m.trim()) ? m.trim() : "";
-    const tel = t.replace(/\D/g, "").length >= 6 ? t.trim() : "";
-    const clave = `${mail}|${tel}`;
-    if ((!mail && !tel) || clave === guardado.current) return;
-    guardado.current = clave;
-    guardarContactoPago(secret, mail, tel).catch(() => {
-      guardado.current = "";
-    });
-  }
-  useEffect(() => {
-    const t = setTimeout(() => guardar(), 1200);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [email, phone, secret]);
-
   if (state.type !== "success") return null;
   const { checkout } = state;
   const total = checkout.total.total.amount;
@@ -347,13 +367,14 @@ function PayForm({ labels, needsEmail, secret }: { labels: PayLabels; needsEmail
     e.preventDefault();
     setBusy(true);
     setError(null);
-    guardar();
+    avisos.onPaying(true);
     // Stripe cobra y vuelve a la página de gracias (return_url); si el banco
     // pide 3DS, lo enseña antes.
     const r = await checkout.confirm(needsEmail ? { email } : undefined);
     if (r.type === "error") {
       setError(r.error.message);
       setBusy(false);
+      avisos.onPaying(false);
     }
   }
 
@@ -365,45 +386,29 @@ function PayForm({ labels, needsEmail, secret }: { labels: PayLabels; needsEmail
         </b>
         <span>{total}</span>
       </div>
-      <div className="axr-pago__contacto">
-        {needsEmail && (
-          <label className="axr-pago__email">
-            <span>{labels.email}</span>
-            <input
-              type="email"
-              required
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="off"
-              spellCheck={false}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => guardar()}
-              placeholder={labels.emailPlaceholder ?? "tu@email.com"}
-            />
-            <small>{labels.emailHint}</small>
-          </label>
-        )}
+      {needsEmail && (
         <label className="axr-pago__email">
-          <span>
-            {labels.phone ?? "Teléfono"} <em>({labels.phoneOptional ?? "opcional"})</em>
-          </span>
+          <span>{labels.email}</span>
           <input
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            maxLength={32}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            onBlur={() => guardar()}
-            placeholder="+34 600 000 000"
+            type="email"
+            required
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              avisos.onEmail(e.target.value);
+            }}
+            placeholder={labels.emailPlaceholder ?? "tu@email.com"}
           />
-          {labels.phoneHint ? <small>{labels.phoneHint}</small> : null}
+          <small>{labels.emailHint}</small>
         </label>
-      </div>
+      )}
       {checkout.currencyOptions?.length ? <CurrencySelectorElement /> : null}
-      {/* Sin el alta de Link: pediría otra vez email, móvil y nombre, que ya
-          están arriba, y alarga mucho el formulario en el móvil. */}
+      {/* Sin el alta de Link: pediría otra vez email, móvil y nombre, y
+          alarga mucho el formulario en el móvil. */}
       <PaymentElement options={{ layout: { type: "tabs" }, wallets: { link: "never" } }} />
       {error && (
         <p className="axr-pago__err" role="alert">
@@ -416,6 +421,123 @@ function PayForm({ labels, needsEmail, secret }: { labels: PayLabels; needsEmail
       </button>
       <p className="axr-pago__secure">{labels.secure}</p>
     </form>
+  );
+}
+
+// ── Aviso al salir sin pagar ─────────────────────────────
+//  Sólo para quien no ha iniciado sesión (de quien la tiene ya sabemos el
+//  email). Sale una vez: al pulsar «Volver» o la marca, al ir atrás en el
+//  móvil o al llevar el ratón fuera de la ventana en el ordenador.
+
+type Salida = { destino: string | "atras" | null };
+
+function AvisoSalida({
+  k,
+  secret,
+  email: emailInicial,
+  salida,
+  cerrar,
+}: {
+  k: Copy;
+  secret: string;
+  email: string;
+  salida: Salida;
+  cerrar: () => void;
+}) {
+  const t = k.exit;
+  const [email, setEmail] = useState(EMAIL_OK.test(emailInicial.trim()) ? emailInicial.trim() : "");
+  const [phone, setPhone] = useState("");
+  const [estado, setEstado] = useState<"form" | "guardando" | "hecho" | "error">("form");
+  const caja = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    window.addEventListener("keydown", esc);
+    caja.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", esc);
+    };
+  }, [cerrar]);
+
+  function salir() {
+    if (salida.destino === "atras") window.history.go(-2);
+    else if (salida.destino) window.location.href = salida.destino;
+    else cerrar();
+  }
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault();
+    if (!EMAIL_OK.test(email.trim())) return setEstado("error");
+    setEstado("guardando");
+    const r = await guardarContactoPago(secret, email.trim(), phone.trim()).catch(() => ({ ok: false }));
+    setEstado(r.ok ? "hecho" : "error");
+  }
+
+  return (
+    <div className="axr-pago__aviso" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && cerrar()}>
+      <div className="axr-pago__aviso-caja" role="dialog" aria-modal="true" aria-labelledby="axr-aviso-t" ref={caja}>
+        <button type="button" className="axr-pago__aviso-x" aria-label={t.stay} onClick={cerrar}>
+          ×
+        </button>
+        {estado === "hecho" ? (
+          <>
+            <h2 id="axr-aviso-t">{t.doneTitle}</h2>
+            <p>{t.doneBody.replace("{email}", email.trim())}</p>
+            <button type="button" className="axr-pago__cta" onClick={cerrar}>
+              {t.finish}
+            </button>
+            <button type="button" className="axr-pago__aviso-sec" onClick={salir}>
+              {t.exit}
+            </button>
+          </>
+        ) : (
+          <form onSubmit={guardar}>
+            <h2 id="axr-aviso-t">{t.title}</h2>
+            <p>{t.body}</p>
+            <label className="axr-pago__email">
+              <span>{t.email}</span>
+              <input
+                type="email"
+                required
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="off"
+                spellCheck={false}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="tu@email.com"
+              />
+            </label>
+            <label className="axr-pago__email">
+              <span>
+                {t.phone} <em>({t.optional})</em>
+              </span>
+              <input type="tel" inputMode="tel" autoComplete="tel" maxLength={32} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+34 600 000 000" />
+            </label>
+            {estado === "error" && (
+              <p className="axr-pago__err" role="alert">
+                {t.error}
+              </p>
+            )}
+            <small className="axr-pago__aviso-legal">{t.privacy}</small>
+            <button type="submit" className="axr-pago__cta" disabled={estado === "guardando"}>
+              {estado === "guardando" ? t.saving : t.save}
+            </button>
+            <div className="axr-pago__aviso-acc">
+              <button type="button" className="axr-pago__aviso-sec" onClick={cerrar}>
+                {t.stay}
+              </button>
+              <button type="button" className="axr-pago__aviso-sec is-muted" onClick={salir}>
+                {t.leave}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -274,6 +274,20 @@ export async function guardarContactoPago(clientSecret: string, email: string, p
   return { ok: true };
 }
 
+/**
+ * El teléfono (opcional) que se deja en la página de gracias, después de
+ * pagar. Sólo en un pedido de las últimas 48 h que aún no lo tenga.
+ */
+export async function guardarTelefonoPedido(sessionId: string, phone: string): Promise<{ ok: boolean }> {
+  const id = String(sessionId ?? "");
+  const tel = String(phone ?? "").replace(/[^\d+()\s.-]/g, "").trim().slice(0, 32);
+  if (!id.startsWith("cs_") || tel.replace(/\D/g, "").length < 6) return { ok: false };
+  const order = await getOrderBySession(id);
+  if (!order || order.phone || Date.now() - new Date(order.created_at).getTime() > 48 * 3_600_000) return { ok: false };
+  await updateOrder(order.id, { phone: tel });
+  return { ok: true };
+}
+
 async function getOrigin() {
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
