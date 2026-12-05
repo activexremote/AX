@@ -101,6 +101,12 @@ $gold-2: #fff4d6;
 
   &__skip { position: absolute; right: 0; bottom: 6cqh; z-index: 6; padding: 1cqw 1.8cqw; border: 1px solid rgba(255, 255, 255, 0.2); border-right: 0; background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.7); font: inherit; font-size: max(11px, 1.3cqw); font-weight: 600; cursor: pointer; &:hover { background: #fff; color: #000; } }
 
+  // Vídeo pequeño (móvil): el lema y el botón, legibles y fáciles de tocar.
+  @container (max-width: 520px) {
+    .axr-intro__claim { font-size: max(11px, 1.45cqw); }
+    .axr-intro__skip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 max(12px, 1.8cqw); font-size: 12px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; }
   }

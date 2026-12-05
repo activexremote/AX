@@ -370,7 +370,8 @@ export function AdStickyBar({
   const [left, setLeft] = useState<number | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
-  const on = pastHero && !atEnd;
+  const [atFoot, setAtFoot] = useState(false);
+  const on = pastHero && !atEnd && !atFoot;
 
   // Se observa el HÉROE ENTERO, no un centinela puesto detrás de él.
   //
@@ -402,6 +403,14 @@ export function AdStickyBar({
         threshold: 0,
       });
       io.observe(end);
+      obs.push(io);
+    }
+    // Pasado el formulario de cierre viene el pie, y es más alto que la
+    // pantalla: sin esto la barra volvía a salir y tapaba su última franja.
+    const foot = document.querySelector(".axr-ad__foot");
+    if (foot) {
+      const io = new IntersectionObserver(([e]) => setAtFoot(e.isIntersecting), { threshold: 0 });
+      io.observe(foot);
       obs.push(io);
     }
     return () => obs.forEach((io) => io.disconnect());

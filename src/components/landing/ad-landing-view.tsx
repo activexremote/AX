@@ -19,6 +19,8 @@ import { landingCopy } from "@/app/bienvenida/copy";
 import { PARTNERS, partnerLogo } from "@/app/bienvenida/partners";
 import { ENTITY } from "@/app/legal/entity";
 import { TOOLS, type Tool } from "@/app/bienvenida/tools";
+import { preload } from "react-dom";
+
 import { getLocale } from "@/lib/i18n/server";
 import "@/app/trabajo-remoto/ad-landing.scss";
 
@@ -238,6 +240,10 @@ function MarqueeIcon({ tool }: { tool: Tool }) {
 }
 
 export async function AdLandingView() {
+  // El póster del vídeo del héroe es el LCP de la página, y el escáner de
+  // precarga del navegador no lee el atributo `poster`: sin esto la imagen
+  // no se pedía hasta construir el <video>. 36 KB, con prioridad alta.
+  preload("/video/hero-lp.jpg", { as: "image", fetchPriority: "high" });
   const locale = await getLocale();
   const c = adCopy[locale];
   // Las etiquetas del formulario y sus mensajes de error se reutilizan de la

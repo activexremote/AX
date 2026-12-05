@@ -18,11 +18,14 @@ export function FlashThumb({
   video,
   alt,
   badge,
+  priority = false,
 }: {
   poster: string;
   video?: string;
   alt: string;
   badge?: string;
+  /** El póster destacado entra en el primer pliegue: se pide ya, no al hacer scroll. */
+  priority?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   // Sólo cuando se ha pedido: hasta entonces no existe ni la etiqueta <video>,
@@ -54,7 +57,15 @@ export function FlashThumb({
       onFocus={entrar}
       onBlur={salir}
     >
-      <img src={poster} alt={alt} loading="lazy" decoding="async" />
+      <img
+        src={poster}
+        alt={alt}
+        width={960}
+        height={540}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+      />
       {armado && video && (
         <video
           ref={ref}

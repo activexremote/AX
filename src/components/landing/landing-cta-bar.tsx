@@ -16,6 +16,7 @@ export function LandingCtaBar({ note, cta }: Props) {
   const [mounted, setMounted] = useState(false);
   const [heroVisible, setHeroVisible] = useState(true);
   const [formVisible, setFormVisible] = useState(false);
+  const [footVisible, setFootVisible] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -43,16 +44,21 @@ export function LandingCtaBar({ note, cta }: Props) {
 
     const a = watch(hero, setHeroVisible);
     const b = watch(form, setFormVisible);
+    // Y con el pie a la vista también se retira: es fija, y al final de la
+    // página tapaba la última franja del pie (copyright y cookies), que no
+    // tiene más scroll por debajo para destaparla.
+    const f = watch(document.querySelector(".axr-lp__footer"), setFootVisible);
     // Sin héroe pero con formulario, la barra puede aparecer desde el principio.
     if (!hero) setHeroVisible(false);
 
     return () => {
       a?.disconnect();
       b?.disconnect();
+      f?.disconnect();
     };
   }, []);
 
-  const show = mounted && !heroVisible && !formVisible;
+  const show = mounted && !heroVisible && !formVisible && !footVisible;
 
   // El nav no debe repetir el mismo CTA mientras la barra está abajo: se
   // marca en el <body> y lo resuelve el CSS, sin pasar estado entre islas.

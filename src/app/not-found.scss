@@ -1,0 +1,84 @@
+// ── 404 ─────────────────────────────────────────────────
+// Mismo mesh que el héroe de la landing y el mismo truco para quedar pegado
+// a la barra: se sube el alto del nav y lo devuelve como padding.
+.axr-404 {
+  margin-top: calc(-1 * var(--lp-nav-h) - 4px);
+  padding:
+    calc(var(--lp-nav-h) + 4px + clamp(2.5rem, 9vh, 5.5rem))
+    var(--lp-pad-r)
+    clamp(3rem, 10vh, 6rem)
+    var(--lp-pad-l);
+  min-height: min(78svh, 720px);
+  display: grid;
+  place-items: center;
+  background: var(--lp-mesh);
+  border-radius: 0 0 28px 28px;
+  color: #fff;
+  text-align: center;
+
+  @media (min-width: 981px) { border-radius: 0 0 40px 40px; }
+
+  &__inner { max-width: 620px; }
+
+  &__kicker {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0 0 0.9rem;
+    font-size: clamp(2rem, 7vw, 3.1rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0 auto;
+    max-width: 52ch;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+    text-wrap: pretty;
+    @media (min-width: 641px) { font-size: 1.0625rem; }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+
+    // En el móvil, dos botones a todo el ancho: nada de uno y medio por fila.
+    @media (max-width: 479px) {
+      flex-direction: column;
+      .axr-lp__btn { width: 100%; }
+    }
+  }
+
+  &__help {
+    margin-top: 1.5rem !important;
+    font-size: 0.9375rem !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}

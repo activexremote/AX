@@ -512,16 +512,18 @@
     @media (hover: hover) { &:hover { text-decoration-color: #fff; } }
   }
 
+  // Texto en línea con el icono y no flex: en flex, cuando la frase partía en
+  // dos renglones el texto ocupaba todo el ancho y el reloj se quedaba solo
+  // en el borde izquierdo, lejos de una frase centrada.
   &__commit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
+    display: block;
+    text-align: center;
+    text-wrap: balance;
     margin: 0.45rem 0 clamp(1rem, 2.6vh, 1.5rem);
     font-size: 0.875rem;
     color: rgba(255, 255, 255, 0.7);
-    svg { flex: none; opacity: 0.8; }
-    @media (min-width: 981px) { justify-content: flex-start; }
+    svg { display: inline-block; vertical-align: -0.2em; margin-right: 0.45rem; opacity: 0.8; }
+    @media (min-width: 981px) { text-align: left; }
   }
 
   &__facts {

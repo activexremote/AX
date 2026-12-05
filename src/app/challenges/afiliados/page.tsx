@@ -60,7 +60,9 @@ export default async function AfiliadosPublico() {
       .replaceAll("{price}", eur(CHALLENGE_PRICE_CENTS))
       .replaceAll("{pass}", eur(PASS_PRICE_CENTS))
       .replaceAll("{feePass}", eur(fee(PASS_PRICE_CENTS)))
-      .replaceAll("{feeRenewal}", eur(feeR(PASS_PRICE_CENTS)));
+      .replaceAll("{feeRenewal}", eur(feeR(PASS_PRICE_CENTS)))
+      // «20 %» y «50 €» no se parten entre líneas.
+      .replace(/ (%|€)/g, "\u00a0$1");
   const precios = [CHALLENGE_PRICE_CENTS, PASS_PRICE_CENTS, PASS_PLUS_PRICE_CENTS];
   const panel = user ? "/afiliados" : `/login?redirect=${encodeURIComponent("/afiliados")}`;
   const cta = `${user ? c.ctaPanel : c.ctaJoin} →`;

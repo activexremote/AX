@@ -934,18 +934,27 @@
     }
 
     // A partir de tablet vuelve la píldora original de una sola fila.
+    // Una sola fila siempre: con `wrap` las cuatro cifras no cabían en los
+    // 560 px de la columna y se partían en dos filas dentro de la píldora,
+    // con los separadores verticales sueltos al principio de la segunda.
+    // Ahora cada ficha cede ancho y, si hace falta, su etiqueta va a dos
+    // renglones; el radio deja de ser de píldora para que eso no se deforme.
     @media (min-width: 700px) {
-      display: inline-flex;
-      flex-wrap: wrap;
+      display: flex;
+      flex-wrap: nowrap;
+      width: fit-content;
+      max-width: 100%;
       gap: 0;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
+      border-radius: 20px;
       padding: 0.35rem;
       backdrop-filter: blur(8px);
 
       div {
-        padding: clamp(0.4rem, 1.2vh, 0.65rem) 1.75rem;
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: clamp(0.4rem, 1.2vh, 0.65rem) clamp(0.85rem, 1.6vw, 1.75rem);
         border: 0;
         border-radius: 0;
         background: none;
@@ -1045,7 +1054,13 @@
 
 .axr-lp__fx {
   position: absolute;
-  inset: 0;
+  // 1 px de más a cada lado, a propósito. La capa recorta con
+  // `overflow: hidden` + `border-radius`, y Chrome compone ese recorte con
+  // una máscara antialiasada que oscurece la última columna de píxeles: se
+  // veía como un filo vertical morado/rojizo pegado al borde derecho del
+  // héroe (y al izquierdo). Sacando el borde 1 px fuera de la pantalla, ese
+  // píxel cae donde `.axr-lp` ya recorta (overflow-x: clip) y no se ve.
+  inset: 0 -1px;
   z-index: 0;
   // El mesh tiene esquinas redondeadas abajo: la capa las respeta.
   border-radius: inherit;
@@ -1613,7 +1628,7 @@
     background: #ffffff;
     box-shadow: 0 6px 16px rgba(20, 16, 40, 0.08);
     padding: 0.7rem 0.95rem;
-    &-code { font-family: var(--axr-mono); font-size: 0.625rem; color: var(--lp-accent); flex: none; }
+    &-code { font-family: var(--axr-mono); font-size: 0.6875rem; color: var(--lp-accent); flex: none; }
     &-line { height: 6px; border-radius: 999px; background: #e9e6f7; flex: 1; }
     &-dot { width: 10px; height: 10px; border-radius: 999px; flex: none; background: #e3dffb; &[data-on="true"] { background: var(--lp-accent); } }
   }
@@ -1627,7 +1642,7 @@
     gap: 0.85rem;
   }
   &__row { display: flex; justify-content: space-between; align-items: center; }
-  &__badge { font-family: var(--axr-mono); font-size: 0.625rem; letter-spacing: 0.04em; color: var(--lp-muted); }
+  &__badge { font-family: var(--axr-mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--lp-muted); }
   &__pct { font-family: var(--axr-display); font-size: 1.1rem; font-weight: 700; color: var(--lp-accent); }
   &__bar { height: 8px; border-radius: 999px; background: #ece9fa; overflow: hidden; span { display: block; height: 100%; border-radius: 999px; background: var(--lp-grad-1); } }
   &__steps {
@@ -3836,7 +3851,12 @@ $axr-tool-cats:
   }
 
   &-all {
-    display: block;
+    // Flex y 44 px de alto: era una línea de texto de 16 px y en el móvil es
+    // el único acceso al blog desde la portada.
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     max-width: var(--lp-max);
     margin: 1.5rem auto 0;
     text-align: center;
@@ -4308,7 +4328,7 @@ $axr-tool-cats:
 
   &__area {
     font-family: var(--axr-mono);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -4377,4 +4397,12 @@ $axr-tool-cats:
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+}
+
+// ── Glosario de la portada: objetivo táctil ─────────────
+// El enlace «Leer la definición» sale con 13 px de alto de glosario.scss, que
+// es la hoja de /glosario. Aquí sólo se le da el alto de un dedo, y sólo en
+// la portada y los cursos.
+.axr-lp .axr-gloss__link {
+  min-height: 40px;
 }

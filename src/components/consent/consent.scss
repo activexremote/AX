@@ -257,8 +257,11 @@
   }
 
   &__more {
-    display: inline-block;
-    margin-top: 0.85rem;
+    // Alto de dedo sin crecer el aviso: el margen cede lo que gana el enlace.
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-top: 0.35rem;
     font-size: 0.75rem;
     color: var(--lp-muted);
     text-decoration: underline;
@@ -274,6 +277,11 @@
 
 // Enlace de revocación: se usa en el pie y en las páginas legales.
 .axr-cookie-link {
+  // Vive en las barras de pie, entre enlaces: en el móvil es un objetivo
+  // táctil y con 17 px de alto no se acertaba con el dedo.
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font: inherit;
   padding: 0;
   background: none;

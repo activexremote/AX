@@ -11,6 +11,7 @@ import { attachSession, createPendingOrder, getOrderBySession, updateOrder } fro
 import { getCurrentProfile } from "@/lib/data/profile";
 import { usuarioActual } from "@/lib/data/usuario";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { Order } from "@/lib/supabase/types";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import {
   CHALLENGE_PRICE_CENTS,
@@ -248,6 +249,29 @@ export async function startChallengeCheckout(
     console.error(`[challenges] no se pudo abrir el pago: ${err}`);
     return { error: "stripe" };
   }
+}
+
+/**
+ * El contacto de quien está en la página de pago, en cuanto lo escribe (antes
+ * de pagar). Si no termina la compra, el pedido se queda en «iniciado» CON su
+ * email, y la secuencia de carrito abandonado (lib/ventas) puede escribirle.
+ * Sólo toca pedidos sin pagar de esa misma sesión de Stripe.
+ */
+export async function guardarContactoPago(clientSecret: string, email: string, phone: string): Promise<{ ok: boolean }> {
+  const sessionId = String(clientSecret ?? "").split("_secret_")[0];
+  if (!sessionId.startsWith("cs_")) return { ok: false };
+  const mail = String(email ?? "").trim().toLowerCase().slice(0, 254);
+  const tel = String(phone ?? "").replace(/[^\d+()\s.-]/g, "").trim().slice(0, 32);
+  const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail);
+  if (!mailOk && !tel) return { ok: false };
+  const order = await getOrderBySession(sessionId);
+  if (!order || order.status !== "iniciado") return { ok: false };
+  const patch: Partial<Order> = {};
+  // Con sesión iniciada el email ya es el de la cuenta: no se cambia.
+  if (mailOk && order.email !== mail && !order.user_id && !(await getCurrentProfile())) patch.email = mail;
+  if (tel.replace(/\D/g, "").length >= 6) patch.phone = tel;
+  if (Object.keys(patch).length) await updateOrder(order.id, patch);
+  return { ok: true };
 }
 
 async function getOrigin() {
