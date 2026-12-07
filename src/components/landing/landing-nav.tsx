@@ -5,6 +5,7 @@ import { LocaleToggle } from "@/components/locale-toggle";
 import { CohortTicker } from "@/components/landing/cohort-ticker";
 import { LandingMenu } from "@/components/landing/landing-menu";
 import { LandingCtaBar } from "@/components/landing/landing-cta-bar";
+import { CerrarDesplegables } from "@/components/landing/cerrar-desplegables";
 import { landingCopy } from "@/app/bienvenida/copy";
 import { COHORT_START } from "@/app/bienvenida/cohort";
 import { getLocale } from "@/lib/i18n/server";
@@ -58,6 +59,7 @@ export async function LandingNav({
               ))}
             </div>
           </details>
+          <CerrarDesplegables />
 
           {/* Las anclas se resuelven contra la página base y van como <a>;
               las rutas de verdad pasan por LocaleLink para no perder el

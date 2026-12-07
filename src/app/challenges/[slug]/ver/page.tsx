@@ -236,47 +236,21 @@ export default async function WatchPage({ params }: Params) {
           </div>
         </section>
 
-        {/* ── El vídeo, el progreso y la ruta ── */}
-        <section className="axr-chp-main">
-          <div className="axr-chp-wrap axr-chp-main__grid">
-            <div className="axr-chp-main__video">
-              {preview ? (
-                player
-              ) : (
-                <DeviceGate slug={ch.slug} labels={c.gate} upgrade={c.upgrade}>
-                  {player}
-                </DeviceGate>
-              )}
-            </div>
-            <aside className="axr-chp-main__side">
-              <ProgresoPanel
-                slug={ch.slug}
-                t={t}
-                pasos={pasos}
-                total={meta.durationMs}
-                inicio={inicio}
-                checklist={preview ? null : checklist}
-                siguiente={siguiente ? { title: siguiente.title, href: siguiente.href } : null}
-                preview={preview}
-              />
-              {preview && ready ? (
-                <div className="axr-chp-buy">
-                  {buy(fmtP(t.lockBuy, { p: single }), challengeOfferKey(ch.slug), "axr-chp-btn is-solid is-wide", "light")}
-                  {!mine.pass ? buy(fmtP(t.lockPass, { p: pass }), PASS_OFFER, "axr-chp-btn is-wide", "light") : null}
-                </div>
-              ) : null}
-            </aside>
-          </div>
-          <div className="axr-chp-wrap">
-            <RutaPanel slug={ch.slug} t={t} pasos={pasos} inicio={inicio} preview={preview} />
-          </div>
-        </section>
-
-        {/* ── Antes de empezar ── */}
+        {/* ── Antes de empezar (plegado, encima del vídeo) ── */}
         {!preview && (cuentas.length > 0 || files.length > 0) ? (
-          <section className="axr-chp-sec">
+          <section className="axr-chp-sec is-prep">
             <div className="axr-chp-wrap">
-              <h2>{t.prepTitle}</h2>
+              {/* Plegado: el vídeo se ve nada más entrar; la preparación, a un toque. */}
+              <details className="axr-chp-prepbox">
+                <summary>
+                  <span>
+                    <b>{t.prepTitle}</b>
+                    <small>
+                      {[cuentas.length ? fmtP(t.facts.tools, { n: cuentas.length }) : "", files.length ? fmtP(t.facts.files, { n: files.length }) : ""].filter(Boolean).join(" · ")}
+                    </small>
+                  </span>
+                  <i aria-hidden />
+                </summary>
               <p className="axr-chp-lead">{t.prepLead}</p>
               <div className="axr-chp-prep">
                 {cuentas.length ? (
@@ -326,9 +300,46 @@ export default async function WatchPage({ params }: Params) {
                   </ul>
                 </div>
               </div>
+              </details>
             </div>
           </section>
         ) : null}
+
+        {/* ── El vídeo, el progreso y la ruta ── */}
+        <section className="axr-chp-main">
+          <div className="axr-chp-wrap axr-chp-main__grid">
+            <div className="axr-chp-main__video">
+              {preview ? (
+                player
+              ) : (
+                <DeviceGate slug={ch.slug} labels={c.gate} upgrade={c.upgrade}>
+                  {player}
+                </DeviceGate>
+              )}
+            </div>
+            <aside className="axr-chp-main__side">
+              <ProgresoPanel
+                slug={ch.slug}
+                t={t}
+                pasos={pasos}
+                total={meta.durationMs}
+                inicio={inicio}
+                checklist={preview ? null : checklist}
+                siguiente={siguiente ? { title: siguiente.title, href: siguiente.href } : null}
+                preview={preview}
+              />
+              {preview && ready ? (
+                <div className="axr-chp-buy">
+                  {buy(fmtP(t.lockBuy, { p: single }), challengeOfferKey(ch.slug), "axr-chp-btn is-solid is-wide", "light")}
+                  {!mine.pass ? buy(fmtP(t.lockPass, { p: pass }), PASS_OFFER, "axr-chp-btn is-wide", "light") : null}
+                </div>
+              ) : null}
+            </aside>
+          </div>
+          <div className="axr-chp-wrap">
+            <RutaPanel slug={ch.slug} t={t} pasos={pasos} inicio={inicio} preview={preview} />
+          </div>
+        </section>
 
         {/* ── Entregables ── */}
         {!preview && deliv ? (

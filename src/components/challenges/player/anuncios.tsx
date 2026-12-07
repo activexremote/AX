@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { audioListo } from "@/components/challenges/player/audio-movil";
 
 import { COHORT_START } from "@/app/bienvenida/cohort";
 
@@ -82,7 +83,7 @@ export function useSonido(pistas: Pista[]) {
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
     const els = pistas.map((p) => {
-      const a = new Audio(p.src);
+      const a = audioListo(p.src);
       a.preload = "auto";
       a.volume = p.vol;
       return a;
