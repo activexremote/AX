@@ -935,3 +935,77 @@ $coral: #e4462f;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 }
+
+// ── Pantalla completa «a mano» (iPhone): ocupa la pantalla con CSS ──
+.axr-vid.is-pseudo {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border-radius: 0;
+  box-shadow: none;
+  // En vertical se gira para verse apaisado y lo más grande posible.
+  @media (orientation: portrait) {
+    inset: auto;
+    top: 0;
+    left: 100vw;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+  }
+  .axr-vid__ctrl { padding-bottom: calc(0.55rem + env(safe-area-inset-bottom)); }
+  .axr-vid__turn { overflow: auto; }
+  // Pantalla de móvil apaisada: poca altura, subtítulo más bajo y más contenido.
+  .axr-vid__cc { bottom: 60px; span { font-size: 1.05rem; } }
+}
+
+// ── Ventana flotante ──
+.axr-vid.is-pip { border-radius: 0; box-shadow: none; }
+.axr-vid--hold {
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  color: #d9d5f5;
+  text-align: center;
+  p { margin: 0; font-size: 0.95rem; }
+}
+
+// ── Subtítulos bajo el vídeo (sólo móvil) ──
+.axr-vid-cc-out { display: none; }
+@media (max-width: 600px) {
+  .axr-vid:not(.is-full) .axr-vid__cc { display: none; }
+  .axr-vid-cc-out {
+    display: grid;
+    place-items: center;
+    // Sitio fijo para dos líneas: el texto cambia sin mover la página.
+    min-height: calc(2 * 1.45em + 1.2rem);
+    margin-top: -1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    background: #161326;
+    color: #fff;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    font-weight: 500;
+    text-align: center;
+    span { animation: axr-vid-fade 0.2s ease-out; }
+  }
+}
+
+// ── Móvil: el vídeo de borde a borde, sin márgenes a los lados ──
+@media (max-width: 600px) {
+  .axr-vid-wrap > .axr-vid:not(.is-full),
+  .axr-vid-wrap > .axr-vid-cc-out {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    border-radius: 0;
+  }
+}

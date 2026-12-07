@@ -350,3 +350,41 @@ $gold: #c9a35a;
 @media (max-width: 760px) {
   .axr-chp-ayuda .axr-assistant-widget__launcher { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+// ── «Antes de empezar», plegado encima del vídeo ──
+.axr-chp-sec.is-prep { padding: 0.9rem 0 0; }
+.axr-chp-prepbox {
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: #fff;
+  > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    min-height: 52px;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    border-radius: 16px;
+    &::-webkit-details-marker { display: none; }
+    &:focus-visible { outline: 3px solid #8d7dff; outline-offset: 2px; }
+    > span { display: grid; gap: 0.1rem; min-width: 0; }
+    b { font-size: 1rem; }
+    small { font-size: 0.8rem; color: $muted; }
+    > i {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      margin-right: 4px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg) translateY(-3px);
+      transition: transform 0.2s;
+    }
+  }
+  &[open] > summary > i { transform: rotate(225deg) translateY(-3px); }
+  > .axr-chp-lead { margin: 0 1rem 0.8rem; }
+  > .axr-chp-prep { padding: 0 1rem 1rem; }
+  @media (prefers-reduced-motion: reduce) { > summary > i { transition: none; } }
+}

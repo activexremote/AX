@@ -11,6 +11,11 @@
 //  el panel): sigue siendo una caja roja que se entiende sola.
 // ══════════════════════════════════════════════════════════
 
+// Fuera de la tarjeta, el mismo gris: en el iPhone, al estirar la página o
+// al volver de Google, asomaba el blanco del documento por debajo.
+html:has(.axr-login),
+html:has(.axr-login) body { background: #f6f6f8; }
+
 .axr-login {
   --lg-ink: #161616;
   --lg-text: #3d3d44;
@@ -19,6 +24,7 @@
   --lg-accent: #5b4bf5;
 
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 2.5rem 1.25rem;

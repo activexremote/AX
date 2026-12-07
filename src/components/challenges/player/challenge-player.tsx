@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { trackPreview, trackView } from "@/app/challenges/actions";
 import { H, W } from "@/components/challenges/player/anim";
@@ -15,6 +16,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { EndRoll, PreRoll, preRollPendiente } from "@/components/challenges/player/anuncios";
 import "@/components/challenges/player/anuncios.scss";
 import { Entradilla } from "@/components/challenges/player/entradilla";
+import { audioListo, desbloquearAudio } from "@/components/challenges/player/audio-movil";
 import "@/components/challenges/player/entradilla.scss";
 import { chapterStarts, durationOf, timeline, type Checkpoint } from "@/lib/challenges/videos/types";
 
@@ -103,7 +105,15 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const [ended, setEnded] = useState(false);
   const [scale, setScale] = useState(0.5);
   const [hover, setHover] = useState<number | null>(null);
-  const [full, setFull] = useState(false);
+  const [nativeFull, setNativeFull] = useState(false);
+  // Pantalla completa «a mano»: el iPhone no deja poner en pantalla completa
+  // nada que no sea un <video>, así que el reproductor ocupa la pantalla con
+  // CSS (y en vertical se gira para verse apaisado).
+  const [pseudo, setPseudo] = useState(false);
+  // Ventana flotante (Document Picture-in-Picture: Chrome y Edge de escritorio).
+  const [pipWin, setPipWin] = useState<Window | null>(null);
+  const [canPip, setCanPip] = useState(false);
+  const full = nativeFull || pseudo || Boolean(pipWin);
   const [copied, setCopied] = useState(false);
   const [timer, setTimer] = useState<number | null>(null);
   // Los anuncios: antes de empezar desde el principio y al terminar.
@@ -114,7 +124,10 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   // largos y el servidor los redondea distinto, lo que daría avisos de
   // hidratación en cada carga.
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    setCanPip("documentPictureInPicture" in window);
+  }, []);
 
   const wrap = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -149,18 +162,37 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const tramoEn = useCallback((t: number) => tramos.find((x) => t >= x.start && t < x.end), [tramos]);
 
   // ── Escala: el escenario mide 1280 × 720 y se ajusta al hueco ──
+  // Mide sin transformaciones (offsetWidth): en la pantalla completa girada
+  // del iPhone el rectángulo en pantalla sale con ancho y alto cambiados.
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const r = el.getBoundingClientRect();
-      const fs = document.fullscreenElement === el;
-      setFull(fs);
-      setScale(fs ? Math.min(r.width / W, r.height / H) : r.width / W);
+    const RO = (el.ownerDocument.defaultView as (Window & typeof globalThis) | null)?.ResizeObserver ?? ResizeObserver;
+    const ro = new RO(() => {
+      const d = document as Document & { webkitFullscreenElement?: Element | null };
+      const fs = document.fullscreenElement === el || d.webkitFullscreenElement === el;
+      setNativeFull(fs);
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      if (!w) return;
+      setScale(fs || pseudo || pipWin ? Math.min(w / W, h / H) : w / W);
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [pseudo, pipWin]);
+
+  // Pantalla completa «a mano»: sin scroll detrás y Escape para salir.
+  useEffect(() => {
+    if (!pseudo) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setPseudo(false);
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.documentElement.style.overflow = prev;
+      window.removeEventListener("keydown", esc);
+    };
+  }, [pseudo]);
 
   // ── Consumo ──
   const flush = useCallback(
@@ -279,7 +311,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       audio.current?.pause();
       return;
     }
-    const a = (audio.current ??= new Audio());
+    const a = (audio.current ??= audioListo());
     a.playbackRate = rate;
     if (!playing || !tramo) {
       a.pause();
@@ -322,6 +354,8 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
 
   // ── Acciones ──
   const play = useCallback(() => {
+    // Dentro del toque: deja el sonido listo para el iPhone.
+    desbloquearAudio();
     if (checkpoint || atLimit || anuncio) return;
     // Primera vez desde el principio: antes, el anuncio de los programas.
     // Y siempre, al empezar desde el principio, la entradilla de marca.
@@ -411,11 +445,67 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   }, [checkpoint, tl]);
 
   const toggleFull = useCallback(() => {
-    const el = wrap.current;
+    const el = wrap.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null;
     if (!el) return;
+    if (pseudo) return setPseudo(false);
+    const d = document as Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+    if (document.fullscreenElement) return void document.exitFullscreen();
+    if (d.webkitFullscreenElement) return d.webkitExitFullscreen?.();
+    if (el.requestFullscreen) {
+      el.requestFullscreen()
+        .then(() => {
+          // En el móvil, que se vea apaisado (Android lo permite; el resto lo ignora).
+          const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+          void o?.lock?.("landscape").catch(() => {});
+        })
+        .catch(() => setPseudo(true));
+    } else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else setPseudo(true);
+  }, [pseudo]);
+
+  /** Sale de la pantalla completa, sea cual sea. */
+  const salirGrande = useCallback(() => {
+    setPseudo(false);
     if (document.fullscreenElement) void document.exitFullscreen();
-    else void el.requestFullscreen?.();
   }, []);
+
+  // ── Ventana flotante ──
+  const togglePip = useCallback(async () => {
+    if (pipWin) {
+      pipWin.close();
+      setPipWin(null);
+      return;
+    }
+    const dpip = (window as Window & { documentPictureInPicture?: { requestWindow: (o: { width: number; height: number }) => Promise<Window> } }).documentPictureInPicture;
+    if (!dpip) return;
+    salirGrande();
+    try {
+      const w = await dpip.requestWindow({ width: 640, height: 360 });
+      // Los estilos de la página, copiados a la ventana.
+      for (const sheet of [...document.styleSheets]) {
+        try {
+          const css = [...sheet.cssRules].map((x) => x.cssText).join("\n");
+          const st = w.document.createElement("style");
+          st.textContent = css;
+          w.document.head.appendChild(st);
+        } catch {
+          if (sheet.href) {
+            const l = w.document.createElement("link");
+            l.rel = "stylesheet";
+            l.href = sheet.href;
+            w.document.head.appendChild(l);
+          }
+        }
+      }
+      w.document.title = document.title;
+      w.document.body.style.cssText = "margin:0;background:#161326;overflow:hidden";
+      w.addEventListener("pagehide", () => setPipWin(null));
+      setPipWin(w);
+    } catch {
+      /* el navegador no la abrió: se queda en la página */
+    }
+  }, [pipWin, salirGrande]);
+  useEffect(() => () => pipWin?.close(), [pipWin]);
 
   const onKey = (e: React.KeyboardEvent) => {
     const k = e.key.toLowerCase();
@@ -431,9 +521,11 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   };
 
   // ── Barra de tiempo ──
-  const fromPointer = (clientX: number) => {
+  const fromPointer = (clientX: number, clientY: number) => {
     const r = bar.current?.getBoundingClientRect();
     if (!r) return 0;
+    // Girada 90° (pantalla completa en el iPhone en vertical): la barra va de arriba abajo.
+    if (r.height > r.width) return Math.max(0, Math.min(1, (clientY - r.top) / r.height)) * total;
     return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * total;
   };
   const dragging = useRef(false);
@@ -447,11 +539,12 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const fade = scene && local < 260 && sceneIdx > 0 ? 1 - local / 260 : 0;
   const hoverChapter = hover !== null ? chapters.find((c) => hover >= c.start && hover < c.end) : null;
 
-  return (
-    <div className="axr-vid-wrap">
+  const origen = pipWin ? window.location.origin : "";
+
+  const reproductor = (
       <div
         ref={wrap}
-        className={`axr-vid${playing ? " is-playing" : ""}${full ? " is-full" : ""}`}
+        className={`axr-vid${playing ? " is-playing" : ""}${full ? " is-full" : ""}${pseudo ? " is-pseudo" : ""}${pipWin ? " is-pip" : ""}`}
         style={full ? undefined : { height: H * scale }}
         tabIndex={0}
         onKeyDown={onKey}
@@ -507,7 +600,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   <ul>
                     {recursos.files.map((f) => (
                       <li key={f.file}>
-                        <a className="axr-vid__res is-file" href={`/challenges/${slug}/descargas/${encodeURIComponent(f.file)}`} download title={f.description}>
+                        <a className="axr-vid__res is-file" href={`${origen}/challenges/${slug}/descargas/${encodeURIComponent(f.file)}`} download title={f.description}>
                           <i>{extDe(f.file)}</i>
                           <span>
                             <strong>{f.label}</strong>
@@ -519,7 +612,14 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                     ))}
                     {recursos.plantilla && ayuda ? (
                       <li>
-                        <a className="axr-vid__res is-file" href="#entregables" onClick={() => document.fullscreenElement && void document.exitFullscreen()}>
+                        <a className="axr-vid__res is-file" href="#entregables" onClick={(e) => {
+                            salirGrande();
+                            if (pipWin) {
+                              e.preventDefault();
+                              window.focus();
+                              document.getElementById("entregables")?.scrollIntoView({ behavior: "smooth" });
+                            }
+                          }}>
                           <i>{extDe(recursos.plantilla)}</i>
                           <span>
                             <strong>{P.template}</strong>
@@ -604,11 +704,11 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             onPointerDown={(e) => {
               dragging.current = true;
               (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-              seek(fromPointer(e.clientX));
+              seek(fromPointer(e.clientX, e.clientY));
             }}
             onPointerMove={(e) => {
-              setHover(fromPointer(e.clientX));
-              if (dragging.current) seek(fromPointer(e.clientX));
+              setHover(fromPointer(e.clientX, e.clientY));
+              if (dragging.current) seek(fromPointer(e.clientX, e.clientY));
             }}
             onPointerUp={() => (dragging.current = false)}
             onPointerLeave={() => setHover(null)}
@@ -689,14 +789,52 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                 {P.voiceBtn}
               </button>
             )}
-            <button type="button" className="axr-vid__icon" onClick={toggleFull} aria-label={P.fullscreen}>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-                <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" strokeWidth="2" />
-              </svg>
-            </button>
+            {canPip && (
+              <button type="button" className={`axr-vid__icon is-pipbtn${pipWin ? " is-on" : ""}`} onClick={() => void togglePip()} aria-label={pipWin ? P.pipBack : P.pip} title={pipWin ? P.pipBack : P.pip}>
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                  <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                  <rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" />
+                </svg>
+              </button>
+            )}
+            {!pipWin && (
+              <button type="button" className="axr-vid__icon" onClick={toggleFull} aria-label={full ? P.fullscreenExit : P.fullscreen}>
+                {full ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                    <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" strokeWidth="2" />
+                  </svg>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                    <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" strokeWidth="2" />
+                  </svg>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>
+  );
+
+  return (
+    <div className="axr-vid-wrap">
+      {pipWin ? (
+        <>
+          <div className="axr-vid axr-vid--hold">
+            <p>{P.pipHere}</p>
+            <button type="button" className="axr-vid__btn is-solid" onClick={() => void togglePip()}>
+              {P.pipBack}
+            </button>
+          </div>
+          {createPortal(reproductor, pipWin.document.body)}
+        </>
+      ) : (
+        reproductor
+      )}
+
+      {/* En el móvil, los subtítulos van debajo del vídeo: dentro tapaban media pantalla. */}
+      {cc && started && !full && (
+        <div className="axr-vid-cc-out">{caption && !checkpoint && !atLimit ? <span key={caption}>{caption}</span> : null}</div>
+      )}
 
       {showChapters && (
         <ol className="axr-vid-chapters">

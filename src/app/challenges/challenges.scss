@@ -987,6 +987,8 @@ $ink: #07060d;
 }
 .axr-ch .axr-lp__nav-inner {
   .axr-lp__drop summary { color: rgba(255, 255, 255, 0.72); &:hover { color: $gold-2; } }
+  // El menú es blanco: sus enlaces no pueden heredar el blanco de la cabecera oscura.
+  .axr-lp__drop-menu a { color: #161326; &:hover { color: #5b4bf5; } }
   .axr-lp__burger { color: #fff; }
 }
 @media (max-width: 600px) {
