@@ -14,7 +14,8 @@
 // Sólo rehace los clips cuyo texto, voz o modelo cambiaron (huella en el
 // manifiesto). Sin --aplicar no gasta nada.
 //
-// Necesita ELEVENLABS_API_KEY y ELEVENLABS_VOICE_ID en .env.local.
+// Necesita ELEVENLABS_API_KEY en .env.local, y la voz: la del challenge en
+// VOCES o, si no tiene, ELEVENLABS_VOICE_ID.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -36,7 +37,11 @@ const slug = process.argv[2];
 const aplicar = process.argv.includes("--aplicar");
 const rehacer = process.argv.includes("--rehacer");
 const KEY = process.env.ELEVENLABS_API_KEY;
-const VOICE = process.env.ELEVENLABS_VOICE_ID;
+// Voz propia de algunos challenges (si no, la de .env.local).
+const VOCES = {
+  "whatsapp-ia": "cfW1oSxRwpFZVHzLbThp", // «Oriol cast», castellano peninsular
+};
+const VOICE = VOCES[slug] ?? process.env.ELEVENLABS_VOICE_ID;
 const MODEL = process.env.ELEVENLABS_MODEL ?? "eleven_v4";
 const FORMATO = "mp3_44100_96";
 const BUCKET = "challenge-voice";
@@ -64,6 +69,22 @@ const LECTURA = [
   [/\bF5Bot\b/g, "Efe cinco Bot"],
   [/\bCAMBIA:/g, "«cambia»"],
   [/\bRGPD\b/g, "erre ge pe de"],
+  // whatsapp-ia
+  [/\bgpt-6\.1-terra\b/g, "ge pe te seis punto uno Terra"],
+  [/\bn8n\b/g, "ene ocho ene"],
+  [/\bHMAC SHA-256\b/g, "hache mac sha doscientos cincuenta y seis"],
+  [/\bIPv6\b/g, "IP versión seis"],
+  [/\bIPv4\b/g, "IP versión cuatro"],
+  [/\bSQL\b/g, "ese cu ele"],
+  [/\bJSON\b/g, "yeison"],
+  [/\bURL\b/g, "u erre ele"],
+  [/\bALB-10482\b/g, "a ele be, uno cero cuatro ocho dos"],
+  [/\b131047\b/g, "uno tres uno cero cuatro siete"],
+  [/\b0,0166 euros\b/g, "cero coma cero uno seis seis euros"],
+  [/\b360dialog\b/g, "trescientos sesenta dialog"],
+  [/\bBAJA, STOP\b/g, "baja, stop"],
+  [/\bGET\b/g, "get"],
+  [/\b(\w+)_(\w+)\b/g, "$1 $2"],
   [/^…\s*/, ""],
 ];
 const lectura = (t) => LECTURA.reduce((s, [re, by]) => s.replace(re, by), t).trim();
