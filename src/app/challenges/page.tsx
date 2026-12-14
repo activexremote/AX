@@ -178,7 +178,11 @@ export default async function ChallengesPage() {
       .replace("{hours}", String(Math.round((nDisponibles() * 45) / 60)))
       // El ancla del pase PC + móvil: lo poco que cuesta de más y lo que sale al día.
       .replace("{diff}", P.fmt(PASS_PLUS_PRICE_CENTS - PASS_PRICE_CENTS))
-      .replace("{day}", P.fmt(Math.round((PASS_PLUS_PRICE_CENTS * 12) / 365)));
+      .replace("{day}", P.fmt(Math.round((PASS_PLUS_PRICE_CENTS * 12) / 365)))
+      .replace("{per}", P.fmt(Math.round(PASS_PRICE_CENTS / nDisponibles())));
+  const st = g.stats;
+  const nTxt = String(nDisponibles());
+  const filesTxt = String(totalFiles);
   const passCta = (key: string, label: string) =>
     mine.passPlan === "pc" && key === PASS_PLUS_OFFER ? (
       <UpgradeButton labels={c.upgrade} className="axr-gp__btn" />
@@ -199,6 +203,12 @@ export default async function ChallengesPage() {
       tagline: fill(g.single.tagline),
       price: single,
       unit: c.pricing.singleUnit,
+      note: fill(g.single.note),
+      stats: [
+        { value: "1", label: st.challenges.replace(/s$/, "") },
+        { value: "", icons: ["laptop", "phone"], label: st.any },
+        { value: "5–6", label: st.files },
+      ],
       tone: "silver",
       points: g.single.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: (
@@ -217,7 +227,12 @@ export default async function ChallengesPage() {
       price: pass,
       unit: c.pricing.passUnit,
       note: fill(g.pass.note),
-      tone: "gold",
+      stats: [
+        { value: nTxt, label: st.allNew },
+        { value: "1", icons: ["laptop"], label: st.device },
+        { value: filesTxt, label: st.files },
+      ],
+      tone: "silver",
       points: g.pass.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: passCta(PASS_OFFER, c.pricing.passCta),
     },
@@ -232,7 +247,12 @@ export default async function ChallengesPage() {
       unit: c.pricing.passUnit,
       note: fill(g.plus.note),
       badge: g.plus.badge,
-      tone: "black",
+      stats: [
+        { value: nTxt, label: st.allNew },
+        { value: "2", icons: ["laptop", "phone"], label: st.devices, hot: true },
+        { value: filesTxt, label: st.files },
+      ],
+      tone: "gold",
       points: g.plus.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: passCta(PASS_PLUS_OFFER, c.pricing.plusCta),
     },

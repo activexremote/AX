@@ -133,6 +133,18 @@ $ink: #07060d;
     small { font-size: 0.9rem; color: rgba(255, 255, 255, 0.6); font-weight: 700; }
   }
   &__note { margin: -0.3rem 0 0; font-size: 0.8rem; font-weight: 700; color: #8fe3cf; }
+  // La fila comparable: tres cifras grandes, la que marca la diferencia resaltada.
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    margin: 0.1rem 0 0;
+    div { display: grid; gap: 0.15rem; padding: 0.6rem 0.5rem; border-radius: 12px; background: rgba(255, 255, 255, 0.06); text-align: center; }
+    dt { display: flex; align-items: center; justify-content: center; gap: 0.25rem; color: #fff; svg { color: rgba(255, 255, 255, 0.75); } }
+    b { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    dd { margin: 0; font-size: 0.72rem; line-height: 1.2; color: rgba(255, 255, 255, 0.6); }
+    .is-hot { background: rgba($gold, 0.2); box-shadow: inset 0 0 0 1px rgba($gold-2, 0.55); svg, b { color: $gold-2; } }
+  }
   ul { list-style: none; margin: 0.2rem 0 0; padding: 0.9rem 0 0; display: grid; gap: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
   li {
     display: grid;
