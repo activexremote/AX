@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const url = new URL(to, LINK_URL);
   url.searchParams.set("utm_source", "email");
-  url.searchParams.set("utm_medium", "ventas");
+  url.searchParams.set("utm_medium", flow === "newsletter" ? "newsletter" : "ventas");
   url.searchParams.set("utm_campaign", flow);
   return NextResponse.redirect(url, 302);
 }

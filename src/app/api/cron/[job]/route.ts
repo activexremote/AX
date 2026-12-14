@@ -6,12 +6,13 @@ import {
   runTeacherComplianceDigest,
 } from "@/lib/slack/digests";
 import { procesarCola } from "@/lib/dry-run/cola";
+import { vueltaNewsletter } from "@/lib/newsletter/motor";
 import { vueltaVentas } from "@/lib/ventas/motor";
 
 // Endpoints de cron protegidos por CRON_SECRET.
 // Uso:  GET /api/cron/<job>   con  Authorization: Bearer <CRON_SECRET>
 //       o  ?secret=<CRON_SECRET>
-// Jobs: reminders | digest-students | digest-teachers | correos | ventas | all
+// Jobs: reminders | digest-students | digest-teachers | correos | ventas | newsletter | all
 //
 // «correos» manda la cola de correos de los dry run. No está en vercel.json:
 // lo llama pg_cron cada cinco minutos (migración 0031), que es más a menudo
@@ -54,6 +55,10 @@ export async function GET(
     // Las ventas automáticas por correo (lib/ventas): pg_cron, cada hora (0047).
     if (job === "ventas") {
       result.ventas = await vueltaVentas();
+    }
+    // La newsletter diaria de los challenges (lib/newsletter): pg_cron, cada 10 min (0052).
+    if (job === "newsletter") {
+      result.newsletter = await vueltaNewsletter();
     }
     if (Object.keys(result).length === 1) {
       return NextResponse.json({ error: `job desconocido: ${job}` }, { status: 400 });

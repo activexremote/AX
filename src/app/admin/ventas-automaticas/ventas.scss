@@ -30,3 +30,46 @@
 }
 .axr-va-recent h2 { font-size: 1.05rem; }
 .axr-va-table { overflow-x: auto; table { width: 100%; border-collapse: collapse; font-size: 0.82rem; } th, td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #ececf3; text-align: left; vertical-align: top; } th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #8a86a0; } .axr-adm-pill { margin-right: 0.3rem; } }
+
+// ── Newsletter diaria ──
+.axr-va-nl {
+  margin: 1.5rem 0;
+  list-style: none;
+}
+
+.axr-va-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.axr-va-ej__frame--tall {
+  height: 1100px;
+}
+
+.axr-va-cola {
+  margin-top: 1rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  ol {
+    margin: 0.5rem 0 0;
+    padding-left: 1.5rem;
+    columns: 2;
+    column-gap: 2rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+
+  .axr-adm-pill {
+    margin-left: 0.4rem;
+  }
+}

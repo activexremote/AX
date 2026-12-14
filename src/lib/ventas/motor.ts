@@ -300,7 +300,8 @@ export async function vueltaVentas(opts: { soloSimular?: boolean } = {}): Promis
   const hechos = new Set(d.enviados.filter((e) => e.status === "enviado").map((e) => `${low(e.email)}|${e.flow}|${e.ref}|${e.step}`));
   const errores = new Map(d.enviados.filter((e) => e.status === "error").map((e) => [`${low(e.email)}|${e.flow}|${e.ref}|${e.step}`, e.id]));
   const ultimo = new Map<string, number>();
-  for (const e of d.enviados) if (e.status === "enviado") ultimo.set(low(e.email), Math.max(ultimo.get(low(e.email)) ?? 0, new Date(e.sent_at).getTime()));
+  // La newsletter diaria no cuenta para el hueco de 20 h: una compra a medias no espera a mañana.
+  for (const e of d.enviados) if (e.status === "enviado" && e.flow !== "newsletter") ultimo.set(low(e.email), Math.max(ultimo.get(low(e.email)) ?? 0, new Date(e.sent_at).getTime()));
 
   const tocan = candidatos(d, ahora)
     .filter((c) => d.ajustes.get(c.flujo) !== false)
