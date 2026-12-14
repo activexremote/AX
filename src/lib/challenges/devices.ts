@@ -6,7 +6,7 @@ import { PASSES, type PassPlan } from "@/lib/challenges/catalog";
 // ══════════════════════════════════════════════════════════
 //  Dispositivos del pase
 //
-//  El pase de 79,99 € abre UN dispositivo, el ordenador; el de 99,99 €, un
+//  El pase de PC abre UN dispositivo, el ordenador; el de PC + móvil, un
 //  ordenador y un móvil. Se aplica al pase y no al challenge suelto: es la
 //  suscripción la que se presta a compartir una cuenta entre varios.
 //

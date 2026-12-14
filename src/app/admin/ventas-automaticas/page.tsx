@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 
 import { Ejemplo, Simular } from "@/components/admin/ventas/formularios";
+import { NewsletterPrueba } from "@/components/admin/ventas/newsletter";
+import { DIAS_NOVEDAD } from "@/lib/newsletter/seleccion";
+import { FLUJO as NEWSLETTER, ordenActual } from "@/lib/newsletter/motor";
 import { correoListo, getMailSettings } from "@/lib/correo/envio";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { getLocale } from "@/lib/i18n/server";
@@ -57,6 +60,14 @@ const COPY = {
     error: "Error",
     none: "Todavía no ha salido ningún correo.",
     attribution: "Una compra cuenta para el último correo que recibió esa persona en los 14 días anteriores.",
+    nlTitle: "Newsletter diaria de challenges",
+    nlLead: "Cada día, a cada alumno, un challenge en profundidad (gancho verificado, lo que se lleva, los pasos con sus minutos y el precio del momento) y tres relacionados más abajo. Todo lleva a la landing del challenge. Primero las novedades, luego los 8 del lanzamiento y después el resto alternando las cuatro líneas, por ventas. Nadie recibe dos veces el mismo hasta haberlos visto todos ni uno que ya tiene. De 9:00 a 21:00, una al día por persona, y se salta el día si ya le llegó otro correo de ventas en las últimas 20 horas.",
+    nlOffNote: "Apagada: no sale ninguna. Revisa ejemplos de varios challenges y enciéndela cuando quieras.",
+    pase: "Con el pase",
+    nlSimulate: "¿Quién la recibiría hoy?",
+    queue: "La cola (orden actual)",
+    queueNote: "Novedad: entró en el catálogo hace menos de {d} días y pasa delante. «×n»: veces que ha sido el principal en los últimos 200 días.",
+    isNew: "Nuevo",
   },
   en: {
     title: "Automated sales",
@@ -96,6 +107,14 @@ const COPY = {
     error: "Error",
     none: "No email has gone out yet.",
     attribution: "A purchase counts for the last email that person got in the previous 14 days.",
+    nlTitle: "Daily challenges newsletter",
+    nlLead: "Every day, to every student, one challenge in depth (verified hook, what they get, the steps with their minutes and the current price) and three related ones below. Everything links to the challenge's landing page. New ones first, then the 8 launch challenges, then the rest alternating the four lines, by sales. Nobody gets the same one twice until they've seen them all, nor one they already own. 9:00 to 21:00, one a day per person, skipping the day if another sales email reached them in the last 20 hours.",
+    nlOffNote: "Off: none goes out. Review examples of several challenges and turn it on whenever you want.",
+    pase: "With the pass",
+    nlSimulate: "Who would get it today?",
+    queue: "The queue (current order)",
+    queueNote: "New: added to the catalogue less than {d} days ago, so it jumps ahead. «×n»: times it was the main challenge in the last 200 days.",
+    isNew: "New",
   },
 } as const;
 
@@ -115,6 +134,18 @@ export default async function VentasAutomaticasPage() {
     admin.from("marketing_optouts").select("email", { count: "exact", head: true }),
     getMailSettings(),
   ]);
+  // Lo de la newsletter va aparte y tolera que la migración 0052 aún no esté aplicada.
+  const [{ data: nlMeta }, { data: nlAltas }] = await Promise.all([
+    admin.from("sales_emails").select("meta").eq("flow", NEWSLETTER).eq("status", "enviado").gte("sent_at", new Date(Date.now() - 200 * 86_400_000).toISOString()).limit(5000),
+    admin.from("newsletter_challenges").select("slug, first_seen_at"),
+  ]);
+  const vecesPrincipal = new Map<string, number>();
+  for (const r of (nlMeta ?? []) as { meta: { slug?: string } | null }[]) if (r.meta?.slug) vecesPrincipal.set(r.meta.slug, (vecesPrincipal.get(r.meta.slug) ?? 0) + 1);
+  const alta = new Map(((nlAltas ?? []) as { slug: string; first_seen_at: string }[]).map((a) => [a.slug, new Date(a.first_seen_at).getTime()]));
+  const esNuevo = (slug: string) => Date.now() - (alta.get(slug) ?? 0) < DIAS_NOVEDAD * 86_400_000;
+  const cola = ordenActual();
+  const lc = locale === "en" ? "en" : "es";
+  const tituloDe = (c: (typeof cola)[number]) => (lc === "en" ? c.title_en : c.title);
   const on = new Map((ajustes ?? []).map((a) => [a.flow as string, a.enabled as boolean]));
   const general = on.get("todo") === true;
   const lista = envios ?? [];
@@ -127,7 +158,9 @@ export default async function VentasAutomaticasPage() {
   };
   const total = cifras();
   const plazo = (h: number) => (h < 48 ? L.hours.replace("{h}", String(h)) : L.days.replace("{d}", String(Math.round(h / 24))));
-  const titulo = (f: string) => FLUJOS_LISTA.find((x) => x.id === f)?.titulo[locale === "en" ? "en" : "es"] ?? f;
+  const titulo = (f: string) => (f === NEWSLETTER ? L.nlTitle : FLUJOS_LISTA.find((x) => x.id === f)?.titulo[locale === "en" ? "en" : "es"] ?? f);
+  const nlOn = on.get(NEWSLETTER) === true;
+  const nl = cifras(NEWSLETTER);
 
   return (
     <div className="axr-va">
@@ -160,6 +193,46 @@ export default async function VentasAutomaticasPage() {
       </section>
       <p className="axr-va-note">{L.k30}. {L.attribution}</p>
       <Simular label={L.simulate} sending={L.simulating} />
+
+      <section className={`axr-va-flow axr-va-nl${nlOn ? "" : " is-off"}`}>
+        <div className="axr-va-flow__top">
+          <div>
+            <h2>{L.nlTitle}</h2>
+            <p>{L.nlLead}</p>
+          </div>
+          <form action={cambiarFlujo}>
+            <input type="hidden" name="flow" value={NEWSLETTER} />
+            <input type="hidden" name="enabled" value={nlOn ? "0" : "1"} />
+            <button type="submit" className={`axr-va-switch${nlOn ? " is-on" : ""}`} aria-pressed={nlOn}>
+              {nlOn ? L.on : L.off}
+            </button>
+          </form>
+        </div>
+        {!nlOn ? <p className="axr-va-msg is-info">{L.nlOffNote}</p> : null}
+        <dl className="axr-va-flow__nums">
+          <div><dt>{nl.sent}</dt><dd>{L.sent}</dd></div>
+          <div><dt>{nl.clicks}{nl.sent ? ` · ${Math.round((nl.clicks / nl.sent) * 100)} %` : ""}</dt><dd>{L.clicks}</dd></div>
+          <div><dt>{nl.buys}</dt><dd>{L.buys}</dd></div>
+          <div><dt>{eur(nl.rev)}</dt><dd>{L.revenue}</dd></div>
+        </dl>
+        <NewsletterPrueba
+          opciones={cola.map((c, i) => ({ slug: c.slug, label: `${i + 1}. ${tituloDe(c)}` }))}
+          labels={{ see: L.see, send: L.send, sending: L.sending, es: L.es, en: L.en, pase: L.pase, simulate: L.nlSimulate, simulating: L.simulating }}
+        />
+        <details className="axr-va-cola">
+          <summary>{L.queue}</summary>
+          <p className="axr-va-note">{L.queueNote.replace("{d}", String(DIAS_NOVEDAD))}</p>
+          <ol>
+            {cola.map((c) => (
+              <li key={c.slug}>
+                {tituloDe(c)}
+                {esNuevo(c.slug) && alta.has(c.slug) ? <span className="axr-adm-pill is-ok">{L.isNew}</span> : null}
+                {vecesPrincipal.get(c.slug) ? <small> ×{vecesPrincipal.get(c.slug)}</small> : null}
+              </li>
+            ))}
+          </ol>
+        </details>
+      </section>
 
       <ul className="axr-va-flows">
         {FLUJOS_LISTA.map((f) => {

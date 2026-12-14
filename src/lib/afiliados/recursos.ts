@@ -49,7 +49,7 @@ export const kitCopy = {
       ["45 minutos, no 45 horas", "Un vídeo de 8-9 minutos con pausas «Tu turno» para construir a la vez. Se termina en una tarde."],
       ["Todo listo para terminarlo", "Hojas con fórmulas, plantillas, prompts, herramientas con plan gratis y una checklist final."],
       ["Cero riesgo para quien compra", "El primero es gratis con cuenta. Los sueltos son para siempre. El pase se cancela cuando se quiera."],
-      ["Un precio de impulso", "{price} un challenge. El pase, {pass}/mes por los {n}: menos de lo que cuestan tres sueltos."],
+      ["Un precio de impulso", "{price} un challenge. El pase, {pass}/mes por los {n}: menos de lo que cuestan cuatro sueltos."],
     ] as [string, string][],
     objections: [
       ["«No tengo tiempo»", "Justo por eso: son 45 minutos y acabas con el resultado. No hay módulos pendientes."],
@@ -114,7 +114,7 @@ export const kitCopy = {
       ["45 minutes, not 45 hours", "An 8–9 minute video with «Your turn» pauses to build along. Done in an afternoon."],
       ["Everything ready to finish it", "Spreadsheets with formulas, templates, prompts, tools with free plans and a final checklist."],
       ["Zero risk for the buyer", "The first one is free with an account. Singles are yours forever. The pass can be cancelled any time."],
-      ["An impulse price", "{price} for a challenge. The pass, {pass}/month for all {n}: less than three singles."],
+      ["An impulse price", "{price} for a challenge. The pass, {pass}/month for all {n}: less than four singles."],
     ] as [string, string][],
     objections: [
       ["«I don't have time»", "That's the point: it's 45 minutes and you finish with the result. No modules left pending."],

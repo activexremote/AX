@@ -11,7 +11,7 @@ import { PASSES, isChallengeOffer, isPassOffer } from "@/lib/challenges/catalog"
 //    cuota fallida) que llegó a cobrar algo sí se cobró: cuenta.
 //  · Para recuperar: abandonos de gente que no ha acabado pagando por otro
 //    pedido de la MISMA línea (programa o challenges), y una sola vez por
-//    persona y línea. Quien compró un challenge de 29,99 € y dejó a medias la
+//    persona y línea. Quien compró un challenge suelto y dejó a medias la
 //    matrícula del programa sigue siendo alguien a quien llamar.
 // ══════════════════════════════════════════════════════════
 

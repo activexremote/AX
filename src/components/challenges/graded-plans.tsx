@@ -27,6 +27,8 @@ export type GradedPlan = {
   note?: string;
   badge?: string;
   tone: "silver" | "gold" | "black";
+  /** La fila que se compara de un vistazo entre planes: challenges, dispositivos, archivos. */
+  stats?: { value: string; label: string; icons?: IconName[]; hot?: boolean }[];
   points: { icon: IconName; text: string; strong?: string }[];
   cta: ReactNode;
 };
@@ -80,6 +82,19 @@ function Slab({ plan }: { plan: GradedPlan }) {
               <small>{plan.unit}</small>
             </div>
             {plan.note && <p className="axr-gp__note">{plan.note}</p>}
+            {plan.stats?.length ? (
+              <dl className="axr-gp__stats">
+                {plan.stats.map((s) => (
+                  <div key={s.label} className={s.hot ? "is-hot" : undefined}>
+                    <dt>
+                      {s.icons?.map((i) => <ChIcon key={i} name={i} size={18} />)}
+                      <b>{s.value}</b>
+                    </dt>
+                    <dd>{s.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
             <ul>
               {plan.points.map((p) => (
                 <li key={p.text}>

@@ -64,7 +64,7 @@ export function rutaSegura(r: string | null | undefined): string {
   return r && r.startsWith("/") && !r.startsWith("//") ? r : "/";
 }
 
-const pasaPor = (id: string, ruta: string) => `${LINK_URL}/v/${id}?to=${encodeURIComponent(rutaSegura(ruta))}`;
+export const pasaPor = (id: string, ruta: string) => `${LINK_URL}/v/${id}?to=${encodeURIComponent(rutaSegura(ruta))}`;
 
 // ── Pintar ───────────────────────────────────────────────
 
