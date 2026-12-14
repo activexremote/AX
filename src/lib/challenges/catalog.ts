@@ -82,12 +82,22 @@ export function minutosTotales(): number {
   return nDisponibles() * MIN_POR_CHALLENGE;
 }
 
+// ── Precios (dic. 2026) ──────────────────────────────────
+//  · Suelto a 9,95 €: por debajo de 10 €, una compra de impulso. Es el suelo:
+//    quien no quiere suscripción paga al menos esto.
+//  · Pase PC a 34,95 €/mes: el «señuelo» (como la suscripción sólo en papel
+//    de The Economist). Existe para que el de al lado parezca lo obvio.
+//  · Pase PC + móvil a 39,95 €/mes: el que queremos vender. Sólo 5 € más que
+//    el de PC por el doble de dispositivos, y lo mismo que 4 sueltos.
+//  Todos terminan en ,95. Si se cambian, hay que crear los price_… nuevos en
+//  Stripe (scripts/stripe-setup.mjs --write) y actualizar sus variables.
+
 /** Precio de un challenge suelto, en céntimos. Igual para todos. */
-export const CHALLENGE_PRICE_CENTS = 2999;
+export const CHALLENGE_PRICE_CENTS = 995;
 /** Cuota mensual del pase de UN dispositivo (el ordenador), en céntimos. */
-export const PASS_PRICE_CENTS = 7999;
+export const PASS_PRICE_CENTS = 3495;
 /** Cuota mensual del pase de DOS dispositivos (ordenador + móvil). */
-export const PASS_PLUS_PRICE_CENTS = 9999;
+export const PASS_PLUS_PRICE_CENTS = 3995;
 /** Clave de la oferta del pase de un dispositivo (pedido y Stripe). */
 export const PASS_OFFER = "challenges-pass";
 /** Clave de la oferta del pase de dos dispositivos. */

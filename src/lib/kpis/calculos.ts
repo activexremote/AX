@@ -166,7 +166,7 @@ const porCobrar = (o: OrderRow) => (o.plan === "plazos" && o.status === "en_plaz
 const valor = (o: OrderRow) => (o.plan === "plazos" ? o.amount * cuotasDe(o.offer) : o.amount);
 
 /**
- * Las ventas del PROGRAMA. Los 45 MIN CHALLENGES (sueltos de 29,99 € y el
+ * Las ventas del PROGRAMA. Los 45 MIN CHALLENGES (sueltos y el
  * pase mensual) quedan fuera: contarlos como «matrículas» inflaría las
  * matrículas y hundiría el coste por alumno, y sus abandonos no son ventas
  * perdidas del programa. Tienen su propio panel (/admin/challenges).

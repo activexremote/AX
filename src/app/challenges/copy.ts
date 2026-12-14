@@ -38,7 +38,7 @@ const es = {
     singlePoints: ["El challenge que elijas, para siempre", "Vídeo, plantilla y checklist", "Sin suscripción"],
     pass: "Pase 45 MIN · PC",
     passUnit: "/mes",
-    passBadge: "El más elegido",
+    passBadge: "Recomendado",
     passPoints: ["Todos los challenges publicados", "Los nuevos, según salen", "1 dispositivo: tu ordenador", "Cancela cuando quieras, sin permanencia"],
     passCta: "Empezar el pase",
     plus: "Pase 45 MIN · PC + móvil",
@@ -65,7 +65,6 @@ const es = {
     },
     pass: {
       grade: "TODOS",
-      badge: "Mejor valor",
       tagline: "Los {n} challenges abiertos desde hoy, en tu ordenador.",
       note: "Los {n} sueltos valen {total}",
       points: [
@@ -79,6 +78,8 @@ const es = {
     },
     plus: {
       grade: "TOTAL",
+      badge: "Recomendado",
+      note: "Sólo {diff} más que el de PC: {day} al día",
       tagline: "Todo el pase, también en el móvil: aprende donde estés.",
       points: [
         { icon: "check", strong: "Todo lo del pase:", text: "los {n} challenges, los nuevos y los {files} archivos" },
@@ -148,7 +149,7 @@ const es = {
   gate: {
     checking: "Comprobando tu dispositivo…",
     noMobileTitle: "Tu pase es sólo para el ordenador",
-    noMobileBody: "El pase de 79,99 €/mes funciona en un dispositivo: tu ordenador. Ábrelo desde allí, o pásate al pase PC + móvil (99,99 €/mes) para verlo también en el teléfono.",
+    noMobileBody: "El pase de {pass}/mes funciona en un dispositivo: tu ordenador. Ábrelo desde allí, o pásate al pase PC + móvil ({plus}/mes) para verlo también en el teléfono.",
     takenTitle: "Tu pase ya está en otro dispositivo",
     takenBody: "El pase sólo se puede usar en tus dispositivos registrados. Si éste es tu nuevo equipo, puedes pasar el pase aquí (una vez cada 30 días).",
     holder: "Registrado ahora",
@@ -372,7 +373,7 @@ const en: ChallengesCopy = {
     singlePoints: ["The challenge you choose, forever", "Video, template and checklist", "No subscription"],
     pass: "45 MIN Pass · Computer",
     passUnit: "/month",
-    passBadge: "Most popular",
+    passBadge: "Recommended",
     passPoints: ["Every published challenge", "New ones as they launch", "1 device: your computer", "Cancel any time, no lock-in"],
     passCta: "Start the pass",
     plus: "45 MIN Pass · Computer + phone",
@@ -399,7 +400,6 @@ const en: ChallengesCopy = {
     },
     pass: {
       grade: "ALL",
-      badge: "Best value",
       tagline: "All {n} challenges open today, on your computer.",
       note: "The {n} bought one by one are worth {total}",
       points: [
@@ -413,6 +413,8 @@ const en: ChallengesCopy = {
     },
     plus: {
       grade: "TOTAL",
+      badge: "Recommended",
+      note: "Just {diff} more than the computer pass: {day} a day",
       tagline: "The whole pass, on your phone too: learn wherever you are.",
       points: [
         { icon: "check", strong: "Everything in the pass:", text: "all {n} challenges, new ones and the {files} files" },
@@ -482,7 +484,7 @@ const en: ChallengesCopy = {
   gate: {
     checking: "Checking your device…",
     noMobileTitle: "Your pass is for your computer only",
-    noMobileBody: "The €79.99/month pass works on one device: your computer. Open it there, or move to the computer + phone pass (€99.99/month) to watch on your phone too.",
+    noMobileBody: "The {pass}/month pass works on one device: your computer. Open it there, or move to the computer + phone pass ({plus}/month) to watch on your phone too.",
     takenTitle: "Your pass is already on another device",
     takenBody: "The pass only works on your registered devices. If this is your new device, you can move the pass here (once every 30 days).",
     holder: "Currently registered",

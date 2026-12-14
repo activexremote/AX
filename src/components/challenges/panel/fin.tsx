@@ -24,7 +24,7 @@ export type Siguiente = {
   color: string;
   owned: boolean;
   href: string;
-  /** «29,99 € · o todos con el pase». Sólo si no lo tiene. */
+  /** «9,95 € · o todos con el pase». Sólo si no lo tiene. */
   price: string | null;
 };
 

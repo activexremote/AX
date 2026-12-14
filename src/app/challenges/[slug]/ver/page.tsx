@@ -22,6 +22,7 @@ import {
   FORMAT,
   MIN_POR_CHALLENGE,
   PASS_OFFER,
+  PASS_PLUS_PRICE_CENTS,
   PASS_PRICE_CENTS,
   challengeBySlug,
   challengeOfferKey,
@@ -312,7 +313,7 @@ export default async function WatchPage({ params }: Params) {
               {preview ? (
                 player
               ) : (
-                <DeviceGate slug={ch.slug} labels={c.gate} upgrade={c.upgrade}>
+                <DeviceGate slug={ch.slug} labels={{ ...c.gate, noMobileBody: c.gate.noMobileBody.replace("{pass}", pass).replace("{plus}", P.fmt(PASS_PLUS_PRICE_CENTS)) }} upgrade={c.upgrade}>
                   {player}
                 </DeviceGate>
               )}

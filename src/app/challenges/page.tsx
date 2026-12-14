@@ -175,7 +175,10 @@ export default async function ChallengesPage() {
       .replace("{n}", String(nDisponibles()))
       .replace("{files}", String(totalFiles))
       .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * nDisponibles()))
-      .replace("{hours}", String(Math.round((nDisponibles() * 45) / 60)));
+      .replace("{hours}", String(Math.round((nDisponibles() * 45) / 60)))
+      // El ancla del pase PC + móvil: lo poco que cuesta de más y lo que sale al día.
+      .replace("{diff}", P.fmt(PASS_PLUS_PRICE_CENTS - PASS_PRICE_CENTS))
+      .replace("{day}", P.fmt(Math.round((PASS_PLUS_PRICE_CENTS * 12) / 365)));
   const passCta = (key: string, label: string) =>
     mine.passPlan === "pc" && key === PASS_PLUS_OFFER ? (
       <UpgradeButton labels={c.upgrade} className="axr-gp__btn" />
@@ -214,7 +217,6 @@ export default async function ChallengesPage() {
       price: pass,
       unit: c.pricing.passUnit,
       note: fill(g.pass.note),
-      badge: g.pass.badge,
       tone: "gold",
       points: g.pass.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: passCta(PASS_OFFER, c.pricing.passCta),
@@ -228,6 +230,8 @@ export default async function ChallengesPage() {
       tagline: fill(g.plus.tagline),
       price: plus,
       unit: c.pricing.passUnit,
+      note: fill(g.plus.note),
+      badge: g.plus.badge,
       tone: "black",
       points: g.plus.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: passCta(PASS_PLUS_OFFER, c.pricing.plusCta),
