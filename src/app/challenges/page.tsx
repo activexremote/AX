@@ -164,6 +164,7 @@ export default async function ChallengesPage() {
   );
 
   const anchor = c.cro.anchor
+    .replace("{n}", String(nDisponibles()))
     .replace("{total}", P.fmt(CHALLENGE_PRICE_CENTS * nDisponibles()))
     .replace("{pass}", pass);
 

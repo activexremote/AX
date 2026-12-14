@@ -56,7 +56,7 @@ export type ChallengeCheckoutResult =
 
 /**
  * Lo que la página de pago ofrece añadir, con un 10 % (ver pagina-pago.tsx):
- *  · `extra`: un segundo challenge suelto en el mismo pago, a 26,99 €;
+ *  · `extra`: un segundo challenge suelto en el mismo pago, con un 10 % menos (8,96 € con el precio de 9,95 €);
  *  · `pase`: cambiar la compra por el pase (suelto → pase PC, pase PC →
  *    PC + móvil) con el primer mes al 10 % menos. Desde el segundo mes, precio normal.
  */
