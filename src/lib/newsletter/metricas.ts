@@ -42,7 +42,18 @@ type Fila = {
   converted_cents: number | null;
   unsubscribed_at: string | null;
   meta: { slug?: string; rel?: string[] } | null;
+  subject: string;
 };
+
+/** Un periodo en días de Madrid, los dos incluidos (AAAA-MM-DD). */
+export type Rango = { desde: string; hasta: string };
+
+/** Suma días a un AAAA-MM-DD. */
+export function masDias(dia: string, n: number): string {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
 
 async function todas<T>(q: (desde: number, hasta: number) => PromiseLike<{ data: T[] | null; error?: unknown }>): Promise<T[]> {
   const out: T[] = [];
@@ -61,6 +72,8 @@ export type Envio = {
   ok: boolean;
   error: string | null;
   principal: string | null;
+  rel: string[];
+  asunto: string;
   medibleApertura: boolean;
   abierto: boolean;
   aperturas: number;
@@ -79,13 +92,13 @@ export type Dia = Embudo & { dia: string };
 export type PorChallenge = { slug: string; titulo: string; principal: number; clicPrincipal: number; clicsHacia: number; empezaron: number; compras: number; ingresos: number };
 
 export type Metricas = {
-  dias: number | null;
+  rango: Rango;
   embudo: Embudo;
   porDia: Dia[];
   porChallenge: PorChallenge[];
   envios: Envio[];
   bajas: { email: string; at: string; source: string; deNewsletter: boolean }[];
-  hoy: { dia: string; enviados: number; errores: number; pendientes: number; saltados: number; ultima: string | null; encendida: boolean; correo: boolean; enHorario: boolean };
+  hoy: null | { dia: string; enviados: number; errores: number; pendientes: number; saltados: number; ultima: string | null; encendida: boolean; correo: boolean; enHorario: boolean };
 };
 
 const vacio = (): Embudo => ({ enviados: 0, errores: 0, medibles: 0, abiertos: 0, clics: 0, clicsTotales: 0, empezaron: 0, compras: 0, ingresos: 0, bajas: 0 });
@@ -110,23 +123,35 @@ function sumar(e: Embudo, x: Envio) {
   if (x.baja) e.bajas++;
 }
 
-export async function metricasNewsletter(dias: number | null, locale: "es" | "en"): Promise<Metricas> {
+/** El primer día con newsletter (para «Todo»). */
+export async function primerDia(): Promise<string | null> {
+  const { data } = await createAdminClient().from("sales_emails").select("ref").eq("flow", FLUJO).order("ref").limit(1).maybeSingle();
+  return (data?.ref as string | undefined) ?? null;
+}
+
+export async function metricasNewsletter(rango: Rango, locale: "es" | "en", opts: { hoy?: boolean } = {}): Promise<Metricas> {
   const admin = createAdminClient();
-  const desde = dias ? new Date(Date.now() - dias * DIA).toISOString() : "2000-01-01T00:00:00Z";
+  // Margen de un día por la hora de Madrid; lo fino se filtra por el día de cada fila.
+  const desde = `${masDias(rango.desde, -1)}T00:00:00Z`;
+  const enRango = (iso: string) => {
+    const d = madrid(new Date(iso).getTime()).dia;
+    return d >= rango.desde && d <= rango.hasta;
+  };
   const [filas, optouts, ajustes, correo, hoyPlan] = await Promise.all([
     todas<Fila>((a, b) =>
       admin
         .from("sales_emails")
-        .select("id, email, user_id, status, error, ref, sent_at, opened_at, opens, clicked_at, clicks, converted_order_id, converted_cents, unsubscribed_at, meta")
+        .select("id, email, user_id, status, error, ref, subject, sent_at, opened_at, opens, clicked_at, clicks, converted_order_id, converted_cents, unsubscribed_at, meta")
         .eq("flow", FLUJO)
-        .gte("sent_at", desde)
+        .gte("ref", rango.desde)
+        .lte("ref", rango.hasta)
         .order("sent_at", { ascending: false })
         .range(a, b),
     ),
     todas<{ email: string; created_at: string; source: string; email_id: string | null }>((a, b) => admin.from("marketing_optouts").select("email, created_at, source, email_id").order("created_at", { ascending: false }).range(a, b)),
     admin.from("sales_flow_settings").select("flow, enabled"),
     getMailSettings(),
-    vueltaNewsletter({ soloSimular: true }).catch(() => null),
+    opts.hoy ? vueltaNewsletter({ soloSimular: true }).catch(() => null) : Promise.resolve(null),
   ]);
 
   const ids = filas.map((f) => f.id);
@@ -162,7 +187,7 @@ export async function metricasNewsletter(dias: number | null, locale: "es" | "en
         deNewsletter = true;
       }
     }
-    if (!dias || o.created_at >= desde) bajas.push({ email: o.email, at: o.created_at, source: o.source, deNewsletter });
+    if (enRango(o.created_at)) bajas.push({ email: o.email, at: o.created_at, source: o.source, deNewsletter });
   }
 
   const envios: Envio[] = filas.map((f) => {
@@ -180,6 +205,8 @@ export async function metricasNewsletter(dias: number | null, locale: "es" | "en
       ok: f.status === "enviado",
       error: f.status === "enviado" ? null : f.error,
       principal: f.meta?.slug ?? null,
+      rel: f.meta?.rel ?? [],
+      asunto: f.subject,
       medibleApertura: f.sent_at >= APERTURAS_DESDE || Boolean(f.opened_at),
       abierto: Boolean(f.opened_at || f.clicked_at),
       aperturas: f.opens ?? 0,
@@ -223,23 +250,27 @@ export async function metricasNewsletter(dias: number | null, locale: "es" | "en
   for (const c of clics) if (c.slug) fila(c.slug).clicsHacia++;
 
   const { dia, hora } = madrid();
-  const deHoy = envios.filter((x) => x.dia === dia);
+  // Lo de hoy va aparte del periodo elegido: siempre es de hoy.
+  const { data: hoyFilas } = opts.hoy
+    ? await admin.from("sales_emails").select("status, sent_at").eq("flow", FLUJO).eq("ref", dia).limit(5000)
+    : { data: [] as { status: string; sent_at: string }[] };
+  const deHoy = ((hoyFilas ?? []) as { status: string; sent_at: string }[]).map((x) => ({ ok: x.status === "enviado", sentAt: x.sent_at }));
   const on = new Map(((ajustes.data ?? []) as { flow: string; enabled: boolean }[]).map((a) => [a.flow, a.enabled]));
 
   return {
-    dias,
+    rango,
     embudo,
     porDia: [...dias_.values()].sort((a, b) => a.dia.localeCompare(b.dia)),
     porChallenge: [...ch.values()].sort((a, b) => b.clicsHacia + b.clicPrincipal - (a.clicsHacia + a.clicPrincipal) || b.principal - a.principal),
     envios,
     bajas,
-    hoy: {
+    hoy: !opts.hoy ? null : {
       dia,
       enviados: deHoy.filter((x) => x.ok).length,
       errores: deHoy.filter((x) => !x.ok).length,
       pendientes: hoyPlan?.pendientes ?? 0,
       saltados: hoyPlan?.saltados ?? 0,
-      ultima: envios.find((x) => x.ok)?.sentAt ?? null,
+      ultima: deHoy.filter((x) => x.ok).map((x) => x.sentAt).sort().pop() ?? null,
       encendida: on.get(FLUJO) === true,
       correo: correoListo(correo),
       enHorario: hora >= 9 && hora < 21,

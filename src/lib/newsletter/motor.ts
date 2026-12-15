@@ -232,7 +232,8 @@ export async function vueltaNewsletter(opts: { soloSimular?: boolean } = {}): Pr
   const admin = createAdminClient();
   for (const p of plan.slice(0, cupo)) {
     const e = edicion({ challenge: p.principal, relacionados: p.relacionados, locale: p.locale, nombre: p.nombre, conPase: p.conPase });
-    const meta = { slug: p.principal.slug, rel: p.relacionados.map((x) => x.slug) };
+    // l y p: el idioma y si tenía el pase, para poder volver a pintarla igual en /admin/newsletter.
+    const meta = { slug: p.principal.slug, rel: p.relacionados.map((x) => x.slug), l: p.locale, p: p.conPase };
     // Si falló antes hoy, se reintenta sobre la misma fila.
     const { data: previa } = await admin.from("sales_emails").select("id, status").eq("email", p.email).eq("flow", FLUJO).eq("ref", dia).eq("step", 0).maybeSingle();
     if (previa?.status === "enviado") continue;
