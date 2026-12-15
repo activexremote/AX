@@ -35,7 +35,7 @@ $down: #b42318;
 
 // ── Filtros (pegados arriba) ──
 .axr-nl-filtros {
-  position: sticky; top: 0; z-index: 20;
+  @media (min-width: 1000px) { position: sticky; top: 0; z-index: 20; }
   display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center;
   margin: 0 -0.5rem; padding: 0.6rem 0.5rem;
   background: rgba(250, 250, 253, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid $line;
@@ -107,8 +107,8 @@ $down: #b42318;
   &__side { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; @media (max-width: 1000px) { position: static; max-height: none; } }
 }
 .axr-nl-cal {
-  display: grid; gap: 0.9rem; margin-bottom: 0.9rem;
-  &__mes h3 { margin: 0 0 0.4rem; font-size: 0.82rem; font-weight: 800; text-transform: capitalize; color: $ink; }
+  display: grid; gap: 0.9rem; margin-bottom: 0.9rem; max-width: 360px;
+  &__mes h3 { margin: 0 0 0.4rem; font-size: 0.82rem; font-weight: 800; color: $ink; &::first-letter { text-transform: uppercase; } }
   &__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   &__dow { text-align: center; font-size: 0.66rem; font-weight: 800; color: $muted; padding-bottom: 2px; }
   &__d { aspect-ratio: 1; border-radius: 8px; display: grid; place-content: center; text-align: center; font-size: 0.74rem; color: #b6b3c8; line-height: 1.05; text-decoration: none; position: relative;
@@ -126,7 +126,7 @@ $down: #b42318;
   a { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; padding: 0.5rem 0.55rem; border-radius: 10px; text-decoration: none; color: $ink; position: relative;
     &:hover { background: $soft; }
     &.is-on { background: $ink; color: #fff; small { color: #c9c5e8; } } }
-  &__f { display: grid; line-height: 1.15; b { font-size: 0.82rem; } small { font-size: 0.68rem; color: $muted; text-transform: capitalize; } }
+  &__f { display: grid; line-height: 1.15; b { font-size: 0.82rem; } small { font-size: 0.68rem; color: $muted; &::first-letter { text-transform: uppercase; } } }
   &__t { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; small { color: $muted; font-weight: 700; } }
   &__n { display: grid; text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; b { font-size: 0.84rem; } small { font-size: 0.68rem; color: $muted; } }
   &__err { position: absolute; left: 4px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: $down; }
@@ -135,7 +135,7 @@ $down: #b42318;
   display: grid; gap: 0.8rem;
   &__head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start;
     small { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: $muted; }
-    h2 { margin: 0.1rem 0 0.2rem; font-size: 1.25rem; text-transform: capitalize; } }
+    h2 { margin: 0.1rem 0 0.2rem; font-size: 1.25rem; &::first-letter { text-transform: uppercase; } } }
   &__asunto { margin: 0; font-size: 0.88rem; color: $muted; }
   &__nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; margin: 0;
     @media (max-width: 700px) { grid-template-columns: repeat(3, 1fr); }
