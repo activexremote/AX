@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { TERMS } from "@/app/glosario/terms";
 import { ALL_ARTICLES } from "@/app/blog/registry";
+import { articulosPublicados } from "@/app/blog/publicados";
 import { HREFLANG_PAIRS } from "@/app/blog/content-map";
 import { FLASH_COURSES } from "@/lib/relampago/catalog";
 import { CHALLENGES } from "@/lib/challenges/catalog";
@@ -42,7 +43,9 @@ function counterpart(slug: string): string | undefined {
 // después lo que capta búsqueda informacional (blog y diccionario). Los
 // legales quedan fuera: van marcados como noindex, y anunciar en el sitemap
 // una página que se pide no indexar es una señal contradictoria.
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const core: MetadataRoute.Sitemap = [
@@ -92,7 +95,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Los artículos no: cada idioma tiene su propio slug. Sólo se declara la
   // alternativa cuando la traducción existe de verdad.
-  const posts: MetadataRoute.Sitemap = ALL_ARTICLES.map((a) => {
+  const posts: MetadataRoute.Sitemap = [...ALL_ARTICLES, ...(await articulosPublicados())].map((a) => {
     const other = counterpart(a.slug);
     const otherLocale: Locale = a.locale === "es" ? "en" : "es";
     return {

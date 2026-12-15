@@ -9,7 +9,8 @@ import { withLocale } from "@/lib/i18n/routing";
 import { absolute, alternates, OG_LOCALE, selfCanonical, SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { ENTITY } from "@/app/legal/entity";
 import { getTerm, termPath } from "@/app/glosario/terms";
-import { ALL_ARTICLES, getArticle } from "@/app/blog/registry";
+import { ALL_ARTICLES } from "@/app/blog/registry";
+import { articuloPorSlug } from "@/app/blog/publicados";
 import { HREFLANG_PAIRS } from "@/app/blog/content-map";
 import { blogCopy } from "@/app/blog/copy";
 import { ArticleView } from "@/app/blog/article-view";
@@ -17,6 +18,9 @@ import "@/app/bienvenida/landing.scss";
 import "@/app/blog/blog.scss";
 
 export const viewport: Viewport = { themeColor: "#161326", viewportFit: "cover" };
+
+// Los del panel no están en generateStaticParams: se generan al pedirlos y se rehacen cada 10 min.
+export const revalidate = 600;
 
 export function generateStaticParams() {
   return ALL_ARTICLES.map((a) => ({ slug: a.slug }));
@@ -35,7 +39,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const a = getArticle(slug);
+  const a = await articuloPorSlug(slug);
   if (!a) return {};
 
   // El idioma de un artículo lo fija el artículo, no la URL ni la cookie: un
@@ -79,7 +83,7 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const a = getArticle(slug);
+  const a = await articuloPorSlug(slug);
   if (!a) notFound();
 
   // Cada artículo está escrito en un solo idioma y tiene un slug propio en
@@ -94,7 +98,7 @@ export default async function ArticlePage({
     // roto; ahora salta al artículo hermano si existe, y sólo si no hay
     // traducción vuelve a la suya.
     const twin = counterpart(a.slug);
-    const other = twin ? getArticle(twin) : undefined;
+    const other = twin ? await articuloPorSlug(twin) : undefined;
     if (other && other.locale === locale) {
       redirect(withLocale(locale, `/blog/${other.slug}`));
     }

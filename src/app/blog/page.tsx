@@ -8,6 +8,7 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { getLocale } from "@/lib/i18n/server";
 import { absolute, alternates, OG_LOCALE, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { articlesForList, featuredArticle } from "@/app/blog/registry";
+import { articulosPublicados } from "@/app/blog/publicados";
 import { CONTENT_MAP } from "@/app/blog/content-map";
 import { blogCopy } from "@/app/blog/copy";
 import "@/app/bienvenida/landing.scss";
@@ -35,11 +36,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Los artículos del panel salen solos a su hora: la portada se rehace cada 10 minutos.
+export const revalidate = 600;
+
 export default async function BlogHub() {
   const locale = await getLocale();
   const c = blogCopy[locale];
   const featured = featuredArticle(locale);
-  const posts = articlesForList(locale);
+  // Los de código y los que ha publicado el panel de publicaciones, del más nuevo al más viejo.
+  const posts = [...articlesForList(locale), ...(await articulosPublicados()).filter((a) => a.locale === locale)].sort((a, b) =>
+    b.published.localeCompare(a.published),
+  );
   // Los previstos se listan como próximos: enseñan la cobertura temática sin
   // enlazar a páginas que todavía no existen.
   const planned = CONTENT_MAP[locale].filter(
