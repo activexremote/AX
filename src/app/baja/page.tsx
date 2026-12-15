@@ -31,14 +31,14 @@ const COPY = {
   },
 } as const;
 
-export default async function BajaPage({ searchParams }: { searchParams: Promise<{ t?: string; hecho?: string }> }) {
-  const { t = "", hecho } = await searchParams;
+export default async function BajaPage({ searchParams }: { searchParams: Promise<{ t?: string; e?: string; hecho?: string }> }) {
+  const { t = "", e = "", hecho } = await searchParams;
   const L = COPY[(await getLocale()) === "en" ? "en" : "es"];
   const email = leerTokenBaja(t);
 
   async function baja() {
     "use server";
-    await darDeBaja(t, "pagina");
+    await darDeBaja(t, "pagina", e);
     const { redirect } = await import("next/navigation");
     redirect(`/baja?t=${encodeURIComponent(t)}&hecho=1`);
   }

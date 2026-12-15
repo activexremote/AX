@@ -7,11 +7,12 @@ import { darDeBaja } from "@/lib/ventas/bajas";
 // de List-Unsubscribe. Un GET (alguien que la abre a mano) va a /baja.
 export async function POST(request: NextRequest) {
   const t = request.nextUrl.searchParams.get("t") ?? "";
-  const ok = await darDeBaja(t, "un-clic");
+  const ok = await darDeBaja(t, "un-clic", request.nextUrl.searchParams.get("e"));
   return NextResponse.json({ ok }, { status: ok ? 200 : 400 });
 }
 
 export async function GET(request: NextRequest) {
   const t = request.nextUrl.searchParams.get("t") ?? "";
-  return NextResponse.redirect(new URL(`/baja?t=${encodeURIComponent(t)}`, LINK_URL), 302);
+  const e = request.nextUrl.searchParams.get("e");
+  return NextResponse.redirect(new URL(`/baja?t=${encodeURIComponent(t)}${e ? `&e=${encodeURIComponent(e)}` : ""}`, LINK_URL), 302);
 }
