@@ -50,6 +50,7 @@ export const DESTINOS: Record<string, { es: string; en: string }> = {
   "/cursos/remote-founder": { es: "Curso Remote Founder", en: "Remote Founder course" },
   "/cursos-relampago": { es: "Cursos relámpago", en: "Flash courses" },
   "/bienvenida#solicitar": { es: "Solicitar información", en: "Request information" },
+  "/challenges": { es: "45 MIN CHALLENGES", en: "45 MIN CHALLENGES" },
 };
 
 export const TIPOS_BLOQUE: Block["t"][] = [
@@ -136,7 +137,8 @@ export function parseBlock(raw: unknown, course: Curso | null = null): Block | n
       const text = str(o.text, 400);
       const button = str(o.button, 40);
       const pedido = str(o.href, 120);
-      const href = DESTINOS[pedido] ? pedido : course ? `/cursos/${course}` : "/bienvenida#solicitar";
+      // Además de los destinos fijos, el catálogo de challenges y la landing de cada uno.
+      const href = DESTINOS[pedido] || /^\/challenges(\/[a-z0-9-]{2,60})?$/.test(pedido) ? pedido : course ? `/cursos/${course}` : "/bienvenida#solicitar";
       return title && button ? { t: "cta", title, text, button, href } : null;
     }
   }
