@@ -1,6 +1,6 @@
 import { ENTITY } from "@/app/legal/entity";
 import { LINK_URL } from "@/lib/seo";
-import { pasaPor, tokenBaja, type Pintado } from "@/lib/ventas/plantilla";
+import { enlaceBaja, pasaPor, pixel, type Pintado } from "@/lib/ventas/plantilla";
 import type { Edicion, Tarjeta } from "@/lib/newsletter/contenido";
 
 // ══════════════════════════════════════════════════════════
@@ -96,7 +96,7 @@ export function pintarNewsletter(e: Edicion, id: string, email: string, locale: 
   const p = e.principal;
   const ir = (ruta: string) => pasaPor(id, ruta);
   const href = ir(p.ruta);
-  const baja = `${LINK_URL}/baja?t=${tokenBaja(email)}`;
+  const baja = enlaceBaja(email, id);
   const subject = `45 MIN · ${e.asunto}`;
   const T = en
     ? { hoy: "Today's challenge", llevas: "What you walk away with", pasos: "The 45 minutes, step by step", min: "min", herramientas: "Tools you'll use", mas: "3 more challenges for you", ver: "See it", guiados: "guided steps", practica: "min of hands-on practice", firma: "The ActiveXRemote team", responde: "Any questions? Just reply: a person from the team reads every email.", pase: "Already in your pass" }
@@ -245,6 +245,7 @@ ${relacionados}
 <p style="margin:0 0 4px 0;font-size:14px;font-weight:700;color:${TINTA};">${T.firma}</p>
 <p style="margin:0 0 18px 0;font-size:13px;line-height:1.55;color:${GRIS};">${T.responde}</p>
 <p style="margin:0;font-size:11px;line-height:1.55;color:#9a9aa2;">${pie}</p>
+${pixel(id)}
 </td></tr>
 
 </table>
@@ -278,5 +279,5 @@ ${relacionados}
     `${en ? "Unsubscribe" : "Darte de baja"}: ${baja}`,
   ].join("\n");
 
-  return { subject, html, text, unsubscribeUrl: `${LINK_URL}/api/baja?t=${tokenBaja(email)}` };
+  return { subject, html, text, unsubscribeUrl: enlaceBaja(email, id, true) };
 }

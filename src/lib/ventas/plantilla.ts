@@ -66,6 +66,20 @@ export function rutaSegura(r: string | null | undefined): string {
 
 export const pasaPor = (id: string, ruta: string) => `${LINK_URL}/v/${id}?to=${encodeURIComponent(rutaSegura(ruta))}`;
 
+/** El challenge al que lleva una ruta (/challenges/<slug> o /en/challenges/<slug>), si lleva a uno. */
+export function slugDeRuta(ruta: string): string | null {
+  const m = ruta.split(/[?#]/)[0].match(/^(?:\/en)?\/challenges\/([a-z0-9-]+)\/?$/);
+  return m && m[1] !== "afiliados" ? m[1] : null;
+}
+
+/** El píxel de apertura (ver /v/<id>/abierto). */
+export const pixel = (id: string) =>
+  `<img src="${LINK_URL}/v/${id}/abierto" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;opacity:0;">`;
+
+/** El enlace de baja: el token y, para saber qué correo la trajo, su id. */
+export const enlaceBaja = (email: string, id: string, api = false) =>
+  `${LINK_URL}${api ? "/api/baja" : "/baja"}?t=${tokenBaja(email)}${/^[0-9a-f-]{36}$/i.test(id) ? `&e=${id}` : ""}`;
+
 // ── Pintar ───────────────────────────────────────────────
 
 function bloqueHtml(b: Bloque, id: string): string {
@@ -103,7 +117,7 @@ function bloqueTexto(b: Bloque, id: string): string {
 export function pintar(c: Correo, id: string, email: string, locale: "es" | "en"): Pintado {
   const en = locale === "en";
   const subject = `ActiveXRemote · ${c.asunto}`;
-  const baja = `${LINK_URL}/baja?t=${tokenBaja(email)}`;
+  const baja = enlaceBaja(email, id);
   const cuerpo = c.bloques.map((b) => bloqueHtml(b, id)).join("\n");
   const firma = en ? "The ActiveXRemote team" : "El equipo de ActiveXRemote";
   const responde = en ? "Any questions? Just reply to this email: a person from the team reads it." : "¿Alguna duda? Responde a este correo: lo lee una persona del equipo.";
@@ -141,6 +155,7 @@ ${cuerpo}
 </td></tr>
 </table>
 <p style="margin:20px 0 0 0;font-family:${FUENTE};font-size:11px;line-height:1.5;color:#8d8d8d;max-width:560px;">${pie}</p>
+${pixel(id)}
 </td></tr>
 </table>
 </body>
@@ -158,5 +173,5 @@ ${cuerpo}
     `${en ? "Unsubscribe" : "Darte de baja"}: ${baja}`,
   ].join("\n");
 
-  return { subject, html, text, unsubscribeUrl: `${LINK_URL}/api/baja?t=${tokenBaja(email)}` };
+  return { subject, html, text, unsubscribeUrl: enlaceBaja(email, id, true) };
 }
