@@ -275,7 +275,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
   const delta = (ahora: number | null, antes: number | null, puntos: boolean, alReves = false) => {
     if (!pe || ahora == null || antes == null) return null;
     const d = ahora - antes;
-    if (Math.abs(d) < 0.05) return <em className="axr-nl-delta is-flat">= {L.vsPrev}</em>;
+    if (Math.abs(d) < 0.05) return <em className="axr-nl-delta is-flat" title={L.vsPrev}>=</em>;
     const bueno = alReves ? d < 0 : d > 0;
     return (
       <em className={`axr-nl-delta ${bueno ? "is-up" : "is-down"}`} title={L.vsPrev}>
@@ -810,7 +810,9 @@ function Embudo({ e, L, pct, nota }: { e: Embudo; L: T; pct: (a: number, b: numb
 function Calendario({ rango, porDia, sel, href, mesNombre, L, pct }: { rango: Rango; porDia: Dia[]; sel: string | null; href: (d: string) => string; mesNombre: (d: string) => string; L: T; pct: (a: number, b: number) => string }) {
   const datos = new Map(porDia.map((d) => [d.dia, d]));
   const meses: string[] = [];
-  for (let m = rango.hasta.slice(0, 7); m >= rango.desde.slice(0, 7) && meses.length < 6; m = masDias(`${m}-01`, -1).slice(0, 7)) meses.push(m);
+  // Sólo los meses con alguna newsletter (o el último, si no hay ninguna): sin cuadrículas vacías.
+  const conDatos = new Set(porDia.filter((d) => d.enviados + d.errores > 0).map((d) => d.dia.slice(0, 7)));
+  for (let m = rango.hasta.slice(0, 7); m >= rango.desde.slice(0, 7) && meses.length < 6; m = masDias(`${m}-01`, -1).slice(0, 7)) if (conDatos.has(m) || (!conDatos.size && !meses.length)) meses.push(m);
   const maxCtr = Math.max(0.0001, ...porDia.map((d) => (d.enviados ? d.clics / d.enviados : 0)));
   const hoy = madrid().dia;
   return (
