@@ -38,11 +38,9 @@ export function landingChallenge(ch: Challenge): OfertaConfig {
   const n = nDisponibles();
   const track = TRACK_OF[ch.category];
   const puntos =
-    track === "professional"
-      ? ["Un avance real en tu búsqueda en 45 minutos", "Vídeo guiado: se para para que lo hagas tú", "Plantilla y checklist para reutilizar"]
-      : track === "agents"
-        ? ["Una automatización funcionando en 45 minutos", "Paso a paso, con pausas para que lo montes tú", "Plantillas y prompts listos para copiar"]
-        : ["Un resultado real en 45 minutos, no teoría", "Vídeo guiado: se para para que lo hagas tú", "Plantilla y checklist para reutilizar"];
+    track === "agents"
+      ? ["Funcionando en 45 min", "Vídeo guiado", "Plantillas y prompts"]
+      : ["Resultado en 45 min", "Vídeo guiado", "Plantilla y checklist"];
   return {
     interes: `challenge ${ch.slug}`,
     single: ch,
@@ -65,9 +63,9 @@ export function landingEmpleo(): OfertaConfig {
     interes: "empleo",
     preview: porSlug(["cv-ats"])[0] ?? items[0],
     kicker: `Empleo en remoto · ${items.length} challenges`,
-    titulo: "Consigue trabajo en remoto con un método, no enviando CVs a ciegas",
-    sub: `${items.length} challenges de 45 minutos que te llevan del CV que nadie lee a la oferta firmada: filtros ATS, LinkedIn, entrevistas en inglés y negociación.`,
-    puntos: ["Un CV que supera los filtros ATS", "Un LinkedIn que encuentran los reclutadores", "Entrevistas y negociación con guion"],
+    titulo: "Consigue trabajo en remoto con método",
+    sub: "Del CV que nadie lee a la oferta firmada, en pasos de 45 minutos.",
+    puntos: ["CV que pasa el ATS", "LinkedIn visible", "Entrevistas en inglés"],
     porque: {
       titulo: "Por qué no te llaman, y cómo se arregla",
       items: [
@@ -78,7 +76,7 @@ export function landingEmpleo(): OfertaConfig {
     },
     lista: {
       titulo: "Todo el camino, en pasos de 45 minutos",
-      sub: "Hazlos en orden o empieza por el que más te urge. Todos entran en el pase.",
+      sub: "Cómpralos uno a uno o tenlos todos con el pase. Toca uno para ver su ficha.",
       items,
     },
     faq: FAQ_BASE,
@@ -115,9 +113,9 @@ export function landingChatbots(): OfertaConfig {
     interes: "chatbots",
     preview: items[0],
     kicker: `Chatbots con IA · ${items.length} challenges`,
-    titulo: "Monta chatbots con IA que atienden, venden y no se toman vacaciones",
-    sub: "WhatsApp, Instagram, tu web, Telegram, voz… Un challenge por canal: en 45 minutos tienes un bot funcionando con la información de tu negocio.",
-    puntos: ["Bots para WhatsApp, Instagram, web y más", "Con tu información: FAQ, catálogo y pedidos", "Desde nivel inicial, sin programar"],
+    titulo: "Monta chatbots con IA que atienden y venden 24/7",
+    sub: "WhatsApp, Instagram, tu web, voz… Un bot funcionando en 45 minutos por canal.",
+    puntos: ["WhatsApp e Instagram", "Con tu información", "Desde nivel inicial"],
     porque: {
       titulo: "Para quién es",
       items: [
@@ -128,7 +126,7 @@ export function landingChatbots(): OfertaConfig {
     },
     lista: {
       titulo: "Un bot por canal",
-      sub: "Empieza por el chat de tu web (nivel inicial) y sube cuando quieras. Todos entran en el pase.",
+      sub: "Empieza por el chat de tu web (nivel inicial) y sube cuando quieras. Uno a uno o todos con el pase.",
       items,
     },
     faq: FAQ_BASE,
@@ -159,13 +157,12 @@ export function landingRemoteAndTalent(): OfertaConfig {
     preview: porSlug(["linkedin-reclutadores"])[0] ?? items[0],
     contexto: {
       logo: "/logos/remoteandtalent.svg",
-      marca: "Remote & Talent",
-      texto: "te trae esta selección para que llegues a cada oferta con tu perfil a punto.",
+      texto: "Vienes de la newsletter de Remote & Talent",
     },
-    kicker: "Para el talento de Remote & Talent",
+    kicker: `${items.length} challenges para tu candidatura`,
     titulo: "Que tu perfil esté listo antes de que llegue la oferta",
-    sub: "Cada semana recibes ofertas remotas. Para que te llamen, tu CV, tu LinkedIn y tu entrevista tienen que estar a la altura. Te ayudamos a dejarlos listos, en sesiones de 45 minutos.",
-    puntos: ["CV adaptado a cada oferta y apto para ATS", "LinkedIn optimizado para las búsquedas de reclutadores", "Entrevistas practicadas, también en inglés"],
+    sub: "Ya recibes las ofertas. Ahora deja a punto tu CV, tu LinkedIn y tu entrevista, en 45 minutos cada uno.",
+    puntos: ["CV apto para ATS", "LinkedIn optimizado", "Entrevistas en inglés"],
     porque: {
       titulo: "Antes de nada, un poco de contexto",
       items: [
