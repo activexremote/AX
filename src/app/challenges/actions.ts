@@ -26,6 +26,17 @@ import {
   slugFromOffer,
 } from "@/lib/challenges/catalog";
 import { videoMeta } from "@/lib/challenges/videos";
+import {
+  CUPON_PROMO_MES,
+  PROMO_ANUAL_CENTS,
+  PROMO_ANUAL_PCT,
+  PROMO_MES_CENTS,
+  PROMO_MES_PCT,
+  PROMO_OFFER,
+  esPromo,
+  promoActiva,
+  type Promo,
+} from "@/lib/challenges/promo";
 import { afiliadoDeLaVisita } from "@/lib/afiliados/datos";
 import { quoteUpgrade, upgradePass, type UpgradeQuote } from "@/lib/challenges/upgrade";
 import {
@@ -60,7 +71,7 @@ export type ChallengeCheckoutResult =
  *  · `pase`: cambiar la compra por el pase (suelto → pase PC, pase PC →
  *    PC + móvil) con el primer mes al 10 % menos. Desde el segundo mes, precio normal.
  */
-export type MejoraPago = { extra?: string | null; pase?: boolean };
+export type MejoraPago = { extra?: string | null; pase?: boolean; promo?: Promo | null };
 
 /** El descuento de las ofertas de la página de pago, en %. */
 const DESCUENTO_MEJORA = 10;
@@ -88,6 +99,21 @@ async function cuponPrimerMes(): Promise<string> {
   }
 }
 
+/** El cupón de la promo mensual de las landings: -10 % cada mes, para siempre. */
+async function cuponPromoMes(): Promise<string> {
+  try {
+    return (await stripe().coupons.retrieve(CUPON_PROMO_MES)).id;
+  } catch {
+    const c = await stripe().coupons.create({
+      id: CUPON_PROMO_MES,
+      percent_off: PROMO_MES_PCT,
+      duration: "forever",
+      name: `Pase -${PROMO_MES_PCT} % cada mes (promo de enero)`,
+    });
+    return c.id;
+  }
+}
+
 export async function startChallengeCheckout(
   offerKey: string,
   embedded = false,
@@ -98,6 +124,11 @@ export async function startChallengeCheckout(
   const locale = await getLocale();
   if (!stripeConfigured()) return { error: "not_configured" };
   if (!isChallengeOffer(offerKey)) return { error: "missing_offer" };
+
+  // La promo de las landings: sólo sobre el pase PC + móvil y antes de la
+  // fecha límite. Fuera de eso se ignora y se cobra el precio normal.
+  const promo: Promo | null = esPromo(mejora.promo) && offerKey === PROMO_OFFER && promoActiva() ? mejora.promo : null;
+  if (promo) mejora = { promo };
 
   // La oferta que se cobra: la del botón o, si se acepta la mejora, el pase.
   const efectiva = mejora.pase ? paseMejora(offerKey) : offerKey;
@@ -128,7 +159,14 @@ export async function startChallengeCheckout(
 
   const extraCents = Math.round((CHALLENGE_PRICE_CENTS * (100 - DESCUENTO_MEJORA)) / 100);
   const base = totalAmount(offer);
-  const amountTotal = mejora.pase ? Math.round((base * (100 - DESCUENTO_MEJORA)) / 100) : base + (extra ? extraCents : 0);
+  const amountTotal =
+    promo === "enero-anual"
+      ? PROMO_ANUAL_CENTS
+      : promo === "enero-mes"
+        ? PROMO_MES_CENTS
+        : mejora.pase
+          ? Math.round((base * (100 - DESCUENTO_MEJORA)) / 100)
+          : base + (extra ? extraCents : 0);
 
   // Al cambiar lo que se compra en la página de pago se sigue con el MISMO
   // pedido: si no, cada cambio dejaría un pedido «abandonado».
@@ -192,9 +230,22 @@ export async function startChallengeCheckout(
           billing_address_collection: "required" as const,
           tax_id_collection: { enabled: true },
         };
-    const lineItems: NonNullable<Parameters<typeof crearSesionCheckout>[0]["line_items"]> = [
-      { price: await verifiedPriceId(offer), quantity: 1 },
-    ];
+    const priceId = await verifiedPriceId(offer);
+    const lineItems: NonNullable<Parameters<typeof crearSesionCheckout>[0]["line_items"]> = [{ price: priceId, quantity: 1 }];
+    if (promo === "enero-anual") {
+      // El anual no tiene price_… propio: se cobra sobre el producto del pase
+      // con un precio anual en línea. Mismo producto, mismo webhook.
+      const product = (await stripe().prices.retrieve(priceId)).product;
+      lineItems[0] = {
+        quantity: 1,
+        price_data: {
+          currency: offer.currency,
+          unit_amount: PROMO_ANUAL_CENTS,
+          recurring: { interval: "year" },
+          product: typeof product === "string" ? product : product.id,
+        },
+      };
+    }
     if (extra) {
       lineItems.push({
         quantity: 1,
@@ -207,7 +258,14 @@ export async function startChallengeCheckout(
     }
     // Un cupón y los códigos promocionales no van juntos en Stripe: con la
     // mejora del pase manda el cupón.
-    const descuento = mejora.pase ? { discounts: [{ coupon: await cuponPrimerMes() }] } : { allow_promotion_codes: true };
+    const descuento =
+      promo === "enero-mes"
+        ? { discounts: [{ coupon: await cuponPromoMes() }] }
+        : promo === "enero-anual"
+          ? {}
+          : mejora.pase
+            ? { discounts: [{ coupon: await cuponPrimerMes() }] }
+            : { allow_promotion_codes: true };
     const session = await crearSesionCheckout({
       ...ui,
       mode: offer.mode,
@@ -224,10 +282,11 @@ export async function startChallengeCheckout(
         origen: "challenges",
         ...(extra ? { extra: extra.slug } : {}),
         ...(mejora.pase ? { mejora: "pase-primer-mes-10" } : {}),
+        ...(promo ? { promo: promo === "enero-anual" ? `anual-${PROMO_ANUAL_PCT}` : `mes-${PROMO_MES_PCT}` } : {}),
         ...(afiliado && affiliateId ? { afiliado: afiliado.code } : {}),
       },
       ...(offer.mode === "subscription"
-        ? { subscription_data: { metadata: { order_id: orderId, plan: "mensual" }, description } }
+        ? { subscription_data: { metadata: { order_id: orderId, plan: promo === "enero-anual" ? "anual" : "mensual" }, description: promo === "enero-anual" ? `${description} · anual` : description } }
         : {
             payment_intent_data: { metadata: { order_id: orderId }, description },
             customer_creation: "always" as const,

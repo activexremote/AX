@@ -21,6 +21,7 @@ import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { proFor } from "@/lib/challenges/videos";
 import { preciosVisita } from "@/lib/moneda/servidor";
 import { getLocale } from "@/lib/i18n/server";
+import { PROMO_ANUAL_CENTS, PROMO_ANUAL_PCT, PROMO_MES_CENTS, PROMO_MES_PCT, PROMO_OFFER, esPromo, promoActiva } from "@/lib/challenges/promo";
 import "./pagar.scss";
 
 export const viewport: Viewport = { themeColor: "#f6f5fb" };
@@ -42,8 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const DESCUENTO = 10;
 const menos = (cents: number) => Math.round((cents * (100 - DESCUENTO)) / 100);
 
-export default async function PagarChallenge({ searchParams }: { searchParams: Promise<{ oferta?: string }> }) {
-  const { oferta = "" } = await searchParams;
+export default async function PagarChallenge({ searchParams }: { searchParams: Promise<{ oferta?: string; promo?: string }> }) {
+  const { oferta = "", promo: promoParam } = await searchParams;
   if (!isChallengeOffer(oferta)) notFound();
   const locale = await getLocale();
   const c = challengesCopy[locale];
@@ -91,15 +92,39 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
         ? { key: PASS_PLUS_OFFER, name: k.plus, title: fill(k.plusTitle), body: fmtx(k.plusBody, menos(PASS_PLUS_PRICE_CENTS), PASS_PLUS_PRICE_CENTS), then: k.thenMonthly.replace("{p}", P.fmt(PASS_PLUS_PRICE_CENTS)), points: puntos(g.plus.points) }
         : null;
 
+  // La promo de las landings de anuncios (lib/challenges/promo.ts): sólo
+  // sobre el pase PC + móvil y antes de la fecha. El servidor lo vuelve a
+  // comprobar al abrir la sesión de Stripe.
+  const promo = esPromo(promoParam) && oferta === PROMO_OFFER && promoActiva() && !mine.pass ? promoParam : null;
+  if (promo) {
+    const en = locale === "en";
+    if (promo === "enero-anual") {
+      producto.name = `${k.plus} · ${en ? "annual" : "anual"} -${PROMO_ANUAL_PCT} %`;
+      producto.cadence = en ? "Billed yearly" : "Pago anual";
+      producto.price = P.fmt(PROMO_ANUAL_CENTS);
+    } else {
+      producto.name = `${k.plus} · -${PROMO_MES_PCT} % ${en ? "every month" : "cada mes"}`;
+      producto.price = P.fmt(PROMO_MES_CENTS);
+    }
+  }
+
   const datos: DatosPago = {
+    promo,
     offerKey: oferta,
     kind,
     producto,
     back: ch ? `/challenges/${ch.slug}` : "/challenges",
     otros: mine.pass ? [] : otros,
     extra: otros.length && !mine.pass ? { title: fill(k.addTitle), body: fmtx(k.addBody, menos(CHALLENGE_PRICE_CENTS), CHALLENGE_PRICE_CENTS) } : null,
-    mejoraPase: mine.pass ? null : mejoraPase,
-    passThen: kind === "single" ? null : k.thenMonthly.replace("{p}", producto.price),
+    mejoraPase: mine.pass || promo ? null : mejoraPase,
+    passThen:
+      kind === "single"
+        ? null
+        : promo === "enero-anual"
+          ? locale === "en"
+            ? `Then ${producto.price}/year. Cancel anytime.`
+            : `Después, ${producto.price} al año. Cancelas cuando quieras.`
+          : k.thenMonthly.replace("{p}", producto.price),
     k,
     pay: c.pay,
     errors: c.errors,

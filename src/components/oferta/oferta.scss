@@ -1,0 +1,655 @@
+// ══════════════════════════════════════════════════════════
+//  Landings de anuncios (/oferta/…): claras, ligeras y para el móvil
+//  Un solo verde para comprar, tinta oscura para leer, nada más.
+// ══════════════════════════════════════════════════════════
+$ink: #161326;
+$body: #4a4760;
+$muted: #807c96;
+$line: #e8e5f2;
+$tint: #f7f6fb;
+$go: #0c8a4d;
+$go-deep: #08713e;
+$accent: #5b4bf5;
+
+.axr-of {
+  min-height: 100dvh;
+  background: #fff;
+  color: $ink;
+  font-family: var(--axr-sans, Inter), system-ui, sans-serif;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  // La barra fija no tapa el pie.
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+
+  * { box-sizing: border-box; }
+  :where(h1, h2, h3, p) { margin: 0; }
+  :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+  h1 {
+    font-size: clamp(1.9rem, 7.6vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(1.45rem, 5.6vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+}
+
+// ── Botones ──────────────────────────────────────────────
+.axr-of-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0.9rem 1.4rem;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  font: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  &:active { transform: scale(0.98); }
+  &:disabled { opacity: 0.6; cursor: default; }
+
+  &--go {
+    background: $go;
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(12, 138, 77, 0.24);
+    &:hover { background: $go-deep; }
+  }
+  &--line {
+    background: #fff;
+    color: $ink;
+    border-color: $line;
+    &:hover { border-color: $ink; }
+  }
+  &--full { width: 100%; }
+}
+
+.axr-of-link {
+  background: none;
+  border: 0;
+  padding: 0.6rem 0;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: $accent;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.axr-of-kicker {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+// ── Franja de la promo y cabecera ────────────────────────
+.axr-of-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.7rem;
+  padding: 0.6rem 1rem;
+  padding-top: max(0.6rem, env(safe-area-inset-top));
+  background: $ink;
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  b { font-weight: 700; }
+
+  &__reloj {
+    font-variant-numeric: tabular-nums;
+    b { display: inline-block; padding: 0.05rem 0.3rem; border-radius: 6px; background: rgba(255, 255, 255, 0.14); font-weight: 700; }
+  }
+}
+
+.axr-of-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+
+  &__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: $ink;
+    text-decoration: none;
+    span { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.16em; }
+  }
+  &__agente {
+    background: $tint;
+    border: 1px solid $line;
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $ink;
+    cursor: pointer;
+  }
+}
+
+// ── Héroe ────────────────────────────────────────────────
+.axr-of-hero {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.2rem 1.25rem 2.2rem;
+
+  &__sub {
+    margin-top: 0.9rem;
+    font-size: 1.08rem;
+    line-height: 1.5;
+    color: $body;
+  }
+  &__ctas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.5rem;
+  }
+  &__precio {
+    font-size: 0.86rem;
+    color: $muted;
+    s { margin-left: 0.25rem; }
+  }
+}
+
+.axr-of-contexto {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: $tint;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: $body;
+  // El logo de Remote & Talent es blanco: va sobre su ficha oscura.
+  img { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 9px; background: $ink; object-fit: contain; }
+  b { color: $ink; }
+}
+
+.axr-of-checks {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  li {
+    position: relative;
+    padding-left: 1.7rem;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    &::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      display: grid;
+      place-items: center;
+      width: 1.2rem;
+      height: 1.2rem;
+      border-radius: 50%;
+      background: rgba(12, 138, 77, 0.12);
+      color: $go;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+  }
+}
+
+.axr-of-confianza {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1rem;
+  margin-top: 1.1rem;
+  font-size: 0.78rem;
+  color: $muted;
+  li::before { content: "•"; margin-right: 0.4rem; color: $go; }
+}
+
+// ── Secciones ────────────────────────────────────────────
+.axr-of-sec {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.6rem 1.25rem;
+
+  &--tint {
+    max-width: none;
+    background: $tint;
+    border-block: 1px solid $line;
+    padding-inline: max(1.25rem, calc((100% - 680px) / 2));
+  }
+  &__sub {
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: $body;
+  }
+  &__cta { margin-top: 1.6rem; }
+  h2 + .axr-of-cards,
+  h2 + .axr-of-porque,
+  h2 + .axr-of-pasos,
+  h2 + .axr-of-faq { margin-top: 1.3rem; }
+}
+
+.axr-of-porque {
+  display: grid;
+  gap: 0.9rem;
+  li { display: flex; gap: 0.85rem; }
+  span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+    background: $tint;
+    border: 1px solid $line;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  b { display: block; font-size: 1rem; }
+  p { margin-top: 0.2rem; font-size: 0.94rem; line-height: 1.45; color: $body; }
+}
+
+.axr-of-video {
+  margin-top: 1.2rem;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(22, 19, 38, 0.14);
+  background: #000;
+}
+.axr-of-lock {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  padding: 1.2rem;
+  text-align: center;
+  color: #fff;
+  b { font-size: 1.15rem; }
+  p { font-size: 0.92rem; opacity: 0.85; }
+}
+
+.axr-of-cards {
+  display: grid;
+  gap: 0.7rem;
+  li {
+    padding: 1rem 1.1rem;
+    border: 1px solid $line;
+    border-radius: 16px;
+    background: #fff;
+  }
+  b { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: $go; }
+  p { margin-top: 0.35rem; font-size: 0.98rem; line-height: 1.45; }
+}
+
+.axr-of-files,
+.axr-of-tools {
+  margin-top: 1.3rem;
+  small {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+}
+.axr-of-files li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid $line;
+  font-size: 0.94rem;
+  &::before { content: "↓"; margin-right: 0.55rem; color: $go; font-weight: 800; }
+}
+.axr-of-tools span {
+  display: inline-block;
+  margin: 0 0.35rem 0.4rem 0;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: $tint;
+  border: 1px solid $line;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.axr-of-lista {
+  margin-top: 1.2rem;
+  border-top: 1px solid $line;
+  li { border-bottom: 1px solid $line; }
+  summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.9rem 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.38;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: "+"; margin-left: auto; padding-left: 0.6rem; color: $muted; font-weight: 400; font-size: 1.2rem; line-height: 1; }
+    i { flex: none; width: 0.55rem; height: 0.55rem; margin-top: 0.45rem; border-radius: 50%; }
+  }
+  details[open] summary::after { content: "−"; }
+  p { padding: 0 0 0.4rem 1.25rem; font-size: 0.93rem; line-height: 1.45; color: $body; }
+  small { display: block; padding: 0 0 0.9rem 1.25rem; font-size: 0.8rem; color: $muted; }
+}
+
+// ── Planes ───────────────────────────────────────────────
+.axr-of-planes__reloj {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: $body;
+  font-variant-numeric: tabular-nums;
+  b { color: $ink; }
+}
+
+.axr-of-planes {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+}
+
+.axr-of-plan {
+  position: relative;
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.3rem 1.2rem 1.2rem;
+  border: 1.5px solid $line;
+  border-radius: 20px;
+  background: #fff;
+
+  &--top {
+    border-color: $go;
+    box-shadow: 0 14px 34px rgba(12, 138, 77, 0.14);
+  }
+  &__badge {
+    justify-self: start;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: $go;
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    &--soft { background: rgba(12, 138, 77, 0.12); color: $go-deep; }
+  }
+  h3 { font-size: 1.15rem; font-weight: 800; }
+  &__precio {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    b { font-size: 2.2rem; letter-spacing: -0.03em; font-weight: 800; }
+    span { color: $muted; font-weight: 600; }
+    s { margin-left: 0.35rem; color: $muted; }
+  }
+  &__nota { font-size: 0.88rem; color: $body; margin-bottom: 0.5rem; s { color: $muted; } }
+}
+
+.axr-of-incluye {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.4rem 0.2rem 0;
+  li {
+    position: relative;
+    padding-left: 1.5rem;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: $body;
+    &::before { content: "✓"; position: absolute; left: 0; color: $go; font-weight: 800; }
+  }
+}
+
+.axr-of-single {
+  padding: 0.9rem 1rem;
+  border: 1px dashed $line;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: $body;
+  a { color: $ink; font-weight: 700; }
+}
+.axr-of-moneda { font-size: 0.78rem; color: $muted; }
+
+// ── Cómo funciona y FAQ ──────────────────────────────────
+.axr-of-pasos {
+  display: grid;
+  gap: 0.8rem;
+  counter-reset: paso;
+  li {
+    counter-increment: paso;
+    position: relative;
+    padding: 0.2rem 0 0.2rem 2.8rem;
+    &::before {
+      content: counter(paso);
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: $ink;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+  }
+  b { font-size: 1rem; }
+  p { margin-top: 0.15rem; font-size: 0.93rem; line-height: 1.45; color: $body; }
+}
+
+.axr-of-faq {
+  border-top: 1px solid $line;
+  details { border-bottom: 1px solid $line; }
+  summary {
+    display: flex;
+    gap: 0.6rem;
+    padding: 1rem 0;
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.38;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: "+"; margin-left: auto; color: $muted; font-weight: 400; font-size: 1.2rem; line-height: 1; }
+  }
+  details[open] summary::after { content: "−"; }
+  p { padding-bottom: 1rem; font-size: 0.94rem; line-height: 1.5; color: $body; }
+}
+
+// ── Cierre y pie ─────────────────────────────────────────
+.axr-of-cierre {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 2.4rem;
+  text-align: center;
+  p { margin-bottom: 0.7rem; font-size: 1rem; line-height: 1.5; color: $body; }
+}
+
+.axr-of-pie {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  padding: 1.6rem 1.25rem;
+  border-top: 1px solid $line;
+  font-size: 0.78rem;
+  color: $muted;
+  text-align: center;
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; }
+  a { color: inherit; text-decoration: none; &:hover { color: $ink; } }
+}
+
+// ── Barra fija (móvil) ───────────────────────────────────
+.axr-of-barra {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  padding-bottom: max(0.7rem, env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid $line;
+  box-shadow: 0 -8px 24px rgba(22, 19, 38, 0.08);
+  transform: translateY(110%);
+  transition: transform 0.25s ease;
+  &.is-on { transform: none; }
+  div { display: grid; line-height: 1.2; }
+  b { font-size: 1.05rem; font-weight: 800; }
+  small { font-size: 0.74rem; color: $muted; }
+  .axr-of-btn { min-height: 46px; padding: 0.6rem 1.2rem; flex: none; }
+
+  @media (min-width: 900px) {
+    left: 50%;
+    right: auto;
+    bottom: 1rem;
+    width: 560px;
+    border: 1px solid $line;
+    border-radius: 18px;
+    transform: translate(-50%, 140%);
+    &.is-on { transform: translate(-50%, 0); }
+  }
+}
+
+// ── Hoja «que me llame un agente» ────────────────────────
+.axr-of-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+
+  &__fondo {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(22, 19, 38, 0.45);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  &__panel {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 1.6rem 1.25rem;
+    padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    background: #fff;
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @media (min-width: 600px) {
+      margin-bottom: 8vh;
+      border-radius: 22px;
+    }
+  }
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+  &.is-open {
+    visibility: visible;
+    transition: none;
+    pointer-events: auto;
+    .axr-of-sheet__fondo { opacity: 1; }
+    .axr-of-sheet__panel { transform: none; }
+  }
+  @media (min-width: 600px) { align-items: center; }
+
+  &__x {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.7rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 0;
+    border-radius: 50%;
+    background: $tint;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  form { display: grid; gap: 0.8rem; }
+  h2 { font-size: 1.45rem; padding-right: 2.5rem; }
+  form > p { font-size: 0.95rem; line-height: 1.45; color: $body; }
+  label { display: grid; gap: 0.3rem; }
+  label span { font-size: 0.82rem; font-weight: 700; }
+  input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid $line;
+    border-radius: 12px;
+    font: inherit;
+    // 16px como mínimo: con menos, iOS hace zoom al enfocar el campo.
+    font-size: 16px;
+    color: $ink;
+    background: #fff;
+    &:focus { outline: none; border-color: $go; box-shadow: 0 0 0 3px rgba(12, 138, 77, 0.15); }
+  }
+  &__trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  &__err { color: #c0262d; font-size: 0.9rem; font-weight: 600; }
+  small { font-size: 0.76rem; color: $muted; line-height: 1.4; a { color: inherit; } }
+
+  &__ok {
+    display: grid;
+    gap: 0.8rem;
+    justify-items: center;
+    text-align: center;
+    padding: 1rem 0 0.4rem;
+    > span {
+      display: grid;
+      place-items: center;
+      width: 3.2rem;
+      height: 3.2rem;
+      border-radius: 50%;
+      background: rgba(12, 138, 77, 0.12);
+      color: $go;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    h2 { padding: 0; }
+    p { font-size: 0.95rem; line-height: 1.45; color: $body; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axr-of-barra,
+  .axr-of-sheet__panel,
+  .axr-of-sheet__fondo { transition: none; }
+}

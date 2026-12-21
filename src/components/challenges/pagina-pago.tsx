@@ -50,6 +50,8 @@ type Copy = (typeof challengesCopy)["es"]["checkout"];
 
 export type DatosPago = {
   offerKey: string;
+  /** Promo de las landings de anuncios (lib/challenges/promo.ts). */
+  promo?: MejoraPago["promo"];
   kind: "single" | "pass" | "plus";
   producto: { name: string; label: string; cadence: string; price: string; points: string[] };
   back: string;
@@ -68,7 +70,7 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
   const href = (p: string) => (datos.locale === "en" ? `/en${p}` : p);
   const [sesion, setSesion] = useState<{ clientSecret: string; needsEmail: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [mejora, setMejora] = useState<MejoraPago>({});
+  const [mejora, setMejora] = useState<MejoraPago>(datos.promo ? { promo: datos.promo } : {});
   const [cambiando, setCambiando] = useState(false);
   const [elegido, setElegido] = useState(datos.otros[0]?.slug ?? "");
   const abierta = useRef(false);
@@ -117,13 +119,13 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
     abierta.current = true;
     // Si la red falla, se enseña el error con «Volver a intentarlo» en vez
     // de dejar «Cargando» para siempre.
-    startChallengeCheckout(datos.offerKey, true)
+    startChallengeCheckout(datos.offerKey, true, datos.promo ? { promo: datos.promo } : {})
       .then((r) => {
         if ("error" in r) setError(r.error);
         else if ("clientSecret" in r) setSesion(r);
       })
       .catch(() => setError("stripe"));
-  }, [datos.offerKey]);
+  }, [datos.offerKey, datos.promo]);
 
   async function cambiar(m: MejoraPago) {
     if (!sesion || cambiando) return;
