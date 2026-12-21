@@ -36,7 +36,7 @@ export function OfertaTrack({ interes }: { interes: string }) {
 }
 
 /** Cuenta atrás hasta el final de la promo. Se pinta tras montar: así el HTML del servidor y el del navegador coinciden. */
-export function CuentaAtras({ hasta, className }: { hasta: string; className?: string }) {
+export function CuentaAtras({ hasta, className, segundos = true }: { hasta: string; className?: string; segundos?: boolean }) {
   const [resto, setResto] = useState<number | null>(null);
   useEffect(() => {
     const fin = Date.parse(hasta);
@@ -53,7 +53,7 @@ export function CuentaAtras({ hasta, className }: { hasta: string; className?: s
   const dd = (n: number) => String(n).padStart(2, "0");
   return (
     <span className={className} aria-label={`Quedan ${d} días y ${h} horas`}>
-      {d > 0 && <b>{d}d</b>} <b>{dd(h)}h</b> <b>{dd(m)}m</b> <b>{dd(s)}s</b>
+      {d > 0 && <b>{d}d</b>} <b>{dd(h)}h</b> <b>{dd(m)}m</b>{segundos && <> <b>{dd(s)}s</b></>}
     </span>
   );
 }
@@ -190,7 +190,7 @@ export function AgenteSheet({ interes }: { interes: string }) {
 }
 
 /** Barra fija abajo en el móvil: aparece al pasar el héroe y se esconde al llegar a los planes. */
-export function BarraFija({ precio, nota }: { precio: string; nota: string }) {
+export function BarraFija({ precio, nota, href, cta }: { precio: string; nota: string; href: string; cta: string }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("axr-of-hero");
@@ -216,8 +216,8 @@ export function BarraFija({ precio, nota }: { precio: string; nota: string }) {
         <b>{precio}</b>
         <small>{nota}</small>
       </div>
-      <a href="#planes" className="axr-of-btn axr-of-btn--go" tabIndex={visible ? 0 : -1}>
-        Ver oferta
+      <a href={href} className="axr-of-btn axr-of-btn--go" tabIndex={visible ? 0 : -1} {...(href.startsWith("#") ? {} : { "data-cta": "suelto-barra" })}>
+        {cta}
       </a>
     </div>
   );

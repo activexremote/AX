@@ -1,6 +1,9 @@
 // ══════════════════════════════════════════════════════════
-//  Landings de anuncios (/oferta/…): claras, ligeras y para el móvil
-//  Un solo verde para comprar, tinta oscura para leer, nada más.
+//  Landings de anuncios (/oferta/…): claras, visuales y para el móvil
+//
+//  La primera pantalla del móvil (≈ 390 × 660 en el navegador de Instagram)
+//  lleva imagen animada, titular, precio y los botones de compra. Todo lo
+//  que va en ella está medido para caber sin hacer scroll.
 // ══════════════════════════════════════════════════════════
 $ink: #161326;
 $body: #4a4760;
@@ -10,6 +13,7 @@ $tint: #f7f6fb;
 $go: #0c8a4d;
 $go-deep: #08713e;
 $accent: #5b4bf5;
+$night: #120f22;
 
 .axr-of {
   min-height: 100dvh;
@@ -24,12 +28,14 @@ $accent: #5b4bf5;
   * { box-sizing: border-box; }
   :where(h1, h2, h3, p) { margin: 0; }
   :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+
   h1 {
-    font-size: clamp(1.9rem, 7.6vw, 3.1rem);
+    font-size: clamp(1.6rem, 6.9vw, 3rem);
     line-height: 1.08;
     letter-spacing: -0.03em;
     font-weight: 800;
     text-wrap: balance;
+    &.is-largo { font-size: clamp(1.35rem, 5.8vw, 2.6rem); }
   }
   h2 {
     font-size: clamp(1.45rem, 5.6vw, 2.1rem);
@@ -45,25 +51,42 @@ $accent: #5b4bf5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 54px;
-  padding: 0.9rem 1.4rem;
+  gap: 0.35rem;
+  min-height: 52px;
+  padding: 0.7rem 1.2rem;
   border-radius: 14px;
   border: 1.5px solid transparent;
   font: inherit;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s ease;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   &:active { transform: scale(0.98); }
   &:disabled { opacity: 0.6; cursor: default; }
+  b { font-weight: 800; }
 
   &--go {
+    position: relative;
+    overflow: hidden;
     background: $go;
     color: #fff;
-    box-shadow: 0 8px 22px rgba(12, 138, 77, 0.24);
+    box-shadow: 0 8px 22px rgba(12, 138, 77, 0.26);
     &:hover { background: $go-deep; }
+    // Un brillo que cruza el botón cada pocos segundos: llama la mirada sin
+    // mover nada de sitio.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+      transform: translateX(-120%);
+      animation: of-brillo 4.5s ease-in-out 1.2s infinite;
+      pointer-events: none;
+    }
   }
   &--line {
     background: #fff;
@@ -72,15 +95,38 @@ $accent: #5b4bf5;
     &:hover { border-color: $ink; }
   }
   &--full { width: 100%; }
+
+  // Botón de dos líneas: qué es arriba, precio abajo.
+  &__dos {
+    display: grid;
+    gap: 0.1rem;
+    > span { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    em {
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      background: rgba(12, 138, 77, 0.12);
+      color: $go-deep;
+      font-style: normal;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    small { font-size: 0.8rem; font-weight: 600; opacity: 0.8; s { margin-left: 0.35rem; opacity: 0.7; } }
+  }
+  &--go &__dos em { background: rgba(255, 255, 255, 0.22); color: #fff; }
+}
+
+@keyframes of-brillo {
+  0%, 60% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
 }
 
 .axr-of-link {
   background: none;
   border: 0;
-  padding: 0.6rem 0;
+  padding: 0;
   font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.86rem;
+  font-weight: 700;
   color: $accent;
   cursor: pointer;
   text-decoration: underline;
@@ -89,9 +135,9 @@ $accent: #5b4bf5;
 
 .axr-of-kicker {
   display: inline-block;
-  margin-bottom: 0.6rem;
-  font-size: 0.74rem;
-  font-weight: 700;
+  margin-bottom: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: $accent;
@@ -100,140 +146,259 @@ $accent: #5b4bf5;
 // ── Franja de la promo y cabecera ────────────────────────
 .axr-of-promo {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem 0.7rem;
-  padding: 0.6rem 1rem;
-  padding-top: max(0.6rem, env(safe-area-inset-top));
-  background: $ink;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  padding-top: max(0.45rem, env(safe-area-inset-top));
+  background: linear-gradient(90deg, $night, #2a2160 50%, $night);
+  background-size: 200% 100%;
+  animation: of-franja 8s linear infinite;
   color: #fff;
-  font-size: 0.82rem;
-  line-height: 1.35;
+  font-size: 0.76rem;
+  line-height: 1.3;
   text-align: center;
   text-decoration: none;
-  b { font-weight: 700; }
+  white-space: nowrap;
+  b { color: #7ef0b6; font-weight: 800; }
 
   &__reloj {
     font-variant-numeric: tabular-nums;
-    b { display: inline-block; padding: 0.05rem 0.3rem; border-radius: 6px; background: rgba(255, 255, 255, 0.14); font-weight: 700; }
+    b { display: inline-block; padding: 0.05rem 0.25rem; border-radius: 5px; background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 700; }
   }
 }
+@keyframes of-franja { to { background-position: -200% 0; } }
 
 .axr-of-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 720px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 0.9rem 1.25rem;
+  padding: 0.6rem 1rem;
 
   &__marca {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem;
     color: $ink;
     text-decoration: none;
-    span { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.16em; }
+    span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; }
   }
   &__agente {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     background: $tint;
     border: 1px solid $line;
     border-radius: 999px;
-    padding: 0.45rem 0.85rem;
+    padding: 0.4rem 0.75rem;
     font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 700;
     color: $ink;
     cursor: pointer;
+    svg { color: $go; }
   }
 }
 
-// ── Héroe ────────────────────────────────────────────────
+// ── Primera pantalla ─────────────────────────────────────
 .axr-of-hero {
-  max-width: 720px;
+  display: grid;
+  gap: 0.9rem;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 1.2rem 1.25rem 2.2rem;
+  padding: 0.2rem 1rem 1.6rem;
 
+  &__txt { display: grid; align-content: start; }
   &__sub {
-    margin-top: 0.9rem;
-    font-size: 1.08rem;
-    line-height: 1.5;
+    margin-top: 0.45rem;
+    font-size: 0.98rem;
+    line-height: 1.42;
     color: $body;
+    // Dos líneas como mucho en el móvil: el precio tiene que verse.
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   &__ctas {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
   }
-  &__precio {
-    font-size: 0.86rem;
+  &__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem 0.9rem;
+    margin-top: 0.6rem;
+    font-size: 0.76rem;
     color: $muted;
-    s { margin-left: 0.25rem; }
+    > span { display: inline-flex; align-items: center; gap: 0.25rem; svg { color: $go; } }
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 3rem;
+    padding: 2rem 1.5rem 3.5rem;
+    .axr-of-hero__txt { order: -1; }
+    .axr-of-hero__sub { -webkit-line-clamp: 4; font-size: 1.1rem; }
+    .axr-of-hero__pie { justify-content: flex-start; }
   }
 }
+
+// La imagen: tarjeta oscura con la ilustración animada del challenge.
+.axr-of-visual {
+  position: relative;
+  display: block;
+  height: clamp(150px, 24vh, 210px);
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--c) 55%, transparent), transparent 60%),
+    radial-gradient(90% 80% at 10% 100%, rgba(91, 75, 245, 0.45), transparent 60%),
+    $night;
+  box-shadow: 0 16px 36px rgba(22, 19, 38, 0.18);
+  text-decoration: none;
+
+  &__art { position: absolute; inset: 6% 4% 4%; width: 92%; height: 90%; }
+  &__chips {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    display: flex;
+    gap: 0.35rem;
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+  }
+  &__play {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.3rem;
+    border-radius: 999px;
+    background: #fff;
+    color: $ink;
+    font-size: 0.74rem;
+    font-weight: 800;
+    i {
+      display: grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: $go;
+      color: #fff;
+      animation: of-latido 2s ease-in-out infinite;
+    }
+  }
+
+  @media (min-width: 900px) { height: 420px; border-radius: 28px; }
+}
+@keyframes of-latido {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(12, 138, 77, 0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(12, 138, 77, 0); }
+}
+
+// La imagen de los grupos: una cinta de challenges que pasa sola.
+.axr-of-carrusel {
+  position: relative;
+  height: clamp(120px, 19vh, 170px);
+  margin-inline: -1rem;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+
+  &__pista {
+    display: flex;
+    gap: 0.6rem;
+    width: max-content;
+    height: 100%;
+    padding-inline: 0.6rem;
+    animation: of-cinta 38s linear infinite;
+  }
+  &__item {
+    flex: none;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--c) 55%, transparent), transparent 62%),
+      $night;
+    box-shadow: 0 10px 24px rgba(22, 19, 38, 0.16);
+    svg { width: 100%; height: 100%; }
+  }
+
+  @media (min-width: 900px) {
+    height: 420px;
+    margin: 0;
+    border-radius: 28px;
+    mask-image: none;
+    .axr-of-carrusel__pista {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 1fr;
+      width: 100%;
+      height: auto;
+      padding: 0;
+      animation: of-cinta-v 40s linear infinite;
+    }
+    .axr-of-carrusel__item { height: auto; }
+  }
+}
+@keyframes of-cinta { to { transform: translateX(-50%); } }
+@keyframes of-cinta-v { to { transform: translateY(-50%); } }
 
 .axr-of-contexto {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1.1rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid $line;
-  border-radius: 14px;
-  background: $tint;
-  font-size: 0.88rem;
-  line-height: 1.4;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: $body;
   // El logo de Remote & Talent es blanco: va sobre su ficha oscura.
-  img { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 9px; background: $ink; object-fit: contain; }
-  b { color: $ink; }
+  img { flex: none; width: 26px; height: 26px; padding: 4px; border-radius: 7px; background: $ink; object-fit: contain; }
 }
 
-.axr-of-checks {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 1.2rem;
-  li {
-    position: relative;
-    padding-left: 1.7rem;
-    font-size: 0.98rem;
-    line-height: 1.4;
-    &::before {
-      content: "✓";
-      position: absolute;
-      left: 0;
-      top: 0.05rem;
-      display: grid;
-      place-items: center;
-      width: 1.2rem;
-      height: 1.2rem;
-      border-radius: 50%;
-      background: rgba(12, 138, 77, 0.12);
-      color: $go;
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-  }
-}
-
-.axr-of-confianza {
+.axr-of-chips {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 1rem;
-  margin-top: 1.1rem;
-  font-size: 0.78rem;
-  color: $muted;
-  li::before { content: "•"; margin-right: 0.4rem; color: $go; }
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(12, 138, 77, 0.08);
+    color: $go-deep;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
 }
 
 // ── Secciones ────────────────────────────────────────────
 .axr-of-sec {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 2.6rem 1.25rem;
 
@@ -241,7 +406,7 @@ $accent: #5b4bf5;
     max-width: none;
     background: $tint;
     border-block: 1px solid $line;
-    padding-inline: max(1.25rem, calc((100% - 680px) / 2));
+    padding-inline: max(1.25rem, calc((100% - 720px) / 2));
   }
   &__sub {
     margin-top: 0.6rem;
@@ -298,13 +463,25 @@ $accent: #5b4bf5;
   display: grid;
   gap: 0.7rem;
   li {
-    padding: 1rem 1.1rem;
+    display: flex;
+    gap: 0.85rem;
+    padding: 1rem;
     border: 1px solid $line;
     border-radius: 16px;
     background: #fff;
   }
+  &__ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 12px;
+    background: rgba(12, 138, 77, 0.1);
+    color: $go;
+  }
   b { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: $go; }
-  p { margin-top: 0.35rem; font-size: 0.98rem; line-height: 1.45; }
+  p { margin-top: 0.25rem; font-size: 0.95rem; line-height: 1.45; }
 }
 
 .axr-of-files,
@@ -338,26 +515,65 @@ $accent: #5b4bf5;
 }
 
 .axr-of-lista {
+  display: grid;
+  gap: 0.7rem;
   margin-top: 1.2rem;
-  border-top: 1px solid $line;
-  li { border-bottom: 1px solid $line; }
-  summary {
+  li {
     display: flex;
-    align-items: flex-start;
-    gap: 0.7rem;
-    padding: 0.9rem 0;
-    font-size: 0.98rem;
-    font-weight: 600;
-    line-height: 1.38;
-    cursor: pointer;
-    list-style: none;
-    &::-webkit-details-marker { display: none; }
-    &::after { content: "+"; margin-left: auto; padding-left: 0.6rem; color: $muted; font-weight: 400; font-size: 1.2rem; line-height: 1; }
-    i { flex: none; width: 0.55rem; height: 0.55rem; margin-top: 0.45rem; border-radius: 50%; }
+    gap: 0.8rem;
+    padding: 0.6rem;
+    border: 1px solid $line;
+    border-radius: 16px;
+    background: #fff;
   }
-  details[open] summary::after { content: "−"; }
-  p { padding: 0 0 0.4rem 1.25rem; font-size: 0.93rem; line-height: 1.45; color: $body; }
-  small { display: block; padding: 0 0 0.9rem 1.25rem; font-size: 0.8rem; color: $muted; }
+  &__art {
+    flex: none;
+    width: 108px;
+    aspect-ratio: 4 / 3;
+    align-self: center;
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--c) 55%, transparent), transparent 62%),
+      $night;
+    svg { display: block; width: 100%; height: 100%; }
+  }
+  &__txt { display: grid; align-content: center; gap: 0.3rem; min-width: 0; }
+  &__t {
+    color: $ink;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+    color: $muted;
+    i { width: 0.45rem; height: 0.45rem; border-radius: 50%; }
+  }
+  &__comprar {
+    justify-self: start;
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    background: $ink;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    &:hover { background: $go; }
+  }
+  &__tuyo { font-size: 0.8rem; font-weight: 700; color: $go; }
+
+  @media (min-width: 760px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 // ── Planes ───────────────────────────────────────────────
@@ -436,30 +652,19 @@ $accent: #5b4bf5;
 }
 .axr-of-moneda { font-size: 0.78rem; color: $muted; }
 
-// ── Cómo funciona y FAQ ──────────────────────────────────
 .axr-of-pasos {
   display: grid;
-  gap: 0.8rem;
-  counter-reset: paso;
-  li {
-    counter-increment: paso;
-    position: relative;
-    padding: 0.2rem 0 0.2rem 2.8rem;
-    &::before {
-      content: counter(paso);
-      position: absolute;
-      left: 0;
-      top: 0;
-      display: grid;
-      place-items: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      background: $ink;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
+  gap: 0.9rem;
+  li { display: flex; gap: 0.85rem; align-items: flex-start; }
+  &__ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 12px;
+    background: $ink;
+    color: #fff;
   }
   b { font-size: 1rem; }
   p { margin-top: 0.15rem; font-size: 0.93rem; line-height: 1.45; color: $body; }
@@ -649,6 +854,10 @@ $accent: #5b4bf5;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .axr-of-carrusel__pista,
+  .axr-of-promo,
+  .axr-of-btn--go::after,
+  .axr-of-visual__play i { animation: none !important; }
   .axr-of-barra,
   .axr-of-sheet__panel,
   .axr-of-sheet__fondo { transition: none; }
