@@ -5,6 +5,9 @@
 //  apiladas y la tabla de canales por grupos.
 // ══════════════════════════════════════════════════════════
 
+// A todo el ancho: el resto de páginas de admin se quedan en 1180px.
+.axr-admin-page.axr-mk { max-width: none; }
+
 .axr-mk {
   h3 a,
   h2 a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; } }

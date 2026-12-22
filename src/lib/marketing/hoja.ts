@@ -1,7 +1,7 @@
 import "server-only";
 
-import { serviceAccountToken } from "@/lib/kpis/fuentes/google-auth";
-import { fetchJson, missingEnv, num } from "@/lib/kpis/util";
+import { googleAccessMissing, googleToken } from "@/lib/kpis/fuentes/google-auth";
+import { fetchJson, num } from "@/lib/kpis/util";
 import type { HojaFila } from "@/lib/marketing/types";
 
 // ══════════════════════════════════════════════════════════
@@ -16,13 +16,14 @@ import type { HojaFila } from "@/lib/marketing/types";
 //      medio y campaña (sesiones, vistas de producto, clics en comprar,
 //      pagos abiertos, «Pagar» pulsado, compras y leads).
 //
-//  Se lee con la misma cuenta de servicio que GA4 en el panel de KPIs de
-//  ventas; la hoja tiene que estar compartida (lector) con su correo.
+//  Se lee con la cuenta de servicio de la web (google-auth.ts: sin clave,
+//  por federación con Vercel); la hoja tiene que estar compartida (lector)
+//  con su correo.
 // ══════════════════════════════════════════════════════════
 
 const HOJA_POR_DEFECTO = "1yf5wMGKgT34uAcGwIPAT57fNALkby8wY7IMxtUUlXno";
 
-export const hojaMissing = (): string[] => missingEnv(["GOOGLE_SA_EMAIL", "GOOGLE_SA_PRIVATE_KEY"]);
+export const hojaMissing = (): string[] => googleAccessMissing();
 
 type Cell = string | number | boolean | null;
 
@@ -30,7 +31,7 @@ export async function loadHoja(): Promise<HojaFila[]> {
   const v = process.env.MARKETING_SHEET_ID || HOJA_POR_DEFECTO;
   // Vale el ID o la URL entera de la hoja.
   const id = v.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1] ?? v;
-  const token = await serviceAccountToken(process.env.GOOGLE_SA_EMAIL ?? "", process.env.GOOGLE_SA_PRIVATE_KEY ?? "", "https://www.googleapis.com/auth/spreadsheets.readonly");
+  const token = await googleToken("https://www.googleapis.com/auth/spreadsheets.readonly");
   const qs = new URLSearchParams({ valueRenderOption: "UNFORMATTED_VALUE" });
   const j = await fetchJson<{ values?: Cell[][] }>(
     `https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${encodeURIComponent("datos!A1:Z")}?${qs}`,

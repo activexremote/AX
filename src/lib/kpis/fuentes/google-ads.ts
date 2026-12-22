@@ -1,7 +1,7 @@
 import type { AdsCampaignRow, AdsRaw, DateRange } from "@/lib/kpis/types";
 import { fetchJson, missingEnv, num, round2 } from "@/lib/kpis/util";
 import { rateToEur } from "@/lib/kpis/fuentes/fx";
-import { refreshTokenAccess, serviceAccountToken } from "@/lib/kpis/fuentes/google-auth";
+import { googleAccessMissing, googleToken, refreshTokenAccess } from "@/lib/kpis/fuentes/google-auth";
 
 // ══════════════════════════════════════════════════════════
 //  Google Ads, por uno de dos caminos
@@ -18,10 +18,10 @@ import { refreshTokenAccess, serviceAccountToken } from "@/lib/kpis/fuentes/goog
 // ══════════════════════════════════════════════════════════
 
 const API_ENV = ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "GOOGLE_ADS_REFRESH_TOKEN", "GOOGLE_ADS_CUSTOMER_ID"];
-const SHEET_ENV = ["GOOGLE_ADS_SHEET_ID", "GOOGLE_SA_EMAIL", "GOOGLE_SA_PRIVATE_KEY"];
+
 
 export function googleAdsMissing(): string[] {
-  if (process.env.GOOGLE_ADS_SHEET_ID) return missingEnv(SHEET_ENV);
+  if (process.env.GOOGLE_ADS_SHEET_ID) return googleAccessMissing();
   const api = missingEnv(API_ENV);
   return api.length ? ["GOOGLE_ADS_SHEET_ID (o las credenciales de la API)"] : [];
 }
@@ -43,7 +43,7 @@ async function fromSheet(): Promise<AdsRaw> {
   const v = process.env.GOOGLE_ADS_SHEET_ID ?? "";
   // Vale el ID o la URL entera de la hoja.
   const id = v.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1] ?? v;
-  const token = await serviceAccountToken(process.env.GOOGLE_SA_EMAIL ?? "", process.env.GOOGLE_SA_PRIVATE_KEY ?? "", "https://www.googleapis.com/auth/spreadsheets.readonly");
+  const token = await googleToken("https://www.googleapis.com/auth/spreadsheets.readonly");
   const qs = new URLSearchParams({ valueRenderOption: "UNFORMATTED_VALUE" });
   for (const r of ["resumen!A1:I2", "diario!A1:E200", "campanas!A1:E1000"]) qs.append("ranges", r);
   const j = await fetchJson<{ valueRanges?: { values?: Cell[][] }[] }>(
