@@ -73,6 +73,39 @@ export type ChallengeCheckoutResult =
  */
 export type MejoraPago = { extra?: string | null; pase?: boolean; promo?: Promo | null };
 
+/**
+ * De dónde viene la compra (lo que guarda lib/analytics/atribucion.ts en el
+ * navegador). Viaja a los metadatos de la sesión de Stripe para poder sumar
+ * las ventas por campaña, por newsletter o por landing.
+ */
+export type OrigenCompra = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  gclid?: string;
+  fbclid?: string;
+  landing_page?: string;
+};
+
+/** Sólo texto corto y conocido: los metadatos de Stripe admiten 500 caracteres por valor. */
+function metadatosOrigen(o: OrigenCompra | undefined): Record<string, string> {
+  if (!o || typeof o !== "object") return {};
+  const limpio = (v: unknown, max = 120) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, max) : "");
+  const m: Record<string, string> = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const) {
+    const v = limpio(o[k]);
+    if (v) m[k] = v;
+  }
+  const landing = limpio(o.landing_page, 200);
+  if (landing) m.landing_page = landing;
+  // El identificador de clic sólo dice de qué red viene; el valor no hace falta.
+  const clic = o.gclid ? "gclid" : o.fbclid ? "fbclid" : "";
+  if (clic) m.click_id = clic;
+  return m;
+}
+
 /** El descuento de las ofertas de la página de pago, en %. */
 const DESCUENTO_MEJORA = 10;
 const CUPON_PRIMER_MES = "AXR-PRIMER-MES-10";
@@ -120,6 +153,8 @@ export async function startChallengeCheckout(
   mejora: MejoraPago = {},
   /** El client_secret de la sesión que se está cambiando (página de pago). */
   anterior?: string,
+  /** UTM y página de entrada de la visita, para atribuir la venta. */
+  origen?: OrigenCompra,
 ): Promise<ChallengeCheckoutResult> {
   const locale = await getLocale();
   if (!stripeConfigured()) return { error: "not_configured" };
@@ -284,6 +319,7 @@ export async function startChallengeCheckout(
         ...(mejora.pase ? { mejora: "pase-primer-mes-10" } : {}),
         ...(promo ? { promo: promo === "enero-anual" ? `anual-${PROMO_ANUAL_PCT}` : `mes-${PROMO_MES_PCT}` } : {}),
         ...(afiliado && affiliateId ? { afiliado: afiliado.code } : {}),
+        ...metadatosOrigen(origen),
       },
       ...(offer.mode === "subscription"
         ? { subscription_data: { metadata: { order_id: orderId, plan: promo === "enero-anual" ? "anual" : "mensual" }, description: promo === "enero-anual" ? `${description} · anual` : description } }

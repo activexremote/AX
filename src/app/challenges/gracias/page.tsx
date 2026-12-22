@@ -6,8 +6,9 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { LocaleLink } from "@/components/locale-link";
 import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { TelefonoGracias } from "@/components/challenges/telefono-gracias";
+import { CompraTrack, EsperaConfirmacion, type CompraAnalitica } from "@/components/analytics/compra-track";
 import { challengesCopy } from "@/app/challenges/copy";
-import { challengeBySlug, isPassOffer } from "@/lib/challenges/catalog";
+import { challengeBySlug, isPassOffer, slugFromOffer } from "@/lib/challenges/catalog";
 import { getOrderBySession } from "@/lib/data/orders";
 import { usuarioActual } from "@/lib/data/usuario";
 import { getLocale } from "@/lib/i18n/server";
@@ -40,8 +41,25 @@ export default async function ChallengeThanks({
   // Todo vuelve al campus: el challenge comprado o, con el pase, «Mis challenges».
   const start = ch ? withLocale(locale, `/challenges/${ch.slug}/ver`) : "/mis-challenges";
 
+  // La venta para GA4 y Meta (components/analytics/compra-track.tsx). Sólo con
+  // el pedido ya confirmado por el webhook: el importe sale de la base de datos.
+  const comprado = order?.offer ? challengeBySlug(slugFromOffer(order.offer) ?? "") : undefined;
+  const compra: CompraAnalitica | null =
+    confirmed && order && order.amount_total != null
+      ? {
+          orderId: order.id,
+          value: order.amount_total / 100,
+          currency: (order.currency ?? "eur").toUpperCase(),
+          itemId: order.offer,
+          itemName: comprado ? comprado.title : isPass ? "Pase 45 MIN CHALLENGES" : order.offer,
+          plan: isPass ? "pase" : "suelto",
+        }
+      : null;
+
   return (
     <main className="axr-lp axr-ch">
+      {compra ? <CompraTrack compra={compra} /> : null}
+      {order && !confirmed ? <EsperaConfirmacion /> : null}
       <LandingNav base="/bienvenida" ticker={false} />
       <section className="axr-ch-sec">
         <div className="axr-ch-sec__inner axr-ch-sec__inner--narrow axr-ch-thanks">

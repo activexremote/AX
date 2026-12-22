@@ -253,8 +253,12 @@ export async function proxy(request: NextRequest) {
   // la cabecera llegara puesta desde fuera.
   headers.delete(TRACKING_HEADER);
   // Las páginas de los dry run también: sus enlaces llevan utm y es justo el
-  // tráfico que se quiere medir.
-  if (publica || root === "dry-run" || (pathname === "/" && !session.hasUser)) headers.set(TRACKING_HEADER, "1");
+  // tráfico que se quiere medir. Y las landings de anuncios de los challenges
+  // (/oferta/…): sólo existen en español, así que no están en LOCALIZED_ROOTS,
+  // pero son el destino de los anuncios y de la newsletter. Sin esto se
+  // servían sin GTM, sin el píxel de Meta y sin guardar los utm de la visita.
+  const sinIdiomaConTracking = root === "dry-run" || root === "oferta";
+  if (publica || sinIdiomaConTracking || (pathname === "/" && !session.hasUser)) headers.set(TRACKING_HEADER, "1");
   // La ruta, para el layout del panel. Se pisa siempre: nunca la de fuera.
   headers.set(PATH_HEADER, pathname);
 

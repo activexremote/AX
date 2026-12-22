@@ -8,7 +8,8 @@
 //  Reparto:
 //   · Google Tag Manager — el contenedor, para lo que se gestione desde GTM
 //     (GA4, nuevas etiquetas…). Recibe en el dataLayer el consentimiento
-//     (`axr_consent_update`) y los leads (`generate_lead`).
+//     (`axr_consent_update`), los leads (`generate_lead`, con `lead_type`)
+//     y el embudo de compra de los challenges (ver ecommerce.ts).
 //   · Google Ads y el píxel de Meta — instalados en código, tal como pidió la
 //     agencia. ⚠︎ NO se deben duplicar como etiquetas dentro de GTM: cada
 //     conversión se contaría dos veces.

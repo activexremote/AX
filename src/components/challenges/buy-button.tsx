@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { startChallengeCheckout } from "@/app/challenges/actions";
+import { getAttribution } from "@/lib/analytics/atribucion";
 
 // ══════════════════════════════════════════════════════════
 //  Botón de compra de un challenge o del pase
@@ -72,7 +73,7 @@ export function ChallengeBuyButton({
             return;
           }
           start(async () => {
-            const r = await startChallengeCheckout(offerKey, false);
+            const r = await startChallengeCheckout(offerKey, false, {}, undefined, getAttribution());
             if ("error" in r) {
               setError(errors[r.error] ?? errors.stripe);
               return;
