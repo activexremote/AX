@@ -8,6 +8,8 @@ import { CheckoutElementsProvider, CurrencySelectorElement, PaymentElement, useC
 import { guardarContactoPago, startChallengeCheckout, type MejoraPago } from "@/app/challenges/actions";
 import type { PayLabels } from "@/components/challenges/buy-button";
 import { BrandMark } from "@/components/brand-mark";
+import { getAttribution } from "@/lib/analytics/atribucion";
+import { CATEGORIA_CHALLENGES, pushEcommerce, type ItemEcommerce } from "@/lib/analytics/ecommerce";
 import type { challengesCopy } from "@/app/challenges/copy";
 
 // ══════════════════════════════════════════════════════════
@@ -54,6 +56,8 @@ export type DatosPago = {
   promo?: MejoraPago["promo"];
   kind: "single" | "pass" | "plus";
   producto: { name: string; label: string; cadence: string; price: string; points: string[] };
+  /** Lo que se cobra, en euros, y la oferta: para el embudo de GA4. */
+  analitica: { value: number; itemId: string; itemName: string };
   back: string;
   otros: { slug: string; title: string }[];
   extra: { title: string; body: string } | null;
@@ -79,8 +83,19 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
   const [salida, setSalida] = useState<Salida | null>(null);
   const avisado = useRef(false);
   const pagando = useRef(false);
+  const infoPago = useRef(false);
   const emailEscrito = useRef("");
-  const avisos = useRef<Avisos>({ onEmail: (v) => (emailEscrito.current = v), onPaying: (v) => (pagando.current = v) }).current;
+  const avisos = useRef<Avisos>({
+    onEmail: (v) => (emailEscrito.current = v),
+    onPaying: (v) => {
+      // Primer «Pagar» pulsado: add_payment_info, una sola vez por visita.
+      if (v && !pagando.current && !infoPago.current) {
+        infoPago.current = true;
+        pushEcommerce("add_payment_info", { value: datos.analitica.value, items: [itemAnalitica(datos)] }, { axr_plan: datos.kind });
+      }
+      pagando.current = v;
+    },
+  }).current;
   const puedeAvisar = Boolean(sesion?.needsEmail);
   const avisar = (destino: Salida["destino"]) => {
     if (!puedeAvisar || avisado.current || pagando.current) return false;
@@ -119,10 +134,14 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
     abierta.current = true;
     // Si la red falla, se enseña el error con «Volver a intentarlo» en vez
     // de dejar «Cargando» para siempre.
-    startChallengeCheckout(datos.offerKey, true, datos.promo ? { promo: datos.promo } : {})
+    startChallengeCheckout(datos.offerKey, true, datos.promo ? { promo: datos.promo } : {}, undefined, getAttribution())
       .then((r) => {
         if ("error" in r) setError(r.error);
-        else if ("clientSecret" in r) setSesion(r);
+        else if ("clientSecret" in r) {
+          setSesion(r);
+          // El embudo de GA4 empieza aquí: el pago ya está abierto.
+          pushEcommerce("begin_checkout", { value: datos.analitica.value, items: [itemAnalitica(datos)] }, { axr_plan: datos.kind });
+        }
       })
       .catch(() => setError("stripe"));
   }, [datos.offerKey, datos.promo]);
@@ -130,7 +149,7 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
   async function cambiar(m: MejoraPago) {
     if (!sesion || cambiando) return;
     setCambiando(true);
-    const r = await startChallengeCheckout(datos.offerKey, true, m, sesion.clientSecret).catch(() => ({ error: "stripe" }) as const);
+    const r = await startChallengeCheckout(datos.offerKey, true, m, sesion.clientSecret, getAttribution()).catch(() => ({ error: "stripe" }) as const);
     setCambiando(false);
     if ("error" in r) {
       setError(r.error);
@@ -353,6 +372,18 @@ function Contenido({
 }
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** El artículo del pedido tal como llega a GA4. */
+function itemAnalitica(datos: DatosPago): ItemEcommerce {
+  return {
+    item_id: datos.analitica.itemId,
+    item_name: datos.analitica.itemName,
+    item_category: CATEGORIA_CHALLENGES,
+    item_variant: datos.kind,
+    price: datos.analitica.value,
+    quantity: 1,
+  };
+}
 
 type Avisos = { onEmail: (email: string) => void; onPaying: (paying: boolean) => void };
 

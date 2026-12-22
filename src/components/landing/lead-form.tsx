@@ -86,7 +86,7 @@ export function LeadForm({ copy, variant = "hero", preselect = [], submitLabel }
         return;
       }
       const courses = formData.getAll("courses").map(String);
-      trackLead({ courses });
+      trackLead({ courses, tipo: "programa" });
       pushLeadEvent({ courses });
       setDone(true);
     });

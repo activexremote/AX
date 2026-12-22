@@ -108,11 +108,25 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
     }
   }
 
+  // Lo que se cobra (sin la sugerencia del -10 %, que se elige después), en
+  // euros: el embudo de GA4 lo usa como valor del begin_checkout.
+  const cobroCents =
+    promo === "enero-anual"
+      ? PROMO_ANUAL_CENTS
+      : promo
+        ? PROMO_MES_CENTS
+        : kind === "single"
+          ? CHALLENGE_PRICE_CENTS
+          : kind === "pass"
+            ? PASS_PRICE_CENTS
+            : PASS_PLUS_PRICE_CENTS;
+
   const datos: DatosPago = {
     promo,
     offerKey: oferta,
     kind,
     producto,
+    analitica: { value: cobroCents / 100, itemId: oferta, itemName: ch ? ch.title : producto.name },
     back: ch ? `/challenges/${ch.slug}` : "/challenges",
     otros: mine.pass ? [] : otros,
     extra: otros.length && !mine.pass ? { title: fill(k.addTitle), body: fmtx(k.addBody, menos(CHALLENGE_PRICE_CENTS), CHALLENGE_PRICE_CENTS) } : null,

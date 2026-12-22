@@ -7,6 +7,7 @@ import { ChIcon } from "@/components/challenges/icons";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ChallengePlayer } from "@/components/challenges/player/challenge-player";
 import { AgenteSheet, BarraFija, CuentaAtras, OfertaTrack } from "@/components/oferta/cliente";
+import { CATEGORIA_CHALLENGES, type ItemEcommerce } from "@/lib/analytics/ecommerce";
 import { textoClaro } from "@/app/oferta/claros";
 import {
   CATEGORIES,
@@ -109,11 +110,32 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
     "Acceso inmediato en cuanto se confirma el pago",
   ];
 
-  const cta = (href: string, txt: React.ReactNode, plan: string, cents: number, variante = "go", extra = "") => (
-    <Link href={href} prefetch className={`axr-of-btn axr-of-btn--${variante} ${extra}`} data-cta={plan} data-value={(cents / 100).toFixed(2)}>
-      {txt}
-    </Link>
-  );
+  // Lo que se compra con cada botón, para el embudo de GA4 (data-item*).
+  const itemPase = { id: PROMO_OFFER, name: "Pase 45 MIN CHALLENGES · PC + móvil" };
+  const itemSuelto = c.single ? { id: challengeOfferKey(c.single.slug), name: c.single.title } : itemPase;
+  const itemsTrack: ItemEcommerce[] = (c.single ? [c.single] : (c.lista?.items ?? [c.preview])).map((x) => ({
+    item_id: challengeOfferKey(x.slug),
+    item_name: x.title,
+    item_category: CATEGORIA_CHALLENGES,
+    price: CHALLENGE_PRICE_CENTS / 100,
+  }));
+
+  const cta = (href: string, txt: React.ReactNode, plan: string, cents: number, variante = "go", extra = "") => {
+    const item = plan === "suelto" ? itemSuelto : itemPase;
+    return (
+      <Link
+        href={href}
+        prefetch
+        className={`axr-of-btn axr-of-btn--${variante} ${extra}`}
+        data-cta={plan}
+        data-value={(cents / 100).toFixed(2)}
+        data-item={item.id}
+        data-item-name={item.name}
+      >
+        {txt}
+      </Link>
+    );
+  };
 
   const botonPase = (variante: string) =>
     cta(
@@ -202,7 +224,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
 
   return (
     <main className="axr-of">
-      <OfertaTrack interes={c.interes} />
+      <OfertaTrack interes={c.interes} items={itemsTrack} unico={Boolean(c.single)} />
       <ArtGovernor />
 
       {activa && !tienePase && (
@@ -291,6 +313,8 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
                         className="axr-of-lista__comprar"
                         data-cta="suelto"
                         data-value={(CHALLENGE_PRICE_CENTS / 100).toFixed(2)}
+                        data-item={challengeOfferKey(x.slug)}
+                        data-item-name={x.title}
                       >
                         Comprar · {suelto}
                       </Link>

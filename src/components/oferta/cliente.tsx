@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { pedirLlamada } from "@/app/oferta/actions";
 import { getAttribution } from "@/lib/analytics/atribucion";
+import { CATEGORIA_CHALLENGES, pushEcommerce, type ItemEcommerce } from "@/lib/analytics/ecommerce";
 import { trackLead } from "@/lib/analytics/events";
 import { marketingAllowed } from "@/lib/consent/client";
 
@@ -16,22 +17,37 @@ function fbq(evento: string, datos?: Record<string, unknown>) {
 }
 
 /**
- * ViewContent al entrar e InitiateCheckout al pulsar cualquier botón de
- * compra (los que llevan data-cta). Un solo listener para toda la página.
+ * Al entrar: ViewContent (Meta) y view_item / view_item_list (GA4) con los
+ * challenges de la landing. Al pulsar cualquier botón de compra (los que
+ * llevan data-cta): InitiateCheckout (Meta) y select_item (GA4). El
+ * begin_checkout de GA4 sale de la página de pago, que es donde empieza de
+ * verdad y a la que también se llega desde fuera de las landings.
  */
-export function OfertaTrack({ interes }: { interes: string }) {
+export function OfertaTrack({ interes, items, unico }: { interes: string; items: ItemEcommerce[]; unico: boolean }) {
   useEffect(() => {
-    fbq("ViewContent", { content_name: interes, content_category: "45 MIN CHALLENGES" });
+    fbq("ViewContent", { content_name: interes, content_category: CATEGORIA_CHALLENGES });
+    const lista = { item_list_id: interes, item_list_name: interes };
+    if (unico && items[0]) pushEcommerce("view_item", { value: items[0].price, items: [items[0]] }, { axr_landing: interes });
+    else pushEcommerce("view_item_list", { ...lista, items }, { axr_landing: interes });
     const click = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-cta]");
       if (!a) return;
-      const plan = a.dataset.cta;
-      window.dataLayer?.push({ event: "begin_checkout", axr_landing: interes, axr_plan: plan });
-      fbq("InitiateCheckout", { content_name: `${interes} · ${plan}`, currency: "EUR", value: Number(a.dataset.value ?? 0) });
+      const plan = a.dataset.cta ?? "";
+      const value = Number(a.dataset.value ?? 0);
+      const item: ItemEcommerce = {
+        item_id: a.dataset.item ?? plan,
+        item_name: a.dataset.itemName ?? plan,
+        item_category: CATEGORIA_CHALLENGES,
+        item_variant: plan,
+        price: value,
+        quantity: 1,
+      };
+      pushEcommerce("select_item", { ...lista, value, items: [item] }, { axr_landing: interes, axr_plan: plan });
+      fbq("InitiateCheckout", { content_name: `${interes} · ${plan}`, currency: "EUR", value });
     };
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
-  }, [interes]);
+  }, [interes, items, unico]);
   return null;
 }
 
@@ -134,7 +150,7 @@ export function AgenteSheet({ interes }: { interes: string }) {
       setEstado("form");
       return;
     }
-    trackLead({ courses: [interes] });
+    trackLead({ courses: [interes], tipo: "challenges_llamada" });
     setEstado("ok");
   }
 
