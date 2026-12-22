@@ -7,6 +7,7 @@ import { loadCalls, loadCrm, zohoMissing } from "@/lib/kpis/fuentes/zoho";
 import type { Section } from "@/lib/kpis/types";
 import { madridToday, shiftDay } from "@/lib/kpis/util";
 import { construir } from "@/lib/marketing/calculos";
+import { loadClarity, usabilidad } from "@/lib/marketing/clarity";
 import { hojaMissing, loadHoja } from "@/lib/marketing/hoja";
 import { loadSesiones, stripeMissing } from "@/lib/marketing/stripe";
 import type { Fuente, MarketingData } from "@/lib/marketing/types";
@@ -36,7 +37,7 @@ const dataOf = <T>(s: Section<T>): T | null => (s.status === "ok" ? s.data : nul
 async function getMarketingData(): Promise<MarketingData> {
   const today = madridToday();
   const since = shiftDay(today, -29);
-  const [hoja, crm, calls, orders, challenges, stripe, newsletter] = await Promise.all([
+  const [hoja, crm, calls, orders, challenges, stripe, newsletter, clarity] = await Promise.all([
     load("Hoja de anuncios", hojaMissing(), loadHoja),
     load("Zoho CRM", zohoMissing(), loadCrm),
     load("Llamadas (Aircall en Zoho)", zohoMissing(), () => loadCalls({ since, until: today })),
@@ -44,6 +45,7 @@ async function getMarketingData(): Promise<MarketingData> {
     load("45 MIN Challenges", campusMissing(), loadChallenges),
     load("Stripe", stripeMissing(), () => loadSesiones(since)),
     load("Newsletter", campusMissing(), async () => (await metricasNewsletter({ desde: since, hasta: today }, "es")).embudo),
+    load("Clarity", hojaMissing(), loadClarity),
   ]);
   const fuentes: MarketingData["fuentes"] = (
     [
@@ -54,6 +56,7 @@ async function getMarketingData(): Promise<MarketingData> {
       ["challenges", challenges],
       ["stripe", stripe],
       ["newsletter", newsletter],
+      ["clarity", clarity],
     ] as [Fuente, Section<unknown>][]
   ).map(([key, s]) => ({ key, status: s.status, ...(s.status === "ok" ? {} : { message: s.message }) }));
 
@@ -67,8 +70,9 @@ async function getMarketingData(): Promise<MarketingData> {
     sesiones: dataOf(stripe),
     newsletter: dataOf(newsletter),
   });
-  return { generatedAt: new Date().toISOString(), range: { since, until: today }, fuentes, ...v };
+  const cl = dataOf(clarity);
+  return { generatedAt: new Date().toISOString(), range: { since, until: today }, fuentes, ...v, usabilidad: cl ? usabilidad(cl, today) : null };
 }
 
 /** Los datos del panel, de la caché si tienen menos de 15 minutos. */
-export const getMarketingDataCached = unstable_cache(getMarketingData, [MARKETING_TAG, "v1"], { revalidate: 900, tags: [MARKETING_TAG] });
+export const getMarketingDataCached = unstable_cache(getMarketingData, [MARKETING_TAG, "v2"], { revalidate: 900, tags: [MARKETING_TAG] });

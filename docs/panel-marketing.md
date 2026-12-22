@@ -5,7 +5,7 @@ KPIs de ventas (`/admin/comercial/kpis`): reutiliza sus cargadores y gráficas.
 
 ## Qué enseña
 
-Últimos 30 días, en cinco pestañas (`?vista=`):
+Últimos 30 días, en seis pestañas (`?vista=`):
 
 | Vista | Qué responde |
 |---|---|
@@ -14,6 +14,7 @@ KPIs de ventas (`/admin/comercial/kpis`): reutiliza sus cargadores y gráficas.
 | Challenges | Venta directa: visitas a `/oferta`, clics en comprar, pagos abiertos, ventas, coste por venta, pases; embudo; ventas por canal; landings; challenges más vendidos; campañas. |
 | Canales | Pago (Meta, Google), email (newsletter, ventas, Remote & Talent, otros correos) y orgánico (buscadores, webs, directo), con subtotales; embudo de la newsletter. |
 | Web | Sesiones, % con interacción, leads; landings y orígenes. |
+| Usabilidad | Microsoft Clarity: sesiones grabadas, scroll, tiempo activo y señales de frustración (clics de rabia, clics muertos, vuelta atrás rápida, scroll excesivo, errores JS), por día, por página (con enlace a su mapa de calor) y por dispositivo. |
 
 Cómo se clasifica cada visita: `src/lib/marketing/canales.ts` (`canalDe`,
 por `utm_source` / `utm_medium` o la fuente y el medio de GA4). Una campaña es
@@ -30,6 +31,7 @@ Programas.
 | Campus (Supabase) | Matrículas y pases de challenges | Igual que el panel de KPIs |
 | Stripe | Sesiones de pago de challenges (`metadata.origen = challenges`) con sus UTM | `src/lib/marketing/stripe.ts` |
 | Newsletter | Envíos, aperturas, clics, compras | `metricasNewsletter` |
+| Hoja, pestaña `clarity` | Usabilidad de Microsoft Clarity, un día por fila | `src/lib/marketing/clarity.ts` |
 
 Si una fuente falla, el resto se pinta igual y su chip sale en rojo.
 
@@ -71,3 +73,19 @@ siguen funcionando y tienen prioridad.
 - `src/components/admin/marketing/` — panel, embudo, barras apiladas, botón.
 - `src/lib/marketing/` — tipos, canales, lectura de hoja y Stripe, cálculos, carga.
 - `src/lib/i18n/marketing.ts` — textos es/en.
+
+## Clarity (usabilidad)
+
+La API de Clarity (Data Export) sólo da las últimas 24, 48 o 72 h y deja 10
+llamadas al día por proyecto. Por eso no la llama la web: el script de la hoja
+de anuncios la pide una vez al día (la primera pasada después de medianoche;
+3 llamadas: total, por URL y por dispositivo) y guarda el día en la pestaña
+`clarity`, en formato largo. El histórico empieza el 22 de diciembre de 2026.
+El token va en las propiedades del script como `CLARITY_TOKEN` (Clarity →
+Settings → Data Export).
+
+## GA4 en el panel de KPIs de ventas
+
+Si la cuenta de servicio no tiene acceso a la propiedad de GA4, el panel de
+KPIs lee el resumen de 30 días (total y por canal) de la pestaña `ga4_kpis`,
+que deja hecho cada hora el mismo script.

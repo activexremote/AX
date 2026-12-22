@@ -125,7 +125,41 @@ export type WebData = {
   origenes: { origen: string; medio: string; canal: Canal; sesiones: number; leads: number }[];
 };
 
-export type Fuente = "hoja" | "crm" | "calls" | "ventas" | "challenges" | "stripe" | "newsletter";
+/** Una fila de la pestaña «clarity» de la hoja de anuncios. */
+export type ClarityFila = { fecha: string; corte: string; valorCorte: string; metrica: string; campo: string; valor: number };
+
+export type Frustracion = "rage" | "dead" | "quickback" | "scrollExcesivo" | "erroresJs" | "errorClicks";
+
+/** Todo, una página o un dispositivo, en los días guardados. */
+export type UsabilidadGrupo = {
+  clave: string;
+  /** Sólo páginas: la URL para abrir su mapa de calor en Clarity. */
+  url?: string;
+  sesiones: number;
+  usuarios: number;
+  bots: number;
+  paginasSesion: number | null;
+  /** % medio de la página que se ve al hacer scroll. */
+  scroll: number | null;
+  /** Segundos de tiempo activo de media. */
+  tiempoActivo: number | null;
+  /** % de sesiones con cada señal de frustración. */
+  pct: Record<Frustracion, number | null>;
+  /** Cuántas veces ha pasado cada una. */
+  veces: Record<Frustracion, number>;
+};
+
+export type UsabilidadData = {
+  /** Días guardados en la ventana (Clarity sólo deja pedir el último). */
+  dias: number;
+  desde: string | null;
+  kpi: Omit<UsabilidadGrupo, "clave" | "url">;
+  diario: { day: string; sesiones: number; rage: number; dead: number; quickback: number }[];
+  paginas: UsabilidadGrupo[];
+  dispositivos: UsabilidadGrupo[];
+};
+
+export type Fuente = "hoja" | "crm" | "calls" | "ventas" | "challenges" | "stripe" | "newsletter" | "clarity";
 
 export type MarketingData = {
   generatedAt: string;
@@ -137,6 +171,7 @@ export type MarketingData = {
   challenges: ChallengesPanel;
   canales: CanalesData;
   web: WebData | null;
+  usabilidad: UsabilidadData | null;
   /** Inversión diaria por línea (Resumen). */
   inversionDiaria: { day: string; programas: number; challenges: number }[];
 };
