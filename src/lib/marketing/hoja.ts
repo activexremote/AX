@@ -25,20 +25,25 @@ const HOJA_POR_DEFECTO = "1yf5wMGKgT34uAcGwIPAT57fNALkby8wY7IMxtUUlXno";
 
 export const hojaMissing = (): string[] => googleAccessMissing();
 
-type Cell = string | number | boolean | null;
+export type Cell = string | number | boolean | null;
 
-export async function loadHoja(): Promise<HojaFila[]> {
+/** Un rango de la hoja de anuncios (p. ej. «clarity!A1:G»), sin formato. */
+export async function leerPestana(rango: string): Promise<Cell[][]> {
   const v = process.env.MARKETING_SHEET_ID || HOJA_POR_DEFECTO;
   // Vale el ID o la URL entera de la hoja.
   const id = v.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1] ?? v;
   const token = await googleToken("https://www.googleapis.com/auth/spreadsheets.readonly");
   const qs = new URLSearchParams({ valueRenderOption: "UNFORMATTED_VALUE" });
   const j = await fetchJson<{ values?: Cell[][] }>(
-    `https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${encodeURIComponent("datos!A1:Z")}?${qs}`,
+    `https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${encodeURIComponent(rango)}?${qs}`,
     { headers: { Authorization: `Bearer ${token}` } },
     "Hoja de anuncios",
   );
-  const values = j.values ?? [];
+  return j.values ?? [];
+}
+
+export async function loadHoja(): Promise<HojaFila[]> {
+  const values = await leerPestana("datos!A1:Z");
   if (values.length < 1) throw new Error("Hoja de anuncios: la pestaña «datos» está vacía. ¿Se han ejecutado los scripts?");
   const [head, ...body] = values;
   const col = (name: string) => head.findIndex((h) => String(h).trim() === name);

@@ -9,14 +9,15 @@ import type { Locale } from "@/lib/i18n/config";
 import { rellenar } from "@/lib/i18n/dry-run";
 import { marketingCopy, type MarketingCopy } from "@/lib/i18n/marketing";
 import { ORDEN_TIPOS } from "@/lib/marketing/canales";
+import { CLARITY_PROYECTO } from "@/lib/marketing/clarity-proyecto";
 import { getMarketingDataCached } from "@/lib/marketing/panel";
-import type { CampanaFila, CanalFila, Fuente, MarketingData, Paso } from "@/lib/marketing/types";
+import type { CampanaFila, CanalFila, Fuente, MarketingData, Paso, UsabilidadGrupo } from "@/lib/marketing/types";
 
 // ══════════════════════════════════════════════════════════
 //  Marketing (/admin/marketing)
 //
-//  Cinco vistas en pestañas (?vista=): Resumen, Programas, Challenges,
-//  Canales y Web. Arriba siempre las fuentes y cuándo se actualizó; en cada
+//  Seis vistas en pestañas (?vista=): Resumen, Programas, Challenges,
+//  Canales, Web y Usabilidad (Microsoft Clarity). Arriba siempre las fuentes y cuándo se actualizó; en cada
 //  vista, primero las cifras, luego el embudo y las gráficas, y al final las
 //  tablas. Programas y Challenges van separados: son dos negocios distintos
 //  (venta por llamada y venta directa). Canales los junta por tipo: pago,
@@ -33,8 +34,8 @@ const C3 = "#0f9d8a";
 const C4 = "#e4462f";
 const GRIS = "#b9b9c2";
 
-export type Vista = "resumen" | "programas" | "challenges" | "canales" | "web";
-const VISTAS: Vista[] = ["resumen", "programas", "challenges", "canales", "web"];
+export type Vista = "resumen" | "programas" | "challenges" | "canales" | "web" | "usabilidad";
+const VISTAS: Vista[] = ["resumen", "programas", "challenges", "canales", "web", "usabilidad"];
 export const vistaDe = (v: string | undefined): Vista => (VISTAS.includes(v as Vista) ? (v as Vista) : "resumen");
 
 type Fmt = {
@@ -111,6 +112,7 @@ export async function PanelMarketing({ locale, vista }: { locale: Locale; vista:
       {vista === "challenges" ? <Challenges d={d} c={c} f={f} locale={locale} /> : null}
       {vista === "canales" ? <Canales d={d} c={c} f={f} /> : null}
       {vista === "web" ? <Web d={d} c={c} f={f} locale={locale} /> : null}
+      {vista === "usabilidad" ? <Usabilidad d={d} c={c} f={f} locale={locale} /> : null}
 
       <details className="axr-admin-card axr-mk-defs">
         <summary>{c.defs}</summary>
@@ -525,7 +527,7 @@ function Challenges({ d, c, f, locale }: VistaProps) {
             <p className="axr-kpi__muted">{c.landingsEmpty}</p>
           )}
           <p className="axr-mk-foot">
-            <a href="https://clarity.microsoft.com/projects/view/zwzhyxum57/heatmaps" target="_blank" rel="noopener">
+            <a href={`https://clarity.microsoft.com/projects/view/${CLARITY_PROYECTO}/heatmaps`} target="_blank" rel="noopener">
               {c.heatmap}
             </a>
           </p>
@@ -715,6 +717,165 @@ function Web({ d, c, f, locale }: VistaProps) {
           </div>
         </section>
       </div>
+    </>
+  );
+}
+
+// ───────────── Usabilidad (Clarity) ─────────────
+
+/** Umbrales a partir de los que una señal sale en rojo. */
+const UMBRAL = { rage: 3, dead: 10, quickback: 10, erroresJs: 5 } as const;
+
+function Usabilidad({ d, c, f, locale }: VistaProps) {
+  const u = d.usabilidad;
+  if (!u) return <p className="axr-mk-note">{rellenar(c.notConnected, { s: c.src.clarity })}</p>;
+  const k = u.kpi;
+  const base = `https://clarity.microsoft.com/projects/view/${CLARITY_PROYECTO}`;
+  const seg = (s: number | null) => (s == null ? c.none : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
+  const pctCelda = (v: number | null, umbral?: number) => (
+    <td className={umbral != null && v != null && v > umbral ? "is-bad" : undefined}>{f.opt(v, f.pct)}</td>
+  );
+  const enlaces = (
+    <p className="axr-mk-foot">
+      {c.uxOpen}{" "}
+      <a href={`${base}/impressions`} target="_blank" rel="noopener">
+        {c.uxRecordings}
+      </a>
+      {" · "}
+      <a href={`${base}/heatmaps`} target="_blank" rel="noopener">
+        {c.uxHeatmaps}
+      </a>
+      {" · "}
+      <a href={`${base}/dashboard`} target="_blank" rel="noopener">
+        {c.uxDashboard}
+      </a>
+    </p>
+  );
+
+  if (!k.sesiones) {
+    return (
+      <section className="axr-admin-card">
+        <p className="axr-kpi__muted">{c.uxEmpty}</p>
+        {enlaces}
+      </section>
+    );
+  }
+
+  const fila = (g: UsabilidadGrupo, primera: React.ReactNode) => (
+    <tr key={g.clave}>
+      <td>{primera}</td>
+      <td>{f.n(g.sesiones)}</td>
+      <td>{f.opt(g.scroll, f.pct)}</td>
+      <td>{seg(g.tiempoActivo)}</td>
+      {pctCelda(g.pct.rage, UMBRAL.rage)}
+      {pctCelda(g.pct.dead, UMBRAL.dead)}
+      {pctCelda(g.pct.quickback, UMBRAL.quickback)}
+      {pctCelda(g.pct.erroresJs, UMBRAL.erroresJs)}
+    </tr>
+  );
+  const cabecera = (primera: string, extra?: string) => (
+    <thead>
+      <tr>
+        <th>{primera}</th>
+        <th>{c.colSessions}</th>
+        <th>{c.colScroll}</th>
+        <th>{c.colTime}</th>
+        <th>{c.colRage}</th>
+        <th>{c.colDead}</th>
+        <th>{c.colQuickback}</th>
+        <th>{c.colJs}</th>
+        {extra ? <th>{extra}</th> : null}
+      </tr>
+    </thead>
+  );
+  const senal = (label: string, key: keyof typeof k.pct, umbral?: number) => (
+    <Cifra
+      label={label}
+      value={f.opt(k.pct[key], f.pct)}
+      hint={rellenar(c.uxPctHint, { n: f.n(k.veces[key]) })}
+      tone={umbral != null && (k.pct[key] ?? 0) > umbral ? "warn" : undefined}
+    />
+  );
+
+  return (
+    <>
+      <p className="axr-kpi__lead">
+        {rellenar(c.uxLead, { d: u.desde ? f.fecha(u.desde) : c.none })} {rellenar(c.uxDays, { n: u.dias })}.
+      </p>
+      <div className="axr-adm-stats axr-mk-stats axr-mk-stats--6">
+        <Cifra label={c.uxSessions} value={f.n(k.sesiones)} hint={rellenar(c.uxSessionsHint, { u: f.n(k.usuarios), p: f.opt(k.paginasSesion, f.n) })}>
+          <Linea values={u.diario.map((x) => x.sesiones)} label={c.uxDaily} />
+        </Cifra>
+        <Cifra label={c.uxScroll} value={f.opt(k.scroll, f.pct)} hint={c.uxScrollHint} />
+        <Cifra label={c.uxTime} value={seg(k.tiempoActivo)} hint={c.uxTimeHint} />
+        {senal(c.uxRage, "rage", UMBRAL.rage)}
+        {senal(c.uxDead, "dead", UMBRAL.dead)}
+        {senal(c.uxQuickback, "quickback", UMBRAL.quickback)}
+      </div>
+      <div className="axr-adm-stats axr-mk-stats axr-mk-stats--3">
+        {senal(c.uxExcessive, "scrollExcesivo")}
+        {senal(c.uxJs, "erroresJs", UMBRAL.erroresJs)}
+        {senal(c.uxErrClicks, "errorClicks")}
+      </div>
+
+      <div className="axr-kpi__grid">
+        <section className="axr-admin-card">
+          <h3>{c.uxDaily}</h3>
+          <Columnas days={u.diario.map((x) => x.day)} series={[{ label: c.uxSessions, color: C1, values: u.diario.map((x) => x.sesiones) }]} locale={locale} label={c.uxDaily} tablaLabel={c.table} diaLabel={c.day} />
+        </section>
+        <section className="axr-admin-card">
+          <h3>{c.uxFrictionDaily}</h3>
+          <Columnas
+            days={u.diario.map((x) => x.day)}
+            series={[
+              { label: c.uxRage, color: C4, values: u.diario.map((x) => x.rage) },
+              { label: c.uxDead, color: C2, values: u.diario.map((x) => x.dead) },
+              { label: c.uxQuickback, color: GRIS, values: u.diario.map((x) => x.quickback) },
+            ]}
+            locale={locale}
+            label={c.uxFrictionDaily}
+            tablaLabel={c.table}
+            diaLabel={c.day}
+          />
+        </section>
+      </div>
+
+      <section className="axr-admin-card">
+        <h3>{c.uxPages}</h3>
+        <p className="axr-kpi__lead">{c.uxPagesLead}</p>
+        <div className="axr-admin-scroll">
+          <table className="axr-admin-table axr-kpi__table axr-mk-ux">
+            {cabecera(c.colPage)}
+            <tbody>
+              {u.paginas.map((g) =>
+                fila(
+                  g,
+                  g.url ? (
+                    <a href={`${base}/heatmaps?url=${encodeURIComponent(g.url)}`} target="_blank" rel="noopener" title={c.colHeatmap}>
+                      {g.clave}
+                    </a>
+                  ) : (
+                    g.clave
+                  ),
+                ),
+              )}
+            </tbody>
+          </table>
+        </div>
+        {enlaces}
+      </section>
+
+      {u.dispositivos.length ? (
+        <section className="axr-admin-card">
+          <h3>{c.uxDevices}</h3>
+          <div className="axr-admin-scroll">
+            <table className="axr-admin-table axr-kpi__table axr-mk-ux">
+              {cabecera(c.colDevice)}
+              <tbody>{u.dispositivos.map((g) => fila(g, g.clave))}</tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

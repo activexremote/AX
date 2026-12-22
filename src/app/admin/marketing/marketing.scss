@@ -60,6 +60,7 @@
     .is-up { color: var(--adm-ok); }
     .is-down { color: var(--adm-bad); }
   }
+  &-stats--3 { @media (min-width: 1200px) { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 50%; } }
   &-stat--warn .axr-adm-stat__value { color: var(--adm-warn); }
   &-stat--ok .axr-adm-stat__value { color: var(--adm-ok); }
 
@@ -146,4 +147,10 @@
     background: transparent;
   }
   &__total td { font-weight: 600; border-top: 1px solid var(--adm-line); }
+}
+
+// ── Usabilidad: celdas por encima del umbral ─────────────
+.axr-mk-ux {
+  td.is-bad { color: var(--adm-bad); font-weight: 600; }
+  td a { color: inherit; }
 }
