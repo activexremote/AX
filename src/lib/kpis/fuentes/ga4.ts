@@ -1,6 +1,6 @@
 import type { DateRange, Ga4Raw } from "@/lib/kpis/types";
 import { fetchJson, missingEnv, num } from "@/lib/kpis/util";
-import { serviceAccountToken } from "@/lib/kpis/fuentes/google-auth";
+import { googleAccessMissing, googleToken } from "@/lib/kpis/fuentes/google-auth";
 
 // ══════════════════════════════════════════════════════════
 //  Google Analytics 4: Data API con una cuenta de servicio
@@ -9,12 +9,12 @@ import { serviceAccountToken } from "@/lib/kpis/fuentes/google-auth";
 //  ahora «eventos clave» (keyEvents).
 // ══════════════════════════════════════════════════════════
 
-const GA4_ENV = ["GA4_PROPERTY_ID", "GOOGLE_SA_EMAIL", "GOOGLE_SA_PRIVATE_KEY"];
+const GA4_ENV = ["GA4_PROPERTY_ID"];
 
 type ReportRow = { dimensionValues?: { value: string }[]; metricValues?: { value: string }[] };
 
 async function runReport(range: DateRange, metrics: string[], dimensions: string[] = []): Promise<ReportRow[]> {
-  const token = await serviceAccountToken(process.env.GOOGLE_SA_EMAIL ?? "", process.env.GOOGLE_SA_PRIVATE_KEY ?? "", "https://www.googleapis.com/auth/analytics.readonly");
+  const token = await googleToken("https://www.googleapis.com/auth/analytics.readonly");
   const j = await fetchJson<{ rows?: ReportRow[] }>(
     `https://analyticsdata.googleapis.com/v1beta/properties/${process.env.GA4_PROPERTY_ID}:runReport`,
     {
@@ -32,7 +32,7 @@ async function runReport(range: DateRange, metrics: string[], dimensions: string
   return j.rows ?? [];
 }
 
-export const ga4Missing = (): string[] => missingEnv(GA4_ENV);
+export const ga4Missing = (): string[] => [...missingEnv(GA4_ENV), ...googleAccessMissing()];
 
 export async function loadGa4(range: DateRange): Promise<Ga4Raw> {
   const [totalRows, channelRows] = await Promise.all([

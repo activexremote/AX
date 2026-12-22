@@ -33,13 +33,32 @@ Programas.
 
 Si una fuente falla, el resto se pinta igual y su chip sale en rojo.
 
-## Qué hace falta en Vercel
+## Acceso a Google sin claves (hoja y GA4)
 
-- `GOOGLE_SA_EMAIL` y `GOOGLE_SA_PRIVATE_KEY` (las mismas que ya usa GA4 en el
-  panel de KPIs).
-- Compartir la hoja con ese correo de la cuenta de servicio, como lector.
+La web lee la hoja (y GA4 en el panel de KPIs) como una cuenta de servicio de
+Google, sin guardar ninguna clave: Vercel firma un token OIDC en cada
+petición, Google lo cambia por uno suyo (federación de identidades) y con él
+actúa como la cuenta de servicio. Código: `src/lib/kpis/fuentes/google-auth.ts`.
+
+En Vercel (ninguna es secreta):
+
+- Settings → Security → **OIDC Federation** activado (modo equipo).
+- `GCP_PROJECT_NUMBER`, `GCP_WORKLOAD_IDENTITY_POOL_ID`,
+  `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`, `GCP_SERVICE_ACCOUNT_EMAIL`.
 - Opcional: `MARKETING_SHEET_ID` si algún día cambia la hoja.
-- Stripe, Zoho y Supabase: las variables que ya existen.
+
+En Google Cloud: un grupo de identidades de carga de trabajo con un proveedor
+OIDC (emisor `https://oidc.vercel.com/active-x1`, audiencia
+`https://vercel.com/active-x1`, sólo el proyecto `ax`), y la cuenta de
+servicio con el rol «Usuario de Workload Identity» para ese grupo. APIs
+activas: IAM Service Account Credentials, Security Token Service, Sheets y
+Analytics Data.
+
+Y compartir con el correo de la cuenta de servicio, como lector: la hoja
+«Anuncios · KPIs ActiveXRemote» y, para GA4, la propiedad 555158490.
+
+Si algún día se prefiere una clave, `GOOGLE_SA_EMAIL` + `GOOGLE_SA_PRIVATE_KEY`
+siguen funcionando y tienen prioridad.
 
 ## Caché
 
