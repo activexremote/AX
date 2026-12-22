@@ -2,6 +2,7 @@ import type { AdsCampaignRow, AdsRaw, DateRange } from "@/lib/kpis/types";
 import { fetchJson, missingEnv, num, round2 } from "@/lib/kpis/util";
 import { rateToEur } from "@/lib/kpis/fuentes/fx";
 import { googleAccessMissing, googleToken, refreshTokenAccess } from "@/lib/kpis/fuentes/google-auth";
+import { adsDesdeHoja } from "@/lib/kpis/fuentes/hoja-anuncios";
 
 // ══════════════════════════════════════════════════════════
 //  Google Ads, por uno de dos caminos
@@ -12,7 +13,9 @@ import { googleAccessMissing, googleToken, refreshTokenAccess } from "@/lib/kpis
 //  B · La API de Google Ads (GAQL), con developer token aprobado y un refresh
 //      token de usuario.
 //
-//  Con GOOGLE_ADS_SHEET_ID puesto se usa la A y se ignora la B.
+//  Con GOOGLE_ADS_SHEET_ID puesto se usa la A; si no, la B si tiene sus
+//  credenciales, y si tampoco, la hoja de anuncios del panel de marketing
+//  (hoja-anuncios.ts), que no pide nada en Vercel.
 //  Ojo: GOOGLE_ADS_CUSTOMER_ID son los 10 dígitos de arriba en Google Ads,
 //  no el AW-18411611106 (ése es la etiqueta de conversión).
 // ══════════════════════════════════════════════════════════
@@ -22,11 +25,12 @@ const API_ENV = ["GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_CLIENT_ID", "GOOGLE_A
 
 export function googleAdsMissing(): string[] {
   if (process.env.GOOGLE_ADS_SHEET_ID) return googleAccessMissing();
-  const api = missingEnv(API_ENV);
-  return api.length ? ["GOOGLE_ADS_SHEET_ID (o las credenciales de la API)"] : [];
+  // Sin hoja propia ni API: la hoja de anuncios (la del panel de marketing).
+  return missingEnv(API_ENV).length ? googleAccessMissing() : [];
 }
 
-export const loadGoogleAds = (range: DateRange): Promise<AdsRaw> => (process.env.GOOGLE_ADS_SHEET_ID ? fromSheet() : fromApi(range));
+export const loadGoogleAds = (range: DateRange): Promise<AdsRaw> =>
+  process.env.GOOGLE_ADS_SHEET_ID ? fromSheet() : missingEnv(API_ENV).length ? adsDesdeHoja("google", range) : fromApi(range);
 
 // ───────────── A · La hoja del script ─────────────
 
