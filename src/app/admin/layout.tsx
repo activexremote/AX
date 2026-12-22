@@ -12,6 +12,7 @@ import { banCopy } from "@/lib/i18n/banners";
 import { drCopy } from "@/lib/i18n/dry-run";
 import { comCopy } from "@/lib/i18n/comercial";
 import { kpisCopy } from "@/lib/i18n/kpis";
+import { marketingCopy } from "@/lib/i18n/marketing";
 import { adminChallengesCopy } from "@/lib/i18n/admin-challenges";
 import { PATH_HEADER } from "@/lib/i18n/routing";
 import { RUTA_COMERCIAL, rutaPermitida } from "@/lib/comercial/acceso";
@@ -48,7 +49,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       { href: `${RUTA_COMERCIAL}/calculadora`, label: cc.navCalc, icon: "euro" },
       { href: `${RUTA_COMERCIAL}/playbook`, label: cc.navPlaybook, icon: "manual" },
       // Inversión, ingresos y coste por alumno: sólo administración.
-      ...(profile.role === "administrador" ? [{ href: `${RUTA_COMERCIAL}/kpis`, label: kpisCopy[locale].nav, icon: "grafica" as const }] : []),
+      ...(profile.role === "administrador"
+        ? [
+            { href: `${RUTA_COMERCIAL}/kpis`, label: kpisCopy[locale].nav, icon: "grafica" as const },
+            // Inversión, leads y ventas por línea de negocio y por canal.
+            { href: "/admin/marketing", label: marketingCopy[locale].nav, icon: "megafono" as const },
+          ]
+        : []),
     ],
   };
 
