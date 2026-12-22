@@ -1,6 +1,8 @@
 import type { AdsRaw, DateRange } from "@/lib/kpis/types";
 import { fetchJson, missingEnv, num, round2 } from "@/lib/kpis/util";
 import { rateToEur } from "@/lib/kpis/fuentes/fx";
+import { googleAccessMissing } from "@/lib/kpis/fuentes/google-auth";
+import { adsDesdeHoja } from "@/lib/kpis/fuentes/hoja-anuncios";
 
 // ══════════════════════════════════════════════════════════
 //  Meta Ads: Insights de la API de Marketing
@@ -9,6 +11,9 @@ import { rateToEur } from "@/lib/kpis/fuentes/fx";
 //  en el enlace; conversiones = leads del píxel, con la atribución
 //  predeterminada de la cuenta. No tienen por qué coincidir con los leads que
 //  entran en Zoho.
+//
+//  Sin META_ACCESS_TOKEN / META_AD_ACCOUNT_ID en Vercel se lee de la hoja de
+//  anuncios (hoja-anuncios.ts), que llena cada hora el script propio.
 // ══════════════════════════════════════════════════════════
 
 const META_ENV = ["META_ACCESS_TOKEN", "META_AD_ACCOUNT_ID"];
@@ -43,9 +48,13 @@ async function insights(range: DateRange, params: Record<string, string>): Promi
   return out;
 }
 
-export const metaMissing = (): string[] => missingEnv(META_ENV);
+/** Con token de Meta en Vercel, la API; si no, la hoja de anuncios. */
+const conApi = () => missingEnv(META_ENV).length === 0;
+
+export const metaMissing = (): string[] => (conApi() ? [] : googleAccessMissing());
 
 export async function loadMeta(range: DateRange): Promise<AdsRaw> {
+  if (!conApi()) return adsDesdeHoja("meta", range);
   const common = "spend,impressions,actions,account_currency";
   const [totalRows, dailyRows, campaignRows] = await Promise.all([
     insights(range, { level: "account", fields: `${common},reach` }),
