@@ -7,11 +7,13 @@ import { ChIcon } from "@/components/challenges/icons";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ChallengePlayer } from "@/components/challenges/player/challenge-player";
 import { AgenteSheet, BarraFija, CuentaAtras, OfertaTrack } from "@/components/oferta/cliente";
+import { textoClaro } from "@/app/oferta/claros";
 import {
   CATEGORIES,
   CHALLENGE_PRICE_CENTS,
   LEVELS,
   PASS_PLUS_PRICE_CENTS,
+  PASS_PRICE_CENTS,
   challengeOfferKey,
   nDisponibles,
   type Challenge,
@@ -58,8 +60,10 @@ export type OfertaConfig = {
   contexto?: { logo?: string; texto: string };
   kicker: string;
   titulo: string;
-  /** Una sola frase: en la primera pantalla no cabe más. */
+  /** Qué es, para quién y con qué terminas: dos frases como máximo. */
   sub: string;
+  /** El nombre del challenge en el catálogo y en el pago, en pequeño bajo los botones. */
+  nombreOficial?: string;
   /** Tres etiquetas cortas (chips) bajo el titular. */
   puntos: string[];
   /** Bloque de «por qué», debajo de la primera pantalla. */
@@ -241,6 +245,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
             ))}
           </ul>
           <div className="axr-of-hero__ctas">{botonesHero}</div>
+          {c.nombreOficial && <p className="axr-of-hero__oficial">{c.nombreOficial}</p>}
           <p className="axr-of-hero__pie">
             <span>
               <ChIcon name="lock" size={12} /> Pago seguro
@@ -259,7 +264,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
 
       {c.lista && (
         <section className="axr-of-sec" id="lista">
-          <span className="axr-of-kicker">{c.lista.items.length} challenges · 45 min cada uno</span>
+          <span className="axr-of-kicker">{c.lista.items.length} cursos en vídeo · 45 min cada uno</span>
           <h2>{c.lista.titulo}</h2>
           <p className="axr-of-sec__sub">{c.lista.sub}</p>
           <ul className="axr-of-lista">
@@ -272,7 +277,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
                   </Link>
                   <div className="axr-of-lista__txt">
                     <Link href={`/oferta/${x.slug}`} prefetch={false} className="axr-of-lista__t">
-                      {x.title}
+                      {textoClaro(x).titulo}
                     </Link>
                     <small>
                       <i style={{ background: color }} /> {LEVELS[x.level].label} · 45 min
@@ -413,7 +418,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
             {activa && (
               <article className={`axr-of-plan${c.single ? "" : " axr-of-plan--top"}`}>
                 <span className="axr-of-plan__badge">{c.single ? `Los ${n} · ` : "Recomendado · "}-{PROMO_ANUAL_PCT} %</span>
-                <h3>Pase anual · todos los challenges</h3>
+                <h3>Pase anual · todos, en ordenador y móvil</h3>
                 <p className="axr-of-plan__precio">
                   <b>{P.fmt(PROMO_ANUAL_MES_CENTS)}</b>
                   <span>/mes</span>
@@ -426,7 +431,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
             )}
             <article className={`axr-of-plan${activa || c.single ? "" : " axr-of-plan--top"}`}>
               {activa && <span className="axr-of-plan__badge axr-of-plan__badge--soft">-{PROMO_MES_PCT} % cada mes</span>}
-              <h3>Pase mensual · todos los challenges</h3>
+              <h3>Pase mensual · todos, en ordenador y móvil</h3>
               <p className="axr-of-plan__precio">
                 <b>{P.fmt(activa ? PROMO_MES_CENTS : PASS_PLUS_PRICE_CENTS)}</b>
                 <span>/mes</span>
@@ -440,6 +445,9 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
                 <li key={x}>{x}</li>
               ))}
             </ul>
+            <p className="axr-of-single">
+              Los precios del pase son los del pase de ordenador y móvil, que normalmente cuesta {P.fmt(PASS_PLUS_PRICE_CENTS)}/mes. El pase solo para ordenador cuesta {P.fmt(PASS_PRICE_CENTS)}/mes y no entra en la oferta.
+            </p>
             {!c.single && (
               <p className="axr-of-single">
                 ¿Prefieres ir uno a uno? <a href="#lista">Cada challenge suelto cuesta {suelto}</a>, pago único y tuyo para siempre.

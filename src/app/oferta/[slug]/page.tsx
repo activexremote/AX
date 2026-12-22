@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { OfertaView } from "@/components/oferta/oferta-view";
 import { landingChallenge } from "@/app/oferta/landings";
+import { textoClaro } from "@/app/oferta/claros";
 import { metaOferta, viewportOferta } from "@/app/oferta/meta";
 import { challengeBySlug, isAvailable, isFreeChallenge } from "@/lib/challenges/catalog";
 
@@ -18,7 +19,8 @@ function vendible(slug: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const ch = vendible((await params).slug);
   if (!ch) return {};
-  return metaOferta(`${ch.title} · 45 MIN CHALLENGE`, ch.outcome);
+  const t = textoClaro(ch);
+  return metaOferta(t.titulo, t.desc);
 }
 
 export default async function OfertaChallenge({ params }: Params) {

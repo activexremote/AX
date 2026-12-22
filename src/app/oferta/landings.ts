@@ -1,4 +1,5 @@
-import { CATEGORIES, CHALLENGES, TRACK_OF, isAvailable, nDisponibles, type Challenge } from "@/lib/challenges/catalog";
+import { CHALLENGES, LEVELS, TRACK_OF, isAvailable, nDisponibles, type Challenge } from "@/lib/challenges/catalog";
+import { textoClaro } from "@/app/oferta/claros";
 import type { OfertaConfig } from "@/components/oferta/oferta-view";
 
 // ══════════════════════════════════════════════════════════
@@ -34,8 +35,15 @@ const FAQ_BASE: [string, string][] = [
   ],
 ];
 
+/** «Curso online de 45 minutos · Challenge 43 · Nivel avanzado»: qué es, en palabras normales. */
+export function kickerChallenge(ch: Challenge): string {
+  const nivel = ch.level > 1 ? ` · Nivel ${LEVELS[ch.level].label.toLowerCase()}` : "";
+  return `Curso online de 45 minutos · Challenge ${ch.n}${nivel}`;
+}
+
 export function landingChallenge(ch: Challenge): OfertaConfig {
   const n = nDisponibles();
+  const claro = textoClaro(ch);
   const track = TRACK_OF[ch.category];
   const puntos =
     track === "agents"
@@ -45,9 +53,10 @@ export function landingChallenge(ch: Challenge): OfertaConfig {
     interes: `challenge ${ch.slug}`,
     single: ch,
     preview: ch,
-    kicker: `45 MIN CHALLENGE · ${CATEGORIES[ch.category].short}`,
-    titulo: ch.title,
-    sub: ch.outcome,
+    kicker: kickerChallenge(ch),
+    titulo: claro.titulo,
+    sub: claro.desc,
+    nombreOficial: `Challenge ${ch.n} · ${ch.title}`,
     puntos,
     faq: FAQ_BASE,
     cierre: {
@@ -57,14 +66,33 @@ export function landingChallenge(ch: Challenge): OfertaConfig {
   };
 }
 
+/** Título y descripción de las landings de grupo (también son su <title> y meta description). */
+export const TEXTOS_GRUPO = {
+  empleo: {
+    titulo: "Cursos prácticos para conseguir un trabajo en remoto",
+    desc: (n: number) =>
+      `${n} cursos en vídeo de 45 minutos que cubren toda la búsqueda: tu CV, tu LinkedIn, dónde encontrar ofertas, las entrevistas (también en inglés) y la negociación del sueldo. En cada uno lo haces tú mientras lo ves y terminas con algo listo para usar.`,
+  },
+  chatbots: {
+    titulo: "Aprende a crear chatbots con IA que atienden a tus clientes las 24 horas",
+    desc: (n: number) =>
+      `${n} cursos en vídeo de 45 minutos, uno por canal: WhatsApp, Instagram, tu web, Telegram, el teléfono y más. En cada uno montas, paso a paso, un bot que contesta con la información de tu negocio.`,
+  },
+  remoteandtalent: {
+    titulo: "Prepara tu CV, tu LinkedIn y tus entrevistas antes de presentarte a la próxima oferta",
+    desc: (n: number) =>
+      `Ya recibes ofertas de trabajo en remoto con Remote & Talent. Con estos ${n} cursos en vídeo de 45 minutos dejas a punto tu CV, tu perfil de LinkedIn y tus entrevistas (también en inglés), para presentarte a cada oferta con todo listo.`,
+  },
+};
+
 export function landingEmpleo(): OfertaConfig {
   const items = CHALLENGES.filter((c) => TRACK_OF[c.category] === "professional" && isAvailable(c));
   return {
     interes: "empleo",
     preview: porSlug(["cv-ats"])[0] ?? items[0],
-    kicker: `Empleo en remoto · ${items.length} challenges`,
-    titulo: "Consigue trabajo en remoto con método",
-    sub: "Del CV que nadie lee a la oferta firmada, en pasos de 45 minutos.",
+    kicker: `${items.length} cursos online de 45 minutos`,
+    titulo: TEXTOS_GRUPO.empleo.titulo,
+    sub: TEXTOS_GRUPO.empleo.desc(items.length),
     puntos: ["CV que pasa el ATS", "LinkedIn visible", "Entrevistas en inglés"],
     porque: {
       titulo: "Por qué no te llaman, y cómo se arregla",
@@ -112,9 +140,9 @@ export function landingChatbots(): OfertaConfig {
   return {
     interes: "chatbots",
     preview: items[0],
-    kicker: `Chatbots con IA · ${items.length} challenges`,
-    titulo: "Monta chatbots con IA que atienden y venden 24/7",
-    sub: "WhatsApp, Instagram, tu web, voz… Un bot funcionando en 45 minutos por canal.",
+    kicker: `${items.length} cursos online de 45 minutos`,
+    titulo: TEXTOS_GRUPO.chatbots.titulo,
+    sub: TEXTOS_GRUPO.chatbots.desc(items.length),
     puntos: ["WhatsApp e Instagram", "Con tu información", "Desde nivel inicial"],
     porque: {
       titulo: "Para quién es",
@@ -159,9 +187,9 @@ export function landingRemoteAndTalent(): OfertaConfig {
       logo: "/logos/remoteandtalent.svg",
       texto: "Vienes de la newsletter de Remote & Talent",
     },
-    kicker: `${items.length} challenges para tu candidatura`,
-    titulo: "Que tu perfil esté listo antes de que llegue la oferta",
-    sub: "Ya recibes las ofertas. Ahora deja a punto tu CV, tu LinkedIn y tu entrevista, en 45 minutos cada uno.",
+    kicker: `Para suscriptores de Remote & Talent · ${items.length} cursos online`,
+    titulo: TEXTOS_GRUPO.remoteandtalent.titulo,
+    sub: TEXTOS_GRUPO.remoteandtalent.desc(items.length),
     puntos: ["CV apto para ATS", "LinkedIn optimizado", "Entrevistas en inglés"],
     porque: {
       titulo: "Antes de nada, un poco de contexto",

@@ -217,11 +217,16 @@ $night: #120f22;
     font-size: 0.98rem;
     line-height: 1.42;
     color: $body;
-    // Dos líneas como mucho en el móvil: el precio tiene que verse.
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    // Se lee entera: es lo que explica qué es. Para que el precio siga
+    // viéndose en el móvil, las etiquetas de abajo solo salen en escritorio.
+    text-wrap: pretty;
+  }
+  &__oficial {
+    margin-top: 0.45rem;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: $muted;
+    text-align: center;
   }
   &__ctas {
     display: grid;
@@ -246,7 +251,8 @@ $night: #120f22;
     gap: 3rem;
     padding: 2rem 1.5rem 3.5rem;
     .axr-of-hero__txt { order: -1; }
-    .axr-of-hero__sub { -webkit-line-clamp: 4; font-size: 1.1rem; }
+    .axr-of-hero__sub { font-size: 1.08rem; }
+    .axr-of-hero__oficial { text-align: left; }
     .axr-of-hero__pie { justify-content: flex-start; }
   }
 }
@@ -255,7 +261,7 @@ $night: #120f22;
 .axr-of-visual {
   position: relative;
   display: block;
-  height: clamp(150px, 24vh, 210px);
+  height: clamp(128px, 20vh, 200px);
   border-radius: 20px;
   overflow: hidden;
   background:
@@ -541,12 +547,12 @@ $night: #120f22;
   &__txt { display: grid; align-content: center; gap: 0.3rem; min-width: 0; }
   &__t {
     color: $ink;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 700;
     line-height: 1.3;
     text-decoration: none;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -861,4 +867,10 @@ $night: #120f22;
   .axr-of-barra,
   .axr-of-sheet__panel,
   .axr-of-sheet__fondo { transition: none; }
+}
+
+// En el móvil la descripción ya dice lo que traen las etiquetas.
+@media (max-width: 899px) {
+  .axr-of-hero .axr-of-chips { display: none; }
+  .axr-of-hero__sub { font-size: 0.9rem; line-height: 1.38; }
 }
