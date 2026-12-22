@@ -40,12 +40,12 @@ Google, sin guardar ninguna clave: Vercel firma un token OIDC en cada
 petición, Google lo cambia por uno suyo (federación de identidades) y con él
 actúa como la cuenta de servicio. Código: `src/lib/kpis/fuentes/google-auth.ts`.
 
-En Vercel (ninguna es secreta):
-
-- Settings → Security → **OIDC Federation** activado (modo equipo).
-- `GCP_PROJECT_NUMBER`, `GCP_WORKLOAD_IDENTITY_POOL_ID`,
-  `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`, `GCP_SERVICE_ACCOUNT_EMAIL`.
-- Opcional: `MARKETING_SHEET_ID` si algún día cambia la hoja.
+En Vercel sólo hace falta Settings → Security → **OIDC Federation** activado
+(modo equipo). Los datos de la federación no son secretos y van en el código
+(`WIF` en `google-auth.ts`: proyecto 718268860284, grupo y proveedor `vercel`,
+cuenta `panel-web@activexremote-campus.iam.gserviceaccount.com`); las
+variables `GCP_*` los cambian si hiciera falta. `MARKETING_SHEET_ID` y
+`GA4_PROPERTY_ID` también tienen valor por defecto.
 
 En Google Cloud: un grupo de identidades de carga de trabajo con un proveedor
 OIDC (emisor `https://oidc.vercel.com/active-x1`, audiencia

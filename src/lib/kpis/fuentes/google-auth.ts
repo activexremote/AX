@@ -8,8 +8,8 @@ import { fetchJson, missingEnv } from "@/lib/kpis/util";
 //  · Cuenta de servicio (GA4 y las hojas), por uno de dos caminos:
 //      A · Sin clave: Vercel firma un token OIDC por petición, Google lo
 //          cambia por uno suyo (federación de identidades, STS) y con él se
-//          actúa como la cuenta de servicio. Variables GCP_* (ninguna es
-//          secreta) y «OIDC Federation» activado en el proyecto de Vercel.
+//          actúa como la cuenta de servicio. Sólo pide «OIDC Federation»
+//          activado en el proyecto de Vercel (los datos van abajo, en WIF).
 //      B · Con clave: JWT firmado con RS256 (GOOGLE_SA_EMAIL + GOOGLE_SA_PRIVATE_KEY).
 //    Si está la clave se usa la B; si no, la A. Ver docs/panel-marketing.md.
 //  · Refresh token de usuario (API de Google Ads): el intercambio OAuth de siempre.
@@ -54,13 +54,21 @@ export async function serviceAccountToken(email: string, privateKey: string, sco
 
 // ───────────── Cuenta de servicio, por cualquiera de los dos caminos ─────────────
 
-const WIF_ENV = ["GCP_PROJECT_NUMBER", "GCP_WORKLOAD_IDENTITY_POOL_ID", "GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID", "GCP_SERVICE_ACCOUNT_EMAIL"];
+// La federación de ActiveXRemote (proyecto de Google Cloud «activexremote-campus»).
+// Nada de esto es secreto: sólo dice a qué grupo y cuenta de servicio se pide
+// el acceso; quién puede pedirlo lo decide Google (sólo el proyecto «ax» del
+// equipo active-x1 de Vercel). Las variables GCP_* lo cambian si hiciera falta.
+const WIF = {
+  project: () => process.env.GCP_PROJECT_NUMBER || "718268860284",
+  pool: () => process.env.GCP_WORKLOAD_IDENTITY_POOL_ID || "vercel",
+  provider: () => process.env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID || "vercel",
+  serviceAccount: () => process.env.GCP_SERVICE_ACCOUNT_EMAIL || "panel-web@activexremote-campus.iam.gserviceaccount.com",
+};
 
 /** Lo que falta para pedir tokens de la cuenta de servicio (vacío si nada). */
 export function googleAccessMissing(): string[] {
   if (process.env.GOOGLE_SA_PRIVATE_KEY) return missingEnv(["GOOGLE_SA_EMAIL", "GOOGLE_SA_PRIVATE_KEY"]);
-  const wif = missingEnv(WIF_ENV);
-  return wif.length === WIF_ENV.length ? ["GCP_* (federación con Vercel) o GOOGLE_SA_EMAIL + GOOGLE_SA_PRIVATE_KEY"] : wif;
+  return [];
 }
 
 /** Un access token de la cuenta de servicio para `scope`. */
@@ -80,12 +88,12 @@ function vercelOidcToken(): string {
 }
 
 async function federatedToken(scope: string): Promise<string> {
-  const sa = process.env.GCP_SERVICE_ACCOUNT_EMAIL ?? "";
+  const sa = WIF.serviceAccount();
   const key = `wif:${sa}:${scope}`;
   const hit = cached(key);
   if (hit) return hit;
 
-  const audience = `//iam.googleapis.com/projects/${process.env.GCP_PROJECT_NUMBER}/locations/global/workloadIdentityPools/${process.env.GCP_WORKLOAD_IDENTITY_POOL_ID}/providers/${process.env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID}`;
+  const audience = `//iam.googleapis.com/projects/${WIF.project()}/locations/global/workloadIdentityPools/${WIF.pool()}/providers/${WIF.provider()}`;
   const sts = await fetchJson<TokenResponse>(
     "https://sts.googleapis.com/v1/token",
     {
