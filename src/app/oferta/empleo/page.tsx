@@ -1,9 +1,13 @@
 import { OfertaView } from "@/components/oferta/oferta-view";
-import { landingEmpleo } from "@/app/oferta/landings";
+import { TEXTOS_GRUPO, landingEmpleo } from "@/app/oferta/landings";
 import { metaOferta, viewportOferta } from "@/app/oferta/meta";
 
 export const viewport = viewportOferta;
-export const metadata = metaOferta("Consigue trabajo en remoto · 45 MIN CHALLENGES", "Challenges de 45 minutos para tu CV, tu LinkedIn, tus entrevistas y tu negociación.");
+
+export function generateMetadata() {
+  const c = landingEmpleo();
+  return metaOferta(TEXTOS_GRUPO.empleo.titulo, c.sub);
+}
 
 export default function Page() {
   return <OfertaView c={landingEmpleo()} />;
