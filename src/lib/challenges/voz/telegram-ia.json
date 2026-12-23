@@ -1,0 +1,438 @@
+{
+  "voice": "65VNM37FKjF8AQsaRvIu",
+  "model": "eleven_v4",
+  "clips": {
+    "intro-0": {
+      "ms": 4676,
+      "h": "2669f592d5b5c93c"
+    },
+    "intro-1": {
+      "ms": 9169,
+      "h": "e97a086b0c9de787"
+    },
+    "resultado-0": {
+      "ms": 7471,
+      "h": "6c9b83af73f8b7ac"
+    },
+    "resultado-1": {
+      "ms": 8438,
+      "h": "204ef429e7e53af6"
+    },
+    "resultado-2": {
+      "ms": 5956,
+      "h": "90ac8252be87162e"
+    },
+    "resultado-3": {
+      "ms": 6687,
+      "h": "d25b90474a63043d"
+    },
+    "arquitectura-0": {
+      "ms": 6531,
+      "h": "050373b88de56677"
+    },
+    "arquitectura-1": {
+      "ms": 8046,
+      "h": "e15148b6207e614e"
+    },
+    "arquitectura-2": {
+      "ms": 5878,
+      "h": "23535b5eb215811a"
+    },
+    "arquitectura-3": {
+      "ms": 5956,
+      "h": "83fe6527afb16448"
+    },
+    "arquitectura-4": {
+      "ms": 7811,
+      "h": "db90d5acdc727c80"
+    },
+    "herramientas-0": {
+      "ms": 3631,
+      "h": "a5899d35e8779a7d"
+    },
+    "herramientas-1": {
+      "ms": 11233,
+      "h": "d5259dd39d955849"
+    },
+    "herramientas-2": {
+      "ms": 10449,
+      "h": "5ae60def417f8207"
+    },
+    "herramientas-3": {
+      "ms": 8516,
+      "h": "47a2353e804f9baf"
+    },
+    "herramientas-4": {
+      "ms": 4362,
+      "h": "cc5cc0c9cb6fc2da"
+    },
+    "cuentas-0": {
+      "ms": 2429,
+      "h": "dedce4ed2bece071"
+    },
+    "cuentas-1": {
+      "ms": 6531,
+      "h": "5e10af86e52ac5ad"
+    },
+    "cuentas-2": {
+      "ms": 7889,
+      "h": "083e118339cb025d"
+    },
+    "cuentas-3": {
+      "ms": 7158,
+      "h": "9f1da885e37bb57f"
+    },
+    "cuentas-4": {
+      "ms": 4206,
+      "h": "4c143c58fdd6475b"
+    },
+    "descargables-0": {
+      "ms": 2508,
+      "h": "55fa93eb431f57c6"
+    },
+    "descargables-1": {
+      "ms": 7314,
+      "h": "502979e063461ae4"
+    },
+    "descargables-2": {
+      "ms": 4754,
+      "h": "d7ad528177a466af"
+    },
+    "descargables-3": {
+      "ms": 7471,
+      "h": "8676b5c5c9ab63fc"
+    },
+    "botfather-0": {
+      "ms": 4754,
+      "h": "a48405ede3fd27d1"
+    },
+    "botfather-1": {
+      "ms": 6687,
+      "h": "d2938d97eefb1509"
+    },
+    "botfather-2": {
+      "ms": 7549,
+      "h": "fd78dc82deaec65c"
+    },
+    "botfather-3": {
+      "ms": 6531,
+      "h": "33c50660f37ab8f8"
+    },
+    "botfather-4": {
+      "ms": 7158,
+      "h": "ce5f179c03011ec7"
+    },
+    "botfather-5": {
+      "ms": 4598,
+      "h": "56e1e7abab54a84f"
+    },
+    "supabase-sql-0": {
+      "ms": 6531,
+      "h": "dad078bafcff4987"
+    },
+    "supabase-sql-1": {
+      "ms": 7628,
+      "h": "16eed30cfcd30791"
+    },
+    "supabase-sql-2": {
+      "ms": 8202,
+      "h": "bb456a338c9bd868"
+    },
+    "supabase-sql-3": {
+      "ms": 7236,
+      "h": "d748de81b20db7df"
+    },
+    "supabase-sql-4": {
+      "ms": 6426,
+      "h": "b766af0c448bbe7c"
+    },
+    "n8n-credenciales-0": {
+      "ms": 4441,
+      "h": "63c90d021b867aac"
+    },
+    "n8n-credenciales-1": {
+      "ms": 5956,
+      "h": "0e6e644094f93001"
+    },
+    "n8n-credenciales-2": {
+      "ms": 8673,
+      "h": "4ca3e0302619652b"
+    },
+    "n8n-credenciales-3": {
+      "ms": 6609,
+      "h": "2dcd3cec7352325f"
+    },
+    "n8n-importar-0": {
+      "ms": 5068,
+      "h": "ae58eada229e9492"
+    },
+    "n8n-importar-1": {
+      "ms": 7549,
+      "h": "8070b7c426c9a28f"
+    },
+    "n8n-importar-2": {
+      "ms": 5721,
+      "h": "c28903f0607a42da"
+    },
+    "n8n-importar-3": {
+      "ms": 8516,
+      "h": "649bd281cb71abbe"
+    },
+    "n8n-importar-4": {
+      "ms": 3971,
+      "h": "7d94c89c060840d5"
+    },
+    "webhook-0": {
+      "ms": 9247,
+      "h": "df861049db6552bd"
+    },
+    "webhook-1": {
+      "ms": 11233,
+      "h": "6658c6644ae6a03b"
+    },
+    "webhook-2": {
+      "ms": 7811,
+      "h": "8a82755a018ea96c"
+    },
+    "webhook-3": {
+      "ms": 6844,
+      "h": "a4f591e1fcd82f23"
+    },
+    "comandos-0": {
+      "ms": 6034,
+      "h": "19309f2d57545d25"
+    },
+    "comandos-1": {
+      "ms": 7079,
+      "h": "a69e74e576e1a9c7"
+    },
+    "comandos-2": {
+      "ms": 7967,
+      "h": "0a74f4953e7a416e"
+    },
+    "comandos-3": {
+      "ms": 9796,
+      "h": "6d1f06512dc25103"
+    },
+    "comandos-4": {
+      "ms": 7471,
+      "h": "301071dd668089e7"
+    },
+    "memoria-0": {
+      "ms": 6766,
+      "h": "98e03751c40fb8f1"
+    },
+    "memoria-1": {
+      "ms": 5799,
+      "h": "4db10073b6617f3f"
+    },
+    "memoria-2": {
+      "ms": 5564,
+      "h": "56673b66510a8869"
+    },
+    "memoria-3": {
+      "ms": 6348,
+      "h": "1198cca1f1f7e22c"
+    },
+    "memoria-4": {
+      "ms": 8124,
+      "h": "92d1f12628104084"
+    },
+    "base-conocimiento-0": {
+      "ms": 9326,
+      "h": "5f71a4a7da2e5b95"
+    },
+    "base-conocimiento-1": {
+      "ms": 4598,
+      "h": "d6b5695a38b8a6f2"
+    },
+    "base-conocimiento-2": {
+      "ms": 8673,
+      "h": "55b0fd923cb62e3b"
+    },
+    "base-conocimiento-3": {
+      "ms": 7628,
+      "h": "e7b9d5ded0b75c39"
+    },
+    "base-conocimiento-4": {
+      "ms": 4519,
+      "h": "aa7477f160d15be9"
+    },
+    "prompt-sistema-0": {
+      "ms": 8046,
+      "h": "b8e1fa1ba0bf0145"
+    },
+    "prompt-sistema-1": {
+      "ms": 7236,
+      "h": "0ee6b637f9b660a9"
+    },
+    "prompt-sistema-2": {
+      "ms": 8281,
+      "h": "1ea8af1359a0414a"
+    },
+    "prompt-sistema-3": {
+      "ms": 8516,
+      "h": "87c729a1a7c2af04"
+    },
+    "prompt-sistema-4": {
+      "ms": 4676,
+      "h": "be80565a67c153ca"
+    },
+    "limites-0": {
+      "ms": 9247,
+      "h": "128577e76ec2cafd"
+    },
+    "limites-1": {
+      "ms": 6426,
+      "h": "4c8279380e88a2b5"
+    },
+    "limites-2": {
+      "ms": 7393,
+      "h": "4170dd2aa8c892a4"
+    },
+    "limites-3": {
+      "ms": 6191,
+      "h": "260cfabc10522ea1"
+    },
+    "teclado-inline-0": {
+      "ms": 7314,
+      "h": "7337993f4e743937"
+    },
+    "teclado-inline-1": {
+      "ms": 8908,
+      "h": "915df751c503bc3c"
+    },
+    "teclado-inline-2": {
+      "ms": 7079,
+      "h": "ff5ce094505d8758"
+    },
+    "teclado-inline-3": {
+      "ms": 4911,
+      "h": "839847a9b3a0468a"
+    },
+    "grupos-0": {
+      "ms": 4598,
+      "h": "75cadf766785c73d"
+    },
+    "grupos-1": {
+      "ms": 5329,
+      "h": "739f9731a26a2f17"
+    },
+    "grupos-2": {
+      "ms": 5564,
+      "h": "da77744b01e440d1"
+    },
+    "grupos-3": {
+      "ms": 8673,
+      "h": "5db10a92625c1d6d"
+    },
+    "grupos-4": {
+      "ms": 4754,
+      "h": "7454f37109ddc489"
+    },
+    "alertas-0": {
+      "ms": 7628,
+      "h": "0ba8fada29d5375e"
+    },
+    "alertas-1": {
+      "ms": 7236,
+      "h": "d6867bc916b7080f"
+    },
+    "alertas-2": {
+      "ms": 5721,
+      "h": "958ec272b064ebfe"
+    },
+    "alertas-3": {
+      "ms": 7889,
+      "h": "b0772739b5756112"
+    },
+    "pruebas-0": {
+      "ms": 7236,
+      "h": "d2260dfcdb5605a6"
+    },
+    "pruebas-1": {
+      "ms": 6609,
+      "h": "4c626e3be76fb223"
+    },
+    "pruebas-2": {
+      "ms": 7158,
+      "h": "56cfc32f334d834b"
+    },
+    "pruebas-3": {
+      "ms": 7706,
+      "h": "b3ef25a0aac45330"
+    },
+    "pruebas-4": {
+      "ms": 3474,
+      "h": "0da2d35e12b6c938"
+    },
+    "costes-0": {
+      "ms": 6426,
+      "h": "be48560086c2fbfa"
+    },
+    "costes-1": {
+      "ms": 10371,
+      "h": "0e4a976e976a3034"
+    },
+    "costes-2": {
+      "ms": 8594,
+      "h": "12e7523dbe3a04a2"
+    },
+    "costes-3": {
+      "ms": 4519,
+      "h": "e1da42c9a07c4863"
+    },
+    "errores-0": {
+      "ms": 2508,
+      "h": "48bca4d9031ca611"
+    },
+    "errores-1": {
+      "ms": 5642,
+      "h": "28d333320559833f"
+    },
+    "errores-2": {
+      "ms": 5486,
+      "h": "f06fefa023311295"
+    },
+    "errores-3": {
+      "ms": 5721,
+      "h": "fac8659fc300e352"
+    },
+    "errores-4": {
+      "ms": 5799,
+      "h": "52fcb00c7a357a1d"
+    },
+    "produccion-0": {
+      "ms": 6348,
+      "h": "435aa9f7f054820a"
+    },
+    "produccion-1": {
+      "ms": 6766,
+      "h": "54c0121b903af569"
+    },
+    "produccion-2": {
+      "ms": 6269,
+      "h": "d88c379426b4f9e0"
+    },
+    "produccion-3": {
+      "ms": 7549,
+      "h": "46616e3b21a9ea3a"
+    },
+    "cierre-0": {
+      "ms": 8594,
+      "h": "94580c5b940ac372"
+    },
+    "cierre-1": {
+      "ms": 7628,
+      "h": "d073a9a49df96327"
+    },
+    "cierre-2": {
+      "ms": 5146,
+      "h": "6d294d1c26f91a04"
+    },
+    "cierre-3": {
+      "ms": 3971,
+      "h": "ffc22b19c9892cc7"
+    }
+  }
+}

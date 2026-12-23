@@ -1,3 +1,4 @@
+import { VOZ } from "@/lib/challenges/voz";
 import type { Metadata, Viewport } from "next";
 import { ChIcon } from "@/components/challenges/icons";
 import { notFound } from "next/navigation";
@@ -159,7 +160,7 @@ export default async function ChallengePage({ params }: Params) {
                   )}
                 </>
               )}
-              <p className="axr-ch-detail__lang">{d.lang}</p>
+              <p className="axr-ch-detail__lang">{VOZ[slug] ? d.langVoz : d.lang}</p>
             </div>
 
             <div className="axr-ch-detail__media">
