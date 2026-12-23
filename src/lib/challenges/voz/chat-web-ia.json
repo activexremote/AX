@@ -1,0 +1,418 @@
+{
+  "voice": "65VNM37FKjF8AQsaRvIu",
+  "model": "eleven_v4",
+  "clips": {
+    "intro-0": {
+      "ms": 5068,
+      "h": "41716ec782f6373e"
+    },
+    "intro-1": {
+      "ms": 8829,
+      "h": "a77f0393932e1652"
+    },
+    "resultado-0": {
+      "ms": 7706,
+      "h": "ca6c2ac24bf3b46d"
+    },
+    "resultado-1": {
+      "ms": 7706,
+      "h": "56930113d301d5d6"
+    },
+    "resultado-2": {
+      "ms": 9091,
+      "h": "d81ca584f13afa5e"
+    },
+    "resultado-3": {
+      "ms": 8673,
+      "h": "d6a5b7900693f755"
+    },
+    "arquitectura-0": {
+      "ms": 7314,
+      "h": "c498d1b30f4b3775"
+    },
+    "arquitectura-1": {
+      "ms": 8046,
+      "h": "95bb86bd7d4ed8bb"
+    },
+    "arquitectura-2": {
+      "ms": 5564,
+      "h": "d56944994b156765"
+    },
+    "arquitectura-3": {
+      "ms": 8594,
+      "h": "6cb4940b15229d00"
+    },
+    "herramientas-0": {
+      "ms": 3474,
+      "h": "a5899d35e8779a7d"
+    },
+    "herramientas-1": {
+      "ms": 10527,
+      "h": "cfabd941ce120476"
+    },
+    "herramientas-2": {
+      "ms": 10527,
+      "h": "43c0d795990b8ce3"
+    },
+    "herramientas-3": {
+      "ms": 6034,
+      "h": "cc89b22ead7d9c16"
+    },
+    "herramientas-4": {
+      "ms": 6687,
+      "h": "b2171f6892737c9f"
+    },
+    "normas-0": {
+      "ms": 9874,
+      "h": "4ace621f322f189e"
+    },
+    "normas-1": {
+      "ms": 8594,
+      "h": "42ac9915279e4e6c"
+    },
+    "normas-2": {
+      "ms": 7001,
+      "h": "5e97fe5653add7f1"
+    },
+    "normas-3": {
+      "ms": 8438,
+      "h": "9636faaa0f742122"
+    },
+    "cuentas-0": {
+      "ms": 7079,
+      "h": "4b42600903865067"
+    },
+    "cuentas-1": {
+      "ms": 7236,
+      "h": "4fc04c92e50d3462"
+    },
+    "cuentas-2": {
+      "ms": 5642,
+      "h": "eab3f7cc1b70473c"
+    },
+    "cuentas-3": {
+      "ms": 5799,
+      "h": "fa02231f2db9ef69"
+    },
+    "instalar-0": {
+      "ms": 8751,
+      "h": "6075b3911cb20a48"
+    },
+    "instalar-1": {
+      "ms": 6766,
+      "h": "00cdcf8423d8b212"
+    },
+    "instalar-2": {
+      "ms": 7549,
+      "h": "484420a1b7100d28"
+    },
+    "instalar-3": {
+      "ms": 6269,
+      "h": "c8f2cbfc595b5b8e"
+    },
+    "instalar-4": {
+      "ms": 7628,
+      "h": "18f50d42df0de6b0"
+    },
+    "descargables-0": {
+      "ms": 5251,
+      "h": "43bd44cca848bfc5"
+    },
+    "descargables-1": {
+      "ms": 7889,
+      "h": "5c795cd0ce0932b8"
+    },
+    "descargables-2": {
+      "ms": 7471,
+      "h": "6b710766cad44d0a"
+    },
+    "conocimiento-urls-0": {
+      "ms": 8594,
+      "h": "a6dd272fca753b43"
+    },
+    "conocimiento-urls-1": {
+      "ms": 7158,
+      "h": "79afb145dcecbc1e"
+    },
+    "conocimiento-urls-2": {
+      "ms": 8281,
+      "h": "2debeeb78310646f"
+    },
+    "conocimiento-urls-3": {
+      "ms": 6531,
+      "h": "2541c94fa998d29b"
+    },
+    "faq-csv-0": {
+      "ms": 7393,
+      "h": "b5bd5ec791781806"
+    },
+    "faq-csv-1": {
+      "ms": 8986,
+      "h": "105873d311f5b492"
+    },
+    "faq-csv-2": {
+      "ms": 7393,
+      "h": "d7bf29046a5117fa"
+    },
+    "faq-csv-3": {
+      "ms": 9169,
+      "h": "746b6f98c5e9abf6"
+    },
+    "faq-csv-4": {
+      "ms": 4284,
+      "h": "1e13cf1572788489"
+    },
+    "guidance-0": {
+      "ms": 8594,
+      "h": "de32760766c7bd7a"
+    },
+    "guidance-1": {
+      "ms": 8281,
+      "h": "59589b62ea50a131"
+    },
+    "guidance-2": {
+      "ms": 7549,
+      "h": "c6bcda3768a4336c"
+    },
+    "guidance-3": {
+      "ms": 8673,
+      "h": "ad4fc837c2315c3d"
+    },
+    "guidance-4": {
+      "ms": 8281,
+      "h": "d9e21f284820d5d7"
+    },
+    "playground-0": {
+      "ms": 5486,
+      "h": "b2af74b0e9f3f429"
+    },
+    "playground-1": {
+      "ms": 7471,
+      "h": "c211cf16884d669d"
+    },
+    "playground-2": {
+      "ms": 5956,
+      "h": "c205f867e50126f7"
+    },
+    "playground-3": {
+      "ms": 7158,
+      "h": "b28a5563d6099033"
+    },
+    "starters-0": {
+      "ms": 8124,
+      "h": "e180dcbd2cc084f2"
+    },
+    "starters-1": {
+      "ms": 7314,
+      "h": "dd5681d0aa1632c7"
+    },
+    "starters-2": {
+      "ms": 6531,
+      "h": "9a62b1626c32eff0"
+    },
+    "starters-3": {
+      "ms": 7889,
+      "h": "8a00c820c82e8477"
+    },
+    "starters-4": {
+      "ms": 6269,
+      "h": "2d30eff8f83af64f"
+    },
+    "lead-flow-0": {
+      "ms": 8281,
+      "h": "3efd02e7299ae54f"
+    },
+    "lead-flow-1": {
+      "ms": 7889,
+      "h": "ced8779eb7ec1614"
+    },
+    "lead-flow-2": {
+      "ms": 8281,
+      "h": "ed04bd70c5ab6431"
+    },
+    "lead-flow-3": {
+      "ms": 6609,
+      "h": "e93281dae92093f6"
+    },
+    "lead-flow-4": {
+      "ms": 7001,
+      "h": "9df1db7a73894ba8"
+    },
+    "sheets-zapier-0": {
+      "ms": 9247,
+      "h": "c3c6546d5d8b2738"
+    },
+    "sheets-zapier-1": {
+      "ms": 8986,
+      "h": "a4dcb3435115e93a"
+    },
+    "sheets-zapier-2": {
+      "ms": 9169,
+      "h": "c13d2e4f437b4245"
+    },
+    "sheets-zapier-3": {
+      "ms": 12669,
+      "h": "e9db4f7021e20c6b"
+    },
+    "sheets-zapier-4": {
+      "ms": 5329,
+      "h": "d6ba0fc9a220b525"
+    },
+    "handover-0": {
+      "ms": 8751,
+      "h": "8b42ca7582418b8d"
+    },
+    "handover-1": {
+      "ms": 7393,
+      "h": "3b9ecae0eeb60d04"
+    },
+    "handover-2": {
+      "ms": 7236,
+      "h": "a3cb15f24c3853c0"
+    },
+    "handover-3": {
+      "ms": 8281,
+      "h": "539b3ebd8971e8a9"
+    },
+    "rgpd-0": {
+      "ms": 8986,
+      "h": "276bf17ee6c4a55b"
+    },
+    "rgpd-1": {
+      "ms": 7549,
+      "h": "c18ad9e7e3d61427"
+    },
+    "rgpd-2": {
+      "ms": 6766,
+      "h": "0409c0020aa4e10a"
+    },
+    "rgpd-3": {
+      "ms": 6269,
+      "h": "9e8e90bfb6d467bf"
+    },
+    "medir-0": {
+      "ms": 11389,
+      "h": "8a2ed3181d6a522b"
+    },
+    "medir-1": {
+      "ms": 9169,
+      "h": "0daa37c27d20b873"
+    },
+    "medir-2": {
+      "ms": 7967,
+      "h": "e92d05299e9fc4c5"
+    },
+    "medir-3": {
+      "ms": 7889,
+      "h": "3f333f36fc809c1f"
+    },
+    "medir-4": {
+      "ms": 4676,
+      "h": "08db7be6db515c40"
+    },
+    "pruebas-0": {
+      "ms": 6609,
+      "h": "5bbb1b3522ae2e7c"
+    },
+    "pruebas-1": {
+      "ms": 7889,
+      "h": "5540f45070831831"
+    },
+    "pruebas-2": {
+      "ms": 7079,
+      "h": "c7c23ea2211522c5"
+    },
+    "pruebas-3": {
+      "ms": 7628,
+      "h": "aeec4fe3b0a42f8d"
+    },
+    "pruebas-4": {
+      "ms": 7314,
+      "h": "3129513346b761f1"
+    },
+    "coste-0": {
+      "ms": 5878,
+      "h": "1c5bacd4ab84ad1b"
+    },
+    "coste-1": {
+      "ms": 7706,
+      "h": "e1a45a4a087811f6"
+    },
+    "coste-2": {
+      "ms": 8829,
+      "h": "d0ef1e6702b452a0"
+    },
+    "coste-3": {
+      "ms": 6191,
+      "h": "5a52f8ab147ade1e"
+    },
+    "rutina-0": {
+      "ms": 4676,
+      "h": "ea8ea1599543a591"
+    },
+    "rutina-1": {
+      "ms": 7628,
+      "h": "931f7b459936f290"
+    },
+    "rutina-2": {
+      "ms": 8986,
+      "h": "ef2b39b7d0bd66ad"
+    },
+    "rutina-3": {
+      "ms": 6922,
+      "h": "9b8bd50f81b3c009"
+    },
+    "errores-0": {
+      "ms": 3709,
+      "h": "89997234837c715c"
+    },
+    "errores-1": {
+      "ms": 8202,
+      "h": "fdf143aa5e747593"
+    },
+    "errores-2": {
+      "ms": 8202,
+      "h": "5777c304ee3bc6c4"
+    },
+    "errores-3": {
+      "ms": 6609,
+      "h": "c815ff98c1646072"
+    },
+    "errores-4": {
+      "ms": 7001,
+      "h": "2de096a9592348d5"
+    },
+    "prueba-final-0": {
+      "ms": 5068,
+      "h": "ca1b8df790264821"
+    },
+    "prueba-final-1": {
+      "ms": 8359,
+      "h": "859c2d056e802890"
+    },
+    "prueba-final-2": {
+      "ms": 7471,
+      "h": "16e52ff905d8547e"
+    },
+    "prueba-final-3": {
+      "ms": 8594,
+      "h": "066ddf7cef9bd9dc"
+    },
+    "cierre-0": {
+      "ms": 7314,
+      "h": "42faac623b6a08a7"
+    },
+    "cierre-1": {
+      "ms": 9091,
+      "h": "94a5b55176c56503"
+    },
+    "cierre-2": {
+      "ms": 4206,
+      "h": "7c7e84c6203df7ce"
+    },
+    "cierre-3": {
+      "ms": 4127,
+      "h": "ffc22b19c9892cc7"
+    }
+  }
+}

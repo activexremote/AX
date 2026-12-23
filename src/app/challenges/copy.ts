@@ -138,6 +138,7 @@ const es = {
     lockTitle: "¿Seguimos?",
     lockBody: "Has visto el objetivo. Ahora viene lo bueno: el paso a paso, las pausas para hacerlo tú y la plantilla.",
     lang: "Vídeo en español con subtítulos.",
+    langVoz: "Vídeo en español, con locución y subtítulos.",
     signIn: "¿Ya lo compraste? Entra con tu cuenta",
   },
   gate: {
@@ -467,6 +468,7 @@ const en: ChallengesCopy = {
     lockTitle: "Shall we carry on?",
     lockBody: "You've seen the goal. Now the good part: the step by step, the pauses to build it yourself and the template.",
     lang: "Video in Spanish with subtitles.",
+    langVoz: "Video in Spanish, with voiceover and subtitles.",
     signIn: "Already bought it? Sign in",
   },
   gate: {
