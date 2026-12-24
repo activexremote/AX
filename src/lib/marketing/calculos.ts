@@ -1,6 +1,7 @@
 import { callsData, challengesData, crmData, ventasData } from "@/lib/kpis/calculos";
 import type { CallsRaw, ChallengesRaw, CrmRaw, OrderRow } from "@/lib/kpis/types";
 import { inLastDays, pct1, per, round2, shiftDay } from "@/lib/kpis/util";
+import { dinero as construirDinero } from "@/lib/marketing/dinero";
 import { ORDEN_CANALES, ORDEN_TIPOS, TIPO_DE_CANAL, canalDe, canalDeLead, canalDeVenta, esLandingChallenges, grupoDeEstado, lineaDeCampana } from "@/lib/marketing/canales";
 import type {
   CampanaFila,
@@ -8,6 +9,7 @@ import type {
   CanalFila,
   CanalesData,
   ChallengesPanel,
+  CobrosRaw,
   HojaFila,
   Linea,
   Paso,
@@ -31,6 +33,8 @@ export type Entrada = {
   orders: OrderRow[] | null;
   challenges: ChallengesRaw | null;
   sesiones: SesionPago[] | null;
+  /** Todos los cobros de Stripe de la ventana y los 30 días de antes. */
+  cobros: CobrosRaw | null;
   newsletter: Embudo | null;
 };
 
@@ -298,6 +302,9 @@ export function construir(e: Entrada) {
     challenges,
     canales,
     web: webData,
+    dinero: e.cobros
+      ? construirDinero({ today, cobros: e.cobros, ads: e.hoja, sesiones: e.sesiones, mrr: challenges.kpi.mrr, pasesActivos: challenges.kpi.pasesActivos })
+      : null,
     inversionDiaria: days.map((day) => ({
       day,
       programas: ads ? round2(sum(ads.filter((r) => r.fecha === day && lineaDeCampana(r.campana) === "programas"), (r) => r.inversionEur)) : 0,
