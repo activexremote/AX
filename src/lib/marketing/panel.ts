@@ -9,7 +9,7 @@ import { madridToday, shiftDay } from "@/lib/kpis/util";
 import { construir } from "@/lib/marketing/calculos";
 import { loadClarity, usabilidad } from "@/lib/marketing/clarity";
 import { hojaMissing, loadHoja } from "@/lib/marketing/hoja";
-import { loadSesiones, stripeMissing } from "@/lib/marketing/stripe";
+import { loadCobros, loadSesiones, stripeMissing } from "@/lib/marketing/stripe";
 import type { Fuente, MarketingData } from "@/lib/marketing/types";
 import { metricasNewsletter } from "@/lib/newsletter/metricas";
 
@@ -37,13 +37,15 @@ const dataOf = <T>(s: Section<T>): T | null => (s.status === "ok" ? s.data : nul
 async function getMarketingData(): Promise<MarketingData> {
   const today = madridToday();
   const since = shiftDay(today, -29);
-  const [hoja, crm, calls, orders, challenges, stripe, newsletter, clarity] = await Promise.all([
+  const [hoja, crm, calls, orders, challenges, stripe, cobros, newsletter, clarity] = await Promise.all([
     load("Hoja de anuncios", hojaMissing(), loadHoja),
     load("Zoho CRM", zohoMissing(), loadCrm),
     load("Llamadas (Aircall en Zoho)", zohoMissing(), () => loadCalls({ since, until: today })),
     load("Matrículas", campusMissing(), loadOrders),
     load("45 MIN Challenges", campusMissing(), loadChallenges),
     load("Stripe", stripeMissing(), () => loadSesiones(since)),
+    // Los cobros, con los 30 días de antes para comparar.
+    load("Stripe (cobros)", stripeMissing(), () => loadCobros(shiftDay(today, -59))),
     load("Newsletter", campusMissing(), async () => (await metricasNewsletter({ desde: since, hasta: today }, "es")).embudo),
     load("Clarity", hojaMissing(), loadClarity),
   ]);
@@ -54,7 +56,8 @@ async function getMarketingData(): Promise<MarketingData> {
       ["calls", calls],
       ["ventas", orders],
       ["challenges", challenges],
-      ["stripe", stripe],
+      // Un chip para Stripe: si falla cualquiera de las dos lecturas, lo dice.
+      ["stripe", stripe.status !== "ok" ? stripe : cobros],
       ["newsletter", newsletter],
       ["clarity", clarity],
     ] as [Fuente, Section<unknown>][]
@@ -68,6 +71,7 @@ async function getMarketingData(): Promise<MarketingData> {
     orders: dataOf(orders),
     challenges: dataOf(challenges),
     sesiones: dataOf(stripe),
+    cobros: dataOf(cobros),
     newsletter: dataOf(newsletter),
   });
   const cl = dataOf(clarity);
@@ -75,4 +79,4 @@ async function getMarketingData(): Promise<MarketingData> {
 }
 
 /** Los datos del panel, de la caché si tienen menos de 15 minutos. */
-export const getMarketingDataCached = unstable_cache(getMarketingData, [MARKETING_TAG, "v2"], { revalidate: 900, tags: [MARKETING_TAG] });
+export const getMarketingDataCached = unstable_cache(getMarketingData, [MARKETING_TAG, "v3"], { revalidate: 900, tags: [MARKETING_TAG] });

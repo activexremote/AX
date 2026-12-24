@@ -4,7 +4,7 @@ import type { Section } from "@/lib/kpis/types";
 //  Tipos del panel de marketing (/admin/marketing)
 //
 //  Los datos crudos de cada fuente y lo que pinta cada vista del panel:
-//  Resumen, Programas, Challenges, Canales y Web.
+//  Resumen, Dinero, Programas, Challenges, Canales, Web y Usabilidad.
 // ══════════════════════════════════════════════════════════
 
 /** Una fila de la pestaña «datos» de la hoja de anuncios (ver lib/marketing/hoja.ts). */
@@ -42,6 +42,109 @@ export type SesionPago = {
   utmMedium: string | null;
   landingPage: string | null;
   clickId: string | null;
+  /** El pedido de la web (metadata.order_id), para cruzar con los cobros. */
+  orderId: string | null;
+};
+
+// ───────────── Dinero (todos los cobros de Stripe) ─────────────
+
+/** Un cobro de Stripe de cualquier producto, sin datos de la persona. Importes en euros. */
+export type Cobro = {
+  day: string;
+  estado: "cobrado" | "fallido";
+  /** Lo cobrado (o lo que se intentó cobrar, si falló). */
+  importe: number;
+  /** Lo que se queda Stripe: procesamiento + cambio de moneda + IVA de la comisión. */
+  comision: number;
+  comisionCambio: number;
+  comisionIva: number;
+  /** Lo devuelto de este cobro, sea cuando sea. */
+  reembolsado: number;
+  /** Si el dinero aún no se puede sacar de Stripe, y desde qué día se podrá. */
+  pendiente: boolean;
+  disponibleDia: string | null;
+  orderId: string | null;
+  /** Una cuota que se renueva sola (pase mensual o plazo del programa a partir del segundo). */
+  renovacion: boolean;
+  descripcion: string;
+  /** País de la tarjeta. */
+  pais: string | null;
+  /** Por qué falló, si falló: el código de Stripe. */
+  motivo: string | null;
+};
+
+/** Un reembolso, el día que se hizo. */
+export type Reembolso = { day: string; importe: number };
+
+/** Lo justo de un pedido para saber qué se compró. */
+export type PedidoCobro = { id: string; offer: string; plan: string; extras: string[] };
+
+/** El saldo de la cuenta de Stripe, en su moneda (dírhams) y pasado a euros con el último cambio. */
+export type SaldoStripe = { moneda: string; disponible: number; pendiente: number; eurPorUnidad: number | null };
+
+export type CobrosRaw = { cobros: Cobro[]; reembolsos: Reembolso[]; pedidos: PedidoCobro[]; saldo: SaldoStripe | null; otrasMonedas: number; recortado: boolean };
+
+export type LineaDinero = "programas" | "challenges" | "otros";
+
+/** Qué se vendió: «challenge:<slug>», «pase:<plan>», «pase-renovacion», «programa:<oferta>», «programa-plazo», «otros». */
+export type ProductoDinero = { clave: string; linea: LineaDinero; cobros: number; cobrado: number; reembolsado: number; neto: number };
+
+export type CobroFila = {
+  day: string;
+  clave: string;
+  linea: LineaDinero;
+  descripcion: string;
+  importe: number;
+  comision: number;
+  neto: number;
+  reembolsado: number;
+  canal: Canal | null;
+  estado: "cobrado" | "reembolsado" | "parcial" | "fallido";
+  renovacion: boolean;
+  pendiente: boolean;
+  pais: string | null;
+  motivo: string | null;
+};
+
+export type DineroData = {
+  kpi: {
+    cobrado: number;
+    /** Lo cobrado en los 30 días anteriores a la ventana. */
+    cobradoPrev: number;
+    cobros: number;
+    ticketMedio: number | null;
+    comisiones: number;
+    comisionPct: number | null;
+    comisionCambio: number;
+    comisionIva: number;
+    reembolsado: number;
+    reembolsos: number;
+    /** Cobrado − comisiones − reembolsado. */
+    neto: number;
+    inversion: number | null;
+    /** Neto − inversión en anuncios. */
+    resultado: number | null;
+    roas: number | null;
+    mrr: number | null;
+    pasesActivos: number | null;
+    renovaciones: number;
+    renovado: number;
+    fallidos: number;
+    fallidoImporte: number;
+    /** Euros de cobros de la ventana que Stripe aún no ha liberado. */
+    pendiente: number;
+    proximoDisponible: string | null;
+  };
+  saldo: SaldoStripe | null;
+  porLinea: { linea: LineaDinero; cobros: number; cobrado: number; comisiones: number; reembolsado: number; neto: number; inversion: number | null; resultado: number | null; roas: number | null }[];
+  porProducto: ProductoDinero[];
+  /** Challenges y primeras cuotas del pase por canal (las renovaciones no tienen canal). */
+  porCanal: { canal: Canal; cobros: number; cobrado: number; inversion: number | null; costeVenta: number | null; roas: number | null }[];
+  diario: { day: string; programas: number; challenges: number; reembolsos: number; inversion: number }[];
+  ultimos: CobroFila[];
+  fallos: { motivo: string; n: number; importe: number }[];
+  otrasMonedas: number;
+  recortado: boolean;
 };
 
 export type Linea = "programas" | "challenges";
@@ -172,6 +275,8 @@ export type MarketingData = {
   canales: CanalesData;
   web: WebData | null;
   usabilidad: UsabilidadData | null;
+  /** null si Stripe no está conectado. */
+  dinero: DineroData | null;
   /** Inversión diaria por línea (Resumen). */
   inversionDiaria: { day: string; programas: number; challenges: number }[];
 };
