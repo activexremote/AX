@@ -37,6 +37,10 @@ export default async function ChallengeThanks({
   const isPass = isPassOffer(order?.offer);
   const confirmed = order?.status === "pagado" || order?.status === "suscrito";
   const user = await usuarioActual();
+  // A quién ha ido el correo, a medias: la URL de esta página la puede abrir
+  // cualquiera que la tenga, así que el email no sale entero.
+  const correo = order?.email ? enmascarar(order.email) : t.tuCorreo;
+  const cuerpo = isPass ? (user ? t.passBodyIn : t.passBody) : user ? t.bodyIn : t.body;
   const ch = slug ? challengeBySlug(slug) : undefined;
   // Todo vuelve al campus: el challenge comprado o, con el pase, «Mis challenges».
   const start = ch ? withLocale(locale, `/challenges/${ch.slug}/ver`) : "/mis-challenges";
@@ -67,7 +71,7 @@ export default async function ChallengeThanks({
             {confirmed ? "✓" : "…"}
           </span>
           <h1>{confirmed ? (isPass ? t.passTitle : t.title) : t.pendingTitle}</h1>
-          <p>{confirmed ? (isPass ? t.passBody : t.body) : t.pendingBody}</p>
+          <p>{confirmed ? cuerpo.replace("{email}", correo) : t.pendingBody}</p>
           <div className="axr-ch-detail__buy">
             {user ? (
               <Link href={start} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
@@ -108,4 +112,10 @@ export default async function ChallengeThanks({
       <LandingFooter base="/bienvenida" />
     </main>
   );
+}
+
+/** «a•••@gmail.com»: la primera letra y el dominio. */
+function enmascarar(email: string): string {
+  const [u, d] = email.split("@");
+  return d ? `${u.slice(0, 1)}•••@${d}` : email;
 }
