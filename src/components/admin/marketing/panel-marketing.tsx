@@ -11,13 +11,13 @@ import { marketingCopy, type MarketingCopy } from "@/lib/i18n/marketing";
 import { ORDEN_TIPOS } from "@/lib/marketing/canales";
 import { CLARITY_PROYECTO } from "@/lib/marketing/clarity-proyecto";
 import { getMarketingDataCached } from "@/lib/marketing/panel";
-import type { CampanaFila, CanalFila, Fuente, MarketingData, Paso, UsabilidadGrupo } from "@/lib/marketing/types";
+import type { CampanaFila, CanalFila, DineroData, Fuente, MarketingData, Paso, SaldoStripe, UsabilidadGrupo } from "@/lib/marketing/types";
 
 // ══════════════════════════════════════════════════════════
 //  Marketing (/admin/marketing)
 //
-//  Seis vistas en pestañas (?vista=): Resumen, Programas, Challenges,
-//  Canales, Web y Usabilidad (Microsoft Clarity). Arriba siempre las fuentes y cuándo se actualizó; en cada
+//  Siete vistas en pestañas (?vista=): Resumen, Dinero (todos los cobros de
+//  Stripe), Programas, Challenges, Canales, Web y Usabilidad (Microsoft Clarity). Arriba siempre las fuentes y cuándo se actualizó; en cada
 //  vista, primero las cifras, luego el embudo y las gráficas, y al final las
 //  tablas. Programas y Challenges van separados: son dos negocios distintos
 //  (venta por llamada y venta directa). Canales los junta por tipo: pago,
@@ -34,8 +34,8 @@ const C3 = "#0f9d8a";
 const C4 = "#e4462f";
 const GRIS = "#b9b9c2";
 
-export type Vista = "resumen" | "programas" | "challenges" | "canales" | "web" | "usabilidad";
-const VISTAS: Vista[] = ["resumen", "programas", "challenges", "canales", "web", "usabilidad"];
+export type Vista = "resumen" | "dinero" | "programas" | "challenges" | "canales" | "web" | "usabilidad";
+const VISTAS: Vista[] = ["resumen", "dinero", "programas", "challenges", "canales", "web", "usabilidad"];
 export const vistaDe = (v: string | undefined): Vista => (VISTAS.includes(v as Vista) ? (v as Vista) : "resumen");
 
 type Fmt = {
@@ -43,6 +43,10 @@ type Fmt = {
   eur: (v: number) => string;
   eur0: (v: number) => string;
   pct: (v: number) => string;
+  /** Un importe en otra moneda (el saldo de Stripe va en dírhams). */
+  moneda: (v: number, code: string) => string;
+  /** «+12,50 €» / «−3,00 €»: para diferencias. */
+  dif: (v: number) => string;
   opt: (v: number | null | undefined, f: (v: number) => string) => string;
   fecha: (iso: string, extra?: Intl.DateTimeFormatOptions) => string;
 };
@@ -57,6 +61,8 @@ function formatos(locale: Locale, none: string): Fmt {
     eur: (v) => ef.format(v),
     eur0: (v) => e0.format(v),
     pct: (v) => `${nf.format(v)} %`,
+    moneda: (v, code) => new Intl.NumberFormat(tag, { style: "currency", currency: code.toUpperCase(), minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }).format(v),
+    dif: (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${ef.format(Math.abs(v))}`,
     opt: (v, f) => (v == null || Number.isNaN(v) ? none : f(v)),
     fecha: (iso, extra = {}) =>
       new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", ...extra }).format(
@@ -108,6 +114,7 @@ export async function PanelMarketing({ locale, vista }: { locale: Locale; vista:
       {estado("hoja") !== "ok" ? <p className="axr-mk-note">{rellenar(c.notConnected, { s: c.src.hoja })}</p> : null}
 
       {vista === "resumen" ? <Resumen d={d} c={c} f={f} locale={locale} /> : null}
+      {vista === "dinero" ? <Dinero d={d} c={c} f={f} locale={locale} /> : null}
       {vista === "programas" ? <Programas d={d} c={c} f={f} locale={locale} /> : null}
       {vista === "challenges" ? <Challenges d={d} c={c} f={f} locale={locale} /> : null}
       {vista === "canales" ? <Canales d={d} c={c} f={f} /> : null}
@@ -261,8 +268,31 @@ function Resumen({ d, c, f, locale }: VistaProps) {
   const p = d.programas.kpi;
   const ch = d.challenges.kpi;
   const days = d.inversionDiaria.map((x) => x.day);
+  const m = d.dinero?.kpi;
   return (
     <>
+      {m ? (
+        <>
+          <h2 className="axr-kpi__section">
+            <Link href="/admin/marketing?vista=dinero">{c.resumenMoney} →</Link>
+          </h2>
+          <div className="axr-adm-stats axr-mk-stats">
+            <Cifra label={c.mnCollected} value={f.eur(m.cobrado)} hint={<VsPrev m={m} c={c} f={f} />} tone={m.cobrado ? "ok" : undefined}>
+              <Linea values={d.dinero!.diario.map((x) => x.programas + x.challenges)} label={c.mnDaily} />
+            </Cifra>
+            <Cifra label={c.mnFees} value={f.eur(m.comisiones)} hint={rellenar(c.mnFeesHint, { p: f.opt(m.comisionPct, f.pct), c: f.eur(m.comisionCambio), i: f.eur(m.comisionIva) })} />
+            <Cifra label={c.mnRefunds} value={f.eur(m.reembolsado)} hint={rellenar(c.mnRefundsHint, { n: m.reembolsos })} tone={m.reembolsado ? "warn" : undefined} />
+            <Cifra label={c.mnNet} value={f.eur(m.neto)} hint={c.mnNetHint} />
+            <Cifra
+              label={c.mnResult}
+              value={f.opt(m.resultado, f.dif)}
+              hint={`${c.mnSpend} ${f.opt(m.inversion, f.eur0)} · ROAS ${f.opt(m.roas, f.n)}`}
+              tone={m.resultado == null ? undefined : m.resultado < 0 ? "warn" : "ok"}
+            />
+          </div>
+        </>
+      ) : null}
+
       <h2 className="axr-kpi__section">
         <Link href="/admin/marketing?vista=programas">{c.resumenProg} →</Link>
       </h2>
@@ -345,6 +375,321 @@ function Resumen({ d, c, f, locale }: VistaProps) {
           ) : null}
         </section>
       </div>
+    </>
+  );
+}
+
+// ───────────── Dinero ─────────────
+
+function VsPrev({ m, c, f }: { m: DineroData["kpi"]; c: MarketingCopy; f: Fmt }) {
+  const dlt = Math.round((m.cobrado - m.cobradoPrev) * 100) / 100;
+  return (
+    <>
+      {rellenar(c.mnCollectedHint, { n: m.cobros, t: f.opt(m.ticketMedio, f.eur) })}
+      {" · "}
+      <b className={dlt > 0 ? "is-up" : dlt < 0 ? "is-down" : undefined}>{rellenar(c.mnVsPrev, { d: f.dif(dlt) })}</b>
+    </>
+  );
+}
+
+/** El nombre de lo que se vendió, en el idioma del panel. */
+function productoLabel(clave: string, c: MarketingCopy, locale: Locale): string {
+  if (clave.startsWith("challenge:")) {
+    const slug = clave.slice("challenge:".length);
+    const x = challengeBySlug(slug);
+    return `45 MIN · ${x ? challengeTitle(x, locale) : slug}`;
+  }
+  if (clave.startsWith("programa:")) {
+    const k = clave.slice("programa:".length);
+    return c.ofertas[k] ?? (k.startsWith("relampago-") ? c.flash : c.legacy);
+  }
+  return c.productos[clave] ?? clave;
+}
+
+function saldoTexto(s: SaldoStripe, f: Fmt, c: MarketingCopy, v: number) {
+  const base = f.moneda(v, s.moneda);
+  return s.eurPorUnidad && s.moneda !== "eur" ? `${base} (${rellenar(c.mnBalanceEur, { x: f.eur(v * s.eurPorUnidad) })})` : base;
+}
+
+function Dinero({ d, c, f, locale }: VistaProps) {
+  const x = d.dinero;
+  if (!x) return <p className="axr-mk-note">{rellenar(c.notConnected, { s: c.src.stripe })}</p>;
+  const k = x.kpi;
+  const days = x.diario.map((r) => r.day);
+  const tot = x.porLinea.reduce(
+    (t, l) => ({ cobros: t.cobros + l.cobros, cobrado: t.cobrado + l.cobrado, comisiones: t.comisiones + l.comisiones, reembolsado: t.reembolsado + l.reembolsado, neto: t.neto + l.neto }),
+    { cobros: 0, cobrado: 0, comisiones: 0, reembolsado: 0, neto: 0 },
+  );
+  const pill = (e: string) => (e === "cobrado" ? "axr-adm-pill axr-adm-pill--ok" : e === "fallido" ? "axr-adm-pill axr-adm-pill--bad" : "axr-adm-pill axr-adm-pill--warn");
+  return (
+    <>
+      <div className="axr-adm-stats axr-mk-stats axr-mk-stats--6">
+        <Cifra label={c.mnCollected} value={f.eur(k.cobrado)} hint={<VsPrev m={k} c={c} f={f} />} tone={k.cobrado ? "ok" : undefined}>
+          <Linea values={x.diario.map((r) => r.programas + r.challenges)} label={c.mnDaily} />
+        </Cifra>
+        <Cifra label={c.mnFees} value={f.eur(k.comisiones)} hint={rellenar(c.mnFeesHint, { p: f.opt(k.comisionPct, f.pct), c: f.eur(k.comisionCambio), i: f.eur(k.comisionIva) })} />
+        <Cifra label={c.mnRefunds} value={f.eur(k.reembolsado)} hint={rellenar(c.mnRefundsHint, { n: k.reembolsos })} tone={k.reembolsado ? "warn" : undefined} />
+        <Cifra label={c.mnNet} value={f.eur(k.neto)} hint={c.mnNetHint} />
+        <Cifra
+          label={c.mnSpend}
+          value={f.opt(k.inversion, f.eur)}
+          hint={rellenar(c.mnSpendHint, { p: f.opt(x.porLinea.find((l) => l.linea === "programas")?.inversion, f.eur0), c: f.opt(x.porLinea.find((l) => l.linea === "challenges")?.inversion, f.eur0) })}
+        />
+        <Cifra label={c.mnResult} value={f.opt(k.resultado, f.dif)} hint={rellenar(c.mnResultHint, { r: f.opt(k.roas, f.n) })} tone={k.resultado == null ? undefined : k.resultado < 0 ? "warn" : "ok"} />
+      </div>
+
+      <div className="axr-adm-stats axr-mk-stats axr-mk-stats--3">
+        <Cifra
+          label={c.mnBalance}
+          value={x.saldo ? saldoTexto(x.saldo, f, c, x.saldo.disponible + x.saldo.pendiente) : c.none}
+          hint={
+            x.saldo ? (
+              <>
+                {rellenar(c.mnBalanceHint, { a: f.moneda(x.saldo.disponible, x.saldo.moneda), p: f.moneda(x.saldo.pendiente, x.saldo.moneda) })}
+                {k.proximoDisponible ? <> · {rellenar(c.mnBalanceSoon, { d: f.fecha(k.proximoDisponible) })}</> : null} {c.mnPayout}
+              </>
+            ) : undefined
+          }
+        />
+        <Cifra label={c.mnPasses} value={f.opt(k.pasesActivos, f.n)} hint={rellenar(c.mnPassesHint, { x: f.opt(k.mrr, f.eur0), n: k.renovaciones, r: f.eur(k.renovado) })} />
+        <Cifra label={c.mnFailed} value={f.n(k.fallidos)} hint={rellenar(c.mnFailedHint, { x: f.eur(k.fallidoImporte) })} tone={k.fallidos ? "warn" : undefined} />
+      </div>
+
+      {x.otrasMonedas ? <p className="axr-mk-note">{rellenar(c.mnOther, { n: x.otrasMonedas })}</p> : null}
+      {x.recortado ? <p className="axr-mk-note">{c.mnCapped}</p> : null}
+
+      <div className="axr-kpi__grid">
+        <section className="axr-admin-card">
+          <h3>{c.mnDaily}</h3>
+          <Columnas
+            days={days}
+            series={[
+              { label: c.lines.programas, color: C1, values: x.diario.map((r) => r.programas) },
+              { label: c.lines.challenges, color: C3, values: x.diario.map((r) => r.challenges) },
+            ]}
+            fmt="eur"
+            locale={locale}
+            label={c.mnDaily}
+            tablaLabel={c.table}
+            diaLabel={c.day}
+          />
+        </section>
+        <section className="axr-admin-card">
+          <h3>{c.mnVsSpendDaily}</h3>
+          <Columnas
+            days={days}
+            series={[
+              { label: c.mnCollectedSeries, color: C3, values: x.diario.map((r) => Math.round((r.programas + r.challenges) * 100) / 100) },
+              { label: c.mnRefundSeries, color: C4, values: x.diario.map((r) => r.reembolsos) },
+              { label: c.mnSpendSeries, color: C2, values: x.diario.map((r) => r.inversion) },
+            ]}
+            fmt="eur"
+            locale={locale}
+            label={c.mnVsSpendDaily}
+            tablaLabel={c.table}
+            diaLabel={c.day}
+          />
+        </section>
+      </div>
+
+      <section className="axr-admin-card">
+        <h3>{c.mnByLine}</h3>
+        <p className="axr-kpi__lead">{c.mnByLineLead}</p>
+        {x.porLinea.length ? (
+          <div className="axr-admin-scroll">
+            <table className="axr-admin-table axr-kpi__table axr-mk-channels">
+              <thead>
+                <tr>
+                  <th>{c.colLine}</th>
+                  <th>{c.colCharges}</th>
+                  <th>{c.colCollected}</th>
+                  <th>{c.colFees}</th>
+                  <th>{c.colRefunded}</th>
+                  <th>{c.colNet}</th>
+                  <th>{c.colSpend}</th>
+                  <th>{c.colResult}</th>
+                  <th>{c.colRoas}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {x.porLinea.map((l) => (
+                  <tr key={l.linea}>
+                    <td>{c.lines[l.linea]}</td>
+                    <td>{f.n(l.cobros)}</td>
+                    <td>{f.eur(l.cobrado)}</td>
+                    <td>{f.eur(l.comisiones)}</td>
+                    <td>{l.reembolsado ? f.eur(l.reembolsado) : c.none}</td>
+                    <td>{f.eur(l.neto)}</td>
+                    <td>{f.opt(l.inversion, f.eur)}</td>
+                    <td className={l.resultado != null && l.resultado < 0 ? "is-bad" : undefined}>{f.opt(l.resultado, f.dif)}</td>
+                    <td>{l.roas != null ? `${f.n(l.roas)}×` : c.none}</td>
+                  </tr>
+                ))}
+                <tr className="axr-mk-channels__total">
+                  <td>{c.total}</td>
+                  <td>{f.n(tot.cobros)}</td>
+                  <td>{f.eur(tot.cobrado)}</td>
+                  <td>{f.eur(tot.comisiones)}</td>
+                  <td>{tot.reembolsado ? f.eur(tot.reembolsado) : c.none}</td>
+                  <td>{f.eur(tot.neto)}</td>
+                  <td>{f.opt(k.inversion, f.eur)}</td>
+                  <td>{f.opt(k.inversion != null ? Math.round((tot.neto - k.inversion) * 100) / 100 : null, f.dif)}</td>
+                  <td>{k.roas != null ? `${f.n(k.roas)}×` : c.none}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="axr-kpi__muted">{c.mnEmpty}</p>
+        )}
+      </section>
+
+      <div className="axr-kpi__grid">
+        <section className="axr-admin-card">
+          <h3>{c.mnByProduct}</h3>
+          {x.porProducto.length ? (
+            <div className="axr-admin-scroll">
+              <table className="axr-admin-table axr-kpi__table">
+                <thead>
+                  <tr>
+                    <th>{c.colProduct}</th>
+                    <th>{c.colLine}</th>
+                    <th>{c.colCharges}</th>
+                    <th>{c.colCollected}</th>
+                    <th>{c.colRefunded}</th>
+                    <th>{c.colNet}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {x.porProducto.map((p) => (
+                    <tr key={p.clave}>
+                      <td>{productoLabel(p.clave, c, locale)}</td>
+                      <td>{c.lines[p.linea]}</td>
+                      <td>{f.n(p.cobros)}</td>
+                      <td>{f.eur(p.cobrado)}</td>
+                      <td>{p.reembolsado ? f.eur(p.reembolsado) : c.none}</td>
+                      <td>{f.eur(p.neto)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="axr-kpi__muted">{c.mnEmpty}</p>
+          )}
+        </section>
+        <section className="axr-admin-card">
+          <h3>{c.mnByChannel}</h3>
+          <p className="axr-kpi__lead">{c.mnByChannelLead}</p>
+          {x.porCanal.length ? (
+            <div className="axr-admin-scroll">
+              <table className="axr-admin-table axr-kpi__table">
+                <thead>
+                  <tr>
+                    <th>{c.colChannel}</th>
+                    <th>{c.colSales}</th>
+                    <th>{c.colCollected}</th>
+                    <th>{c.colSpend}</th>
+                    <th>{c.colCostSale}</th>
+                    <th>{c.colRoas}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {x.porCanal.map((r) => (
+                    <tr key={r.canal}>
+                      <td>{c.canales[r.canal]}</td>
+                      <td>{f.n(r.cobros)}</td>
+                      <td>{r.cobrado ? f.eur(r.cobrado) : c.none}</td>
+                      <td>{f.opt(r.inversion, f.eur)}</td>
+                      <td>{f.opt(r.costeVenta, f.eur)}</td>
+                      <td>{r.roas != null ? `${f.n(r.roas)}×` : c.none}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="axr-kpi__muted">{c.mnEmpty}</p>
+          )}
+        </section>
+      </div>
+
+      <section className="axr-admin-card">
+        <h3>{c.mnLast}</h3>
+        <p className="axr-kpi__lead">{c.mnLastLead}</p>
+        {x.ultimos.length ? (
+          <div className="axr-admin-scroll">
+            <table className="axr-admin-table axr-kpi__table">
+              <thead>
+                <tr>
+                  <th>{c.colDate}</th>
+                  <th>{c.colProduct}</th>
+                  <th>{c.colChannel}</th>
+                  <th>{c.colAmount}</th>
+                  <th>{c.colFees}</th>
+                  <th>{c.colNet}</th>
+                  <th>{c.colStatus}</th>
+                  <th>{c.colCountry}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {x.ultimos.map((r, i) => (
+                  <tr key={`${r.day}-${i}`}>
+                    <td>{f.fecha(r.day)}</td>
+                    <td>
+                      {productoLabel(r.clave, c, locale)}
+                      {r.renovacion ? <> <span className="axr-adm-pill axr-adm-pill--info">{c.tagRenewal}</span></> : null}
+                    </td>
+                    <td>{r.canal ? c.canales[r.canal] : c.none}</td>
+                    <td>{f.eur(r.importe)}</td>
+                    <td>{r.comision ? f.eur(r.comision) : c.none}</td>
+                    <td>{r.estado === "fallido" ? c.none : f.eur(r.neto)}</td>
+                    <td>
+                      <span className={pill(r.estado)}>{c.estados[r.estado]}</span>
+                      {r.estado === "fallido" && r.motivo ? <small> {c.motivos[r.motivo] ?? r.motivo}</small> : null}
+                      {r.pendiente && r.estado !== "fallido" ? <small> · {c.tagPending}</small> : null}
+                    </td>
+                    <td>{r.pais ?? c.none}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="axr-kpi__muted">{c.mnEmpty}</p>
+        )}
+        <p className="axr-mk-foot">
+          <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">
+            {c.mnOpenStripe} →
+          </a>
+        </p>
+      </section>
+
+      {x.fallos.length ? (
+        <section className="axr-admin-card">
+          <h3>{c.mnFailures}</h3>
+          <div className="axr-admin-scroll">
+            <table className="axr-admin-table axr-kpi__table">
+              <thead>
+                <tr>
+                  <th>{c.colReason}</th>
+                  <th>{c.colTimes}</th>
+                  <th>{c.colAmount}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {x.fallos.map((r) => (
+                  <tr key={r.motivo}>
+                    <td>{c.motivos[r.motivo] ?? r.motivo}</td>
+                    <td>{f.n(r.n)}</td>
+                    <td>{f.eur(r.importe)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

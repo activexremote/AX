@@ -154,3 +154,9 @@
   td.is-bad { color: var(--adm-bad); font-weight: 600; }
   td a { color: inherit; }
 }
+
+// ── Dinero: resultado en negativo y notas en las celdas ──
+.axr-mk {
+  td.is-bad { color: var(--adm-bad); font-weight: 600; }
+  td small { color: var(--adm-muted); }
+}
