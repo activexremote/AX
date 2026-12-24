@@ -12,4 +12,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx tsc --noEmit -p . 2>&1 | head -80
+      - run: npx next build 2>&1 | tail -120
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
