@@ -392,18 +392,51 @@ function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (state.type !== "success") return null;
-  const { checkout } = state;
+  const checkout = state.type === "success" ? state.checkout : null;
+
+  // Sin sesión iniciada, la sesión de Stripe no trae email y `canConfirm` se
+  // queda en false hasta que se le da uno: pasarlo sólo al confirmar dejaba
+  // el botón de pagar apagado para siempre. Se guarda en Stripe al salir del
+  // campo y, mientras se escribe, en cuanto lleva un rato con forma de email
+  // (Stripe pide no llamarlo en cada tecla).
+  const guardarEmail = useCallback(
+    async (valor: string) => {
+      const limpio = valor.trim();
+      if (!checkout || !EMAIL_OK.test(limpio)) return true;
+      if ((checkout.email ?? "").toLowerCase() === limpio.toLowerCase()) return true;
+      const r = await checkout.updateEmail(limpio);
+      if (r.type === "error") {
+        setError(r.error.message);
+        return false;
+      }
+      setError(null);
+      return true;
+    },
+    [checkout],
+  );
+  useEffect(() => {
+    if (!needsEmail || !EMAIL_OK.test(email.trim())) return;
+    const t = window.setTimeout(() => void guardarEmail(email), 700);
+    return () => window.clearTimeout(t);
+  }, [email, needsEmail, guardarEmail]);
+
+  if (!checkout) return null;
   const total = checkout.total.total.amount;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!checkout) return;
     setBusy(true);
     setError(null);
     avisos.onPaying(true);
+    if (needsEmail && !(await guardarEmail(email))) {
+      setBusy(false);
+      avisos.onPaying(false);
+      return;
+    }
     // Stripe cobra y vuelve a la página de gracias (return_url); si el banco
     // pide 3DS, lo enseña antes.
-    const r = await checkout.confirm(needsEmail ? { email } : undefined);
+    const r = await checkout.confirm(needsEmail ? { email: email.trim() } : undefined);
     if (r.type === "error") {
       setError(r.error.message);
       setBusy(false);
@@ -434,6 +467,7 @@ function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail
               setEmail(e.target.value);
               avisos.onEmail(e.target.value);
             }}
+            onBlur={() => void guardarEmail(email)}
             placeholder={labels.emailPlaceholder ?? "tu@email.com"}
           />
           <small>{labels.emailHint}</small>
