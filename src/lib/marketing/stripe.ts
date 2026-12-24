@@ -70,7 +70,18 @@ export async function loadCobros(since: string): Promise<CobrosRaw> {
   const s = stripe();
   const gte = desde(since);
 
-  const [facturas, saldo] = await Promise.all([leerFacturas(s, gte - 3 * DIA), leerSaldo(s)]);
+  // Si la clave no deja leer facturas o saldo, el resto sigue: sin facturas,
+  // los cobros de suscripción salen por su descripción; sin saldo, sin saldo.
+  const [facturas, saldo] = await Promise.all([
+    leerFacturas(s, gte - 3 * DIA).catch((e) => {
+      console.error("[marketing] facturas de Stripe", e);
+      return new Map<string, DeFactura>();
+    }),
+    leerSaldo(s).catch((e) => {
+      console.error("[marketing] saldo de Stripe", e);
+      return null;
+    }),
+  ]);
 
   const cobros: Cobro[] = [];
   let otrasMonedas = 0;
