@@ -4,6 +4,7 @@ import {
   IDS_VALID,
   META_PIXEL_ID,
 } from "@/lib/analytics/config";
+import { AltaTrack } from "@/components/analytics/alta-track";
 import { MetaPixel } from "@/components/analytics/meta-pixel";
 
 // ══════════════════════════════════════════════════════════
@@ -67,6 +68,7 @@ export function MarketingBody() {
         />
       </noscript>
       <MetaPixel id={META_PIXEL_ID} />
+      <AltaTrack />
     </>
   );
 }
