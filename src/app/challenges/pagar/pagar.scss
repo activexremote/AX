@@ -321,6 +321,33 @@ $green: #0c8a4d;
     &:hover:not(:disabled) { background: #0a7a44; transform: translateY(-1px); }
     &:disabled { background: #8fc2a7; box-shadow: none; cursor: default; }
   }
+  // Ese email ya tiene lo que va a pagar
+  &__ya {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid #b9dcc8;
+    border-radius: 12px;
+    background: #eef8f2;
+    b { font-size: 0.92rem; color: $ink; }
+    p { margin: 0; font-size: 0.85rem; line-height: 1.45; color: #3f3c52; }
+    p.is-ok { color: #0a7a44; font-weight: 600; }
+    small { font-size: 0.75rem; color: #6b6882; }
+    button {
+      justify-self: start;
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      background: $green;
+      cursor: pointer;
+      &:disabled { opacity: 0.6; cursor: default; }
+    }
+  }
   &__secure { margin: -0.3rem 0 0; text-align: center; font-size: 0.75rem; line-height: 1.4; color: #6b6882; }
   &__err { margin: 0; font-size: 0.85rem; color: #c0362c; }
   // Reserva el alto del formulario de Stripe mientras carga: así no salta.

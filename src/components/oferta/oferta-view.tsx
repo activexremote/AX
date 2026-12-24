@@ -90,6 +90,10 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
   const pro = c.single ? proFor(c.single.slug) : null;
   const tienePase = Boolean(mine.pass);
   const tiene = (slug: string) => tienePase || Boolean(viaFor(mine, slug));
+  // Quien ya compró y vuelve sin sesión (otro dispositivo, otro anuncio):
+  // que encuentre la entrada antes que el botón de comprar otra vez.
+  const destinoEntrar = c.single ? `/challenges/${c.single.slug}/ver` : "/mis-challenges";
+  const urlEntrar = `/login?redirect=${encodeURIComponent(destinoEntrar)}`;
 
   const urlAnual = `${PAGAR}?oferta=${PROMO_OFFER}&promo=enero-anual`;
   const urlMes = activa ? `${PAGAR}?oferta=${PROMO_OFFER}&promo=enero-mes` : `${PAGAR}?oferta=${PROMO_OFFER}`;
@@ -241,9 +245,20 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
           <BrandMark size={18} />
           <span>ACTIVEXREMOTE</span>
         </Link>
-        <button type="button" className="axr-of-top__agente" data-agente>
-          <ChIcon name="phone" size={13} /> Hablar con un agente
-        </button>
+        <div className="axr-of-top__der">
+          {mine.signedIn ? (
+            <Link href="/mis-challenges" prefetch={false} className="axr-of-top__entrar">
+              Mis challenges
+            </Link>
+          ) : (
+            <Link href={urlEntrar} prefetch={false} className="axr-of-top__entrar">
+              Entrar
+            </Link>
+          )}
+          <button type="button" className="axr-of-top__agente" data-agente>
+            <ChIcon name="phone" size={13} /> Hablar con un agente
+          </button>
+        </div>
       </header>
 
       {/* ── Primera pantalla: todo lo necesario para comprar ── */}
@@ -267,6 +282,13 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
             ))}
           </ul>
           <div className="axr-of-hero__ctas">{botonesHero}</div>
+          {!mine.signedIn && (
+            <p className="axr-of-hero__ya">
+              <Link href={urlEntrar} prefetch={false}>
+                ¿Ya lo compraste? Entra con tu email →
+              </Link>
+            </p>
+          )}
           {c.nombreOficial && <p className="axr-of-hero__oficial">{c.nombreOficial}</p>}
           <p className="axr-of-hero__pie">
             <span>

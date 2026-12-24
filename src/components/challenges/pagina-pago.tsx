@@ -5,7 +5,7 @@ import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Appearance, Stripe } from "@stripe/stripe-js";
 import { CheckoutElementsProvider, CurrencySelectorElement, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 
-import { guardarContactoPago, startChallengeCheckout, type MejoraPago } from "@/app/challenges/actions";
+import { correoYaLoTiene, enviarEnlaceYaLoTiene, guardarContactoPago, startChallengeCheckout, type MejoraPago, type YaLoTiene } from "@/app/challenges/actions";
 import type { PayLabels } from "@/components/challenges/buy-button";
 import { BrandMark } from "@/components/brand-mark";
 import { getAttribution } from "@/lib/analytics/atribucion";
@@ -308,7 +308,7 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
             adaptivePricing: { allowed: true },
           }}
         >
-          <Contenido layout={layout} labels={datos.pay} k={k} needsEmail={sesion.needsEmail} avisos={avisos} then={conPase ? datos.mejoraPase!.then : datos.passThen} />
+          <Contenido layout={layout} labels={datos.pay} k={k} secret={sesion.clientSecret} needsEmail={sesion.needsEmail} avisos={avisos} then={conPase ? datos.mejoraPase!.then : datos.passThen} />
         </CheckoutElementsProvider>
       ) : (
         layout(null, <p className="axr-pago__loading">{datos.pay.loading}</p>)
@@ -322,6 +322,7 @@ function Contenido({
   layout,
   labels,
   k,
+  secret,
   needsEmail,
   avisos,
   then,
@@ -329,6 +330,7 @@ function Contenido({
   layout: (totales: React.ReactNode, form: React.ReactNode) => React.ReactNode;
   labels: PayLabels;
   k: Copy;
+  secret: string;
   needsEmail: boolean;
   avisos: Avisos;
   then: string | null;
@@ -368,7 +370,7 @@ function Contenido({
     </div>
   );
 
-  return layout(totales, <PayForm labels={labels} needsEmail={needsEmail} avisos={avisos} />);
+  return layout(totales, <PayForm labels={labels} k={k} secret={secret} needsEmail={needsEmail} avisos={avisos} />);
 }
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -387,12 +389,34 @@ function itemAnalitica(datos: DatosPago): ItemEcommerce {
 
 type Avisos = { onEmail: (email: string) => void; onPaying: (paying: boolean) => void };
 
-function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail: boolean; avisos: Avisos }) {
+function PayForm({ labels, k, secret, needsEmail, avisos }: { labels: PayLabels; k: Copy; secret: string; needsEmail: boolean; avisos: Avisos }) {
   const state = useCheckoutElements();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const checkout = state.type === "success" ? state.checkout : null;
+
+  // Sin sesión: si la cuenta de ese email ya tiene lo que va a pagar, no se
+  // le deja pagar otra vez y se le ofrece el enlace que entra directo.
+  const [tiene, setTiene] = useState<{ email: string; r: YaLoTiene } | null>(null);
+  const [enlace, setEnlace] = useState<"no" | "enviando" | "enviado" | "error">("no");
+  const comprobar = useCallback(
+    async (valor: string): Promise<YaLoTiene> => {
+      const limpio = valor.trim().toLowerCase();
+      if (!needsEmail || !EMAIL_OK.test(limpio)) return { tiene: null };
+      const r = await correoYaLoTiene(secret, limpio).catch(() => ({ tiene: null }) as YaLoTiene);
+      setTiene({ email: limpio, r });
+      setEnlace("no");
+      return r;
+    },
+    [needsEmail, secret],
+  );
+  const bloqueo = tiene && tiene.email === email.trim().toLowerCase() && tiene.r.tiene ? tiene.r : null;
+  async function mandarEnlace() {
+    setEnlace("enviando");
+    const r = await enviarEnlaceYaLoTiene(secret, email.trim().toLowerCase()).catch(() => ({ ok: false }));
+    setEnlace(r.ok ? "enviado" : "error");
+  }
 
   // Sin sesión iniciada, la sesión de Stripe no trae email y `canConfirm` se
   // queda en false hasta que se le da uno: pasarlo sólo al confirmar dejaba
@@ -416,9 +440,12 @@ function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail
   );
   useEffect(() => {
     if (!needsEmail || !EMAIL_OK.test(email.trim())) return;
-    const t = window.setTimeout(() => void guardarEmail(email), 700);
+    const t = window.setTimeout(() => {
+      void guardarEmail(email);
+      void comprobar(email);
+    }, 700);
     return () => window.clearTimeout(t);
-  }, [email, needsEmail, guardarEmail]);
+  }, [email, needsEmail, guardarEmail, comprobar]);
 
   if (!checkout) return null;
   const total = checkout.total.total.amount;
@@ -430,6 +457,12 @@ function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail
     setError(null);
     avisos.onPaying(true);
     if (needsEmail && !(await guardarEmail(email))) {
+      setBusy(false);
+      avisos.onPaying(false);
+      return;
+    }
+    // Última comprobación antes de cobrar: por si pulsa antes de que llegue la otra.
+    if (needsEmail && (await comprobar(email)).tiene) {
       setBusy(false);
       avisos.onPaying(false);
       return;
@@ -467,11 +500,35 @@ function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail
               setEmail(e.target.value);
               avisos.onEmail(e.target.value);
             }}
-            onBlur={() => void guardarEmail(email)}
+            onBlur={() => {
+              void guardarEmail(email);
+              void comprobar(email);
+            }}
             placeholder={labels.emailPlaceholder ?? "tu@email.com"}
           />
           <small>{labels.emailHint}</small>
         </label>
+      )}
+      {bloqueo && (
+        <div className="axr-pago__ya" role="status">
+          <b>{bloqueo.tiene === "extra" ? k.yaLoTiene.extra.replace("{t}", bloqueo.titulo) : k.yaLoTiene[bloqueo.tiene]}</b>
+          {bloqueo.tiene === "extra" ? (
+            <p>{k.yaLoTiene.bodyExtra}</p>
+          ) : (
+            <>
+              <p>{k.yaLoTiene.body}</p>
+              {enlace === "enviado" ? (
+                <p className="is-ok">{k.yaLoTiene.enviado}</p>
+              ) : (
+                <button type="button" onClick={() => void mandarEnlace()} disabled={enlace === "enviando"}>
+                  {enlace === "enviando" ? k.yaLoTiene.enviando : k.yaLoTiene.boton}
+                </button>
+              )}
+              {enlace === "error" && <p className="axr-pago__err">{k.yaLoTiene.error}</p>}
+            </>
+          )}
+          <small>{k.yaLoTiene.otro}</small>
+        </div>
       )}
       {checkout.currencyOptions?.length ? <CurrencySelectorElement /> : null}
       {/* Sin el alta de Link: pediría otra vez email, móvil y nombre, y
@@ -482,7 +539,7 @@ function PayForm({ labels, needsEmail, avisos }: { labels: PayLabels; needsEmail
           {error}
         </p>
       )}
-      <button type="submit" className="axr-pago__cta" disabled={busy || !checkout.canConfirm}>
+      <button type="submit" className="axr-pago__cta" disabled={busy || !checkout.canConfirm || Boolean(bloqueo)}>
         {!busy && <Candado />}
         {busy ? labels.processing : labels.cta.replace("{total}", total)}
       </button>

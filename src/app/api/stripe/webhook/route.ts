@@ -6,7 +6,7 @@ import { orderOffer } from "@/lib/stripe/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { registerZohoEnrolment } from "@/lib/zoho/crm";
 import { grantChallenge } from "@/lib/challenges/access";
-import { challengeBySlug, challengeTitle, slugFromOffer } from "@/lib/challenges/catalog";
+import { PASSES, challengeBySlug, challengeTitle, slugFromOffer } from "@/lib/challenges/catalog";
 import { enviarCompraChallenge } from "@/lib/correo/compra-challenge";
 import { withLocale } from "@/lib/i18n/routing";
 import { LINK_URL } from "@/lib/seo";
@@ -168,6 +168,17 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     user_id: user?.id ?? null,
   });
 
+  // ¿Ya lo tenía? Pasa si compra sin sesión algo que su cuenta ya tenía (la
+  // página de pago lo frena, pero puede colarse). Se mira antes de abrir el
+  // acceso, y lo abierto por este mismo pedido no cuenta (reintentos).
+  let yaLoTenia = false;
+  if (user && !user.created && esChallenges) {
+    yaLoTenia = await teniaYa(user.id, order.id, challenge).catch((e) => {
+      console.error(`[stripe] ¿ya lo tenía? pedido ${order.id}: ${(e as Error).message}`);
+      return false;
+    });
+  }
+
   if (user) await abrirAcceso(order, user.id);
 
   // El correo de «ya es tuyo». No puede tumbar el webhook: el acceso ya está.
@@ -231,6 +242,9 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       `*Importe:* ${formatCents(session.amount_total, session.currency)}${
         isPass ? " / mes" : isInstalments ? ` (plazo 1 de ${offer?.charges ?? "?"})` : ""
       }`,
+      ...(yaLoTenia
+        ? ["⚠︎ *Ya lo tenía:* esa cuenta ya tenía este challenge o el pase. Ha pagado dos veces: si no lo quería, devuélvele el dinero en Stripe."]
+        : []),
       ...(correoCompra === "enviado"
         ? ["*Correo:* compra y enlace de entrada enviados"]
         : correoCompra === "fallido"
@@ -255,6 +269,18 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (!user) {
     throw new Error(`pedido ${order.id}: pago cobrado pero no se pudo crear la cuenta de ${email}`);
   }
+}
+
+/** Si la cuenta ya tenía el pase (de otro pedido) o este challenge (comprado en otro pedido o dado a mano). */
+async function teniaYa(userId: string, orderId: string, slug: string | null): Promise<boolean> {
+  const db = createAdminClient();
+  const [pase, compra] = await Promise.all([
+    db.from("orders").select("id").eq("user_id", userId).in("offer", Object.keys(PASSES)).eq("status", "suscrito").neq("id", orderId).limit(1),
+    slug ? db.from("challenge_access").select("order_id").eq("user_id", userId).eq("challenge", slug).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  if (pase.data?.length) return true;
+  const fila = compra.data as { order_id: string | null } | null;
+  return Boolean(fila && fila.order_id !== orderId);
 }
 
 // ── El pago diferido acabó rechazado ─────────────────────

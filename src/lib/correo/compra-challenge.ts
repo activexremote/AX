@@ -111,3 +111,50 @@ ${c.enlace ? `<p style="margin:0 0 16px 0;font-size:13px;line-height:1.6;color:$
 
   return enviarCorreo({ to: c.to, toName: c.nombre, subject: t.asunto(principal), html, text });
 }
+
+// ══════════════════════════════════════════════════════════
+//  «Tu enlace para entrar»: para quien va a pagar como invitado algo que ya
+//  tiene. En vez de cobrarle otra vez, la página de pago le ofrece este correo
+//  con el mismo botón que entra directo.
+// ══════════════════════════════════════════════════════════
+
+export type EnlaceEntrada = { to: string; locale: "es" | "en"; titulo: string; esPase: boolean; enlace: string | null; login: string };
+
+const E = {
+  es: {
+    asunto: (t: string) => `Tu enlace para entrar: ${t}`,
+    titulo: "Ya lo tienes: entra desde aquí",
+    lead: (t: string, pase: boolean) =>
+      pase ? "Tu cuenta ya tiene el pase de 45 MIN CHALLENGES: no hace falta que lo pagues otra vez." : `Tu cuenta ya tiene «${t}»: no hace falta que lo pagues otra vez.`,
+    boton: (pase: boolean) => (pase ? "Ir a mis challenges" : "Entrar al challenge"),
+    noFuiYo: "Si no lo has pedido tú, ignora este correo: nadie puede entrar sin él.",
+  },
+  en: {
+    asunto: (t: string) => `Your sign-in link: ${t}`,
+    titulo: "You already have it: sign in here",
+    lead: (t: string, pase: boolean) =>
+      pase ? "Your account already has the 45 MIN CHALLENGES pass: no need to pay for it again." : `Your account already has «${t}»: no need to pay for it again.`,
+    boton: (pase: boolean) => (pase ? "Go to my challenges" : "Open the challenge"),
+    noFuiYo: "If you didn't ask for this, ignore this email: nobody can sign in without it.",
+  },
+};
+
+export async function enviarEnlaceEntrada(c: EnlaceEntrada): Promise<ResultadoEnvio> {
+  const t = E[c.locale];
+  const tc = T[c.locale];
+  const destino = c.enlace ?? c.login;
+  const html = `<!doctype html><html lang="${c.locale}"><body style="margin:0;padding:0;background:#f4f4f4;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;padding:24px 12px;font-family:${FUENTE};"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:28px 28px 24px 28px;">
+<tr><td>
+<p style="margin:0 0 6px 0;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:${MARCA};font-weight:700;">45 MIN CHALLENGES · ActiveXRemote</p>
+<h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:${TINTA};">${esc(t.titulo)}</h1>
+<p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:${GRIS};">${esc(t.lead(c.titulo, c.esPase))}</p>
+<p style="margin:0 0 20px 0;"><a href="${esc(destino)}" style="display:inline-block;background:${MARCA};color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:8px;">${esc(t.boton(c.esPase))} →</a></p>
+${c.enlace ? `<p style="margin:0 0 16px 0;font-size:13px;line-height:1.6;color:${SUAVE};">${esc(tc.caduca)} <a href="${esc(c.login)}" style="color:${MARCA};">${esc(c.login.replace(/^https?:\/\//, "").split("?")[0])}</a> ${esc(tc.conEmail)} (${esc(c.to)}).</p>` : ""}
+<p style="margin:0;font-size:13px;line-height:1.6;color:${SUAVE};">${esc(t.noFuiYo)} ${esc(tc.ayuda)}</p>
+</td></tr></table>
+</td></tr></table></body></html>`;
+  const text = [t.titulo, "", t.lead(c.titulo, c.esPase), "", `${t.boton(c.esPase)}: ${destino}`, c.enlace ? `${tc.caduca} ${c.login} ${tc.conEmail} (${c.to}).` : "", "", t.noFuiYo, tc.ayuda].join("\n");
+  return enviarCorreo({ to: c.to, toName: null, subject: t.asunto(c.titulo), html, text });
+}

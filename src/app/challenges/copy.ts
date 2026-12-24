@@ -244,6 +244,18 @@ const es = {
     loading: "Cargando el pago seguro…",
   },
   checkout: {
+    yaLoTiene: {
+      este: "Ese correo ya tiene este challenge",
+      pase: "Ese correo ya tiene el pase, que incluye todos los challenges",
+      extra: "Ese correo ya tiene «{t}»",
+      body: "No hace falta que lo pagues otra vez. Te mandamos un enlace que entra directo, sin contraseña.",
+      bodyExtra: "Quítalo del pago (arriba) para no pagarlo dos veces.",
+      boton: "Envíame el enlace para entrar",
+      enviando: "Enviando…",
+      enviado: "Hecho: revisa tu correo (y la carpeta de spam). El botón del correo te deja dentro.",
+      error: "No hemos podido enviarlo. Entra con tu email en «Iniciar sesión».",
+      otro: "¿Quieres comprarlo para otra persona? Escribe su email.",
+    },
     exit: {
       title: "¿Te vas sin terminar?",
       body: "Te guardamos el pedido. Déjanos tu email y te mandamos el enlace para terminarlo cuando quieras.",
@@ -577,6 +589,18 @@ const en: ChallengesCopy = {
     loading: "Loading secure payment…",
   },
   checkout: {
+    yaLoTiene: {
+      este: "That email already has this challenge",
+      pase: "That email already has the pass, which includes every challenge",
+      extra: "That email already has «{t}»",
+      body: "No need to pay for it again. We'll send you a link that signs you straight in, no password.",
+      bodyExtra: "Remove it from the payment (above) so you don't pay twice.",
+      boton: "Send me the sign-in link",
+      enviando: "Sending…",
+      enviado: "Done: check your inbox (and spam). The button in the email signs you in.",
+      error: "We couldn't send it. Sign in with your email under «Sign in».",
+      otro: "Buying it for someone else? Type their email.",
+    },
     exit: {
       title: "Leaving without finishing?",
       body: "We'll keep your order. Leave your email and we'll send you the link to finish it whenever you like.",

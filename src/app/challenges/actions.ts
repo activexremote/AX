@@ -7,12 +7,14 @@ import { getLocale } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/routing";
 import { stripe, stripeConfigured, verifiedPriceId, crearSesionCheckout } from "@/lib/stripe/client";
 import { ALL_OFFERS, isOfferAvailable, totalAmount } from "@/lib/stripe/catalog";
-import { attachSession, createPendingOrder, getOrderBySession, updateOrder } from "@/lib/data/orders";
+import { attachSession, createPendingOrder, enlaceDeEntrada, getOrderBySession, updateOrder } from "@/lib/data/orders";
+import { enviarEnlaceEntrada } from "@/lib/correo/compra-challenge";
+import { LINK_URL } from "@/lib/seo";
 import { getCurrentProfile } from "@/lib/data/profile";
 import { usuarioActual } from "@/lib/data/usuario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Order } from "@/lib/supabase/types";
-import { getMyChallenges, viaFor } from "@/lib/challenges/access";
+import { challengesPorEmail, getMyChallenges, viaFor } from "@/lib/challenges/access";
 import {
   CHALLENGE_PRICE_CENTS,
   PASS_COURSE,
@@ -21,6 +23,7 @@ import {
   challengeOfferKey,
   isPassOffer,
   challengeBySlug,
+  challengeTitle,
   isAvailable,
   isChallengeOffer,
   slugFromOffer,
@@ -381,6 +384,60 @@ export async function guardarTelefonoPedido(sessionId: string, phone: string): P
   if (!order || order.phone || Date.now() - new Date(order.created_at).getTime() > 48 * 3_600_000) return { ok: false };
   await updateOrder(order.id, { phone: tel });
   return { ok: true };
+}
+
+// ── Quien paga como invitado algo que ya tiene ────────────
+//  Sin sesión, la web no sabe quién es hasta que escribe su email. Si esa
+//  cuenta ya tiene lo que va a pagar (el challenge, el pase o el segundo
+//  challenge que ha añadido), la página de pago se lo dice y, en vez de
+//  cobrarle otra vez, le manda el enlace que entra directo. Sólo responde
+//  sobre una sesión de pago abierta y sólo dice «ya lo tiene» o nada.
+
+export type YaLoTiene = { tiene: null } | { tiene: "este" | "pase" | "extra"; titulo: string };
+
+const NADA: YaLoTiene = { tiene: null };
+
+async function queTiene(clientSecret: string, email: string): Promise<{ r: YaLoTiene; mail: string; destino: string; esPase: boolean } | null> {
+  const sessionId = String(clientSecret ?? "").split("_secret_")[0];
+  const mail = String(email ?? "").trim().toLowerCase().slice(0, 254);
+  if (!sessionId.startsWith("cs_") || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return null;
+  const order = await getOrderBySession(sessionId);
+  if (!order || order.status !== "iniciado") return null;
+  const mine = await challengesPorEmail(mail);
+  if (!mine) return { r: NADA, mail, destino: "/mis-challenges", esPase: false };
+  const locale = await getLocale();
+  const titulo = (slug: string) => {
+    const ch = challengeBySlug(slug);
+    return ch ? challengeTitle(ch, locale) : slug;
+  };
+  if (isPassOffer(order.offer)) {
+    return { r: mine.pass ? { tiene: "pase", titulo: "45 MIN CHALLENGES" } : NADA, mail, destino: "/mis-challenges", esPase: true };
+  }
+  const slug = slugFromOffer(order.offer);
+  if (slug && viaFor(mine, slug)) {
+    return { r: { tiene: mine.owned.includes(slug) ? "este" : "pase", titulo: titulo(slug) }, mail, destino: `/challenges/${slug}/ver`, esPase: false };
+  }
+  const extra = (order.extra_challenges ?? []).find((x) => viaFor(mine, x));
+  if (extra) return { r: { tiene: "extra", titulo: titulo(extra) }, mail, destino: `/challenges/${extra}/ver`, esPase: false };
+  return { r: NADA, mail, destino: "/mis-challenges", esPase: false };
+}
+
+/** ¿La cuenta de ese email ya tiene lo que se está pagando en esta sesión? */
+export async function correoYaLoTiene(clientSecret: string, email: string): Promise<YaLoTiene> {
+  return (await queTiene(clientSecret, email))?.r ?? NADA;
+}
+
+/** Manda a ese email el enlace que entra directo a lo que ya tiene. Sólo si de verdad lo tiene. */
+export async function enviarEnlaceYaLoTiene(clientSecret: string, email: string): Promise<{ ok: boolean }> {
+  const q = await queTiene(clientSecret, email);
+  if (!q || !q.r.tiene) return { ok: false };
+  const locale = await getLocale();
+  const destino = withLocale(locale, q.destino);
+  const enlace = await enlaceDeEntrada(q.mail, destino);
+  const login = `${LINK_URL}${withLocale(locale, "/login")}?redirect=${encodeURIComponent(destino)}`;
+  const r = await enviarEnlaceEntrada({ to: q.mail, locale, titulo: q.r.titulo, esPase: q.esPase || q.r.tiene === "pase", enlace, login });
+  if (!r.ok) console.error(`[challenges] enlace de entrada a ${q.mail}: ${r.error}`);
+  return { ok: r.ok };
 }
 
 async function getOrigin() {
