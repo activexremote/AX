@@ -6,13 +6,18 @@ import { orderOffer } from "@/lib/stripe/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { registerZohoEnrolment } from "@/lib/zoho/crm";
 import { grantChallenge } from "@/lib/challenges/access";
-import { challengeBySlug, slugFromOffer } from "@/lib/challenges/catalog";
+import { challengeBySlug, challengeTitle, slugFromOffer } from "@/lib/challenges/catalog";
+import { enviarCompraChallenge } from "@/lib/correo/compra-challenge";
+import { withLocale } from "@/lib/i18n/routing";
+import { LINK_URL } from "@/lib/seo";
 import {
+  enlaceDeEntrada,
   ensureUser,
   getOrderBySession,
   getOrderBySubscription,
   grantEnrollments,
   notifySafely,
+  sendAccessEmail,
   suspendEnrollments,
   updateOrder,
 } from "@/lib/data/orders";
@@ -142,7 +147,10 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   const isInstalments = offer?.mode === "subscription" && !isPass;
   const challenge = slugFromOffer(order.offer);
 
-  const user = await ensureUser(email, fullName);
+  // Los challenges (sueltos o el pase) mandan su propio correo de compra, con
+  // el enlace que entra directo; los programas, el de poner contraseña.
+  const esChallenges = Boolean(challenge) || isPass;
+  const user = await ensureUser(email, fullName, { correoAcceso: !esChallenges });
 
   await updateOrder(order.id, {
     // El email se guarda en el pedido: en una compra directa es la única vez
@@ -161,6 +169,12 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   });
 
   if (user) await abrirAcceso(order, user.id);
+
+  // El correo de «ya es tuyo». No puede tumbar el webhook: el acceso ya está.
+  let correoCompra: "enviado" | "fallido" | null = null;
+  if (user && esChallenges) {
+    correoCompra = (await avisarCompraChallenge({ order, session, email, nombre: nombre || null, challenge, isPass, creada: user.created })) ? "enviado" : "fallido";
+  }
 
   // ── Afiliados ──
   // Como Zoho: si falla, se registra y sigue. El pago y el acceso ya están.
@@ -217,9 +231,16 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       `*Importe:* ${formatCents(session.amount_total, session.currency)}${
         isPass ? " / mes" : isInstalments ? ` (plazo 1 de ${offer?.charges ?? "?"})` : ""
       }`,
+      ...(correoCompra === "enviado"
+        ? ["*Correo:* compra y enlace de entrada enviados"]
+        : correoCompra === "fallido"
+          ? ["⚠︎ *Correo:* el de la compra NO salió — avísale tú; puede entrar en /login con su email"]
+          : []),
       user
         ? user.created
-          ? user.emailSent
+          ? esChallenges
+            ? "*Cuenta:* creada"
+            : user.emailSent
             ? "*Cuenta:* creada y correo de acceso enviado"
             : "⚠︎ *Cuenta:* creada, pero el correo de acceso NO salió — avísale tú o que entre con «he olvidado mi contraseña»"
           : "*Cuenta:* ya existía, acceso ampliado"
@@ -451,6 +472,52 @@ async function abrirAcceso(order: Order, userId: string) {
     return;
   }
   return grantEnrollments(userId, order.courses, order.id);
+}
+
+/**
+ * «Ya es tuyo»: el correo de una compra de challenges, con el enlace que entra
+ * directo a lo comprado. Devuelve si salió. Nunca lanza: el acceso ya está
+ * dado y un fallo aquí no debe hacer que Stripe reintente el evento.
+ */
+async function avisarCompraChallenge(p: {
+  order: Order;
+  session: Stripe.Checkout.Session;
+  email: string;
+  nombre: string | null;
+  challenge: string | null;
+  isPass: boolean;
+  creada: boolean;
+}): Promise<boolean> {
+  const { order, session, email, challenge, isPass } = p;
+  try {
+    const locale = (session.metadata?.locale ?? order.locale) === "en" ? "en" : "es";
+    const ch = challenge ? challengeBySlug(challenge) : undefined;
+    const extras = (order.extra_challenges ?? []).map((s) => challengeBySlug(s)).filter((x) => x !== undefined);
+    const titulos = isPass
+      ? [locale === "en" ? "45 MIN CHALLENGES pass" : "Pase 45 MIN CHALLENGES"]
+      : [ch, ...extras].filter((x) => x !== undefined).map((x) => challengeTitle(x, locale));
+    const destino = ch && !isPass ? withLocale(locale, `/challenges/${ch.slug}/ver`) : "/mis-challenges";
+    const enlace = await enlaceDeEntrada(email, destino);
+    const login = `${LINK_URL}${withLocale(locale, "/login")}?redirect=${encodeURIComponent(destino)}`;
+    const r = await enviarCompraChallenge({
+      to: email,
+      nombre: p.nombre,
+      locale,
+      titulos: titulos.length ? titulos : [order.offer],
+      esPase: isPass,
+      importe: `${formatCents(session.amount_total, session.currency)}${isPass ? (locale === "en" ? " / month" : " / mes") : ""}`,
+      enlace,
+      login,
+    });
+    if (r.ok) return true;
+    console.error(`[compra] correo a ${email} no enviado: ${r.error}`);
+    // Sin el correo propio, al menos el de poner contraseña si la cuenta es nueva.
+    if (p.creada) await sendAccessEmail(email);
+    return false;
+  } catch (e) {
+    console.error(`[compra] correo a ${email}: ${(e as Error).message}`);
+    return false;
+  }
 }
 
 /** Lo contrario. Un challenge suelto se retira; una matrícula se suspende. */

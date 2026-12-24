@@ -110,6 +110,7 @@ export async function getOrderBySubscription(subscriptionId: string): Promise<Or
 export async function ensureUser(
   email: string,
   fullName: string,
+  opciones: { correoAcceso?: boolean } = {},
 ): Promise<{ id: string; created: boolean; emailSent: boolean } | null> {
   const admin = createAdminClient();
   const lower = email.trim().toLowerCase();
@@ -142,13 +143,34 @@ export async function ensureUser(
   }
 
   // Y ahora sí, el correo para que se ponga contraseña. Que falle no anula
-  // nada de lo anterior.
+  // nada de lo anterior. Los challenges no lo usan: mandan su propio correo
+  // de compra, con el enlace que entra directo (ver enlaceDeEntrada).
+  if (opciones.correoAcceso === false) return { id: data.user.id, created: true, emailSent: false };
   const emailSent = await sendAccessEmail(lower);
   return { id: data.user.id, created: true, emailSent };
 }
 
+/**
+ * Enlace mágico que entra ya con la sesión iniciada y lleva a `next` (una ruta
+ * de la web). Sirve igual para una cuenta recién creada que para una que ya
+ * existía. Nulo si Supabase no lo da.
+ */
+export async function enlaceDeEntrada(email: string, next: string): Promise<string | null> {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const { data, error } = await createAdminClient().auth.admin.generateLink({
+    type: "magiclink",
+    email: email.trim().toLowerCase(),
+    options: site ? { redirectTo: `${site}/auth/callback?next=${encodeURIComponent(next)}` } : undefined,
+  });
+  if (error || !data?.properties?.action_link) {
+    console.error(`[compra] sin enlace de entrada para ${email}: ${error?.message ?? "vacío"}`);
+    return null;
+  }
+  return data.properties.action_link;
+}
+
 /** Enlace para establecer contraseña y entrar. Devuelve si salió o no. */
-async function sendAccessEmail(email: string): Promise<boolean> {
+export async function sendAccessEmail(email: string): Promise<boolean> {
   const admin = createAdminClient();
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const { error } = await admin.auth.resetPasswordForEmail(
