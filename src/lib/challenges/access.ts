@@ -34,7 +34,22 @@ export type MyChallenges = {
 export async function getMyChallenges(): Promise<MyChallenges> {
   const profile = await getCurrentProfile();
   if (!profile) return { signedIn: false, email: null, pass: false, staff: false, owned: [], passPlan: null };
+  return challengesDeCuenta(profile);
+}
 
+/**
+ * Lo que tiene la cuenta de un email, sin que haya iniciado sesión: para no
+ * cobrarle otra vez a quien compra como invitado algo que ya tiene. Null si
+ * ese email no tiene cuenta. `signedIn` va a true: es lo que tendría al entrar.
+ */
+export async function challengesPorEmail(email: string): Promise<MyChallenges | null> {
+  const lower = email.trim().toLowerCase();
+  if (!lower) return null;
+  const { data } = await createAdminClient().from("profiles").select("id, role, email").eq("email", lower).maybeSingle();
+  return data ? challengesDeCuenta(data as { id: string; role: string; email: string | null }) : null;
+}
+
+async function challengesDeCuenta(profile: { id: string; role: string; email: string | null }): Promise<MyChallenges> {
   const staff = profile.role === "administrador" || profile.role === "profesor";
   const admin = createAdminClient();
   const [pase, compras, pedido] = await Promise.all([

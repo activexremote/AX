@@ -6,7 +6,7 @@ import { orderOffer } from "@/lib/stripe/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { registerZohoEnrolment } from "@/lib/zoho/crm";
 import { grantChallenge } from "@/lib/challenges/access";
-import { challengeBySlug, challengeTitle, slugFromOffer } from "@/lib/challenges/catalog";
+import { PASSES, challengeBySlug, challengeTitle, slugFromOffer } from "@/lib/challenges/catalog";
 import { enviarCompraChallenge } from "@/lib/correo/compra-challenge";
 import { withLocale } from "@/lib/i18n/routing";
 import { LINK_URL } from "@/lib/seo";
@@ -91,6 +91,8 @@ export async function POST(request: NextRequest) {
       // Programa de afiliados: un reembolso anula (o reduce) la comisión.
       case "charge.refunded":
         await ajustarPorReembolso(event.data.object, facturaDelPago);
+        // Nunca lanza: si se reintentase, lo de afiliados se aplicaría dos veces.
+        await onChargeRefunded(event.data.object);
         break;
       default:
         // El resto se acepta sin hacer nada: devolver error haría que Stripe
@@ -168,6 +170,17 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     user_id: user?.id ?? null,
   });
 
+  // ¿Ya lo tenía? Pasa si compra sin sesión algo que su cuenta ya tenía (la
+  // página de pago lo frena, pero puede colarse). Se mira antes de abrir el
+  // acceso, y lo abierto por este mismo pedido no cuenta (reintentos).
+  let yaLoTenia = false;
+  if (user && !user.created && esChallenges) {
+    yaLoTenia = await teniaYa(user.id, order.id, challenge).catch((e) => {
+      console.error(`[stripe] ¿ya lo tenía? pedido ${order.id}: ${(e as Error).message}`);
+      return false;
+    });
+  }
+
   if (user) await abrirAcceso(order, user.id);
 
   // El correo de «ya es tuyo». No puede tumbar el webhook: el acceso ya está.
@@ -231,6 +244,9 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       `*Importe:* ${formatCents(session.amount_total, session.currency)}${
         isPass ? " / mes" : isInstalments ? ` (plazo 1 de ${offer?.charges ?? "?"})` : ""
       }`,
+      ...(yaLoTenia
+        ? ["⚠︎ *Ya lo tenía:* esa cuenta ya tenía este challenge o el pase. Ha pagado dos veces: si no lo quería, devuélvele el dinero en Stripe."]
+        : []),
       ...(correoCompra === "enviado"
         ? ["*Correo:* compra y enlace de entrada enviados"]
         : correoCompra === "fallido"
@@ -255,6 +271,90 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (!user) {
     throw new Error(`pedido ${order.id}: pago cobrado pero no se pudo crear la cuenta de ${email}`);
   }
+}
+
+// ── Reembolso ─────────────────────────────────────────────
+//  Devuelto entero: un challenge suelto se retira (los de ese pedido) y el
+//  pase se cancela ya y se cierra. Las matrículas del programa no se tocan
+//  solas: un reembolso de plazos puede ser parcial o pactado, así que se avisa
+//  en Slack para decidirlo a mano. Un reembolso parcial sólo se avisa.
+
+async function onChargeRefunded(charge: Stripe.Charge) {
+  try {
+    const order = await pedidoDelCobro(charge);
+    if (!order) return;
+    const offer = orderOffer(order.offer);
+    const challenge = slugFromOffer(order.offer);
+    const isPass = offer?.plan === "mensual";
+    const importe = formatCents(charge.amount_refunded, charge.currency);
+    const quien = `*Alumno:* ${order.email ?? "—"}`;
+    const que = challenge ? `*Challenge:* ${challengeBySlug(challenge)?.title ?? challenge}` : isPass ? "*Pase:* 45 MIN CHALLENGES" : `*Curso(s):* ${order.courses.join(" + ")}`;
+
+    if (!charge.refunded) {
+      await notifySafely({ event: "payment_failed", title: "Reembolso parcial", lines: [quien, que, `*Devuelto:* ${importe}`, "El acceso sigue: es un reembolso parcial."] });
+      return;
+    }
+    if (!challenge && !isPass) {
+      await notifySafely({
+        event: "payment_failed",
+        title: "Reembolso de matrícula",
+        lines: [quien, que, `*Devuelto:* ${importe}`, "⚠︎ El acceso al programa sigue abierto: quítalo a mano si toca."],
+      });
+      return;
+    }
+    if (order.status === "reembolsado") return;
+
+    // Primero el estado: al cancelar la suscripción llega su evento, y con
+    // «reembolsado» ya puesto no lo vuelve a cerrar ni a avisar.
+    await updateOrder(order.id, { status: "reembolsado" });
+    let suscripcion = "";
+    if (isPass && order.stripe_subscription_id) {
+      try {
+        await stripe().subscriptions.cancel(order.stripe_subscription_id);
+        suscripcion = " · suscripción cancelada";
+      } catch (e) {
+        suscripcion = ` · ⚠︎ la suscripción NO se pudo cancelar (${(e as Error).message}): cancélala en Stripe`;
+      }
+    }
+    if (order.user_id) await cortarAcceso(order, order.user_id);
+    await notifySafely({
+      event: "payment_failed",
+      title: isPass ? "Reembolso · pase de challenges" : "Reembolso · 45 MIN CHALLENGE",
+      lines: [quien, que, `*Devuelto:* ${importe}`, `*Acceso:* ${order.user_id ? "retirado" : "no tenía cuenta"}${suscripcion}`],
+    });
+  } catch (e) {
+    console.error(`[stripe] reembolso ${charge.id}: ${(e as Error).message}`);
+  }
+}
+
+/** El pedido de un cobro: por sus metadatos, por su pago o, si es una cuota, por su suscripción. */
+async function pedidoDelCobro(charge: Stripe.Charge): Promise<Order | null> {
+  const db = createAdminClient();
+  const id = charge.metadata?.order_id;
+  if (id) {
+    const { data } = await db.from("orders").select("*").eq("id", id).maybeSingle();
+    if (data) return data as Order;
+  }
+  const pi = idOf(charge.payment_intent);
+  if (!pi) return null;
+  const { data: porPago } = await db.from("orders").select("*").eq("stripe_payment_intent_id", pi).maybeSingle();
+  if (porPago) return porPago as Order;
+  const factura = await facturaDelPago(pi);
+  if (!factura) return null;
+  const sub = subscriptionOf(await stripe().invoices.retrieve(factura));
+  return sub ? getOrderBySubscription(sub) : null;
+}
+
+/** Si la cuenta ya tenía el pase (de otro pedido) o este challenge (comprado en otro pedido o dado a mano). */
+async function teniaYa(userId: string, orderId: string, slug: string | null): Promise<boolean> {
+  const db = createAdminClient();
+  const [pase, compra] = await Promise.all([
+    db.from("orders").select("id").eq("user_id", userId).in("offer", Object.keys(PASSES)).eq("status", "suscrito").neq("id", orderId).limit(1),
+    slug ? db.from("challenge_access").select("order_id").eq("user_id", userId).eq("challenge", slug).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  if (pase.data?.length) return true;
+  const fila = compra.data as { order_id: string | null } | null;
+  return Boolean(fila && fila.order_id !== orderId);
 }
 
 // ── El pago diferido acabó rechazado ─────────────────────
@@ -287,7 +387,8 @@ async function onSubscriptionEnded(subscription: Stripe.Subscription) {
   // (la cancela la persona, o Stripe tras agotar los reintentos de cobro), se
   // cierra el acceso a todos los challenges. Los comprados sueltos siguen.
   if (offer?.plan === "mensual") {
-    if (order.status === "cancelado") return;
+    // Reembolsado: ya lo cerró el reembolso (y canceló la suscripción).
+    if (order.status === "cancelado" || order.status === "reembolsado") return;
     await updateOrder(order.id, { status: "cancelado" });
     if (order.user_id) await cortarAcceso(order, order.user_id);
     await notifySafely({
