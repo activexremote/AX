@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { preconnect } from "react-dom";
 
 import { BrandMark } from "@/components/brand-mark";
@@ -31,6 +32,7 @@ import {
   promoActiva,
 } from "@/lib/challenges/promo";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
+import { COOKIE_COMPRAS, leerCompras } from "@/lib/challenges/compras-cookie";
 import { proFor, videoFor } from "@/lib/challenges/videos";
 import { preciosVisita } from "@/lib/moneda/servidor";
 import "@/components/challenges/player/player.scss";
@@ -89,7 +91,15 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
   const video = videoFor(c.preview.slug);
   const pro = c.single ? proFor(c.single.slug) : null;
   const tienePase = Boolean(mine.pass);
-  const tiene = (slug: string) => tienePase || Boolean(viaFor(mine, slug));
+  // Sin sesión, lo comprado en este navegador (la cookie de la página de
+  // gracias): no abre nada, sólo cambia «Comprar» por «Acceder», que lleva a
+  // iniciar sesión y de ahí al challenge.
+  const local = !mine.signedIn;
+  const compradas = local ? leerCompras((await cookies()).get(COOKIE_COMPRAS)?.value) : new Set<string>();
+  const paseAqui = compradas.has("pase");
+  const tiene = (slug: string) => tienePase || Boolean(viaFor(mine, slug)) || paseAqui || compradas.has(slug);
+  const conPase = tienePase || paseAqui;
+  const entrar = (destino: string) => (local ? `/login?redirect=${encodeURIComponent(destino)}` : destino);
   // Quien ya compró y vuelve sin sesión (otro dispositivo, otro anuncio):
   // que encuentre la entrada antes que el botón de comprar otra vez.
   const destinoEntrar = c.single ? `/challenges/${c.single.slug}/ver` : "/mis-challenges";
@@ -106,6 +116,10 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
   const precioBarra = c.single ? suelto : `${P.fmt(pasePrecio)}/mes`;
   const notaBarra = c.single ? "Pago único · tuyo para siempre" : activa ? `Pase anual -${PROMO_ANUAL_PCT} % · hasta el 31 dic.` : `Los ${n} challenges`;
   const hrefBarra = c.single && !tiene(c.single.slug) ? urlSuelto(c.single.slug) : "#planes";
+  // Quien ya lo tiene no ve «Comprar» en ningún sitio: ve «Acceder».
+  const yaEsSuyo = conPase || Boolean(c.single && tiene(c.single.slug));
+  const urlAcceder = entrar(c.single && !conPase ? `/challenges/${c.single.slug}/ver` : "/mis-challenges");
+  const textoSuyo = local ? "Ya lo compraste" : "Ya es tuyo";
 
   const incluye = [
     `Los ${n} challenges de 45 minutos, y los que publiquemos mientras tengas el pase`,
@@ -161,15 +175,24 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
     );
 
   // ── Los botones de la primera pantalla ──
-  const botonesHero = tienePase ? (
-    <Link href="/mis-challenges" className="axr-of-btn axr-of-btn--go axr-of-btn--full">
-      Ir a mis challenges
+  const botonesHero = conPase ? (
+    <Link href={entrar("/mis-challenges")} className="axr-of-btn axr-of-btn--go axr-of-btn--full">
+      {textoSuyo} · Acceder a mis challenges
     </Link>
   ) : c.single ? (
     tiene(c.single.slug) ? (
-      <Link href={`/challenges/${c.single.slug}/ver`} className="axr-of-btn axr-of-btn--go axr-of-btn--full">
-        Entrar al challenge
-      </Link>
+      <>
+        <Link href={urlAcceder} className="axr-of-btn axr-of-btn--go axr-of-btn--full">
+          {textoSuyo} · Acceder al challenge
+        </Link>
+        {local && (
+          <p className="axr-of-hero__ya">
+            <Link href={urlSuelto(c.single.slug)} prefetch={false}>
+              ¿Es para otra cuenta? Comprar · {suelto}
+            </Link>
+          </p>
+        )}
+      </>
     ) : (
       <>
         {cta(
@@ -231,7 +254,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
       <OfertaTrack interes={c.interes} items={itemsTrack} unico={Boolean(c.single)} />
       <ArtGovernor />
 
-      {activa && !tienePase && (
+      {activa && !conPase && (
         <a href="#planes" className="axr-of-promo">
           <span>
             <b>-{PROMO_ANUAL_PCT} %</b> anual · <b>-{PROMO_MES_PCT} %</b> mensual · acaba en
@@ -282,7 +305,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
             ))}
           </ul>
           <div className="axr-of-hero__ctas">{botonesHero}</div>
-          {!mine.signedIn && (
+          {local && !yaEsSuyo && (
             <p className="axr-of-hero__ya">
               <Link href={urlEntrar} prefetch={false}>
                 ¿Ya lo compraste? Entra con tu email →
@@ -327,7 +350,9 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
                       <i style={{ background: color }} /> {LEVELS[x.level].label} · 45 min
                     </small>
                     {tiene(x.slug) ? (
-                      <span className="axr-of-lista__tuyo">✓ Ya es tuyo</span>
+                      <Link href={entrar(`/challenges/${x.slug}/ver`)} prefetch={false} className="axr-of-lista__tuyo">
+                        ✓ {textoSuyo} · Acceder
+                      </Link>
                     ) : (
                       <Link
                         href={urlSuelto(x.slug)}
@@ -346,7 +371,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
               );
             })}
           </ul>
-          {!tienePase && <div className="axr-of-sec__cta">{botonPase("go")}</div>}
+          {!conPase && <div className="axr-of-sec__cta">{botonPase("go")}</div>}
         </section>
       )}
 
@@ -360,13 +385,23 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
               slug={c.preview.slug}
               mode="preview"
               locked={
-                <div className="axr-of-lock">
-                  <b>¿Seguimos?</b>
-                  <p>El resto, comprándolo suelto o con el pase.</p>
-                  <a href="#planes" className="axr-of-btn axr-of-btn--go">
-                    Ver precios
-                  </a>
-                </div>
+                yaEsSuyo ? (
+                  <div className="axr-of-lock">
+                    <b>{textoSuyo}</b>
+                    <p>Sigue dentro, con el vídeo entero y sus archivos.</p>
+                    <Link href={urlAcceder} className="axr-of-btn axr-of-btn--go">
+                      Acceder
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="axr-of-lock">
+                    <b>¿Seguimos?</b>
+                    <p>El resto, comprándolo suelto o con el pase.</p>
+                    <a href="#planes" className="axr-of-btn axr-of-btn--go">
+                      Ver precios
+                    </a>
+                  </div>
+                )
               }
             />
           </div>
@@ -434,21 +469,31 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
 
       <section className="axr-of-sec axr-of-sec--tint" id="planes">
         <span className="axr-of-kicker">{activa ? "Solo hasta el 31 de diciembre" : "Precios"}</span>
-        <h2>{tienePase ? "Ya tienes el pase" : "Elige cómo empezar"}</h2>
-        {activa && !tienePase && (
+        <h2>{conPase ? "Ya tienes el pase" : "Elige cómo empezar"}</h2>
+        {activa && !conPase && (
           <p className="axr-of-planes__reloj">
             La oferta termina en <CuentaAtras hasta={PROMO_HASTA} />
           </p>
         )}
 
-        {tienePase ? (
+        {conPase ? (
           <div className="axr-of-sec__cta">
-            <Link href="/mis-challenges" className="axr-of-btn axr-of-btn--go axr-of-btn--full">
-              Ir a mis challenges
+            <Link href={entrar("/mis-challenges")} className="axr-of-btn axr-of-btn--go axr-of-btn--full">
+              Acceder a mis challenges
             </Link>
           </div>
         ) : (
           <div className="axr-of-planes">
+            {c.single && tiene(c.single.slug) && (
+              <article className="axr-of-plan axr-of-plan--top">
+                <span className="axr-of-plan__badge">{textoSuyo}</span>
+                <h3>{c.single.title}</h3>
+                <p className="axr-of-plan__nota">Lo tienes para siempre, con todos sus archivos.</p>
+                <Link href={urlAcceder} className="axr-of-btn axr-of-btn--go axr-of-btn--full">
+                  Acceder al challenge
+                </Link>
+              </article>
+            )}
             {c.single && !tiene(c.single.slug) && (
               <article className="axr-of-plan axr-of-plan--top">
                 <span className="axr-of-plan__badge">Solo este challenge</span>
@@ -558,7 +603,9 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
         </nav>
       </footer>
 
-      {!tienePase && !(c.single && tiene(c.single.slug)) && (
+      {yaEsSuyo ? (
+        <BarraFija precio={textoSuyo} nota={conPase ? "Todos los challenges, cuando quieras" : "Entra cuando quieras"} href={urlAcceder} cta="Acceder" medir={false} />
+      ) : (
         <BarraFija precio={precioBarra} nota={notaBarra} href={hrefBarra} cta={c.single ? "Comprar" : "Ver oferta"} />
       )}
       <AgenteSheet interes={c.interes} />

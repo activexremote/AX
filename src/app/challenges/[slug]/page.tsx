@@ -1,4 +1,5 @@
 import { VOZ } from "@/lib/challenges/voz";
+import { cookies } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import { ChIcon } from "@/components/challenges/icons";
 import { notFound } from "next/navigation";
@@ -24,6 +25,7 @@ import {
   challengeTitle,
   isAvailable, isFreeChallenge } from "@/lib/challenges/catalog";
 import { getMyChallenges, viaFor } from "@/lib/challenges/access";
+import { COOKIE_COMPRAS, leerCompras } from "@/lib/challenges/compras-cookie";
 import { proFor, videoFor } from "@/lib/challenges/videos";
 import { Downloads, ToolStack } from "@/components/challenges/pro";
 import { stripeConfigured } from "@/lib/stripe/client";
@@ -73,6 +75,10 @@ export default async function ChallengePage({ params }: Params) {
   const ready = stripeConfigured();
   const mine = await getMyChallenges();
   const via = live ? viaFor(mine, ch.slug) : null;
+  // Sin sesión pero comprado en este navegador: «Acceder» (a iniciar sesión) en vez de «Comprar».
+  const compradas = mine.signedIn ? new Set<string>() : leerCompras((await cookies()).get(COOKIE_COMPRAS)?.value);
+  const compradoAqui = live && !via && (compradas.has(ch.slug) || compradas.has("pase"));
+  const verUrl = `/challenges/${ch.slug}/ver`;
   const single = P.fmt(CHALLENGE_PRICE_CENTS);
   const pass = P.fmt(PASS_PRICE_CENTS);
   const plus = P.fmt(PASS_PLUS_PRICE_CENTS);
@@ -143,10 +149,10 @@ export default async function ChallengePage({ params }: Params) {
                   <span key={t}>{t}</span>
                 ))}
               </div>
-              {via ? (
+              {via || compradoAqui ? (
                 <div className="axr-ch-detail__owned">
                   <span>✓ {d.owned}</span>
-                  <LocaleLink href={`/challenges/${ch.slug}/ver`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
+                  <LocaleLink href={via ? verUrl : `/login?redirect=${encodeURIComponent(verUrl)}`} className="axr-lp__btn axr-lp__btn--solid axr-lp__btn--lg">
                     {d.enter}
                   </LocaleLink>
                 </div>

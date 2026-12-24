@@ -591,7 +591,7 @@ $night: #120f22;
     text-decoration: none;
     &:hover { background: $go; }
   }
-  &__tuyo { font-size: 0.8rem; font-weight: 700; color: $go; }
+  &__tuyo { font-size: 0.8rem; font-weight: 700; color: $go; text-decoration: none; &:hover { text-decoration: underline; } }
 
   @media (min-width: 760px) {
     grid-template-columns: repeat(2, 1fr);

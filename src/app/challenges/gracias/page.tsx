@@ -6,6 +6,7 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { LocaleLink } from "@/components/locale-link";
 import { InvitaYGana } from "@/components/afiliados/invita-y-gana";
 import { TelefonoGracias } from "@/components/challenges/telefono-gracias";
+import { RecordarCompra } from "@/components/challenges/recordar-compra";
 import { CompraTrack, EsperaConfirmacion, type CompraAnalitica } from "@/components/analytics/compra-track";
 import { challengesCopy } from "@/app/challenges/copy";
 import { challengeBySlug, isPassOffer, slugFromOffer } from "@/lib/challenges/catalog";
@@ -60,9 +61,14 @@ export default async function ChallengeThanks({
         }
       : null;
 
+  // Lo comprado, para que la landing enseñe «Acceder» en este navegador.
+  const compradoSlug = order?.offer ? slugFromOffer(order.offer) : null;
+  const claves = confirmed && order ? (isPass ? ["pase"] : [compradoSlug, ...(order.extra_challenges ?? [])].filter((x): x is string => Boolean(x))) : [];
+
   return (
     <main className="axr-lp axr-ch">
       {compra ? <CompraTrack compra={compra} /> : null}
+      {claves.length ? <RecordarCompra claves={claves} /> : null}
       {order && !confirmed ? <EsperaConfirmacion /> : null}
       <LandingNav base="/bienvenida" ticker={false} />
       <section className="axr-ch-sec">

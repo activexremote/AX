@@ -206,7 +206,8 @@ export function AgenteSheet({ interes }: { interes: string }) {
 }
 
 /** Barra fija abajo en el móvil: aparece al pasar el héroe y se esconde al llegar a los planes. */
-export function BarraFija({ precio, nota, href, cta }: { precio: string; nota: string; href: string; cta: string }) {
+/** `medir`: si el botón cuenta como clic de compra en el embudo (no cuando lleva a «Acceder»). */
+export function BarraFija({ precio, nota, href, cta, medir = true }: { precio: string; nota: string; href: string; cta: string; medir?: boolean }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("axr-of-hero");
@@ -232,7 +233,7 @@ export function BarraFija({ precio, nota, href, cta }: { precio: string; nota: s
         <b>{precio}</b>
         <small>{nota}</small>
       </div>
-      <a href={href} className="axr-of-btn axr-of-btn--go" tabIndex={visible ? 0 : -1} {...(href.startsWith("#") ? {} : { "data-cta": "suelto-barra" })}>
+      <a href={href} className="axr-of-btn axr-of-btn--go" tabIndex={visible ? 0 : -1} {...(href.startsWith("#") || !medir ? {} : { "data-cta": "suelto-barra" })}>
         {cta}
       </a>
     </div>
