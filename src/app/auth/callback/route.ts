@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { ALTA_RECIENTE_MS, COOKIE_ALTA } from "@/lib/analytics/alta";
 import { borrarSesion, COOKIE_REINTENTO, VIA_GOOGLE } from "@/lib/auth/google";
 import { createClient } from "@/lib/supabase/server";
 import { PHONE_OTP_ENABLED } from "@/lib/auth/phone";
@@ -41,7 +42,15 @@ export async function GET(request: NextRequest) {
         verify.searchParams.set("next", next);
         return NextResponse.redirect(verify);
       }
-      return NextResponse.redirect(`${origin}${next}`);
+      const res = NextResponse.redirect(`${origin}${next}`);
+      // Cuenta recién creada: lo cuenta como registro la primera página
+      // pública que se abra (AltaTrack). Sin datos personales: método y id.
+      const creada = user?.created_at ? Date.parse(user.created_at) : 0;
+      if (user && Date.now() - creada < ALTA_RECIENTE_MS) {
+        const metodo = searchParams.get("via") === VIA_GOOGLE ? "google" : "email";
+        res.cookies.set(COOKIE_ALTA, `${metodo}.${user.id}`, { path: "/", maxAge: 600, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+      }
+      return res;
     }
 
     // El acceso con Google se empezó en otro navegador (el de una app de
