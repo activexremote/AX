@@ -10,6 +10,7 @@ import { FORMAT } from "@/lib/challenges/catalog";
 import { videoFor } from "@/lib/challenges/videos";
 import { VOZ } from "@/lib/challenges/voz";
 import { recursosDe } from "@/lib/challenges/recursos";
+import { aReal, deReal, tramosDe } from "@/lib/challenges/reloj";
 import { abrirAyuda } from "@/components/challenges/panel/abrir-ayuda";
 import { panelCopy } from "@/lib/challenges/panel-copy";
 import { useI18n } from "@/lib/i18n/provider";
@@ -65,15 +66,11 @@ const EXT: Record<string, string> = { xlsx: "XLS", csv: "CSV", docx: "DOC", pdf:
 const extDe = (f: string) => EXT[f.split(".").pop()?.toLowerCase() ?? ""] ?? "ARCH";
 
 const RATES = [1, 1.25, 1.5, 2];
-/** Respiro tras cada frase narrada antes de pasar a la siguiente. */
-const RESPIRO = 350;
-
-/**
- * Un tramo de subtítulo con su clip de voz. Si la voz dura más que el tramo,
- * el tramo se estira: el tiempo del guion avanza a `factor` (< 1) mientras
- * suena, y la animación va un poco más despacio en vez de cortar la frase.
- */
-type Tramo = { start: number; end: number; key: string; ms: number; factor: number };
+/** Si un clip no llega en este tiempo, el vídeo sigue con subtítulos. */
+const ESPERA_VOZ = 8_000;
+/** Lo que le pasa al clip del tramo actual. El reloj lo mira en cada paso. */
+type ClipEnCurso = { key: string; estado: "cargando" | "sonando" | "fin" | "fallo"; desde: number; listo: boolean };
+const SIN_CLIP: ClipEnCurso = { key: "", estado: "fin", desde: 0, listo: false };
 const PING_EVERY = 15_000;
 
 function fmt(ms: number) {
@@ -139,27 +136,24 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   const previewLogged = useRef(false);
   const lastCaption = useRef("");
   const audio = useRef<HTMLAudioElement | null>(null);
-  const audioKey = useRef("");
+  const clip = useRef<ClipEnCurso>({ ...SIN_CLIP });
+  /** Clips ya bajados enteros (URL de blob): empiezan al instante. */
+  const bajados = useRef(new Map<string, Promise<string | null>>());
+  const playingRef = useRef(false);
+  const rateRef = useRef(1);
   const [sync, setSync] = useState(0);
   timeRef.current = time;
+  playingRef.current = playing;
+  rateRef.current = rate;
 
   // ── Los tramos narrados ──
-  const tramos = useMemo<Tramo[]>(() => {
-    if (!voz) return [];
-    return tl.flatMap((sc) =>
-      sc.captions.flatMap(([at], i) => {
-        const key = `${sc.id}-${i}`;
-        const clip = voz.clips[key];
-        if (!clip) return [];
-        const start = sc.start + at;
-        const end = sc.start + (i + 1 < sc.captions.length ? sc.captions[i + 1][0] : sc.ms);
-        const slot = Math.max(1, end - start);
-        return [{ start, end, key, ms: clip.ms, factor: slot / Math.max(slot, clip.ms + RESPIRO) }];
-      }),
-    );
-  }, [tl, voz]);
+  const tramos = useMemo(() => (voz ? tramosDe(slug) : []), [voz, slug]);
   const conVoz = voice && tramos.length > 0;
   const tramoEn = useCallback((t: number) => tramos.find((x) => t >= x.start && t < x.end), [tramos]);
+  // El contador y la barra van en tiempo real: con voz, el que dura la voz.
+  const real = useCallback((t: number) => (conVoz ? aReal(tramos, t) : t), [conVoz, tramos]);
+  const totalReal = real(total);
+  const pct = (t: number) => (real(t) / totalReal) * 100;
 
   // ── Escala: el escenario mide 1280 × 720 y se ajusta al hueco ──
   // Mide sin transformaciones (offsetWidth): en la pantalla completa girada
@@ -222,14 +216,40 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   // ── El reloj ──
   useEffect(() => {
     if (!playing) return;
+    // En la ventana flotante manda su propio reloj: el de la página se para
+    // cuando la pestaña queda detrás.
+    const win = pipWin ?? window;
     let raf = 0;
     let last = performance.now();
-    const step = (now: number) => {
+    /** Avanza el vídeo. Devuelve false cuando se ha parado. */
+    const avanza = (): boolean => {
+      const now = performance.now();
       const cur = timeRef.current;
-      const factor = conVoz ? tramoEn(cur)?.factor ?? 1 : 1;
-      const dt = (now - last) * rate * factor;
+      // Tras un parón (otra pestaña, el portátil dormido) se sigue donde
+      // estaba: nunca se salta el trozo que no se ha visto.
+      const paso = Math.min(now - last, document.hidden ? 1500 : 400) * rate;
       last = now;
-      let next = cur + dt;
+      const tr = conVoz ? tramoEn(cur) : undefined;
+      let next = cur + paso * (tr?.factor ?? 1);
+      if (tr) {
+        // Con voz manda el audio: el vídeo espera a que el clip esté listo,
+        // lo sigue mientras suena y no pasa de frase hasta que termina.
+        const c = clip.current;
+        const a = audio.current;
+        if (c.key !== tr.key || !a) return true;
+        if (c.estado === "cargando") {
+          if (now - c.desde < ESPERA_VOZ) return true;
+          c.estado = "fallo";
+          a.pause();
+        }
+        if (c.estado === "sonando") {
+          const oido = tr.start + a.currentTime * 1000 * tr.factor;
+          const error = oido - next;
+          next = error > 600 ? oido : Math.max(cur, next + error * 0.15);
+          next = Math.min(next, tr.end - 1);
+        }
+      }
+      const dt = next - cur;
 
       // ¿Cruza el final de una escena con «tu turno» pendiente?
       if (mode === "full" && script) {
@@ -243,7 +263,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
           setCheckpoint(cp);
           setTimer(null);
           flush();
-          return;
+          return false;
         }
       }
       if (next >= limit) {
@@ -260,7 +280,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
           setEnded(true);
           flush();
         }
-        return;
+        return false;
       }
       watched.current += dt;
       // El ref se adelanta al render: si React tarda un fotograma en pintar,
@@ -268,11 +288,25 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       timeRef.current = next;
       setTime(next);
       if (now - lastPing.current > PING_EVERY) flush();
-      raf = requestAnimationFrame(step);
+      return true;
     };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, rate, limit, mode, tl, script, slug, flush, conVoz, tramoEn]);
+    let vivo = true;
+    const fotograma = () => {
+      if (!vivo) return;
+      vivo = avanza();
+      if (vivo) raf = win.requestAnimationFrame(fotograma);
+    };
+    raf = win.requestAnimationFrame(fotograma);
+    // Con la pestaña detrás no hay fotogramas: la narración sigue con esto.
+    const detras = setInterval(() => {
+      if (vivo && document.hidden && !pipWin) vivo = avanza();
+    }, 250);
+    return () => {
+      vivo = false;
+      win.cancelAnimationFrame(raf);
+      clearInterval(detras);
+    };
+  }, [playing, rate, limit, mode, tl, script, slug, flush, conVoz, tramoEn, pipWin]);
 
   // ── La escena y el subtítulo de este instante ──
   const idx = Math.max(0, tl.findIndex((s) => time >= s.start && time < s.end));
@@ -302,40 +336,126 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     }
   }, [caption, voice, playing, rate, voz]);
 
-  // Voz grabada (ElevenLabs): un clip por subtítulo, sincronizado con el
-  // tramo. Al buscar o reanudar, entra por el punto que toca.
+  // Voz grabada (ElevenLabs): un clip por subtítulo. Cada clip se baja entero
+  // antes de sonar, y los dos siguientes por adelantado: entre frase y frase
+  // no se espera a la red.
   const tramo = conVoz ? tramoEn(time) : undefined;
   const tramoKey = tramo?.key ?? "";
+  const baja = useCallback(
+    (key: string) => {
+      const ya = bajados.current.get(key);
+      if (ya) return ya;
+      const p = (async () => {
+        for (let intento = 0; intento < 3; intento++) {
+          try {
+            const res = await fetch(`/challenges/${slug}/voz/${key}.mp3`);
+            if (res.ok) return URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: "audio/mpeg" }));
+            if (res.status < 500) break;
+          } catch {
+            /* red: se reintenta */
+          }
+          await new Promise((ok) => setTimeout(ok, 400 * (intento + 1)));
+        }
+        // Que un fallo pasajero no deje el clip mudo para siempre.
+        bajados.current.delete(key);
+        return null;
+      })();
+      bajados.current.set(key, p);
+      return p;
+    },
+    [slug],
+  );
+
+  const calentando = conVoz && (started || playing || anuncio === "pre" || anuncio === "intro");
   useEffect(() => {
-    if (!conVoz) {
-      audio.current?.pause();
+    if (!calentando) return;
+    const i = tramos.findIndex((x) => x.end > timeRef.current);
+    if (i < 0) return;
+    const cerca = new Set(tramos.slice(Math.max(0, i - 2), i + 3).map((x) => x.key));
+    for (const x of tramos.slice(i, i + 3)) if (x.start < limit) void baja(x.key);
+    for (const [key, p] of bajados.current) {
+      if (cerca.has(key)) continue;
+      bajados.current.delete(key);
+      void p.then((url) => url && URL.revokeObjectURL(url));
+    }
+  }, [calentando, tramoKey, sync, tramos, limit, baja]);
+
+  useEffect(() => {
+    const a = audio.current;
+    if (!conVoz || !playing || !tramo) {
+      if (!conVoz || !tramo) clip.current = { ...SIN_CLIP };
+      a?.pause();
       return;
     }
-    const a = (audio.current ??= audioListo());
-    a.playbackRate = rate;
-    if (!playing || !tramo) {
-      a.pause();
-      if (!tramo) audioKey.current = "";
+    const suena = (el: HTMLAudioElement, c: ClipEnCurso) => {
+      el.defaultPlaybackRate = rateRef.current;
+      el.playbackRate = rateRef.current;
+      el.play().catch((e: unknown) => {
+        // Interrumpido por una pausa o por el clip siguiente: es normal.
+        if (clip.current !== c || (e as DOMException)?.name === "AbortError") return;
+        c.estado = "fallo";
+      });
+    };
+    let c = clip.current;
+    if (c.key === tramo.key) {
+      // Reanudar tras una pausa.
+      if (a && c.listo && (c.estado === "sonando" || c.estado === "cargando")) {
+        c.desde = performance.now();
+        suena(a, c);
+      } else if (c.estado === "cargando") c.desde = performance.now();
       return;
     }
-    const offset = (timeRef.current - tramo.start) / tramo.factor / 1000;
-    if (audioKey.current !== tramo.key) {
-      audioKey.current = tramo.key;
-      if (offset * 1000 >= tramo.ms) return;
-      a.src = `/challenges/${slug}/voz/${tramo.key}.mp3`;
-      a.currentTime = offset > 0.25 ? offset : 0;
-    } else if (a.ended || offset * 1000 >= tramo.ms) return;
-    void a.play().catch(() => {});
-    // El siguiente clip, ya pedido.
-    const i = tramos.indexOf(tramo);
-    if (tramos[i + 1]) {
-      const pre = new Audio();
-      pre.preload = "auto";
-      pre.src = `/challenges/${slug}/voz/${tramos[i + 1].key}.mp3`;
+    a?.pause();
+    c = clip.current = { key: tramo.key, estado: "cargando", desde: performance.now(), listo: false };
+    const offset = (timeRef.current - tramo.start) / tramo.factor;
+    if (offset >= tramo.ms) {
+      c.estado = "fin";
+      return;
     }
+    let el = a;
+    if (!el) {
+      const nuevo = (el = audio.current = audioListo());
+      nuevo.addEventListener("playing", () => {
+        if (clip.current.listo && clip.current.estado === "cargando") clip.current.estado = "sonando";
+      });
+      nuevo.addEventListener("ended", () => {
+        if (nuevo.ended && clip.current.listo) clip.current.estado = "fin";
+      });
+      nuevo.addEventListener("error", () => {
+        if (nuevo.error && clip.current.listo) clip.current.estado = "fallo";
+      });
+      // Lo ha parado el sistema (una llamada, los auriculares): el vídeo también.
+      nuevo.addEventListener("pause", () => {
+        if (nuevo.paused && !nuevo.ended && playingRef.current && clip.current.estado === "sonando") setPlaying(false);
+      });
+    }
+    const destino = el;
+    void baja(tramo.key).then((url) => {
+      // Ya se ha pasado a otra frase, o se dio por perdido.
+      if (clip.current !== c || c.estado !== "cargando") return;
+      destino.src = url ?? `/challenges/${slug}/voz/${c.key}.mp3`;
+      destino.currentTime = offset > 250 ? offset / 1000 : 0;
+      c.listo = true;
+      if (playingRef.current) suena(destino, c);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- el tramo cambia con su clave
-  }, [conVoz, playing, tramoKey, rate, sync, slug]);
-  useEffect(() => () => audio.current?.pause(), []);
+  }, [conVoz, playing, tramoKey, sync, slug, baja]);
+
+  useEffect(() => {
+    if (!audio.current) return;
+    audio.current.defaultPlaybackRate = rate;
+    audio.current.playbackRate = rate;
+  }, [rate]);
+
+  useEffect(() => {
+    const mapa = bajados.current;
+    return () => {
+      clip.current = { ...SIN_CLIP };
+      audio.current?.pause();
+      for (const p of mapa.values()) void p.then((url) => url && URL.revokeObjectURL(url));
+      mapa.clear();
+    };
+  }, []);
 
   // ── Lo que ve el panel del challenge ──
   // Una vez por segundo (y en cada pausa o final), sin re-renderizar nada aquí.
@@ -353,6 +473,14 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   }, [timer]);
 
   // ── Acciones ──
+  /** Mueve el vídeo a otro punto y recoloca la voz. */
+  const salta = useCallback((to: number) => {
+    timeRef.current = to;
+    setTime(to);
+    clip.current = { ...SIN_CLIP };
+    setSync((x) => x + 1);
+  }, []);
+
   const play = useCallback(() => {
     // Dentro del toque: deja el sonido listo para el iPhone.
     desbloquearAudio();
@@ -364,7 +492,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       return;
     }
     if (ended) {
-      setTime(0);
+      salta(0);
       setEnded(false);
     }
     if (!started) {
@@ -372,7 +500,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       if (mode === "preview" && !previewLogged.current) void trackPreview(slug, "preview_play").catch(() => {});
     }
     setPlaying(true);
-  }, [checkpoint, atLimit, ended, started, mode, slug, anuncio]);
+  }, [checkpoint, atLimit, ended, started, mode, slug, anuncio, salta]);
 
   /** Tras el anuncio, la entradilla; tras la entradilla, el vídeo. */
   const trasAnuncio = useCallback(() => setAnuncio("intro"), []);
@@ -397,18 +525,19 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   }, [flush]);
 
   const seek = useCallback(
-    (ms: number) => {
-      const to = Math.max(0, Math.min(ms, mode === "preview" ? limit - 1 : total));
-      setTime(to);
-      timeRef.current = to;
-      audioKey.current = "";
-      setSync((x) => x + 1);
+    (ms: number, adelante = false) => {
+      const tope = mode === "preview" ? limit - 1 : total;
+      let to = Math.max(0, Math.min(ms, tope));
+      // Con voz se entra al principio de la frase, no a media palabra.
+      const tr = conVoz ? tramoEn(to) : undefined;
+      if (tr) to = adelante && tr.start <= timeRef.current ? Math.min(tr.end, tope) : tr.start;
+      salta(to);
       setEnded(false);
       setAtLimit(false);
       setCheckpoint(null);
       setStarted(true);
     },
-    [limit, mode, total],
+    [limit, mode, total, conVoz, tramoEn, salta],
   );
 
   // El panel pide ir a un paso («Ir a este paso» en «Tu ruta»).
@@ -432,17 +561,17 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
     const s = tl.find((x) => x.checkpoint === checkpoint.id);
     setCheckpoint(null);
     setTimer(null);
-    if (s) setTime(s.end);
+    if (s) salta(s.end);
     setPlaying(true);
-  }, [checkpoint, flush, tl]);
+  }, [checkpoint, flush, tl, salta]);
 
   const replayStep = useCallback(() => {
     if (!checkpoint) return;
     const s = tl.find((x) => x.checkpoint === checkpoint.id);
     setCheckpoint(null);
-    if (s) setTime(s.start);
+    if (s) salta(s.start);
     setPlaying(true);
-  }, [checkpoint, tl]);
+  }, [checkpoint, tl, salta]);
 
   const toggleFull = useCallback(() => {
     const el = wrap.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null;
@@ -513,7 +642,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
       e.preventDefault();
       if (playing) pause();
       else play();
-    } else if (k === "arrowright" || k === "l") seek(time + (k === "l" ? 10000 : 5000));
+    } else if (k === "arrowright" || k === "l") seek(time + (k === "l" ? 10000 : 5000), true);
     else if (k === "arrowleft" || k === "j") seek(time - (k === "j" ? 10000 : 5000));
     else if (k === "f") toggleFull();
     else if (k === "c") setCc((x) => !x);
@@ -521,12 +650,13 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
   };
 
   // ── Barra de tiempo ──
+  const aGuion = (ms: number) => (conVoz ? deReal(tramos, ms) : ms);
   const fromPointer = (clientX: number, clientY: number) => {
     const r = bar.current?.getBoundingClientRect();
     if (!r) return 0;
     // Girada 90° (pantalla completa en el iPhone en vertical): la barra va de arriba abajo.
-    if (r.height > r.width) return Math.max(0, Math.min(1, (clientY - r.top) / r.height)) * total;
-    return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * total;
+    if (r.height > r.width) return aGuion(Math.max(0, Math.min(1, (clientY - r.top) / r.height)) * totalReal);
+    return aGuion(Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * totalReal);
   };
   const dragging = useRef(false);
 
@@ -578,7 +708,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden>
               <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
             </svg>
-            <span>{mode === "preview" ? r(P.previewBig, { t: fmt(limit) }) : P.startBig}</span>
+            <span>{mode === "preview" ? r(P.previewBig, { t: fmt(real(limit)) }) : P.startBig}</span>
           </button>
         )}
 
@@ -715,34 +845,34 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
             role="slider"
             aria-label={P.position}
             aria-valuemin={0}
-            aria-valuemax={Math.round(total / 1000)}
-            aria-valuenow={Math.round(time / 1000)}
-            aria-valuetext={fmt(time)}
+            aria-valuemax={Math.round(totalReal / 1000)}
+            aria-valuenow={Math.round(real(time) / 1000)}
+            aria-valuetext={fmt(real(time))}
           >
             {chapters.map((c) => (
               <span
                 key={c.key}
                 className="axr-vid__seg"
-                style={{ left: `${(c.start / total) * 100}%`, width: `calc(${((c.end - c.start) / total) * 100}% - 3px)` }}
+                style={{ left: `${pct(c.start)}%`, width: `calc(${pct(c.end) - pct(c.start)}% - 3px)` }}
               >
-                <i style={{ width: `${Math.max(0, Math.min(1, (time - c.start) / (c.end - c.start))) * 100}%` }} />
+                <i style={{ width: `${Math.max(0, Math.min(1, (real(time) - real(c.start)) / (real(c.end) - real(c.start)))) * 100}%` }} />
               </span>
             ))}
-            {mode === "preview" && <span className="axr-vid__locked" style={{ left: `${(limit / total) * 100}%` }} />}
+            {mode === "preview" && <span className="axr-vid__locked" style={{ left: `${pct(limit)}%` }} />}
             {tl
               .filter((s) => s.checkpoint)
               .map((s) => (
                 <span
                   key={s.id}
                   className={`axr-vid__cp${done.current.has(s.checkpoint!) ? " is-done" : ""}`}
-                  style={{ left: `${(s.end / total) * 100}%` }}
+                  style={{ left: `${pct(s.end)}%` }}
                   title={r(P.turnTip, { t: script.checkpoints.find((c) => c.id === s.checkpoint)?.title ?? "" })}
                 />
               ))}
-            <span className="axr-vid__knob" style={{ left: `${(time / total) * 100}%` }} />
+            <span className="axr-vid__knob" style={{ left: `${pct(time)}%` }} />
             {hover !== null && (
-              <span className="axr-vid__tip" style={{ left: `${(hover / total) * 100}%` }}>
-                {hoverChapter ? tituloCap(hoverChapter.key) : ""} · {fmt(hover)}
+              <span className="axr-vid__tip" style={{ left: `${pct(hover)}%` }}>
+                {hoverChapter ? tituloCap(hoverChapter.key) : ""} · {fmt(real(hover))}
               </span>
             )}
           </div>
@@ -759,7 +889,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
               )}
             </button>
             <span className="axr-vid__time">
-              {fmt(time)} / {fmt(total)}
+              {fmt(real(time))} / {fmt(totalReal)}
             </span>
             <span className="axr-vid__chap">{chapterIdx >= 0 ? tituloCap(chapters[chapterIdx].key) : ""}</span>
             <span className="axr-vid__spacer" />
@@ -850,7 +980,7 @@ export function ChallengePlayer({ slug, mode, startAtMs = 0, doneCheckpoints = [
                   </span>
                   <b>{en ? f?.title_en : f?.title}</b>
                   <small>{lockedCh ? P.lockedChapter : en ? f?.body_en : f?.body}</small>
-                  <em>{fmt(c.start)}</em>
+                  <em>{fmt(real(c.start))}</em>
                 </button>
               </li>
             );
