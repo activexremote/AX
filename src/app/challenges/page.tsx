@@ -11,6 +11,7 @@ import { ChIcon, type IconName } from "@/components/challenges/icons";
 import { FormatTimeline } from "@/components/challenges/format-timeline";
 import { GradedPlans, type GradedPlan } from "@/components/challenges/graded-plans";
 import { proFor, videoFor, videoMeta } from "@/lib/challenges/videos";
+import { aReal, tramosDe } from "@/lib/challenges/reloj";
 import { ChallengeArt } from "@/components/challenges/illustrations";
 import { ArtGovernor } from "@/components/challenges/art-governor";
 import { ToolBadge } from "@/components/challenges/tool-badge";
@@ -88,7 +89,7 @@ function cardFacts(slug: string) {
   const files = pro?.files ?? [];
   return {
     steps: steps.map((c) => c.title),
-    minutes: meta ? Math.round(meta.durationMs / 60000) : 0,
+    minutes: meta ? Math.round(aReal(tramosDe(slug), meta.durationMs) / 60000) : 0,
     pauses: cps.length,
     fileCount: files.length,
     fileTypes: [...new Set(files.map((f) => f.file.split(".").pop()!.toUpperCase()))],

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import type { ProgresoVideo } from "@/components/challenges/player/challenge-player";
+import { aReal, tramosDe } from "@/lib/challenges/reloj";
 import { fmtP, type PanelCopy } from "@/lib/challenges/panel-copy";
 
 // ══════════════════════════════════════════════════════════
@@ -184,7 +185,7 @@ export function SeguirBoton({ slug, t, resumeMs }: { slug: string; t: PanelCopy;
   return (
     <div className="axr-chp-head__go">
       <button type="button" className="axr-chp-btn is-solid" onClick={() => irA(slug, resumeMs)}>
-        ▶ {resumeMs > 0 ? fmtP(t.resume, { t: reloj(resumeMs) }) : t.start}
+        ▶ {resumeMs > 0 ? fmtP(t.resume, { t: reloj(aReal(tramosDe(slug), resumeMs)) }) : t.start}
       </button>
       {resumeMs > 0 ? (
         <button type="button" className="axr-chp-btn is-ghost" onClick={() => irA(slug, 0)}>

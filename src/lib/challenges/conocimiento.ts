@@ -18,6 +18,7 @@ import {
 import { viaFor, type MyChallenges } from "@/lib/challenges/access";
 import { recursosDe, siguienteDe } from "@/lib/challenges/recursos";
 import { deliverablesFor, proFor, videoFor } from "@/lib/challenges/videos";
+import { aReal, tramosDe } from "@/lib/challenges/reloj";
 import { chapterStarts, timeline } from "@/lib/challenges/videos/types";
 import { formatAmount } from "@/lib/stripe/catalog";
 
@@ -83,7 +84,11 @@ export function detalle(slug: string): string {
   const tl = timeline(v);
   const caps = chapterStarts(v);
   const sig = siguienteDe(slug);
-  const fmt = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}`;
+  const tramos = tramosDe(slug);
+  const fmt = (guion: number) => {
+    const ms = aReal(tramos, guion);
+    return `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}`;
+  };
 
   const l: string[] = [`## Challenge ${String(ch.n).padStart(2, "0")} · «${ch.title}» — panel: /challenges/${slug}/ver`, `Qué consigues: ${ch.outcome}`];
   l.push(`Bloques del vídeo: ${caps.map((c) => `${FORMAT.find((f) => f.key === c.key)?.title} en ${fmt(c.start)}`).join(", ")}.`);
