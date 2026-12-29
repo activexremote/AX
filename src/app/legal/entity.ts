@@ -26,17 +26,8 @@ export const ENTITY = {
     "Office No. BC-893273, 26th Floor, Amber Gem Tower, Sheikh Khalifa Street, Emiratos Árabes Unidos",
 
   // ── Pendiente de rellenar ────────────────────────────────
-  /**
-   * Número de licencia comercial de la zona franca. Sustituye al NIF.
-   *
-   * ⚠︎ PENDIENTE: hay que poner el número real. Antes decía "Consultar por
-   * email", que no es un identificador y además dejaba ENTITY_READY en true,
-   * así que el aviso de documento incompleto no llegaba a mostrarse nunca.
-   * Vacío es honesto: la normativa europea de consumo exige identificar al
-   * empresario antes de contratar, y hasta que el número esté, las páginas
-   * legales lo advierten en pantalla.
-   */
-  licenceNo: "",
+  /** Número de licencia comercial de la zona franca (Ajman NuVentures Centre). Sustituye al NIF. */
+  licenceNo: "2623716233888",
   /** Correo de contacto general y para ejercer derechos. Imprescindible. */
   email: "activexremote@gmail.com",
   /** Teléfono de contacto. Opcional. */
