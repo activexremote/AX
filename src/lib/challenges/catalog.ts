@@ -102,18 +102,31 @@ export const PASS_PLUS_PRICE_CENTS = 3995;
 export const PASS_OFFER = "challenges-pass";
 /** Clave de la oferta del pase de dos dispositivos. */
 export const PASS_PLUS_OFFER = "challenges-pass-plus";
+/** Los mismos pases, pagados de una vez al año (dic. 2026). */
+export const PASS_ANUAL_OFFER = "challenges-pass-anual";
+export const PASS_PLUS_ANUAL_OFFER = "challenges-pass-plus-anual";
+/** Lo que se descuenta por pagar el año entero, sobre 12 cuotas mensuales. */
+export const PASS_ANUAL_PCT = 20;
+const alAnyo = (mes: number) => Math.round((mes * 12 * (100 - PASS_ANUAL_PCT)) / 100);
+/** Pase de un dispositivo, al año (335,52 €). */
+export const PASS_ANUAL_PRICE_CENTS = alAnyo(PASS_PRICE_CENTS);
+/** Pase de dos dispositivos, al año (383,52 €). */
+export const PASS_PLUS_ANUAL_PRICE_CENTS = alAnyo(PASS_PLUS_PRICE_CENTS);
 
 /**
- * Los dos pases y cuántos dispositivos abre cada uno.
+ * Los dos pases, al mes o al año, y cuántos dispositivos abre cada uno.
+ * `priceCents` es lo que se cobra en cada cuota y `months`, los meses que cubre.
  *
  * El pase se ata a dispositivos concretos, no a la cuenta: una cuenta
  * compartida no sirve de nada si sólo se abre en el ordenador de quien paga.
  * El suelto no se limita: es una compra pequeña y para una persona.
  */
 export type PassPlan = "pc" | "pc_movil";
-export const PASSES: Record<string, { plan: PassPlan; priceCents: number; devices: { pc: number; movil: number } }> = {
-  [PASS_OFFER]: { plan: "pc", priceCents: PASS_PRICE_CENTS, devices: { pc: 1, movil: 0 } },
-  [PASS_PLUS_OFFER]: { plan: "pc_movil", priceCents: PASS_PLUS_PRICE_CENTS, devices: { pc: 1, movil: 1 } },
+export const PASSES: Record<string, { plan: PassPlan; priceCents: number; months: 1 | 12; devices: { pc: number; movil: number } }> = {
+  [PASS_OFFER]: { plan: "pc", priceCents: PASS_PRICE_CENTS, months: 1, devices: { pc: 1, movil: 0 } },
+  [PASS_PLUS_OFFER]: { plan: "pc_movil", priceCents: PASS_PLUS_PRICE_CENTS, months: 1, devices: { pc: 1, movil: 1 } },
+  [PASS_ANUAL_OFFER]: { plan: "pc", priceCents: PASS_ANUAL_PRICE_CENTS, months: 12, devices: { pc: 1, movil: 0 } },
+  [PASS_PLUS_ANUAL_OFFER]: { plan: "pc_movil", priceCents: PASS_PLUS_ANUAL_PRICE_CENTS, months: 12, devices: { pc: 1, movil: 1 } },
 };
 
 /**
@@ -132,6 +145,16 @@ export function withStripeFee(cents: number): { total: number; fee: number } {
   if (cents <= 0) return { total: 0, fee: 0 };
   const total = Math.ceil((cents + STRIPE_FEE.fixedCents) / (1 - STRIPE_FEE.pct));
   return { total, fee: total - cents };
+}
+
+/** ¿Es un pase que se paga al año? */
+export function isAnnualPass(offer: string | null | undefined): boolean {
+  return Boolean(offer && PASSES[offer]?.months === 12);
+}
+/** Lo que aporta al mes un pase (MRR): el anual, repartido en 12. */
+export function passMonthlyCents(offer: string): number {
+  const p = PASSES[offer];
+  return p ? Math.round(p.priceCents / p.months) : 0;
 }
 
 export function isPassOffer(offer: string | null | undefined): boolean {

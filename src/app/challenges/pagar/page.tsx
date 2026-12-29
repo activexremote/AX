@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { PaginaPago, type DatosPago } from "@/components/challenges/pagina-pago";
 import { challengesCopy } from "@/app/challenges/copy";
@@ -10,6 +10,9 @@ import {
   PASS_PLUS_OFFER,
   PASS_PRICE_CENTS,
   PASS_PLUS_PRICE_CENTS,
+  PASS_PLUS_ANUAL_OFFER,
+  PASSES,
+  isAnnualPass,
   challengeBySlug,
   isAvailable,
   isChallengeOffer,
@@ -21,6 +24,7 @@ import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { proFor } from "@/lib/challenges/videos";
 import { preciosVisita } from "@/lib/moneda/servidor";
 import { getLocale } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/routing";
 import { PROMO_ANUAL_CENTS, PROMO_ANUAL_PCT, PROMO_MES_CENTS, PROMO_MES_PCT, PROMO_OFFER, esPromo, promoActiva } from "@/lib/challenges/promo";
 import "./pagar.scss";
 
@@ -47,6 +51,8 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
   const { oferta = "", promo: promoParam } = await searchParams;
   if (!isChallengeOffer(oferta)) notFound();
   const locale = await getLocale();
+  // El enlace de la antigua promo anual: ahora es la oferta anual, al mismo precio.
+  if (promoParam === "enero-anual" && oferta === PROMO_OFFER) redirect(withLocale(locale, `/challenges/pagar?oferta=${PASS_PLUS_ANUAL_OFFER}`));
   const c = challengesCopy[locale];
   const k = c.checkout;
   const P = await preciosVisita(locale);
@@ -67,14 +73,20 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
   const puntos = (list: readonly { strong?: string; text: string }[]) =>
     list.map((x) => [x.strong ? fill(x.strong) : "", fill(x.text)].filter(Boolean).join(" "));
 
-  const kind: DatosPago["kind"] = ch ? "single" : oferta === PASS_PLUS_OFFER ? "plus" : "pass";
+  const kind: DatosPago["kind"] = ch ? "single" : PASSES[oferta]?.plan === "pc_movil" ? "plus" : "pass";
+  const anual = isAnnualPass(oferta);
+  const cuota = PASSES[oferta]?.priceCents ?? 0;
+  const cadencia = anual ? k.yearly : k.monthly;
+  // El último punto de los planes habla de permanencia: en el anual, de la renovación.
+  const puntosPase = (list: readonly { icon?: string; strong?: string; text: string }[]) =>
+    puntos(anual ? list.map((x) => (x.icon === "shield" ? { text: c.pricing.yearPoint } : x)) : list);
   const g = c.graded;
   const producto =
     kind === "single"
       ? { name: locale === "en" ? ch!.title_en : ch!.title, label: k.single, cadence: k.once, price: P.fmt(CHALLENGE_PRICE_CENTS), points: puntos(g.single.points.slice(0, 5)) }
       : kind === "pass"
-        ? { name: k.pass, label: k.pass, cadence: k.monthly, price: P.fmt(PASS_PRICE_CENTS), points: puntos(g.pass.points) }
-        : { name: k.plus, label: k.plus, cadence: k.monthly, price: P.fmt(PASS_PLUS_PRICE_CENTS), points: puntos(g.plus.points) };
+        ? { name: k.pass, label: k.pass, cadence: cadencia, price: P.fmt(cuota), points: puntosPase(g.pass.points) }
+        : { name: k.plus, label: k.plus, cadence: cadencia, price: P.fmt(cuota), points: puntosPase(g.plus.points) };
 
   // Lo que se le sugiere, si no lo tiene ya.
   const otros =
@@ -88,7 +100,7 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
   const mejoraPase =
     kind === "single"
       ? { key: PASS_OFFER, name: k.pass, title: fill(k.passTitle), body: fmtx(k.passBody, menos(PASS_PRICE_CENTS), PASS_PRICE_CENTS), then: k.thenMonthly.replace("{p}", P.fmt(PASS_PRICE_CENTS)), points: puntos(g.pass.points) }
-      : kind === "pass"
+      : kind === "pass" && !anual
         ? { key: PASS_PLUS_OFFER, name: k.plus, title: fill(k.plusTitle), body: fmtx(k.plusBody, menos(PASS_PLUS_PRICE_CENTS), PASS_PLUS_PRICE_CENTS), then: k.thenMonthly.replace("{p}", P.fmt(PASS_PLUS_PRICE_CENTS)), points: puntos(g.plus.points) }
         : null;
 
@@ -117,14 +129,13 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
         ? PROMO_MES_CENTS
         : kind === "single"
           ? CHALLENGE_PRICE_CENTS
-          : kind === "pass"
-            ? PASS_PRICE_CENTS
-            : PASS_PLUS_PRICE_CENTS;
+          : cuota;
 
   const datos: DatosPago = {
     promo,
     offerKey: oferta,
     kind,
+    anual: anual || promo === "enero-anual",
     producto,
     analitica: { value: cobroCents / 100, itemId: oferta, itemName: ch ? ch.title : producto.name },
     back: ch ? `/challenges/${ch.slug}` : "/challenges",
@@ -138,7 +149,7 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
           ? locale === "en"
             ? `Then ${producto.price}/year. Cancel anytime.`
             : `Después, ${producto.price} al año. Cancelas cuando quieras.`
-          : k.thenMonthly.replace("{p}", producto.price),
+          : (anual ? k.thenYearly : k.thenMonthly).replace("{p}", producto.price),
     k,
     pay: c.pay,
     errors: c.errors,

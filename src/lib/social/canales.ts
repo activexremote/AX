@@ -114,7 +114,7 @@ export const GUIA: Record<SocialChannel, string> = {
   · "quote" {text}: una frase memorable nuestra (sin atribuirla a nadie).
   · "cta" {title, text, button, href}: llamada al producto en el punto donde
     encaja con lo que se acaba de leer. "href" es uno de:
-    /cursos/remote-professional, /cursos/remote-founder, /cursos-relampago,
+    /cursos/remote-professional, /cursos/remote-founder, /challenges,
     /bienvenida#solicitar. Título que conecte con la sección, texto de una
     frase sin promesas, botón de 2 a 4 palabras ("Ver el programa").
 - En el artículo entero tiene que haber, como mínimo: una "table" o "pros",

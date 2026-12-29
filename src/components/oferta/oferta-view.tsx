@@ -14,7 +14,11 @@ import {
   CATEGORIES,
   CHALLENGE_PRICE_CENTS,
   LEVELS,
+  PASS_ANUAL_PCT,
+  PASS_PLUS_ANUAL_OFFER,
+  PASS_PLUS_ANUAL_PRICE_CENTS,
   PASS_PLUS_PRICE_CENTS,
+  passMonthlyCents,
   PASS_PRICE_CENTS,
   challengeOfferKey,
   nDisponibles,
@@ -22,9 +26,6 @@ import {
 } from "@/lib/challenges/catalog";
 import {
   ANUAL_LISTA_CENTS,
-  PROMO_ANUAL_CENTS,
-  PROMO_ANUAL_MES_CENTS,
-  PROMO_ANUAL_PCT,
   PROMO_HASTA,
   PROMO_MES_CENTS,
   PROMO_MES_PCT,
@@ -105,16 +106,15 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
   const destinoEntrar = c.single ? `/challenges/${c.single.slug}/ver` : "/mis-challenges";
   const urlEntrar = `/login?redirect=${encodeURIComponent(destinoEntrar)}`;
 
-  const urlAnual = `${PAGAR}?oferta=${PROMO_OFFER}&promo=enero-anual`;
+  // El anual (-20 %) es un precio fijo, siempre a la venta: NO entra en la
+  // cuenta atrás, que es sólo del -10 % del mensual.
+  const anualMes = passMonthlyCents(PASS_PLUS_ANUAL_OFFER);
+  const urlAnual = `${PAGAR}?oferta=${PASS_PLUS_ANUAL_OFFER}`;
   const urlMes = activa ? `${PAGAR}?oferta=${PROMO_OFFER}&promo=enero-mes` : `${PAGAR}?oferta=${PROMO_OFFER}`;
-  const urlPase = activa ? urlAnual : urlMes;
-  const pasePrecio = activa ? PROMO_ANUAL_MES_CENTS : PASS_PLUS_PRICE_CENTS;
-  const paseCobro = activa ? PROMO_ANUAL_CENTS : PASS_PLUS_PRICE_CENTS;
-  const pasePlan = activa ? "anual" : "mensual";
   const suelto = P.fmt(CHALLENGE_PRICE_CENTS);
 
-  const precioBarra = c.single ? suelto : `${P.fmt(pasePrecio)}/mes`;
-  const notaBarra = c.single ? "Pago único · tuyo para siempre" : activa ? `Pase anual -${PROMO_ANUAL_PCT} % · hasta el 31 dic.` : `Los ${n} challenges`;
+  const precioBarra = c.single ? suelto : `${P.fmt(anualMes)}/mes`;
+  const notaBarra = c.single ? "Pago único · tuyo para siempre" : `Pase anual -${PASS_ANUAL_PCT} % · los ${n} challenges`;
   const hrefBarra = c.single && !tiene(c.single.slug) ? urlSuelto(c.single.slug) : "#planes";
   // Quien ya lo tiene no ve «Comprar» en ningún sitio: ve «Acceder».
   const yaEsSuyo = conPase || Boolean(c.single && tiene(c.single.slug));
@@ -130,6 +130,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
 
   // Lo que se compra con cada botón, para el embudo de GA4 (data-item*).
   const itemPase = { id: PROMO_OFFER, name: "Pase 45 MIN CHALLENGES · PC + móvil" };
+  const itemAnual = { id: PASS_PLUS_ANUAL_OFFER, name: "Pase anual 45 MIN CHALLENGES · PC + móvil" };
   const itemSuelto = c.single ? { id: challengeOfferKey(c.single.slug), name: c.single.title } : itemPase;
   const itemsTrack: ItemEcommerce[] = (c.single ? [c.single] : (c.lista?.items ?? [c.preview])).map((x) => ({
     item_id: challengeOfferKey(x.slug),
@@ -139,7 +140,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
   }));
 
   const cta = (href: string, txt: React.ReactNode, plan: string, cents: number, variante = "go", extra = "") => {
-    const item = plan === "suelto" ? itemSuelto : itemPase;
+    const item = plan === "suelto" ? itemSuelto : plan === "anual" ? itemAnual : itemPase;
     return (
       <Link
         href={href}
@@ -157,19 +158,19 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
 
   const botonPase = (variante: string) =>
     cta(
-      urlPase,
+      urlAnual,
       <span className="axr-of-btn__dos">
         <span>
           {c.single ? `Los ${n} challenges` : "Todos con el pase"}
-          {activa && <em>-{PROMO_ANUAL_PCT} %</em>}
+          <em>-{PASS_ANUAL_PCT} %</em>
         </span>
         <small>
-          {P.fmt(pasePrecio)}/mes{activa ? " · pase anual" : ""}
-          {activa && <s>{P.fmt(PASS_PLUS_PRICE_CENTS)}</s>}
+          {P.fmt(anualMes)}/mes · pase anual
+          <s>{P.fmt(PASS_PLUS_PRICE_CENTS)}</s>
         </small>
       </span>,
-      pasePlan,
-      paseCobro,
+      "anual",
+      PASS_PLUS_ANUAL_PRICE_CENTS,
       variante,
       "axr-of-btn--full",
     );
@@ -257,7 +258,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
       {activa && !conPase && (
         <a href="#planes" className="axr-of-promo">
           <span>
-            <b>-{PROMO_ANUAL_PCT} %</b> anual · <b>-{PROMO_MES_PCT} %</b> mensual · acaba en
+            <b>-{PROMO_MES_PCT} %</b> cada mes en el pase mensual · acaba en
           </span>
           <CuentaAtras hasta={PROMO_HASTA} className="axr-of-promo__reloj" segundos={false} />
         </a>
@@ -468,11 +469,11 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
       )}
 
       <section className="axr-of-sec axr-of-sec--tint" id="planes">
-        <span className="axr-of-kicker">{activa ? "Solo hasta el 31 de diciembre" : "Precios"}</span>
+        <span className="axr-of-kicker">Precios</span>
         <h2>{conPase ? "Ya tienes el pase" : "Elige cómo empezar"}</h2>
         {activa && !conPase && (
           <p className="axr-of-planes__reloj">
-            La oferta termina en <CuentaAtras hasta={PROMO_HASTA} />
+            El -{PROMO_MES_PCT} % del pase mensual termina en <CuentaAtras hasta={PROMO_HASTA} />
           </p>
         )}
 
@@ -506,21 +507,19 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
                 {cta(urlSuelto(c.single.slug), `Comprar por ${suelto}`, "suelto", CHALLENGE_PRICE_CENTS, "go", "axr-of-btn--full")}
               </article>
             )}
-            {activa && (
-              <article className={`axr-of-plan${c.single ? "" : " axr-of-plan--top"}`}>
-                <span className="axr-of-plan__badge">{c.single ? `Los ${n} · ` : "Recomendado · "}-{PROMO_ANUAL_PCT} %</span>
-                <h3>Pase anual · todos, en ordenador y móvil</h3>
-                <p className="axr-of-plan__precio">
-                  <b>{P.fmt(PROMO_ANUAL_MES_CENTS)}</b>
-                  <span>/mes</span>
-                </p>
-                <p className="axr-of-plan__nota">
-                  Un pago de {P.fmt(PROMO_ANUAL_CENTS)} al año <s>{P.fmt(ANUAL_LISTA_CENTS)}</s>
-                </p>
-                {cta(urlAnual, "Quiero el anual", "anual", PROMO_ANUAL_CENTS, c.single ? "line" : "go", "axr-of-btn--full")}
-              </article>
-            )}
-            <article className={`axr-of-plan${activa || c.single ? "" : " axr-of-plan--top"}`}>
+            <article className={`axr-of-plan${c.single ? "" : " axr-of-plan--top"}`}>
+              <span className="axr-of-plan__badge">{c.single ? `Los ${n} · ` : "Recomendado · "}-{PASS_ANUAL_PCT} %</span>
+              <h3>Pase anual · todos, en ordenador y móvil</h3>
+              <p className="axr-of-plan__precio">
+                <b>{P.fmt(anualMes)}</b>
+                <span>/mes</span>
+              </p>
+              <p className="axr-of-plan__nota">
+                Un pago de {P.fmt(PASS_PLUS_ANUAL_PRICE_CENTS)} al año <s>{P.fmt(ANUAL_LISTA_CENTS)}</s>. Se renueva cada año; cancelas cuando quieras antes.
+              </p>
+              {cta(urlAnual, "Quiero el anual", "anual", PASS_PLUS_ANUAL_PRICE_CENTS, c.single ? "line" : "go", "axr-of-btn--full")}
+            </article>
+            <article className="axr-of-plan">
               {activa && <span className="axr-of-plan__badge axr-of-plan__badge--soft">-{PROMO_MES_PCT} % cada mes</span>}
               <h3>Pase mensual · todos, en ordenador y móvil</h3>
               <p className="axr-of-plan__precio">
@@ -537,7 +536,7 @@ export async function OfertaView({ c }: { c: OfertaConfig }) {
               ))}
             </ul>
             <p className="axr-of-single">
-              Los precios del pase son los del pase de ordenador y móvil, que normalmente cuesta {P.fmt(PASS_PLUS_PRICE_CENTS)}/mes. El pase solo para ordenador cuesta {P.fmt(PASS_PRICE_CENTS)}/mes y no entra en la oferta.
+              Los precios del pase son los del pase de ordenador y móvil, que normalmente cuesta {P.fmt(PASS_PLUS_PRICE_CENTS)}/mes. El pase solo para ordenador cuesta {P.fmt(PASS_PRICE_CENTS)}/mes{activa ? ` y no entra en el -${PROMO_MES_PCT} % del mensual` : ""}.
             </p>
             {!c.single && (
               <p className="axr-of-single">

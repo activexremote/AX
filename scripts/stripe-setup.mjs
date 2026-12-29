@@ -12,10 +12,13 @@
 
 import Stripe from "stripe";
 import { readFileSync } from "node:fs";
-import { FLASH_COURSES } from "@/lib/relampago/catalog.ts";
 import {
   CHALLENGE_PRICE_CENTS,
+  PASS_ANUAL_OFFER,
+  PASS_ANUAL_PRICE_CENTS,
   PASS_OFFER,
+  PASS_PLUS_ANUAL_OFFER,
+  PASS_PLUS_ANUAL_PRICE_CENTS,
   PASS_PLUS_OFFER,
   PASS_PLUS_PRICE_CENTS,
   PASS_PRICE_CENTS,
@@ -55,9 +58,7 @@ const stripe = new Stripe(key);
 // ⚠︎ Los cuatro precios de los cursos (formato 2.0) se repiten aquí a mano y tienen que
 // coincidir con lib/stripe/catalog.ts: si cambia un importe, este script crea
 // un price_… nuevo (no reutiliza el viejo) y hay que pegar el id nuevo en las
-// variables de entorno, en local y en Vercel. Los relámpago NO: se leen del registro real (ver más abajo),
-// porque su precio también lo anuncia la landing y tener dos copias de un
-// precio es cómo se acaba cobrando 75 € por algo anunciado a 65.
+// variables de entorno, en local y en Vercel.
 const CATALOG = [
   {
     offer: "professional-unico",
@@ -95,19 +96,7 @@ const CATALOG = [
   },
 ];
 
-// ── Cursos relámpago, desde el registro de verdad ──
-for (const c of FLASH_COURSES) {
-  CATALOG.push({
-    offer: `relampago-${c.key}`,
-    env: `STRIPE_PRICE_RELAMPAGO_${c.key.toUpperCase().replace(/-/g, "_")}`,
-    product: `Curso relámpago · ${c.title}`,
-    description: `${c.claim} · ${c.lessons.length} lecciones, ${c.modules.length} módulos, precio cerrado.`,
-    unitAmount: c.priceCents,
-    recurring: null,
-  });
-}
-
-// ── 45 MIN CHALLENGES, también desde su registro ──
+// ── 45 MIN CHALLENGES, desde su registro ──
 // Uno por challenge disponible (los «próximamente» no se venden) y el pase,
 // que es una suscripción mensual SIN último cobro.
 for (const c of availableChallenges()) {
@@ -123,7 +112,7 @@ for (const c of availableChallenges()) {
 CATALOG.push({
   offer: PASS_OFFER,
   env: "STRIPE_PRICE_CHALLENGES_PASS",
-  product: "45 MIN CHALLENGES · Pase mensual · 1 dispositivo (PC)",
+  product: "45 MIN Pass · PC",
   description: "Todos los 45 MIN CHALLENGES publicados mientras la suscripción esté activa, en un dispositivo: tu ordenador. Se cancela cuando quieras.",
   unitAmount: PASS_PRICE_CENTS,
   recurring: { interval: "month" },
@@ -133,13 +122,21 @@ CATALOG.push({
 CATALOG.push({
   offer: PASS_PLUS_OFFER,
   env: "STRIPE_PRICE_CHALLENGES_PASS_PLUS",
-  product: "45 MIN CHALLENGES · Pase mensual · 2 dispositivos (PC + móvil)",
+  product: "45 MIN Pass · PC + móvil",
   description: "Todos los 45 MIN CHALLENGES publicados mientras la suscripción esté activa, en dos dispositivos: tu ordenador y tu móvil. Se cancela cuando quieras.",
   unitAmount: PASS_PLUS_PRICE_CENTS,
   recurring: { interval: "month" },
   nickname: "Pase mensual · PC + móvil",
   open: true,
 });
+// Los anuales: mismo producto, otro precio. La web los encuentra por su
+// lookup_key aunque falte la variable de entorno.
+for (const [offer, env, product, unitAmount, nickname] of [
+  [PASS_ANUAL_OFFER, "STRIPE_PRICE_CHALLENGES_PASS_ANUAL", "45 MIN Pass · PC", PASS_ANUAL_PRICE_CENTS, "Pase anual · PC (-20 %)"],
+  [PASS_PLUS_ANUAL_OFFER, "STRIPE_PRICE_CHALLENGES_PASS_PLUS_ANUAL", "45 MIN Pass · PC + móvil", PASS_PLUS_ANUAL_PRICE_CENTS, "Pase anual · PC + móvil (-20 %)"],
+]) {
+  CATALOG.push({ offer, env, product, description: "Todos los 45 MIN CHALLENGES publicados mientras la suscripción esté activa.", unitAmount, recurring: { interval: "year" }, nickname, open: true, lookupKey: offer });
+}
 
 async function findProduct(name) {
   const found = await stripe.products.search({ query: `name:'${name}'`, limit: 1 });
@@ -166,7 +163,7 @@ for (const item of CATALOG) {
   if (!WRITE) {
     console.log(
       `+ ${item.offer.padEnd(18)} se crearía  ${(item.unitAmount / 100).toFixed(2)} €` +
-      (item.recurring ? (item.open ? " / mes (sin fin)" : " / mes ×5") : ""),
+      (item.recurring ? (item.recurring.interval === "year" ? " / año (sin fin)" : item.open ? " / mes (sin fin)" : " / mes ×5") : ""),
     );
     lines.push(`${item.env}=price_…`);
     continue;
@@ -187,6 +184,7 @@ for (const item of CATALOG) {
     unit_amount: item.unitAmount,
     ...(item.recurring ? { recurring: item.recurring } : {}),
     ...(item.nickname ? { nickname: item.nickname } : {}),
+    ...(item.lookupKey ? { lookup_key: item.lookupKey, transfer_lookup_key: true } : {}),
     metadata: { axr_offer: item.offer },
   });
   console.log(`+ ${item.offer.padEnd(18)} creado      ${price.id}`);

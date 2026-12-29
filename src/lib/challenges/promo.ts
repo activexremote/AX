@@ -12,6 +12,10 @@ import { PASS_PLUS_OFFER, PASS_PLUS_PRICE_CENTS } from "@/lib/challenges/catalog
 //
 //  Lo comprueba el servidor (actions.ts): pasada la fecha, la promo deja de
 //  existir aunque alguien guarde la URL con ?promo=.
+//
+//  El anual ya no es promo: es una oferta fija (PASS_PLUS_ANUAL_OFFER) y no
+//  sale en la cuenta atrás. «enero-anual» se queda sólo para los pagos que
+//  estuvieran abiertos; el enlace antiguo lleva a la oferta fija.
 // ══════════════════════════════════════════════════════════
 
 export type Promo = "enero-mes" | "enero-anual";

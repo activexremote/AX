@@ -40,7 +40,7 @@ export default async function AdminOrdersPage() {
     return ch ? challengeTitle(ch, locale) : o.offer;
   };
   const importe = (o: Order) => {
-    if (isPassOffer(o.offer)) return `${formatAmount(PASSES[o.offer].priceCents, locale)}${cc.perMonth}`;
+    if (isPassOffer(o.offer)) return `${formatAmount(PASSES[o.offer].priceCents, locale)}${PASSES[o.offer].months === 12 ? cc.perYear : cc.perMonth}`;
     return o.amount_total != null ? formatAmount(o.amount_total, locale) : "—";
   };
 

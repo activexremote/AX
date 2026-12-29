@@ -67,6 +67,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Los cursos relámpago se retiraron de la venta (dic. 2026): sus páginas
+  // llevan a los challenges. Quien compró uno lo sigue teniendo en el campus.
+  async redirects() {
+    return [
+      { source: "/cursos-relampago/:slug*", destination: "/challenges", permanent: false },
+      { source: "/en/cursos-relampago/:slug*", destination: "/en/challenges", permanent: false },
+      { source: "/en/flash-courses/:slug*", destination: "/en/challenges", permanent: false },
+    ];
+  },
   experimental: {
     optimizePackageImports: ["@carbon/react", "@carbon/icons-react"],
     // Volver a una sección que se acaba de ver (ir y venir entre Módulos y

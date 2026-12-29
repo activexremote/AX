@@ -80,7 +80,7 @@ export async function FichaChallenges({ userId, locale, admin }: { userId: strin
   };
   const importe = (o: Pedido) =>
     isPassOffer(o.offer)
-      ? `${formatAmount(PASSES[o.offer].priceCents, locale)}${c.perMonth}${o.instalments_paid ? ` · ${fmt(c.fMonths, { n: o.instalments_paid })}` : ""}`
+      ? `${formatAmount(PASSES[o.offer].priceCents, locale)}${PASSES[o.offer].months === 12 ? c.perYear : c.perMonth}${o.instalments_paid ? ` · ${fmt(c.fMonths, { n: o.instalments_paid })}` : ""}`
       : o.amount_total != null
         ? formatAmount(o.amount_total, locale)
         : "—";

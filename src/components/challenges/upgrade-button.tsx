@@ -17,6 +17,8 @@ export type UpgradeLabels = {
   fee: string;
   total: string;
   then: string;
+  diffYear: string;
+  thenYear: string;
   free: string;
   confirm: string;
   paying: string;
@@ -67,7 +69,7 @@ export function UpgradeButton({ labels, className, onDone }: { labels: UpgradeLa
       <b>{labels.title}</b>
       {quote.total > 0 ? (
         <dl>
-          <dt>{labels.diff.replace("{dias}", String(quote.daysLeft))}</dt>
+          <dt>{(quote.yearly ? labels.diffYear : labels.diff).replace("{dias}", String(quote.daysLeft))}</dt>
           <dd>{eur(quote.diff)}</dd>
           <dt>{labels.fee}</dt>
           <dd>{eur(quote.fee)}</dd>
@@ -77,7 +79,7 @@ export function UpgradeButton({ labels, className, onDone }: { labels: UpgradeLa
       ) : (
         <p>{labels.free}</p>
       )}
-      <p className="axr-ch-up__then">{labels.then.replace("{precio}", eur(quote.newMonthly)).replace("{fecha}", day(quote.renewsAt))}</p>
+      <p className="axr-ch-up__then">{(quote.yearly ? labels.thenYear : labels.then).replace("{precio}", eur(quote.newMonthly)).replace("{fecha}", day(quote.renewsAt))}</p>
       {error && <small className="axr-ch-buy__error">{error}</small>}
       <div className="axr-ch-up__actions">
         <button type="button" className="axr-lp__btn axr-lp__btn--ghost" onClick={() => setQuote(null)} disabled={pending}>
