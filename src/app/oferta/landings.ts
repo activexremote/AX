@@ -23,7 +23,7 @@ const FAQ_BASE: [string, string][] = [
   ],
   [
     "¿Qué incluye la oferta de diciembre?",
-    "Si te suscribes antes del 1 de enero, el pase anual tiene un 20 % de descuento y el mensual un 10 % menos cada mes, mientras mantengas la suscripción.",
+    "El pase anual cuesta un 20 % menos que pagar mes a mes. Y si te suscribes al mensual antes del 1 de enero, pagas un 10 % menos cada mes mientras mantengas la suscripción.",
   ],
   [
     "¿Necesito pagar herramientas?",

@@ -73,6 +73,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/cursos-relampago/:slug*", destination: "/challenges", permanent: false },
       { source: "/en/cursos-relampago/:slug*", destination: "/en/challenges", permanent: false },
+      { source: "/en/flash-courses/:slug*", destination: "/en/challenges", permanent: false },
     ];
   },
   experimental: {

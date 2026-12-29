@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { PaginaPago, type DatosPago } from "@/components/challenges/pagina-pago";
 import { challengesCopy } from "@/app/challenges/copy";
@@ -10,6 +10,7 @@ import {
   PASS_PLUS_OFFER,
   PASS_PRICE_CENTS,
   PASS_PLUS_PRICE_CENTS,
+  PASS_PLUS_ANUAL_OFFER,
   PASSES,
   isAnnualPass,
   challengeBySlug,
@@ -23,6 +24,7 @@ import { getMyChallenges, viaFor } from "@/lib/challenges/access";
 import { proFor } from "@/lib/challenges/videos";
 import { preciosVisita } from "@/lib/moneda/servidor";
 import { getLocale } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/routing";
 import { PROMO_ANUAL_CENTS, PROMO_ANUAL_PCT, PROMO_MES_CENTS, PROMO_MES_PCT, PROMO_OFFER, esPromo, promoActiva } from "@/lib/challenges/promo";
 import "./pagar.scss";
 
@@ -49,6 +51,8 @@ export default async function PagarChallenge({ searchParams }: { searchParams: P
   const { oferta = "", promo: promoParam } = await searchParams;
   if (!isChallengeOffer(oferta)) notFound();
   const locale = await getLocale();
+  // El enlace de la antigua promo anual: ahora es la oferta anual, al mismo precio.
+  if (promoParam === "enero-anual" && oferta === PROMO_OFFER) redirect(withLocale(locale, `/challenges/pagar?oferta=${PASS_PLUS_ANUAL_OFFER}`));
   const c = challengesCopy[locale];
   const k = c.checkout;
   const P = await preciosVisita(locale);

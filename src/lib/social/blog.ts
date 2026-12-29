@@ -48,7 +48,6 @@ export const CURSOS: Curso[] = ["remote-professional", "remote-founder"];
 export const DESTINOS: Record<string, { es: string; en: string }> = {
   "/cursos/remote-professional": { es: "Curso Remote Professional", en: "Remote Professional course" },
   "/cursos/remote-founder": { es: "Curso Remote Founder", en: "Remote Founder course" },
-  "/cursos-relampago": { es: "Cursos relámpago", en: "Flash courses" },
   "/bienvenida#solicitar": { es: "Solicitar información", en: "Request information" },
   "/challenges": { es: "45 MIN CHALLENGES", en: "45 MIN CHALLENGES" },
 };
