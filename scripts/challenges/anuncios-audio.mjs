@@ -14,11 +14,11 @@ const OUT = "public/audio/anuncios";
 const VOCES = {
   "pre-1-es": "¿Y después de este challenge? Imagina el programa completo.",
   "pre-2-es": "Remote Founder, para construir un negocio que vende fuera. Remote Professional, para conseguir tu empleo remoto internacional. Con clases en directo cada semana.",
-  "pre-3-es": "Empieza el nueve de enero. Mira el programa y elige tu camino.",
+  "pre-3-es": "Empieza el veinticinco de enero. Mira el programa y elige tu camino.",
   "fin-es": "¡Challenge terminado! ¿Conoces a alguien a quien le serviría tanto como a ti? Compártelo con tu enlace y llévate el veinte por ciento de su compra.",
   "pre-1-en": "And after this challenge? Imagine the full programme.",
   "pre-2-en": "Remote Founder, to build a business that sells abroad. Remote Professional, to land your international remote job. With live classes every week.",
-  "pre-3-en": "It starts on January ninth. See the programme and choose your path.",
+  "pre-3-en": "It starts on January twenty-fifth. See the programme and choose your path.",
   "fin-en": "Challenge complete! Know someone it would help as much as it helped you? Share it with your link and get twenty percent of their purchase.",
 };
 

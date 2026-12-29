@@ -43,7 +43,7 @@ export const DATOS: Record<(typeof PROGRAMAS)[number], string> = {
 - Grupo reducido por convocatoria, campus virtual con las grabaciones y
   acompañamiento en Slack durante todo el programa.
 - Herramientas que se trabajan: Notion, Slack, Wise, Deel, Zapier, LLMs.
-- La próxima convocatoria arranca el 9 de enero.
+- La próxima convocatoria arranca el 25 de enero.
 - 100 % online y en directo.`,
   "remote-professional": `- Curso Remote Professional: para trabajar en remoto para empresas de todo el
   mundo. 7 módulos de núcleo + 7 de especialización (14 en total).
@@ -53,7 +53,7 @@ export const DATOS: Record<(typeof PROGRAMAS)[number], string> = {
   práctico aplicado a tu caso y entregables.
 - Grupo reducido, campus virtual con grabaciones, acompañamiento en Slack.
 - Herramientas: Notion, Slack, Wise, Deel, Zapier, LLMs.
-- La próxima convocatoria arranca el 9 de enero.`,
+- La próxima convocatoria arranca el 25 de enero.`,
   "remote-founder": `- Curso Remote Founder: para construir un negocio sin fronteras. 7 módulos de
   núcleo + 7 de especialización (14 en total).
 - Se trabaja la oferta, la captación de clientes internacionales, los
@@ -62,7 +62,7 @@ export const DATOS: Record<(typeof PROGRAMAS)[number], string> = {
   práctico aplicado a tu proyecto y entregables.
 - Grupo reducido, campus virtual con grabaciones, acompañamiento en Slack.
 - Herramientas: Notion, Slack, Wise, Deel, Zapier, LLMs.
-- La próxima convocatoria arranca el 9 de enero.`,
+- La próxima convocatoria arranca el 25 de enero.`,
 };
 
 // ── Los 45 MIN CHALLENGES ─────────────────────────────────

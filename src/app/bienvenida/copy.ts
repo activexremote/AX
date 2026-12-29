@@ -25,7 +25,7 @@ export const landingCopy = {
     // del grupo, que es real. Si algún día se enseñan las libres, que salgan
     // de las matrículas de verdad.
     ticker: {
-      intro: "La convocatoria arranca el 9 de enero",
+      intro: "La convocatoria arranca el 25 de enero",
       seats: "Grupos de 25 plazas",
       units: { d: "días", h: "horas", m: "min", s: "seg" },
     },
@@ -351,7 +351,7 @@ export const landingCopy = {
       // formato 2.0 están en lib/stripe/catalog.ts (Professional 890 € o
       // 5 × 198 €; Founder 1.490 € o 5 × 318 €); si vuelven a la web, van
       // aquí y en el FAQ.
-      planStart: "Arranca el 9 de enero de 2027 · grupos de 25 plazas",
+      planStart: "Arranca el 25 de enero de 2027 · grupos de 25 plazas",
       features: [
         "8 semanas en Remote Professional, 13 en Remote Founder",
         "Unas 12,5 h a la semana, compatibles con tu trabajo",
@@ -366,7 +366,7 @@ export const landingCopy = {
     // Cronograma de la convocatoria, formato 2.0. Todo sale de lo que ya dicen
     // las landings de curso (cursos/copy.ts): semana 0 en Slack, una semana
     // por habilidad, graduación en la 8 (Professional) y Demo Day en la 13
-    // (Founder). Empieza el 9 de enero de 2027 en grupos de 25.
+    // (Founder). Empieza el 25 de enero de 2027 en grupos de 25.
     steps: {
       eyebrow: "Cómo funciona",
       title: "De la solicitud al diploma, paso a paso.",
@@ -379,7 +379,7 @@ export const landingCopy = {
         {
           n: "00",
           phase: "Antes de empezar",
-          when: "Antes del 9 de enero",
+          when: "Antes del 25 de enero",
           meta: "Grupos de 25 plazas",
           title: "Solicitas plaza y eliges curso",
           desc: "Nos dices qué curso te interesa y admisiones te cuenta cómo funciona, el precio y las formas de pago, sin compromiso. Los grupos son de 25 plazas, así que el orden de solicitud importa.",
@@ -407,7 +407,7 @@ export const landingCopy = {
         {
           n: "02",
           phase: "Cada semana",
-          when: "Desde el 9 de enero",
+          when: "Desde el 25 de enero",
           meta: "Unas 12,5 h",
           title: "Una semana, una habilidad",
           desc: "Material previo y 6 vídeos de 30 minutos a tu ritmo; una clase en directo de 2 horas, un día fijo entre semana, para practicar; y un ejercicio sobre tu caso real que revisa tu pod.",
@@ -473,7 +473,7 @@ export const landingCopy = {
         { q: "¿Necesito conocimientos previos?", a: "No. Los dos cursos empiezan desde tu punto de partida en la semana 1 y suben de nivel semana a semana." },
         { q: "¿Qué herramientas voy a usar?", a: "Notion, Slack, Wise, Deel, Zapier y modelos de IA, entre otras. Montas tu propio stack remoto durante el programa." },
         { q: "¿Es en directo o asíncrono?", a: "Las dos cosas. Los vídeos y el material van a tu ritmo; la clase de cada semana es en directo y queda grabada por si no puedes ir." },
-        { q: "¿Cuándo empieza la próxima convocatoria?", a: "El 9 de enero de 2027. Remote Professional dura 8 semanas y Remote Founder 13, con una clase en directo de 2 horas cada semana. Los grupos son de 25 plazas: solicita información y te enviamos calendario y horarios." },
+        { q: "¿Cuándo empieza la próxima convocatoria?", a: "El 25 de enero de 2027. Remote Professional dura 8 semanas y Remote Founder 13, con una clase en directo de 2 horas cada semana. Los grupos son de 25 plazas: solicita información y te enviamos calendario y horarios." },
         { q: "¿El diploma es un título oficial?", a: "No. Es una certificación privada que emite ActiveXRemote. No equivale a un grado universitario ni a un título académico oficial. Varias semanas de cada curso tienen contenidos acreditados por Deel, y el diploma lo indica." },
       ],
     },
@@ -533,7 +533,7 @@ export const landingCopy = {
     },
     // No seats-left counter: only the group size, which is real.
     ticker: {
-      intro: "The cohort starts on 9 January",
+      intro: "The cohort starts on 25 January",
       seats: "Groups of 25 seats",
       units: { d: "days", h: "hours", m: "min", s: "sec" },
     },
@@ -823,7 +823,7 @@ export const landingCopy = {
       title: "One school. Two courses. One campus.",
       lead: "Every cohort is a small group: one live class every week, a virtual campus with videos and recordings, and your pod and the community on Slack throughout the course.",
       planName: "Remote Professional · Remote Founder",
-      planStart: "Starts 9 January 2027 · groups of 25 seats",
+      planStart: "Starts 25 January 2027 · groups of 25 seats",
       features: [
         "8 weeks in Remote Professional, 13 in Remote Founder",
         "Around 12.5 h a week, alongside your job",
@@ -847,7 +847,7 @@ export const landingCopy = {
         {
           n: "00",
           phase: "Before you start",
-          when: "Before 9 January",
+          when: "Before 25 January",
           meta: "Groups of 25 seats",
           title: "You apply and pick your course",
           desc: "You tell us which course interests you and admissions explains how it works, the price and the payment options, no strings attached. Groups are capped at 25 seats, so when you apply matters.",
@@ -875,7 +875,7 @@ export const landingCopy = {
         {
           n: "02",
           phase: "Every week",
-          when: "From 9 January",
+          when: "From 25 January",
           meta: "Around 12.5 h",
           title: "One week, one skill",
           desc: "Prep material and six 30-minute videos at your own pace; a 2-hour live class on a fixed weekday to practise; and an exercise on your real case that your pod reviews.",
@@ -941,7 +941,7 @@ export const landingCopy = {
         { q: "Do I need prior knowledge?", a: "No. Both courses start from where you are in week 1 and level up week by week." },
         { q: "What tools will I use?", a: "Notion, Slack, Wise, Deel, Zapier and AI models, among others. You build your own remote stack during the program." },
         { q: "Is it live or async?", a: "Both. Videos and materials go at your own pace; each week's class is live and recorded in case you can't make it." },
-        { q: "When does the next cohort start?", a: "9 January 2027. Remote Professional runs for 8 weeks and Remote Founder for 13, with one 2-hour live class every week. Groups are capped at 25 seats: request information and we'll send you the calendar and schedule." },
+        { q: "When does the next cohort start?", a: "25 January 2027. Remote Professional runs for 8 weeks and Remote Founder for 13, with one 2-hour live class every week. Groups are capped at 25 seats: request information and we'll send you the calendar and schedule." },
         { q: "Is the diploma an official degree?", a: "No. It is a private certification issued by ActiveXRemote. It is not equivalent to a university or official academic degree. Several weeks of each course have content accredited by Deel, and the diploma says so." },
       ],
     },

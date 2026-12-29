@@ -154,7 +154,8 @@ export function PreRoll({ slug, en, onDone }: { slug: string; en: boolean; onDon
     { at: E2 - 150, src: A("sfx-whoosh"), vol: 0.45 },
     { at: E2 + 200, src: A(`pre-2-${lang}`), vol: 1 },
     { at: E3 - 150, src: A("sfx-whoosh"), vol: 0.45 },
-    { at: E3 + 200, src: A(`pre-3-${lang}`), vol: 1 },
+    // La voz pre-3 dice «nueve de enero». Fuera hasta regrabarla con la fecha
+    // nueva (scripts/challenges/anuncios-audio.mjs ya lleva el texto).
     { at: E3 + 400, src: A("sfx-pop"), vol: 1 },
   ]);
 

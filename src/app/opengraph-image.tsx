@@ -64,7 +64,7 @@ export default async function Image() {
           <span>·</span>
           <span>Grupos de 25 plazas</span>
           <span>·</span>
-          <span>Empieza el 9 de enero de 2027</span>
+          <span>Empieza el 25 de enero de 2027</span>
         </div>
       </div>
     ),

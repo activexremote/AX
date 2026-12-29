@@ -339,7 +339,7 @@ export const GUIA: { titulo: string; bien: string[]; mal: string[]; porque: stri
   },
   {
     titulo: "Urgencia sólo si es verdad",
-    bien: ["La convocatoria arranca el 9 de enero"],
+    bien: ["La convocatoria arranca el 25 de enero"],
     mal: ["¡Últimas plazas!", "Solo hoy", "Quedan 3 plazas (si no es cierto ese día)"],
     porque: "La escasez falsa es una práctica desleal prohibida. La barra de plazas de la web es de maqueta.",
   },

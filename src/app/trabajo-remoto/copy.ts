@@ -19,7 +19,7 @@ import type { Locale } from "@/lib/i18n/config";
 //  muestra importes por ahora. Si vuelven, van en `hero.facts`, que es de
 //  donde salieron.
 //
-//  ⚠︎ El CALENDARIO es el de toda la web: la convocatoria arranca el 9 de
+//  ⚠︎ El CALENDARIO es el de toda la web: la convocatoria arranca el 25 de
 //  enero de 2027. La fecha vive en bienvenida/cohort.ts. No se da fecha de
 //  fin: depende del curso (8 o 13 semanas).
 //
@@ -79,7 +79,7 @@ export const adCopy = {
     // (formación online en directo), qué consigues (empleo o negocio) y qué
     // pasa si dejo los datos. Todo lo demás puede esperar al scroll.
     hero: {
-      badge: "Convocatoria del 9 de enero de 2027 · 25 plazas",
+      badge: "Convocatoria del 25 de enero de 2027 · 25 plazas",
       // Dos líneas, como pide el documento: la escuela arriba y el curso
       // debajo. La segunda va a cuerpo menor —titular y antetítulo— porque a
       // tamaño de H1 las dos frases juntas son seis renglones y el héroe deja
@@ -92,7 +92,7 @@ export const adCopy = {
       // Tres datos de decisión: qué formato, cuándo empieza y a qué ritmo.
       facts: [
         { k: "Formato", v: "100 % online, clase en directo semanal" },
-        { k: "Empieza", v: "9 de enero de 2027 · 8 o 13 semanas" },
+        { k: "Empieza", v: "25 de enero de 2027 · 8 o 13 semanas" },
         { k: "Ritmo", v: "Unas 12,5 h a la semana" },
       ],
       partnersLabel: "Partners con beneficios para alumnos",
@@ -212,7 +212,7 @@ export const adCopy = {
         },
         {
           n: "01",
-          when: "Antes del 9 de enero",
+          when: "Antes del 25 de enero",
           title: "Reservas plaza",
           desc: "Eliges curso y reservas tu plaza. Entras al campus y al Slack del grupo.",
         },
@@ -374,7 +374,7 @@ export const adCopy = {
     },
 
     sticky: {
-      note: "La convocatoria empieza el 9 de enero",
+      note: "La convocatoria empieza el 25 de enero",
       cta: "Solicita información",
       units: { d: "d", h: "h", m: "m" },
     },
@@ -411,7 +411,7 @@ export const adCopy = {
     },
 
     hero: {
-      badge: "Cohort of 9 January 2027 · 25 seats",
+      badge: "Cohort of 25 January 2027 · 25 seats",
       titleTop: "The school for landing an international remote job or building your own global business.",
       titleBottom: "Choose between the Remote Professional course and the Remote Founder course.",
       lead: "Online training in Spanish with a live class every week. 8 weeks for the job, 13 for the business, and every week ends with something you can already use.",
@@ -419,7 +419,7 @@ export const adCopy = {
       formLead: "Syllabus, dates, schedule and terms. No strings attached.",
       facts: [
         { k: "Format", v: "100% online, weekly live class" },
-        { k: "Starts", v: "9 January 2027 · 8 or 13 weeks" },
+        { k: "Starts", v: "25 January 2027 · 8 or 13 weeks" },
         { k: "Pace", v: "Around 12.5 h a week" },
       ],
       partnersLabel: "Partners with student benefits",
@@ -524,7 +524,7 @@ export const adCopy = {
         },
         {
           n: "01",
-          when: "Before 9 January",
+          when: "Before 25 January",
           title: "You book a place",
           desc: "You pick your course and book your place. You get into the campus and the group's Slack.",
         },
@@ -647,7 +647,7 @@ export const adCopy = {
     },
 
     sticky: {
-      note: "The cohort starts on 9 January",
+      note: "The cohort starts on 25 January",
       cta: "Request information",
       units: { d: "d", h: "h", m: "m" },
     },
