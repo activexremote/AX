@@ -2,7 +2,11 @@ import { COHORT_START } from "@/app/bienvenida/cohort";
 import { FLASH_COURSES } from "@/lib/relampago/catalog";
 import {
   CHALLENGE_PRICE_CENTS,
+  PASS_ANUAL_OFFER,
+  PASS_ANUAL_PRICE_CENTS,
   PASS_OFFER,
+  PASS_PLUS_ANUAL_OFFER,
+  PASS_PLUS_ANUAL_PRICE_CENTS,
   PASS_PLUS_OFFER,
   PASS_PLUS_PRICE_CENTS,
   PASS_PRICE_CENTS,
@@ -51,7 +55,9 @@ export type OfferKey =
   // 45 MIN CHALLENGES: uno suelto, o el pase mensual que los abre todos.
   | `challenge-${string}`
   | "challenges-pass"
-  | "challenges-pass-plus";
+  | "challenges-pass-plus"
+  | "challenges-pass-anual"
+  | "challenges-pass-plus-anual";
 
 type LegacyOfferKey = "curso-unico" | "curso-plazos" | "curso-anticipada" | "pack-dos";
 
@@ -63,13 +69,16 @@ export type Offer = {
   course?: CourseKey;
   /** "payment" cobra una vez; "subscription" son los plazos. */
   mode: "payment" | "subscription";
-  /** "mensual" es el pase de challenges: se renueva hasta que se cancela. */
+  /** "mensual" es el pase de challenges: se renueva hasta que se cancela.
+   *  También el anual, que sólo cambia de `interval`. */
   plan: "unico" | "plazos" | "anticipada" | "mensual";
   /** Céntimos que se cobran en cada cargo. */
   unitAmount: number;
   /** Cuántos cargos. 1 salvo en los plazos. */
   charges: number;
   currency: "eur";
+  /** Cada cuánto se cobra una suscripción. Por defecto, cada mes. */
+  interval?: "month" | "year";
   /** Variable de entorno con el price_… correspondiente. */
   priceEnv: string;
   /** Si la oferta caduca, fecha límite en ISO. */
@@ -231,17 +240,46 @@ export const CHALLENGE_OFFERS: Record<string, Offer> = {
     currency: "eur",
     priceEnv: "STRIPE_PRICE_CHALLENGES_PASS_PLUS",
   },
+  // Los mismos dos pases, pagados al año. Su price_… se puede poner en la
+  // variable o, si falta, se busca en Stripe por su lookup_key, que es la
+  // clave de la oferta (ver client.ts).
+  [PASS_ANUAL_OFFER]: {
+    key: PASS_ANUAL_OFFER,
+    courses: 1,
+    mode: "subscription",
+    plan: "mensual",
+    interval: "year",
+    unitAmount: PASS_ANUAL_PRICE_CENTS,
+    charges: 1,
+    currency: "eur",
+    priceEnv: "STRIPE_PRICE_CHALLENGES_PASS_ANUAL",
+  },
+  [PASS_PLUS_ANUAL_OFFER]: {
+    key: PASS_PLUS_ANUAL_OFFER,
+    courses: 1,
+    mode: "subscription",
+    plan: "mensual",
+    interval: "year",
+    unitAmount: PASS_PLUS_ANUAL_PRICE_CENTS,
+    charges: 1,
+    currency: "eur",
+    priceEnv: "STRIPE_PRICE_CHALLENGES_PASS_PLUS_ANUAL",
+  },
 };
 
-/** Todas las ofertas que se pueden comprar, del tipo que sean. */
-export const ALL_OFFERS: Record<string, Offer> = { ...OFFERS, ...FLASH_OFFERS, ...CHALLENGE_OFFERS };
+/**
+ * Todas las ofertas que se pueden comprar, del tipo que sean. Los relámpago
+ * ya no están: se retiraron de la venta en dic. 2026 (archivados en Stripe).
+ * Quien compró uno lo conserva; `orderOffer` sigue leyendo sus pedidos.
+ */
+export const ALL_OFFERS: Record<string, Offer> = { ...OFFERS, ...CHALLENGE_OFFERS };
 
 /**
  * La oferta de un pedido ya hecho, también si es de las antiguas. Para el
  * webhook: nunca para abrir un pago.
  */
 export function orderOffer(key: string): Offer | null {
-  return ALL_OFFERS[key] ?? LEGACY_OFFERS[key as LegacyOfferKey] ?? null;
+  return ALL_OFFERS[key] ?? FLASH_OFFERS[key] ?? LEGACY_OFFERS[key as LegacyOfferKey] ?? null;
 }
 
 export function isOfferKey(v: unknown): v is OfferKey {

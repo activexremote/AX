@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { ChIcon, type IconName } from "@/components/challenges/icons";
 import "./graded-plans.scss";
@@ -31,9 +31,17 @@ export type GradedPlan = {
   stats?: { value: string; label: string; icons?: IconName[]; hot?: boolean }[];
   points: { icon: IconName; text: string; strong?: string }[];
   cta: ReactNode;
+  /** Lo que cambia en la carta si se paga al año. */
+  yearly?: { price: string; unit: string; note: string; point: string; cta: ReactNode };
 };
 
-function Slab({ plan }: { plan: GradedPlan }) {
+export type PeriodLabels = { label: string; monthly: string; yearly: string; off: string };
+
+function Slab({ plan: base, yearly }: { plan: GradedPlan; yearly: boolean }) {
+  const y = yearly ? base.yearly : undefined;
+  const plan: GradedPlan = y
+    ? { ...base, ...y, points: base.points.map((p) => (p.icon === "shield" ? { icon: p.icon, text: y.point } : p)) }
+    : base;
   const ref = useRef<HTMLDivElement>(null);
 
   function move(e: PointerEvent<HTMLDivElement>) {
@@ -114,12 +122,23 @@ function Slab({ plan }: { plan: GradedPlan }) {
   );
 }
 
-export function GradedPlans({ plans }: { plans: GradedPlan[] }) {
+export function GradedPlans({ plans, period }: { plans: GradedPlan[]; period: PeriodLabels }) {
+  const [yearly, setYearly] = useState(false);
   return (
-    <div className="axr-gp-row">
-      {plans.map((p) => (
-        <Slab key={p.key} plan={p} />
-      ))}
-    </div>
+    <>
+      <div className="axr-gp-period" role="group" aria-label={period.label}>
+        <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>
+          {period.monthly}
+        </button>
+        <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>
+          {period.yearly} <em>{period.off}</em>
+        </button>
+      </div>
+      <div className="axr-gp-row">
+        {plans.map((p) => (
+          <Slab key={p.key} plan={p} yearly={yearly} />
+        ))}
+      </div>
+    </>
   );
 }

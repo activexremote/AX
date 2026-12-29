@@ -55,6 +55,8 @@ export type DatosPago = {
   /** Promo de las landings de anuncios (lib/challenges/promo.ts). */
   promo?: MejoraPago["promo"];
   kind: "single" | "pass" | "plus";
+  /** El pase se paga al año. */
+  anual?: boolean;
   producto: { name: string; label: string; cadence: string; price: string; points: string[] };
   /** Lo que se cobra, en euros, y la oferta: para el embudo de GA4. */
   analitica: { value: number; itemId: string; itemName: string };
@@ -266,7 +268,7 @@ export function PaginaPago({ datos }: { datos: DatosPago }) {
           ))}
           {esPase && (
             <li>
-              <Check /> {k.passTrust}
+              <Check /> {datos.anual ? k.yearTrust : k.passTrust}
             </li>
           )}
         </ul>

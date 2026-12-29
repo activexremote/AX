@@ -48,19 +48,30 @@ export function priceIdFor(offer: Offer): string {
 }
 
 /**
+ * El price_… de una oferta: el de su variable o, si no está puesta, el que
+ * tiene en Stripe la clave de la oferta como `lookup_key`.
+ */
+async function resolvePriceId(offer: Offer): Promise<string> {
+  if (process.env[offer.priceEnv]) return priceIdFor(offer);
+  const found = await stripe().prices.list({ lookup_keys: [offer.key], active: true, limit: 1 });
+  return found.data[0]?.id ?? priceIdFor(offer);
+}
+
+/**
  * El price_… de una oferta, comprobado contra Stripe antes de cobrar: su
- * importe, su moneda y si es mensual tienen que ser los del catálogo. Si el
+ * importe, su moneda y cada cuánto se cobra tienen que ser los del catálogo. Si el
  * catálogo cambia de precio y nadie ha creado el price_… nuevo (ver
  * scripts/stripe-setup.mjs), la web enseñaría un importe y Stripe cobraría
  * otro; así, el pago se para en vez de cobrar mal.
  */
 export async function verifiedPriceId(offer: Offer): Promise<string> {
-  const id = priceIdFor(offer);
+  const id = await resolvePriceId(offer);
   const price = await stripe().prices.retrieve(id);
-  const mensual = price.recurring?.interval === "month";
-  if (!price.active || price.unit_amount !== offer.unitAmount || price.currency !== offer.currency || mensual !== (offer.mode === "subscription")) {
+  const intervalo = price.recurring?.interval ?? null;
+  const esperado = offer.mode === "subscription" ? (offer.interval ?? "month") : null;
+  if (!price.active || price.unit_amount !== offer.unitAmount || price.currency !== offer.currency || intervalo !== esperado) {
     throw new Error(
-      `${offer.priceEnv} (${id}) cobra ${price.unit_amount} ${price.currency}${mensual ? "/mes" : ""} y el catálogo dice ${offer.unitAmount} ${offer.currency}. Ejecuta "node scripts/stripe-setup.mjs --write" y actualiza la variable.`,
+      `${offer.priceEnv} (${id}) cobra ${price.unit_amount} ${price.currency}${intervalo ? `/${intervalo}` : ""} y el catálogo dice ${offer.unitAmount} ${offer.currency}${esperado ? `/${esperado}` : ""}. Ejecuta "node scripts/stripe-setup.mjs --write" y actualiza la variable.`,
     );
   }
   return id;

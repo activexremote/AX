@@ -351,7 +351,7 @@ export default async function ChallengesAdminPage() {
                     <td>{r.passPlan ? (r.passPlan === "pc_movil" ? c.passPlus : c.passPc) : r.challenge ? challengeTitle(r.challenge, locale) : r.offer}</td>
                     <td>
                       {eur(r.amount)}
-                      {r.isPass ? `${c.perMonth}${r.months > 1 ? ` · ${fmt(c.months, { n: r.months })}` : ""}` : ""}
+                      {r.isPass ? `${r.yearly ? c.perYear : c.perMonth}${r.months > 1 && !r.yearly ? ` · ${fmt(c.months, { n: r.months })}` : ""}` : ""}
                     </td>
                     <td>
                       <span className={`axr-adm-pill${TONE[r.status] ? ` axr-adm-pill--${TONE[r.status]}` : ""}`}>{c.status[r.status] ?? r.status}</span>

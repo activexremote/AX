@@ -20,7 +20,12 @@ import {
   CHALLENGES,
   CHALLENGE_PRICE_CENTS,
   FORMAT,
+  PASS_ANUAL_OFFER,
+  PASS_ANUAL_PCT,
   PASS_OFFER,
+  PASS_PLUS_ANUAL_OFFER,
+  PASSES,
+  passMonthlyCents,
   PASS_PLUS_OFFER,
   PASS_PLUS_PRICE_CENTS,
   PASS_PRICE_CENTS,
@@ -185,15 +190,23 @@ export default async function ChallengesPage() {
   const nTxt = String(nDisponibles());
   const filesTxt = String(totalFiles);
   const passCta = (key: string, label: string) =>
-    mine.passPlan === "pc" && key === PASS_PLUS_OFFER ? (
+    mine.passPlan === "pc" && PASSES[key].plan === "pc_movil" ? (
       <UpgradeButton labels={c.upgrade} className="axr-gp__btn" />
-    ) : mine.pass && (key === PASS_OFFER ? mine.passPlan !== "pc_movil" : mine.passPlan !== "pc") ? (
+    ) : mine.pass && (PASSES[key].plan === "pc" ? mine.passPlan !== "pc_movil" : mine.passPlan !== "pc") ? (
       <span className="axr-ch-price__owned">
         <ChIcon name="check" size={16} /> {c.market.owned}
       </span>
     ) : mine.pass ? null : ready ? (
       <ChallengeBuyButton offerKey={key} label={label} sending={c.sending} errors={c.errors} pay={c.pay} theme="dark" className="axr-gp__btn" />
     ) : null;
+  // Lo que cambia en cada carta al elegir «Anual».
+  const anual = (key: string, label: string): GradedPlan["yearly"] => ({
+    price: P.fmt(PASSES[key].priceCents),
+    unit: c.pricing.yearUnit,
+    note: c.pricing.yearNote.replace("{m}", P.fmt(passMonthlyCents(key))),
+    point: c.pricing.yearPoint,
+    cta: passCta(key, label),
+  });
   const plans: GradedPlan[] = [
     {
       key: "single",
@@ -236,6 +249,7 @@ export default async function ChallengesPage() {
       tone: "silver",
       points: g.pass.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: passCta(PASS_OFFER, c.pricing.passCta),
+      yearly: anual(PASS_ANUAL_OFFER, c.pricing.passYearCta),
     },
     {
       key: PASS_PLUS_OFFER,
@@ -256,6 +270,7 @@ export default async function ChallengesPage() {
       tone: "gold",
       points: g.plus.points.map((x) => ({ icon: x.icon as IconName, strong: "strong" in x && x.strong ? fill(x.strong) : undefined, text: fill(x.text) })),
       cta: passCta(PASS_PLUS_OFFER, c.pricing.plusCta),
+      yearly: anual(PASS_PLUS_ANUAL_OFFER, c.pricing.plusYearCta),
     },
   ];
 
@@ -352,7 +367,10 @@ export default async function ChallengesPage() {
         <div className="axr-ch-sec__inner">
           <span className="axr-ch-kicker">{c.pricing.kicker}</span>
           <h2>{c.pricing.title}</h2>
-          <GradedPlans plans={plans} />
+          <GradedPlans
+            plans={plans}
+            period={{ label: c.pricing.period, monthly: c.pricing.monthly, yearly: c.pricing.yearly, off: c.pricing.yearlyOff.replace("{pct}", String(PASS_ANUAL_PCT)) }}
+          />
           <p className="axr-ch-anchor">{anchor}</p>
           <p className="axr-ch-devnote">
             <ChIcon name="lock" size={16} /> {conPase(c.pricing.devicesNote)}

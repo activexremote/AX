@@ -19,7 +19,7 @@ import type {
   VentasData,
 } from "@/lib/kpis/types";
 import { inLastDays, pct1, per, round2, shiftDay } from "@/lib/kpis/util";
-import { PASSES, isChallengeOffer, isPassOffer, slugFromOffer } from "@/lib/challenges/catalog";
+import { PASSES, isChallengeOffer, isPassOffer, passMonthlyCents, slugFromOffer } from "@/lib/challenges/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Las fórmulas del panel de KPIs
@@ -222,7 +222,7 @@ function addMonths(day: string, months: number): string {
  * fecha de cada cuota), pero sitúa en la ventana las renovaciones de pases
  * antiguos, que es donde de verdad entra el dinero del pase.
  */
-const cuotasPase = (o: ChallengeOrderRow) => Array.from({ length: Math.max(0, o.instalmentsPaid) }, (_, k) => addMonths(o.day, k));
+const cuotasPase = (o: ChallengeOrderRow) => Array.from({ length: Math.max(0, o.instalmentsPaid) }, (_, k) => addMonths(o.day, k * (PASSES[o.offer]?.months ?? 1)));
 
 /**
  * Los 45 MIN CHALLENGES, aparte del programa. Ventana: los mismos 30 días.
@@ -296,7 +296,7 @@ export function challengesData(raw: ChallengesRaw, today: string): ChallengesDat
       activos: activos.length,
       pc,
       pcMovil: activos.length - pc,
-      mrr: activos.reduce((s, o) => s + (PASSES[o.offer]?.priceCents ?? 0), 0),
+      mrr: activos.reduce((s, o) => s + passMonthlyCents(o.offer), 0),
       altas30: pases.filter((o) => paid(o) && inWin(o.day)).length,
       bajas30,
       churnPct: pct1(bajas30, activos.length + bajas30),

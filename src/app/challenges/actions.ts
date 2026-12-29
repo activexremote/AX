@@ -20,7 +20,9 @@ import {
   PASS_COURSE,
   PASS_OFFER,
   PASS_PLUS_OFFER,
+  PASSES,
   challengeOfferKey,
+  isAnnualPass,
   isPassOffer,
   challengeBySlug,
   challengeTitle,
@@ -247,11 +249,11 @@ export async function startChallengeCheckout(
 
   const origin = await getOrigin();
   const back = (path: string) => `${origin}${withLocale(locale, path)}`;
+  // El pase que se paga al año: por la oferta normal o por la promo de las landings.
+  const anual = promo === "enero-anual" || isAnnualPass(efectiva);
   const description = challenge
     ? `45 MIN CHALLENGE · ${challenge.title}${extra ? ` + ${extra.title}` : ""}`
-    : efectiva === PASS_PLUS_OFFER
-      ? "45 MIN CHALLENGES · Pase mensual · PC + móvil"
-      : "45 MIN CHALLENGES · Pase mensual · PC";
+    : `45 MIN CHALLENGES · Pase ${anual ? "anual" : "mensual"} · ${PASSES[efectiva]?.plan === "pc_movil" ? "PC + móvil" : "PC"}`;
 
   try {
     const thanks = `${back("/challenges/gracias")}?session_id={CHECKOUT_SESSION_ID}${slug ? `&c=${slug}` : ""}`;
@@ -325,7 +327,7 @@ export async function startChallengeCheckout(
         ...metadatosOrigen(origen),
       },
       ...(offer.mode === "subscription"
-        ? { subscription_data: { metadata: { order_id: orderId, plan: promo === "enero-anual" ? "anual" : "mensual" }, description: promo === "enero-anual" ? `${description} · anual` : description } }
+        ? { subscription_data: { metadata: { order_id: orderId, plan: anual ? "anual" : "mensual" }, description } }
         : {
             payment_intent_data: { metadata: { order_id: orderId }, description },
             customer_creation: "always" as const,

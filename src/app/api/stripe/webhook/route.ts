@@ -6,7 +6,7 @@ import { orderOffer } from "@/lib/stripe/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { registerZohoEnrolment } from "@/lib/zoho/crm";
 import { grantChallenge } from "@/lib/challenges/access";
-import { PASSES, challengeBySlug, challengeTitle, slugFromOffer } from "@/lib/challenges/catalog";
+import { PASSES, challengeBySlug, challengeTitle, isAnnualPass, slugFromOffer } from "@/lib/challenges/catalog";
 import { enviarCompraChallenge } from "@/lib/correo/compra-challenge";
 import { withLocale } from "@/lib/i18n/routing";
 import { LINK_URL } from "@/lib/seo";
@@ -242,7 +242,7 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
         : `*Curso(s):* ${order.courses.join(" + ")}`,
       `*Oferta:* ${order.offer}`,
       `*Importe:* ${formatCents(session.amount_total, session.currency)}${
-        isPass ? " / mes" : isInstalments ? ` (plazo 1 de ${offer?.charges ?? "?"})` : ""
+        isPass ? (esAnual(order, session) ? " / año" : " / mes") : isInstalments ? ` (plazo 1 de ${offer?.charges ?? "?"})` : ""
       }`,
       ...(yaLoTenia
         ? ["⚠︎ *Ya lo tenía:* esa cuenta ya tenía este challenge o el pase. Ha pagado dos veces: si no lo quería, devuélvele el dinero en Stripe."]
@@ -396,7 +396,7 @@ async function onSubscriptionEnded(subscription: Stripe.Subscription) {
       title: "Pase de challenges cancelado",
       lines: [
         `*Alumno:* ${order.email}`,
-        `*Meses pagados:* ${order.instalments_paid}`,
+        `*Cuotas pagadas:* ${order.instalments_paid}`,
         "Acceso al pase cerrado. Los challenges comprados sueltos siguen abiertos.",
       ],
     });
@@ -534,7 +534,7 @@ async function onInvoiceFailed(invoice: Stripe.Invoice) {
       title: "Cuota del pase rechazada",
       lines: [
         `*Alumno:* ${order.email}`,
-        `*Meses pagados:* ${order.instalments_paid}`,
+        `*Cuotas pagadas:* ${order.instalments_paid}`,
         "Acceso al pase suspendido. Stripe reintentará el cobro; si entra, se reabre solo.",
       ],
     });
@@ -606,7 +606,7 @@ async function avisarCompraChallenge(p: {
       locale,
       titulos: titulos.length ? titulos : [order.offer],
       esPase: isPass,
-      importe: `${formatCents(session.amount_total, session.currency)}${isPass ? (locale === "en" ? " / month" : " / mes") : ""}`,
+      importe: `${formatCents(session.amount_total, session.currency)}${isPass ? (esAnual(order, session) ? (locale === "en" ? " / year" : " / año") : locale === "en" ? " / month" : " / mes") : ""}`,
       enlace,
       login,
     });
@@ -634,6 +634,11 @@ async function cortarAcceso(order: Order, userId: string) {
     return;
   }
   return suspendEnrollments(userId, order.courses);
+}
+
+/** ¿Se paga al año? Por la oferta o por la promo anual de las landings. */
+function esAnual(order: Order, session: Stripe.Checkout.Session): boolean {
+  return isAnnualPass(order.offer) || Boolean(session.metadata?.promo?.startsWith("anual"));
 }
 
 /** Stripe devuelve o el id o el objeto expandido, según la petición. */

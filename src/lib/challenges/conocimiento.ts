@@ -9,6 +9,8 @@ import {
   FREE_CHALLENGE,
   MIN_POR_CHALLENGE,
   PASS_PLUS_PRICE_CENTS,
+  PASS_ANUAL_PRICE_CENTS,
+  PASS_PLUS_ANUAL_PRICE_CENTS,
   PASS_PRICE_CENTS,
   challengeBySlug,
   isAvailable,
@@ -47,7 +49,7 @@ function general(): string {
   return [
     `QUÉ SON: los 45 MIN CHALLENGES son ${disponibles.length} vídeos animados en los que construyes algo real mientras miras. Cada challenge dura ${MIN_POR_CHALLENGE} minutos contando lo que haces tú: el vídeo enseña cada paso y se para en cada «Tu turno» para que lo hagas en tu pantalla. Con el pase completo son ${minutosTotales()} minutos de contenido (${Math.round(minutosTotales() / 60)} h). Cada challenge deja tres entregables: un resultado (algo funcionando), una plantilla reutilizable y un checklist para comprobarlo.`,
     `LOS 5 BLOQUES DE CADA CHALLENGE: ${FORMAT.map((f) => `${f.from}–${f.to} min ${f.title} (${f.body})`).join("; ")}.`,
-    `PRECIOS: un challenge suelto ${eur(CHALLENGE_PRICE_CENTS)}, pago único y es tuyo para siempre. Pase mensual con todos los challenges: ${eur(PASS_PRICE_CENTS)}/mes en un dispositivo (el ordenador) o ${eur(PASS_PLUS_PRICE_CENTS)}/mes en dos (ordenador y móvil). Sin permanencia. Pago con Stripe. El challenge «${challengeBySlug(FREE_CHALLENGE)?.title}» es gratis entero con una cuenta, sin tarjeta. El primer capítulo de cualquier challenge se puede ver gratis.`,
+    `PRECIOS: un challenge suelto ${eur(CHALLENGE_PRICE_CENTS)}, pago único y es tuyo para siempre. Pase mensual con todos los challenges: ${eur(PASS_PRICE_CENTS)}/mes en un dispositivo (el ordenador) o ${eur(PASS_PLUS_PRICE_CENTS)}/mes en dos (ordenador y móvil). También al año, en un solo pago y con un 20 % menos: ${eur(PASS_ANUAL_PRICE_CENTS)} o ${eur(PASS_PLUS_ANUAL_PRICE_CENTS)} al año. Se renueva solo hasta que se cancela. Pago con Stripe. El challenge «${challengeBySlug(FREE_CHALLENGE)?.title}» es gratis entero con una cuenta, sin tarjeta. El primer capítulo de cualquier challenge se puede ver gratis.`,
     `DÓNDE ESTÁ CADA COSA: [Mis challenges](/mis-challenges) en el campus reúne los challenges de la persona con su progreso y los que puede añadir (comprar suelto o con el pase). Cada challenge se abre en su panel: /challenges/<slug>/ver, con el vídeo, «Tu ruta» (las pausas con sus pasos, archivos y enlaces), los entregables (plantilla y checklist), las descargas, las herramientas y los trucos. Si alguien no tiene un challenge, en ese mismo panel ve el primer capítulo y puede comprarlo.`,
     `CÓMO FUNCIONA EL REPRODUCTOR: espacio o K pausa; flechas o J/L avanzan y retroceden; F pantalla completa; C subtítulos; 1–5 saltan a cada bloque. Botón «Voz» para la narración donde la hay. Velocidad 1×–2×. Retoma donde lo dejaste. En cada «Tu turno» hay botones para copiar el prompt, una cuenta atrás, los archivos que hacen falta y el enlace a la herramienta; «Hecho, sigo» continúa y «Ver otra vez el paso» lo repite.`,
     `PREGUNTAS FRECUENTES:\n${faq}`,

@@ -4,7 +4,6 @@ import { TERMS } from "@/app/glosario/terms";
 import { ALL_ARTICLES } from "@/app/blog/registry";
 import { articulosPublicados } from "@/app/blog/publicados";
 import { HREFLANG_PAIRS } from "@/app/blog/content-map";
-import { FLASH_COURSES } from "@/lib/relampago/catalog";
 import { CHALLENGES } from "@/lib/challenges/catalog";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { withLocale } from "@/lib/i18n/routing";
@@ -52,16 +51,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bilingual("/bienvenida", { lastModified: now, changeFrequency: "weekly", priority: 1 }),
     ...bilingual("/cursos/remote-professional", { lastModified: now, changeFrequency: "weekly", priority: 0.9 }),
     ...bilingual("/cursos/remote-founder", { lastModified: now, changeFrequency: "weekly", priority: 0.9 }),
-    ...bilingual("/cursos-relampago", { lastModified: now, changeFrequency: "weekly", priority: 0.9 }),
-    // Un relámpago es una página de producto con precio: misma prioridad que
-    // las landings de curso, porque capta exactamente igual.
-    ...FLASH_COURSES.flatMap((f) =>
-      bilingual(`/cursos-relampago/${f.slug}`, {
-        lastModified: now,
-        changeFrequency: "monthly",
-        priority: 0.9,
-      }),
-    ),
     // 45 MIN CHALLENGES: el marketplace y la ficha de cada uno (también los
     // «próximamente»: tienen su página y se pueden enlazar desde ya).
     ...bilingual("/challenges", { lastModified: now, changeFrequency: "weekly", priority: 0.9 }),
