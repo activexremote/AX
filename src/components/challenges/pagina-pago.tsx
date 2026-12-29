@@ -546,6 +546,13 @@ function PayForm({ labels, k, secret, needsEmail, avisos }: { labels: PayLabels;
         {busy ? labels.processing : labels.cta.replace("{total}", total)}
       </button>
       <p className="axr-pago__secure">{labels.secure}</p>
+      <p className="axr-pago__secure">
+        {k.terms}{" "}
+        <a href={typeof window !== "undefined" && window.location.pathname.startsWith("/en/") ? "/en/legal/terms" : "/legal/terminos"} target="_blank" rel="noopener">
+          {k.termsLink}
+        </a>
+        .
+      </p>
     </form>
   );
 }

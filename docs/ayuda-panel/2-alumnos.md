@@ -237,7 +237,7 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 - Un challenge suelto es un pago único de 29,99 €: pasa por «Sin pagar» / «Abandonado» / «Pagado» como cualquier pago único.
 - El pase es una suscripción mensual: 79,99 €/mes (un dispositivo, el ordenador) o 99,99 €/mes (ordenador + móvil). Sus estados:
   - «Pase activo» (estado interno `suscrito`): la suscripción está al día y la persona tiene todos los challenges.
-  - «Pase cancelado» (estado interno `cancelado`): la suscripción se ha cancelado y el acceso por el pase se cierra. La cancelación la hace la propia persona desde el enlace del correo de Stripe (o desde Stripe); el panel no cancela pases.
+  - «Pase cancelado» (estado interno `cancelado`): la suscripción se ha cancelado y el acceso por el pase se cierra. La cancelación la hace el equipo, en Stripe, con «Cancelar al final del periodo», cuando la persona lo pide a admin@activexremote.com; el panel no cancela pases.
   - «Cobro fallido»: Stripe no pudo cobrar una cuota y la está reintentando; si al final no entra, el pase se cancela y se pierde el acceso.
 - Cómo cuenta lo cobrado por el pase: cuota mensual × cuotas cobradas. Las renovaciones de cada mes suman en los ingresos acumulados y en el MRR de «45 MIN Challenges», no como una venta nueva por día.
 
@@ -271,7 +271,7 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
   - Un challenge suelto: **29,99 €**, pago único. No tiene límite de dispositivos.
   - **Pase** mensual con todos los challenges (también los nuevos mientras esté activo): **79,99 €/mes** con un dispositivo (el ordenador) o **99,99 €/mes** con dos (ordenador + móvil). Quien tiene el pase de solo ordenador puede pasar al de móvil pagando la diferencia.
   - Gratis: el challenge «De una idea a un negocio: valida tu idea en 45 minutos» (`valida-tu-idea`) se ve entero gratis, pero solo con una cuenta (registrarse basta). De cualquier otro challenge, el **primer capítulo** se ve gratis como vista previa.
-- Cancelar el pase lo hace la propia persona desde el enlace del correo de Stripe (o desde Stripe). En el panel no hay botón para cancelar un pase.
+- Cancelar el pase lo hace el equipo, en Stripe, con «Cancelar al final del periodo», cuando la persona lo pide a admin@activexremote.com. En el panel no hay botón para cancelar un pase.
 
 ### Qué hay en pantalla (de arriba abajo)
 **Cabecera**: «Últimos 30 días · {desde} – {hasta}», título «45 MIN Challenges», la línea de precios y el botón «Ver el marketplace» (abre `/challenges` en otra pestaña). Si faltan las tablas de challenges en la base de datos sale un aviso con la migración que hay que aplicar; si no se pueden leer los pedidos, el error.
@@ -333,7 +333,7 @@ Cabecera: «Matrículas y pagos» — «Todo lo que ha pasado por el checkout. L
 - **Dar un challenge a mano** (pago por transferencia, beca, cobro fallido) → «Dar o quitar un challenge»: escribe el email de la cuenta, elige el challenge, elige dar y aplica. Para quitarlo, lo mismo eligiendo quitar.
 - **Dar el pase a mano** → «Usuarios» → interruptor «Pase 45 MIN» del alumno.
 - **Un alumno con pase no puede abrirlo en su equipo** → «Dispositivos del pase» → «Liberar dispositivos» (en su fila o con su email abajo). Que vuelva a entrar desde el dispositivo que quiera usar.
-- **Cancelar un pase** → lo cancela la persona desde el correo de Stripe o desde Stripe; el panel no lo hace.
+- **Cancelar un pase** → lo cancela el equipo, en Stripe, con «Cancelar al final del periodo», cuando la persona lo pide a admin@activexremote.com; el panel no lo hace.
 
 ### Dónde encuentro…
 - El MRR y los pases activos → cifra «Pases activos».
@@ -419,7 +419,7 @@ Dentro del campus pasa lo mismo sin correo: quien tiene una compra a medias de l
 
 **Cambiar el rol**: elige otro en el desplegable de su fila; se guarda al momento. Si falla, vuelve al rol anterior y muestra el error. No puedes quitarte a ti mismo el rol de administrador («No puedes quitarte a ti mismo el rol de administrador.»). Efectos: un profesor/administrador ve el panel; un comercial solo su gestor comercial; un alumno no entra al panel y pasa a contar como alumno en «Respuestas».
 
-**Dar o quitar el pase de los 45 MIN Challenges a mano**: pulsa el interruptor «Pase 45 MIN» de su fila. Un challenge suelto no se da aquí, sino en «45 MIN Challenges» → «Dar o quitar un challenge». Un pase pagado por Stripe lo cancela la persona desde el correo de Stripe.
+**Dar o quitar el pase de los 45 MIN Challenges a mano**: pulsa el interruptor «Pase 45 MIN» de su fila. Un challenge suelto no se da aquí, sino en «45 MIN Challenges» → «Dar o quitar un challenge». Un pase pagado por Stripe lo cancela el equipo, en Stripe, con «Cancelar al final del periodo», cuando la persona lo pide a admin@activexremote.com.
 
 **Abrir o cerrar un curso a un alumno** (por ejemplo, pago por transferencia o beca): pulsa el interruptor del curso. Encender crea o reactiva la matrícula; apagar la deja inactiva (no la borra, y el pedido que la abrió sigue enlazado). Error: «No se pudo cambiar el acceso.» El curso «Núcleo» no se puede abrir desde aquí («lo abre cualquier camino»).
 

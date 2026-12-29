@@ -19,7 +19,7 @@ const FAQ_BASE: [string, string][] = [
   ],
   [
     "¿Cómo funciona el pase?",
-    "Con el pase tienes todos los challenges publicados, en tu ordenador y en tu móvil, mientras esté activo. Lo cancelas cuando quieras desde el correo de Stripe, sin permanencia.",
+    "Con el pase tienes todos los challenges publicados, en tu ordenador y en tu móvil, mientras esté activo. Lo cancelas cuando quieras escribiendo a admin@activexremote.com, sin permanencia.",
   ],
   [
     "¿Qué incluye la oferta de diciembre?",

@@ -1,6 +1,14 @@
 import type { Locale } from "@/lib/i18n/config";
 
 import { ENTITY, EU_REP_ADDRESS } from "@/app/legal/entity";
+import {
+  CHALLENGE_PRICE_CENTS,
+  PASS_ANUAL_PRICE_CENTS,
+  PASS_PLUS_ANUAL_PRICE_CENTS,
+  PASS_PLUS_PRICE_CENTS,
+  PASS_PRICE_CENTS,
+} from "@/lib/challenges/catalog";
+import { formatAmount } from "@/lib/stripe/catalog";
 
 // ══════════════════════════════════════════════════════════
 //  Textos legales. ActiveX FZC LLC está constituida en Emiratos Árabes
@@ -52,6 +60,15 @@ export type LegalSlug = "aviso-legal" | "privacidad" | "cookies" | "terminos";
 /** Fecha de última revisión de los cuatro documentos. */
 const UPDATED_ES = "27 de noviembre de 2026";
 const UPDATED_EN = "27 November 2026";
+/** Las condiciones se revisaron después: entra el apartado 13, los challenges y el pase. */
+const UPDATED_TERMS_ES = "29 de diciembre de 2026";
+const UPDATED_TERMS_EN = "29 December 2026";
+
+// Los precios de los challenges salen del catálogo: es lo mismo que se cobra.
+const eurES = (cents: number) => formatAmount(cents, "es");
+const eurEN = (cents: number) => formatAmount(cents, "en");
+/** A dónde se escribe para cancelar un pase: el mismo correo que da la página de pago. */
+const MAIL_PASE = "admin@activexremote.com";
 
 // ══════════════════════════════════════════════════════════
 //  ESPAÑOL
@@ -694,14 +711,14 @@ const TERMINOS_ES: LegalDoc = {
   title: "Condiciones de contratación",
   summary:
     "Qué contratas exactamente, cuánto cuesta, cómo se paga, cómo puedes desistir y qué obligaciones asumimos cada parte.",
-  updated: UPDATED_ES,
+  updated: UPDATED_TERMS_ES,
   sections: [
     {
       h: "1. Identificación y objeto",
       blocks: [
         {
           t: "p",
-          text: `Estas condiciones regulan la contratación de los programas formativos que ${E.name}, sociedad constituida en ${E.country} con licencia comercial nº ${E.licence} y domicilio en ${E.addr}, imparte bajo la marca ${ENTITY.tradeName}. Al formalizar una matrícula declaras haberlas leído y aceptado.`,
+          text: `Estas condiciones regulan la contratación de los programas formativos que ${E.name}, sociedad constituida en ${E.country} con licencia comercial nº ${E.licence} y domicilio en ${E.addr}, imparte bajo la marca ${ENTITY.tradeName}. Al formalizar una matrícula declaras haberlas leído y aceptado. Los 45 MIN CHALLENGES y sus pases tienen sus propias reglas en el apartado 13.`,
         },
         {
           t: "p",
@@ -875,6 +892,66 @@ const TERMINOS_ES: LegalDoc = {
         {
           t: "p",
           text: "Si contratas como consumidor con residencia habitual en la Unión Europea, esa elección de ley no puede privarte de la protección de las normas imperativas de tu país (artículo 6 del Reglamento Roma I), y podrás demandarnos ante los tribunales de tu domicilio. En contrataciones entre empresas, las partes se someten a los tribunales del domicilio social de la escuela, con renuncia a cualquier otro fuero.",
+        },
+      ],
+    },
+    {
+      h: "13. 45 MIN CHALLENGES y pases",
+      blocks: [
+        {
+          t: "p",
+          text: "Este apartado regula los 45 MIN CHALLENGES: vídeos formativos con sus plantillas y archivos, que se compran sueltos o con un pase que los abre todos. Los apartados 2, 3, 4, 8 y 9 son sólo para Remote Professional y Remote Founder. El resto de estas condiciones se aplica también aquí en lo que no contradiga este apartado.",
+        },
+        {
+          t: "table",
+          head: ["Producto", "Precio y cobro"],
+          rows: [
+            ["Challenge suelto", `${eurES(CHALLENGE_PRICE_CENTS)}, pago único. Sin suscripción.`],
+            ["Pase 45 MIN · PC, mensual", `${eurES(PASS_PRICE_CENTS)} cada mes.`],
+            ["Pase 45 MIN · PC, anual", `${eurES(PASS_ANUAL_PRICE_CENTS)} cada año, en un solo pago.`],
+            ["Pase 45 MIN · PC + móvil, mensual", `${eurES(PASS_PLUS_PRICE_CENTS)} cada mes.`],
+            ["Pase 45 MIN · PC + móvil, anual", `${eurES(PASS_PLUS_ANUAL_PRICE_CENTS)} cada año, en un solo pago.`],
+          ],
+        },
+        {
+          t: "p",
+          text: "Son precios finales, en euros. Si hay una promoción, se aplica el precio y la duración que se indican antes de pagar. Si ves el importe en otra moneda, es orientativo salvo que elijas pagar en ella en la página de pago.",
+        },
+        {
+          t: "p",
+          text: "Contratación. Se compran en la web, y el contrato queda formalizado cuando se confirma el pago. Te enviamos un correo con la compra y el enlace de acceso.",
+        },
+        {
+          t: "p",
+          text: "Qué incluye. El challenge suelto te da acceso a ese challenge y a sus archivos, sin fecha de fin. El pase te da acceso a todos los challenges publicados, y a los que se publiquen, mientras esté activo. El pase PC se usa en un ordenador; el pase PC + móvil, en un ordenador y un móvil. El pase es personal, y puedes cambiar de dispositivo una vez cada 30 días.",
+        },
+        {
+          t: "note",
+          text: "Renovación automática. El pase es una suscripción: se renueva solo, cada mes o cada año según el que elijas, y se cobra en la misma tarjeta hasta que lo canceles.",
+        },
+        {
+          t: "p",
+          text: `Cómo se cancela. Puedes cancelar cuando quieras, sin permanencia ni penalización, escribiendo a ${MAIL_PASE} desde el correo de tu cuenta. Basta con que nos lo pidas antes de la fecha de renovación para que no se te cobre el periodo siguiente. Conservas el acceso hasta que termine el mes o el año que ya has pagado, y los challenges que hayas comprado sueltos siguen siendo tuyos.`,
+        },
+        {
+          t: "p",
+          text: "Fuera del desistimiento y de los demás casos en que la ley te da derecho a ello, cancelar no da lugar a la devolución de la parte no usada del periodo en curso.",
+        },
+        {
+          t: "p",
+          text: `Desistimiento. Los 14 días del apartado 5 valen también para los challenges y los pases, y cuentan desde la compra. Si desistes en ese plazo, escríbenos a ${MAIL_PASE}: te devolvemos lo pagado y se cierra el acceso. Empezar a usarlo no te quita ese derecho, salvo en los casos que prevé la ley y si antes lo has aceptado de forma expresa.`,
+        },
+        {
+          t: "p",
+          text: "Cobros fallidos. Si la tarjeta rechaza una renovación, el acceso al pase se suspende mientras se reintenta el cobro y se reabre en cuanto entra. Si no llega a cobrarse, el pase se cancela.",
+        },
+        {
+          t: "p",
+          text: "Cambio de pase. Al pasar del pase PC al de PC + móvil pagas la diferencia de lo que queda del periodo en curso más los gastos de gestión del pago. Te enseñamos el importe exacto antes de que lo confirmes, y la cuota nueva se aplica desde la siguiente renovación.",
+        },
+        {
+          t: "p",
+          text: "Cambios de precio. Si cambia el precio de tu pase, te avisaremos por correo antes de la renovación en la que se aplique, con tiempo para cancelar si no te interesa. Nunca afecta al periodo que ya has pagado.",
         },
       ],
     },
@@ -1512,14 +1589,14 @@ const TERMINOS_EN: LegalDoc = {
   title: "Terms of enrolment",
   summary:
     "Exactly what you are buying, what it costs, how it is paid, how you can withdraw, and what each party commits to.",
-  updated: UPDATED_EN,
+  updated: UPDATED_TERMS_EN,
   sections: [
     {
       h: "1. Identification and purpose",
       blocks: [
         {
           t: "p",
-          text: `These terms govern enrolment in the training programs delivered by ${E.name}, a company incorporated in the United Arab Emirates under trade licence no. ${E.licence}, registered at ${E.addr}, under the ${ENTITY.tradeName} brand. By enrolling you confirm you have read and accepted them.`,
+          text: `These terms govern enrolment in the training programs delivered by ${E.name}, a company incorporated in the United Arab Emirates under trade licence no. ${E.licence}, registered at ${E.addr}, under the ${ENTITY.tradeName} brand. By enrolling you confirm you have read and accepted them. The 45 MIN CHALLENGES and their passes have their own rules in section 13.`,
         },
         {
           t: "p",
@@ -1693,6 +1770,66 @@ const TERMINOS_EN: LegalDoc = {
         {
           t: "p",
           text: "If you contract as a consumer habitually resident in the European Union, that choice of law cannot deprive you of the protection of your country's mandatory rules (article 6 of the Rome I Regulation), and you may sue us before the courts of your domicile. In business-to-business contracts, the parties submit to the courts of the school's registered office, waiving any other jurisdiction.",
+        },
+      ],
+    },
+    {
+      h: "13. 45 MIN CHALLENGES and passes",
+      blocks: [
+        {
+          t: "p",
+          text: "This section covers the 45 MIN CHALLENGES: training videos with their templates and files, bought individually or through a pass that opens them all. Sections 2, 3, 4, 8 and 9 apply only to Remote Professional and Remote Founder. The rest of these terms also apply here wherever they do not contradict this section.",
+        },
+        {
+          t: "table",
+          head: ["Product", "Price and billing"],
+          rows: [
+            ["Single challenge", `${eurEN(CHALLENGE_PRICE_CENTS)}, one-off payment. No subscription.`],
+            ["45 MIN Pass · Computer, monthly", `${eurEN(PASS_PRICE_CENTS)} every month.`],
+            ["45 MIN Pass · Computer, yearly", `${eurEN(PASS_ANUAL_PRICE_CENTS)} every year, in a single payment.`],
+            ["45 MIN Pass · Computer + phone, monthly", `${eurEN(PASS_PLUS_PRICE_CENTS)} every month.`],
+            ["45 MIN Pass · Computer + phone, yearly", `${eurEN(PASS_PLUS_ANUAL_PRICE_CENTS)} every year, in a single payment.`],
+          ],
+        },
+        {
+          t: "p",
+          text: "These are final prices, in euros. Where there is a promotion, the price and duration shown before you pay apply. Any amount shown in another currency is approximate unless you choose to pay in it on the payment page.",
+        },
+        {
+          t: "p",
+          text: "How you buy. You buy on the website, and the contract is concluded when the payment is confirmed. We send you an email with your purchase and your access link.",
+        },
+        {
+          t: "p",
+          text: "What you get. A single challenge gives you access to that challenge and its files, with no end date. The pass gives you access to every published challenge, and to new ones as they are published, for as long as it is active. The computer pass works on one computer; the computer + phone pass, on one computer and one phone. The pass is personal, and you can switch devices once every 30 days.",
+        },
+        {
+          t: "note",
+          text: "Automatic renewal. The pass is a subscription: it renews automatically, every month or every year depending on the one you choose, and is charged to the same card until you cancel.",
+        },
+        {
+          t: "p",
+          text: `How to cancel. You can cancel at any time, with no minimum term and no penalty, by writing to ${MAIL_PASE} from your account email. Ask us before the renewal date and you will not be charged for the next period. You keep access until the month or year you have already paid for ends, and any challenges you bought individually remain yours.`,
+        },
+        {
+          t: "p",
+          text: "Other than withdrawal and any other case where the law entitles you to it, cancelling does not give rise to a refund for the unused part of the current period.",
+        },
+        {
+          t: "p",
+          text: `Withdrawal. The 14 days in section 5 also apply to challenges and passes, counted from the purchase. If you withdraw within that time, write to ${MAIL_PASE}: we refund what you paid and access is closed. Starting to use it does not take that right away, except in the cases provided by law and where you have expressly agreed to it beforehand.`,
+        },
+        {
+          t: "p",
+          text: "Failed payments. If your card declines a renewal, access to the pass is suspended while the charge is retried and reopens as soon as it goes through. If it is never collected, the pass is cancelled.",
+        },
+        {
+          t: "p",
+          text: "Changing pass. When you move from the computer pass to the computer + phone pass, you pay the difference for what is left of the current period plus the payment handling fee. We show you the exact amount before you confirm, and the new price applies from the next renewal.",
+        },
+        {
+          t: "p",
+          text: "Price changes. If the price of your pass changes, we will email you before the renewal at which it applies, in time for you to cancel if you prefer. It never affects a period you have already paid for.",
         },
       ],
     },
