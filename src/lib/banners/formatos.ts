@@ -279,7 +279,7 @@ export type BannerCopy = {
   headline: string;
   sub: string;
   cta: string;
-  /** Línea destacada opcional («Empieza el 9 de enero»). */
+  /** Línea destacada opcional («Empieza el 25 de enero»). */
   extra: string;
   /** Puntos opcionales, uno por línea (máximo 3). */
   points: string;

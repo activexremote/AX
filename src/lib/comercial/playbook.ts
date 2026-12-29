@@ -71,7 +71,7 @@ export const PLAYBOOK: Seccion[] = [
         t: "tabla",
         cab: ["", "Lo que tienes que saber"],
         filas: [
-          ["Próximo grupo", "Del 9 de enero al 21 de febrero de 2027"],
+          ["Próximo grupo", "Empieza el 25 de enero de 2027"],
           ["Ritmo", "7 fines de semana · sábado y domingo · 4 h en directo cada día"],
           ["Total", "14 módulos · 56 h en directo · 2 – 3 h de ejercicio a la semana"],
           ["Grupo", "25 plazas, online"],
@@ -235,7 +235,7 @@ export const PLAYBOOK: Seccion[] = [
       },
       {
         t: "aviso",
-        x: "Nunca inventes urgencia. Si quedan pocas plazas, dilo con el número real. Si no, la urgencia honesta es la fecha de inicio: el 9 de enero empieza el grupo, y el siguiente aún no tiene fecha.",
+        x: "Nunca inventes urgencia. Si quedan pocas plazas, dilo con el número real. Si no, la urgencia honesta es la fecha de inicio: el 25 de enero empieza el grupo, y el siguiente aún no tiene fecha.",
       },
     ],
   },

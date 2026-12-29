@@ -44,7 +44,7 @@ Has pedido información sobre {curso}. Te he llamado hace un momento para contá
     canal: "whatsapp",
     texto: `Hola de nuevo, {nombre}.
 
-Para que no se quede en el aire: el próximo grupo empieza el 9 de enero, son 7 fines de semana en directo y grupos de 25 personas.
+Para que no se quede en el aire: el próximo grupo empieza el 25 de enero, con una clase en directo de 2 horas a la semana y grupos de 25 personas.
 
 Si me dices qué buscas (trabajar en remoto para empresas de fuera o montar tu propio negocio), te digo en dos líneas qué curso te encaja.`,
   },
@@ -59,7 +59,7 @@ Si me dices qué buscas (trabajar en remoto para empresas de fuera o montar tu p
 Gracias por la conversación de hoy. Te dejo por escrito lo que hemos visto:
 
 · Curso: {curso}.
-· Fechas: del 9 de enero al 21 de febrero de 2027, 7 fines de semana, sábado y domingo, 4 horas en directo cada día.
+· Fechas: empieza el 25 de enero de 2027. Remote Professional dura 8 semanas y Remote Founder, 13, con una clase en directo de 2 horas a la semana.
 · Grupo: 25 plazas, online.
 · Incluye: 14 módulos en directo, el campus con las grabaciones sin caducidad, plantillas, un ejercicio con feedback en cada módulo, comunidad en Slack y el diploma de ActiveXRemote.
 

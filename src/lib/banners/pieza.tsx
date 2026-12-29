@@ -726,7 +726,7 @@ export function Banner(p: Pieza) {
               <div style={{ display: "flex", gap: 40 }}>
                 <div style={{ display: "flex", flexDirection: "column" }}>
                   <span style={{ display: "flex", fontSize: 20, fontWeight: 700, letterSpacing: 3, color: "#8A86A0" }}>{es ? "SALIDA" : "DEPARTS"}</span>
-                  <span style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#161326" }}>{ve("extra") ? pintar("extra", c.extra) : es ? "9 ENE" : "JAN 9"}</span>
+                  <span style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#161326" }}>{ve("extra") ? pintar("extra", c.extra) : es ? "25 ENE" : "JAN 25"}</span>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column" }}>
                   <span style={{ display: "flex", fontSize: 20, fontWeight: 700, letterSpacing: 3, color: "#8A86A0" }}>{es ? "PUERTA" : "GATE"}</span>

@@ -25,12 +25,12 @@ export const PLAZOS_MAX = 5;
 export type Producto = "professional" | "founder";
 /**
  * Céntimos, como Stripe: nada de euros en coma flotante. `fin` es el último
- * día del curso empezando el 9 de enero de 2027 (8 y 13 semanas): un cargo
+ * día del curso empezando el 25 de enero de 2027 (8 y 13 semanas): un cargo
  * después de esa fecha se avisa en la calculadora.
  */
 export const PRODUCTOS: Record<Producto, { nombre: string; contado: number; plazos: number; maxCuotas: number; fin: string }> = {
-  professional: { nombre: "Remote Professional", contado: 89_000, plazos: 99_000, maxCuotas: PLAZOS_MAX, fin: "2027-03-05" },
-  founder: { nombre: "Remote Founder", contado: 149_000, plazos: 159_000, maxCuotas: PLAZOS_MAX, fin: "2027-04-09" },
+  professional: { nombre: "Remote Professional", contado: 89_000, plazos: 99_000, maxCuotas: PLAZOS_MAX, fin: "2027-03-19" },
+  founder: { nombre: "Remote Founder", contado: 149_000, plazos: 159_000, maxCuotas: PLAZOS_MAX, fin: "2027-04-23" },
 };
 
 /** El día de hoy en Madrid, como «2026-11-11». */

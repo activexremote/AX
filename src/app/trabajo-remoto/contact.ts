@@ -14,7 +14,7 @@ export const WHATSAPP_NUMBER = "";
 // ══════════════════════════════════════════════════════════
 //  La convocatoria
 //
-//  La misma que la de la portada y las páginas de curso: arranca el 9 de
+//  La misma que la de la portada y las páginas de curso: arranca el 25 de
 //  enero de 2027. Remote Professional dura 8 semanas y Remote Founder 13,
 //  con una clase en directo de 2 h cada semana.
 //
